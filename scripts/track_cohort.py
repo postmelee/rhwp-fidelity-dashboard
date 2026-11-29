@@ -211,6 +211,7 @@ def plan(track):
     if sha or changed:
         write_json(Path("track-intake.json"), intake)
     with open(os.environ["GITHUB_OUTPUT"], "a") as dst:
+        print(f'attempt={os.environ["GITHUB_RUN_ATTEMPT"]}', file=dst)
         print(f"intake_changed={str(changed).lower()}", file=dst)
         print(f"intake_sha256={snapshot_sha(intake) if sha or changed else ''}", file=dst)
         print(f"compatibility={str(bool(observed)).lower()}", file=dst)
@@ -255,9 +256,10 @@ def publish():
     attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     key = f"{run_id}-{attempt}.json"
     if os.environ.get("COMPATIBILITY") == "true":
+        plan_attempt = int(os.environ["PLAN_ATTEMPT"])
         report = validate_preflight(read_json(Path("preflight") / "stable-compatibility.json"),
-                                    run_id, attempt, os.environ["GITHUB_SHA"])
-        entries["compatibility/" + key] = report
+                                    run_id, plan_attempt, os.environ["GITHUB_SHA"])
+        entries[f"compatibility/{run_id}-{plan_attempt}.json"] = report
     if os.environ["ENGINE_SHA"] or os.environ.get("INTAKE_CHANGED") == "true":
         intake = intake_for_run(tracked_config()["corpus_sha"])
         if intake["documents"]:

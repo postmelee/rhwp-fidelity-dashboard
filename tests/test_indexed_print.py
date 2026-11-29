@@ -163,6 +163,11 @@ class IndexedReceiptTests(unittest.TestCase):
         self.assertEqual(new, [])
         self.assertEqual(snapshot(CORPUS, [*current["documents"], *new]), current)
 
+    def test_both_jobs_download_the_same_upload_id(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/track-cohort.yml").read_text()
+        self.assertIn("intake_artifact: ${{ steps.upload-intake.outputs.artifact-id }}", workflow)
+        self.assertEqual(workflow.count("artifact-ids: ${{ needs.plan.outputs.intake_artifact }}"), 2)
+
     def test_content_addressed_intake_enforces_exact_plan_identity(self):
         docs, _ = self.admit()
         expected = snapshot(CORPUS, docs)
