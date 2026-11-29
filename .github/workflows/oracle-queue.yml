@@ -9,7 +9,7 @@ on:
         type: string
         required: false
   pull_request:
-    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/archived_input_pairs.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
+    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/archived_input_pairs.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'scripts/print_source_plan.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
 permissions:
   contents: read
 jobs:
@@ -67,9 +67,13 @@ jobs:
         env:
           REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
-          python3 -m pip install pypdfium2==5.13.0 --target "$RUNNER_TEMP/intake-deps"
+          python3 -m pip install pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/intake-deps"
           PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 dashboard/scripts/registered_print_queue.py \
             "$REFERENCE_SHA" worklist.json registered-print.json --receipt-intake ledger/receipt-intake
+      - name: Prepare local Print source worklist from pinned Git objects
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 dashboard/scripts/print_source_plan.py \
+            upstream registered-print.json print-source-plan.json
       - name: Check evidence for same-byte reference reuse
         env:
           REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
@@ -156,4 +160,5 @@ jobs:
             queue.json
             worklist.json
             registered-print.json
+            print-source-plan.json
           retention-days: 14
