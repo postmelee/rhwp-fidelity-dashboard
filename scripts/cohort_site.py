@@ -142,6 +142,13 @@ def build(folder, out, inventory, current_inputs=None):
             f'<a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/{s["run_id"]}/attempts/{s["attempt"]}">'
             f'original run {s["run_id"]}, attempt {s["attempt"]}</a></p>'
             for stage, s in record.get("stage_sources", {}).items())
+        other_workers = record.get("shard_execution", {}).get("other_environments", {})
+        if other_workers:
+            links += table("Shards measured under a different worker environment",
+                           ["Shard", "Worker runtime SHA-256", "Attempt", "Job"],
+                           [[slot, item["worker"]["runner_environment_sha256"], item["worker"]["numeric"]["attempt"],
+                             item["upload"]["job_id"]] for slot, item in sorted(other_workers.items())], cards=True)
+            links += '<p>These original measurements are preserved separately in the numeric record. The comparison uses the primary worker environment.</p>'
         registry = "tests/fixtures/oracle_page_count_verified_references.json"
         registry_url = f'https://github.com/edwardkim/rhwp/blob/{record["corpus_sha"]}/{registry}'
         tag = esc(record["tag"])

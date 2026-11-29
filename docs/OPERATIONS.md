@@ -135,11 +135,18 @@ Track은 두 백엔드의 pilot이 끝나면 숫자 결과를 즉시 업로드�
 `TRACK_PARALLEL_WORKERS=true`를 설정합니다. 계획이 256개 샤드를 초과하거나 해당 upstream
 커밋의 배포 고지 도구를 확인할 수 없으면 기존 단일 runner에서 측정합니다.
 
+동일한 Ubuntu 이미지에서도 호스팅 공급자에 따라 Linux 커널이 다를 수 있습니다. 원장은
+pilot의 worker 환경을 기준으로 삼으며 pilot 결과가 없으면 계획에서 결과가 있는 첫 샤드의
+환경을 사용합니다. 다른 전체 환경 해시를 가진 worker의 원본 수치·실행·업로드 근거는
+`shard_execution.other_environments`에 보존합니다. 이 경우 해당 문서는 기본 환경 점수에서
+미측정으로 남고 비교 상세에 다른 환경의 실행이 표시됩니다. 같은 자료·엔진으로 다음
+측정이 선택되면 단일 runner로 다시 실행합니다.
+
 빌드 job이 고정 SHA에서 두 실행물을 만들고 pilot을 측정합니다. worker들은 같은 빌드의
 해시를 검증한 후 계획에 지정된 원본·Print PDF·글꼴로 측정합니다. 최대 세 worker가 동시에
 실행됩니다. 빌드와 샤드 입력, 완료된 worker의 숫자 산출물을 보존하는 7일 동안 Actions의
-**Re-run failed jobs**로 실패한 worker를 다시 시도할 수 있습니다. 재개 시 새 worker의 실행
-환경이나 입력 명세가 달라지면 원장 조립을 중단합니다.
+**Re-run failed jobs**로 실패한 worker를 다시 시도할 수 있습니다. 각 worker는 원래 계획의 입력 명세와 빌드 영수증을 대조합니다.
+다른 입력이나 실행물에서 가져온 결과는 거부합니다.
 
 숫자 원장 판본 4의 `shard_execution.stages`에는 예정된 샤드별 실제 측정 attempt, 생산 job·artifact ID 및 업로드 ZIP 해시, 런타임
 해시, 입력 manifest 및 숫자 원문의 해시가 있습니다. 수치가 도착하지 않은 샤드는

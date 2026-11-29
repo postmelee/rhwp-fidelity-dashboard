@@ -17,7 +17,7 @@ from track_shards import prepare, verify
 def sample(plan):
     pilot = [r for r in plan["shards"] if r["stage"] == "pilot"]
     short = [r for r in plan["shards"] if r["stage"] == "expanded" and r["reference_pages"] == 1]
-    if len(pilot) != 1 or len(short) < 2:
+    if len(pilot) != 1 or pilot[0]["reference_pages"] > 2 or len(short) < 2:
         raise ValueError("Trial requires the fixed pilot and two one-page expanded shards")
     return {f"{r['stage']}-{r['index']}": r for r in [*pilot, *short[:2]]}
 
@@ -45,7 +45,7 @@ def complete(numeric):
     return all(backend["status"] == "complete" for backend in numeric["measurement"]["backends"].values())
 
 
-def assemble(config, plan, manifests, records, build_sha, build_receipt, full=False, allow_missing=False, origins=None):
+def checked_workers(config, plan, manifests, records, build_sha, build_receipt, full=False, allow_missing=False):
     slots = scheduled(plan, full)
     attempts = {}
     for record in records:
@@ -74,26 +74,72 @@ def assemble(config, plan, manifests, records, build_sha, build_receipt, full=Fa
         if any(complete(item["numeric"]) for n, item in history.items() if n != latest):
             raise ValueError("A complete shard was executed more than once")
         results[slot] = history[latest]
-    environments = {item["runner_environment_sha256"] for item in results.values()}
-    if len(environments) > 1:
-        raise ValueError("Different worker environments")
     if not (full and allow_missing) and (results.keys() != slots.keys() or not all(
             complete(r["numeric"]) for r in results.values())):
         raise ValueError("Missing or incomplete shards")
+    return results
+
+
+def assemble(config, plan, manifests, records, build_sha, build_receipt, full=False, allow_missing=False, origins=None):
+    results = checked_workers(config, plan, manifests, records, build_sha, build_receipt, full, allow_missing)
+    slots = scheduled(plan, full)
+    environments = {item["runner_environment_sha256"] for item in results.values()}
+    if len(environments) > 1 and not full:
+        raise ValueError("Different worker environments require separate observations")
     if full:
         from track_worker_archive import project
-        stages, sources = project(results, identity(config, int(os.environ["GITHUB_RUN_ATTEMPT"])), plan, build_sha)
+        # Prefer the pilot's runtime; if its worker failed, use the first observed planned slot.
+        first = next((results[slot] for slot in slots if slot in results), None)
+        selected = first["runner_environment_sha256"] if first is not None else None
+        primary = {slot: row for slot, row in results.items() if row["runner_environment_sha256"] == selected}
+        alternates = {slot: {"worker": row, "worker_sha256": digest(canonical(row)),
+                             "upload": origins[slot, row["numeric"]["attempt"]]}
+                      for slot, row in results.items() if row["runner_environment_sha256"] != selected}
+        stages, sources = project(primary, identity(config, int(os.environ["GITHUB_RUN_ATTEMPT"])), plan, build_sha)
         for group in sources.values():
             for source in group:
                 if source["state"] == "observed":
                     source["upload"] = origins[source["slot"], source["attempt"]]
+                elif source["slot"] in alternates:
+                    source["state"] = "observed_other_environment"
         execution = {"plan_sha256": digest(canonical(plan)), "plan_attempt": plan["attempt"], "page_budget": plan["page_budget"],
                      "receipt_sha256": build_receipt, "build_sha256": build_sha,
-                     "runner_environment_sha256": next(iter(environments), None), "stages": sources}
+                     "runner_environment_sha256": selected, "other_environments": alternates, "stages": sources}
         return {"stages": stages, "shard_execution": execution}
     return {"schema_version": 1, "kind": "bounded-track-trial", "parent_plan_sha256": digest(canonical(plan)),
             "target_documents": sum(len(r["documents"]) for r in plan["shards"]),
             "trial_documents": sum(len(r["documents"]) for r in slots.values()), "results": results}
+
+
+def assemble_trial(config, plan, manifests, records, build_sha, build_receipt, remeasure):
+    original = checked_workers(config, plan, manifests, records, build_sha, build_receipt)
+    groups = {}
+    for slot, row in original.items():
+        groups.setdefault(row["runner_environment_sha256"], []).append(slot)
+    results = dict(original)
+    replaced = {}
+    if len(groups) > 1:
+        # The trial bounds the replay to three documents and four pages. Never transfer a score across runtimes.
+        local = logged_runtime()
+        for slot, row in original.items():
+            if row["runner_environment_sha256"] != local:
+                fresh = remeasure(slot)
+                if fresh["slot"] != slot or fresh["runner_environment_sha256"] != local:
+                    raise ValueError("Replay did not measure the selected shard in the collector runtime")
+                replaced[slot] = row
+                results[slot] = fresh
+    report = assemble(config, plan, manifests, results.values(), build_sha, build_receipt)
+    report.update(schema_version=2, original_environment_slots=groups, replaced_observations=replaced)
+    return report
+
+
+def logged_runtime():
+    components = adapter.inventory_components()
+    sha = digest(canonical(components))
+    public = {key: value for key, value in components.items() if key != "installed_font_hashes"}
+    public["installed_font_hashes"] = digest(canonical(components["installed_font_hashes"]))
+    print("Worker inventory " + json.dumps({"sha256": sha, "components": public}, sort_keys=True), flush=True)
+    return sha
 
 
 def worker(config, plan, manifests, slot, repo, bundle, work, full=False):
@@ -101,7 +147,7 @@ def worker(config, plan, manifests, slot, repo, bundle, work, full=False):
     selected = manifests[part["stage"], part["index"]]
     pilot = contract(config)[1][:1]
     build = install(repo, bundle, pilot, config, os.environ["RECEIPT_SHA256"], int(os.environ["PRODUCER_ATTEMPT"]))
-    runner_env = adapter.inventory()
+    runner_env = logged_runtime()
     corpus = work / "corpus"
     write_json(corpus / "manifest.json", selected)
     adapter.materialize(corpus, selected["documents"])
@@ -147,8 +193,11 @@ def output(key, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "build", "worker", "assemble"])
+    parser.add_argument("action", choices=["plan", "build", "worker", "inspect", "assemble", "runtime"])
     args = parser.parse_args()
+    if args.action == "runtime":
+        logged_runtime()
+        return
     inputs = Path("track-input")
     full = os.environ.get("TRACK_FULL_PLAN") == "true"
     if args.action == "plan" and not full:
@@ -189,13 +238,26 @@ def main():
                 if path.parent.name != expected:
                     raise ValueError("Artifact and worker attempt disagree")
                 records.append(record)
-        report = assemble(config, plan, manifests, records, os.environ["BUILD_SHA256"], os.environ["RECEIPT_SHA256"],
-                          full, os.environ.get("MATRIX_RESULT") in ("failure", "cancelled"), origins)
+        build_sha, receipt = os.environ["BUILD_SHA256"], os.environ["RECEIPT_SHA256"]
         if full:
+            report = assemble(config, plan, manifests, records, build_sha, receipt, full=True,
+                              allow_missing=os.environ.get("MATRIX_RESULT") in ("failure", "cancelled"), origins=origins)
             for stage, value in report["stages"].items():
                 write_json(work / "numeric" / (stage + ".json"), value)
             write_json(work / "numeric/shard-execution.json", report["shard_execution"])
             return
+        if args.action == "inspect":
+            observed = checked_workers(config, plan, manifests, records, build_sha, receipt)
+            mixed = len({row["runner_environment_sha256"] for row in observed.values()}) > 1
+            output("mixed", str(mixed).lower())
+            return
+
+        def remeasure(slot):
+            location = work / "replay" / slot
+            worker(config, plan, manifests, slot, repo, bundle, location)
+            return read_json(location / "worker.json")
+
+        report = assemble_trial(config, plan, manifests, records, build_sha, receipt, remeasure)
         write_json(work / "trial.json", report)
         print(f"{report['trial_documents']} measured trial documents of {report['target_documents']} planned Track sources")
 

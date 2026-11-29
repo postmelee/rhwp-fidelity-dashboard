@@ -21,6 +21,10 @@ on:
     paths: ['scripts/track_workers.py', '.github/workflows/track-workers.yml']
   workflow_dispatch:
     inputs:
+      runtime_only:
+        type: boolean
+        description: Inspect the Print runtime on different hosted runners without an engine build
+        default: false
       track:
         type: choice
         options: [stable, devel]
@@ -35,7 +39,29 @@ permissions:
 env:
   TRACK_FULL_PLAN: ${{ inputs.input_artifact != '' }}
 jobs:
+  runtime:
+    if: inputs.runtime_only || contains(github.event.pull_request.body, '[diagnose-runtime]')
+    strategy:
+      matrix:
+        runner: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Print measurement runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - run: python3 dashboard/scripts/track_workers.py runtime
   plan:
+    if: ${{ !(inputs.runtime_only || contains(github.event.pull_request.body, '[diagnose-runtime]')) }}
     runs-on: ubuntu-24.04
     outputs:
       sha: ${{ steps.target.outputs.sha }}
@@ -210,6 +236,7 @@ jobs:
         if: steps.measure.outputs.complete != 'true'
         run: exit 1
   assemble:
+    timeout-minutes: 35
     permissions:
       contents: read
       actions: read
@@ -225,6 +252,7 @@ jobs:
       PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
       RECEIPT_SHA256: ${{ needs.build.outputs.receipt }}
       BUILD_SHA256: ${{ needs.build.outputs.sha256 }}
+      PRODUCER_ATTEMPT: ${{ needs.build.outputs.attempt }}
       MATRIX_RESULT: ${{ needs.worker.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -240,6 +268,32 @@ jobs:
         with:
           pattern: trial-shard-${{ needs.plan.outputs.sha256 }}-*
           path: shards
+      - id: inspect
+        if: inputs.input_artifact == ''
+        run: python3 dashboard/scripts/track_workers.py inspect
+      - name: Check out the engine for the bounded runtime replay
+        if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edwardkim/rhwp
+          ref: ${{ needs.plan.outputs.sha }}
+          path: upstream
+          persist-credentials: false
+      - if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install the replay runtime
+        if: steps.inspect.outputs.mixed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: transfer
       - env:
           GH_TOKEN: ${{ github.token }}
         run: python3 dashboard/scripts/track_workers.py assemble

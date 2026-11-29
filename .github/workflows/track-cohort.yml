@@ -120,6 +120,7 @@ jobs:
       - id: route
         if: >-
           (inputs.distributed || vars.TRACK_PARALLEL_WORKERS == 'true') &&
+          steps.plan.outputs.single_runner_retry != 'true' &&
           steps.plan.outputs.measure_pilot == 'true' && steps.plan.outputs.measure_expanded == 'true'
         env:
           GH_TOKEN: ${{ github.token }}

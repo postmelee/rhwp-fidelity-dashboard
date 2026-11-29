@@ -224,10 +224,14 @@ def plan(track):
         for item in observed:
             if item["status"] not in ("static_pass", "unsupported"):
                 print(f'{item["tag"]}: compatibility check deferred ({item["status"]})')
+    target_hash = digest(canonical(dict(config, tag=tag, engine_sha=sha))) if sha else None
+    different_runtimes = any(record.get("cohort_sha256") == target_hash and
+                             record.get("shard_execution", {}).get("other_environments") for record in previous)
     changed = intake != previous_input
     if sha or changed:
         write_json(Path("track-intake.json"), intake)
     with open(os.environ["GITHUB_OUTPUT"], "a") as dst:
+        print(f"single_runner_retry={str(different_runtimes).lower()}", file=dst)
         print(f'attempt={os.environ["GITHUB_RUN_ATTEMPT"]}', file=dst)
         print(f"intake_changed={str(changed).lower()}", file=dst)
         print(f"intake_sha256={snapshot_sha(intake) if sha or changed else ''}", file=dst)

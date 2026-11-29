@@ -71,7 +71,7 @@ def validate_shard_sources(archive):
     from cohort_shards import partitions
     from receipt_archive import validate_stage
     metadata = archive["shard_execution"]
-    exact(metadata, "plan_sha256 page_budget plan_attempt receipt_sha256 build_sha256 runner_environment_sha256 stages")
+    exact(metadata, "plan_sha256 page_budget plan_attempt receipt_sha256 build_sha256 runner_environment_sha256 other_environments stages")
     for key in ("plan_sha256", "receipt_sha256", "build_sha256"):
         match(HASH, metadata[key])
     if metadata["runner_environment_sha256"] is not None:
@@ -80,8 +80,21 @@ def validate_shard_sources(archive):
         raise ValueError("Unexpected original shard planning attempt")
     if not isinstance(metadata["stages"], dict) or set(metadata["stages"]) != set(archive["stages"]) - archive["stage_sources"].keys():
         raise ValueError("Incomplete distributed execution provenance")
+    if not isinstance(metadata["other_environments"], dict):
+        raise ValueError("Invalid other-environment observations")
     any_observed = False
     uploads = set()
+    other_slots = set()
+
+    def verify_upload(upload):
+        exact(upload, "job_id artifact_id artifact_sha256")
+        match(HASH, upload["artifact_sha256"])
+        for key in ("job_id", "artifact_id"):
+            item = (key, integer(upload[key], 10**16))
+            if not item[1] or item in uploads:
+                raise ValueError("Duplicate or empty observed worker upload")
+            uploads.add(item)
+
     for stage, sources in metadata["stages"].items():
         row = archive["stages"][stage]
         measurement = row["measurement"]
@@ -103,17 +116,31 @@ def validate_shard_sources(archive):
                 raise ValueError("Unexpected archived shard membership")
             match(HASH, source["manifest_sha256"])
             if not observed:
-                if source["state"] != "missing_numeric_artifact":
+                if source["state"] == "observed_other_environment":
+                    slot = source["slot"]
+                    item = metadata["other_environments"].get(slot)
+                    if not isinstance(item, dict):
+                        raise ValueError("Missing original worker observation")
+                    exact(item, "worker worker_sha256 upload")
+                    verify_upload(item["upload"])
+                    worker = item["worker"]
+                    exact(worker, "slot parent_sha256 manifest_sha256 receipt_sha256 runner_environment_sha256 numeric")
+                    numeric = worker["numeric"]
+                    expected = {k: row[k] for k in ("run_id", "engine_sha", "producer_sha", "cohort_sha256", "protocol")}
+                    validate_stage(numeric, group, stage, expected)
+                    if (digest(canonical(worker)) != match(HASH, item["worker_sha256"])
+                            or worker["slot"] != slot or worker["parent_sha256"] != metadata["plan_sha256"]
+                            or worker["manifest_sha256"] != source["manifest_sha256"]
+                            or worker["receipt_sha256"] != metadata["receipt_sha256"]
+                            or numeric["measurement"]["build_sha256"] != metadata["build_sha256"]
+                            or not metadata["plan_attempt"] <= integer(numeric["attempt"]) <= archive["attempt"]
+                            or match(HASH, worker["runner_environment_sha256"]) == metadata["runner_environment_sha256"]):
+                        raise ValueError("Other-environment receipt disagrees with its plan or execution")
+                    other_slots.add(slot)
+                elif source["state"] != "missing_numeric_artifact":
                     raise ValueError("Unknown unresolved worker state")
                 continue
-            upload = source["upload"]
-            exact(upload, "job_id artifact_id artifact_sha256")
-            match(HASH, upload["artifact_sha256"])
-            for key in ("job_id", "artifact_id"):
-                item = (key, integer(upload[key], 10**16))
-                if not item[1] or item in uploads:
-                    raise ValueError("Duplicate or empty observed worker upload")
-                uploads.add(item)
+            verify_upload(source["upload"])
             actual.append(source)
             any_observed = True
             if not metadata["plan_attempt"] <= integer(source["attempt"]) <= archive["attempt"]:
@@ -140,5 +167,7 @@ def validate_shard_sources(archive):
             if set(seen[b]) != by_id[b].keys() or measurement["backends"][b] != summary(
                     [s["backends"][b] for s in actual], [by_id[b][i] for i in seen[b]], len(actual) != len(groups)):
                 raise ValueError("Combined observations differ from worker membership or flags")
+    if other_slots != metadata["other_environments"].keys() or (other_slots and not any_observed):
+        raise ValueError("Invalid other-environment worker membership")
     if any_observed != (metadata["runner_environment_sha256"] is not None):
         raise ValueError("Missing or unexpected observed worker environment")

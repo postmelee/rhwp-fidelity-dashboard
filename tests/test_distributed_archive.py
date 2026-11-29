@@ -64,6 +64,20 @@ class DistributedStageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original numeric receipt"):
             validate_archive(record)
 
+    def test_other_runtime_is_preserved_outside_the_primary_counts(self):
+        self.workers[-1]["runner_environment_sha256"] = "2"*64
+        other = self.workers[-1]
+        result = self.archive(self.workers)
+        source = result["shard_execution"]["stages"]["expanded"][-1]
+        self.assertEqual(source["state"], "observed_other_environment")
+        self.assertEqual(result["shard_execution"]["other_environments"][other["slot"]]["worker"], other)
+        self.assertEqual(summarize(result)["paired_docs"], 8 - len(source["documents"]))
+        self.assertEqual(len(result["docs"]), 8)
+        self.assertEqual(result["stages"]["expanded"]["measurement"]["backends"]["wasm"]["status"], "partial")
+        other["runner_environment_sha256"] = "1"*64
+        with self.assertRaisesRegex(ValueError, "Other-environment"):
+            validate_archive(result)
+
     def test_partial_shard_is_explained_and_keeps_denominator(self):
         with self.assertRaises(ValueError):
             self.archive(self.workers[1:])
