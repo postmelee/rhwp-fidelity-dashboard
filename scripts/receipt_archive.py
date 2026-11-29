@@ -37,15 +37,17 @@ def validate_stage(row, docs, stage, expected):
 def validate_archive(value):
     fields = "schema_version tag cohort_sha256 corpus_sha receipt_sha256 engine_sha docs run_id attempt producer_sha protocol stages"
     version = value.get("schema_version")
-    if version in (2, 3):
+    if version in (2, 3, 4):
         fields += " stage_sources"
-    if version == 3:
+    if version in (3, 4):
         fields += " intake_sha256"
+    if version == 4:
+        fields += " shard_execution"
     exact(value, fields)
-    if version not in (1, 2, 3) or value["protocol"] != PROTOCOL:
+    if version not in (1, 2, 3, 4) or value["protocol"] != PROTOCOL:
         raise ValueError("Unsupported receipt report")
     match(KEY, value["tag"].replace(".", "-"))
-    if version == 3:
+    if version in (3, 4):
         match(HASH, value["intake_sha256"])
     for key in ("cohort_sha256", "receipt_sha256"):
         match(HASH, value[key])
@@ -86,6 +88,9 @@ def validate_archive(value):
                 raise ValueError("Linked measurement digest mismatch")
             producer.update({k: source[k] for k in ("run_id", "attempt", "producer_sha", "cohort_sha256")})
         validate_stage(row, docs[:1] if stage == "pilot" else docs[1:], stage, producer)
+    if version == 4:
+        from track_worker_archive import validate_shard_sources
+        validate_shard_sources(value)
     return value
 
 

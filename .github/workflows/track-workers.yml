@@ -1,5 +1,22 @@
 name: Measure Track shard trial
 on:
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      plan_attempt:
+        type: string
+        required: true
+      input_artifact:
+        type: string
+        required: true
+      plan_sha256:
+        type: string
+        required: true
   pull_request:
     paths: ['scripts/track_workers.py', '.github/workflows/track-workers.yml']
   workflow_dispatch:
@@ -19,6 +36,8 @@ on:
         default: false
 permissions:
   contents: read
+env:
+  TRACK_FULL_PLAN: ${{ inputs.input_artifact != '' }}
 jobs:
   runtime:
     if: inputs.runtime_only || contains(github.event.pull_request.body, '[diagnose-runtime]')
@@ -57,18 +76,30 @@ jobs:
         with:
           path: dashboard
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - if: inputs.input_artifact == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: data
           path: ledger
           sparse-checkout: receipt-intake
           persist-credentials: false
+      - if: inputs.input_artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ inputs.input_artifact }}
+          path: track-input
       - id: target
         env:
+          SELECTED_SHA: ${{ inputs.sha }}
+          SELECTED_TAG: ${{ inputs.tag }}
+          SELECTED_ATTEMPT: ${{ inputs.plan_attempt || github.run_attempt }}
           TRACK: ${{ inputs.track || 'stable' }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$TRACK" = devel ]; then
+          if [ -n "$SELECTED_SHA" ]; then
+            sha=$SELECTED_SHA
+            tag=$SELECTED_TAG
+          elif [ "$TRACK" = devel ]; then
             sha=$(gh api repos/edwardkim/rhwp/commits/devel --jq .sha)
             tag=devel
           else
@@ -76,12 +107,13 @@ jobs:
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "attempt=$SELECTED_ATTEMPT" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
           ENGINE_SHA: ${{ steps.target.outputs.sha }}
           TRACK_TAG: ${{ steps.target.outputs.tag }}
-          PLAN_ATTEMPT: ${{ github.run_attempt }}
+          PLAN_ATTEMPT: ${{ steps.target.outputs.attempt }}
+          PLAN_SHA256: ${{ inputs.plan_sha256 }}
         run: python3 dashboard/scripts/track_workers.py plan
       - id: upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -148,10 +180,11 @@ jobs:
     needs: [plan, build]
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         slot: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.input_artifact != '' && 240 || 30 }}
     env:
       ENGINE_SHA: ${{ needs.plan.outputs.sha }}
       TRACK_TAG: ${{ needs.plan.outputs.tag }}
@@ -190,16 +223,27 @@ jobs:
         with:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           path: transfer
-      - run: python3 dashboard/scripts/track_workers.py worker
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - id: measure
+        run: python3 dashboard/scripts/track_workers.py worker
+      - name: Upload numeric shard
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: trial-shard-${{ needs.plan.outputs.sha256 }}-${{ matrix.slot }}-${{ github.run_attempt }}
           path: work/worker.json
           if-no-files-found: error
           retention-days: 7
+      - name: Check completed shard coverage
+        if: steps.measure.outputs.complete != 'true'
+        run: exit 1
   assemble:
     timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
     needs: [plan, build, worker]
+    if: >-
+      always() && needs.plan.result == 'success' && needs.build.result == 'success' &&
+      (needs.worker.result == 'success' || inputs.input_artifact != '')
     runs-on: ubuntu-24.04
     env:
       ENGINE_SHA: ${{ needs.plan.outputs.sha }}
@@ -209,6 +253,7 @@ jobs:
       RECEIPT_SHA256: ${{ needs.build.outputs.receipt }}
       BUILD_SHA256: ${{ needs.build.outputs.sha256 }}
       PRODUCER_ATTEMPT: ${{ needs.build.outputs.attempt }}
+      MATRIX_RESULT: ${{ needs.worker.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -218,11 +263,13 @@ jobs:
         with:
           artifact-ids: ${{ needs.plan.outputs.artifact }}
           path: track-input
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - if: inputs.input_artifact == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: trial-shard-${{ needs.plan.outputs.sha256 }}-*
           path: shards
       - id: inspect
+        if: inputs.input_artifact == ''
         run: python3 dashboard/scripts/track_workers.py inspect
       - name: Check out the engine for the bounded runtime replay
         if: steps.inspect.outputs.mixed == 'true'
@@ -247,10 +294,20 @@ jobs:
         with:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           path: transfer
-      - run: python3 dashboard/scripts/track_workers.py assemble
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 dashboard/scripts/track_workers.py assemble
+      - if: inputs.input_artifact == ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: track-shard-trial-${{ github.run_attempt }}
           path: work/trial.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: inputs.input_artifact != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: track-cohort-distributed-${{ github.run_attempt }}
+          path: work/numeric/
           if-no-files-found: error
           retention-days: 14

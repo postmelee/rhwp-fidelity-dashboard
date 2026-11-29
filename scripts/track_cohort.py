@@ -224,10 +224,14 @@ def plan(track):
         for item in observed:
             if item["status"] not in ("static_pass", "unsupported"):
                 print(f'{item["tag"]}: compatibility check deferred ({item["status"]})')
+    target_hash = digest(canonical(dict(config, tag=tag, engine_sha=sha))) if sha else None
+    different_runtimes = any(record.get("cohort_sha256") == target_hash and
+                             record.get("shard_execution", {}).get("other_environments") for record in previous)
     changed = intake != previous_input
     if sha or changed:
         write_json(Path("track-intake.json"), intake)
     with open(os.environ["GITHUB_OUTPUT"], "a") as dst:
+        print(f"single_runner_retry={str(different_runtimes).lower()}", file=dst)
         print(f'attempt={os.environ["GITHUB_RUN_ATTEMPT"]}', file=dst)
         print(f"intake_changed={str(changed).lower()}", file=dst)
         print(f"intake_sha256={snapshot_sha(intake) if sha or changed else ''}", file=dst)
@@ -246,7 +250,8 @@ def archive(config, intake):
              **{k: config[k] for k in ("tag", "engine_sha", "corpus_sha", "receipt_sha256")}}
     value["stages"] = {s: read_json(Path("incoming") / (s + ".json")) for s in STAGES
                        if (Path("incoming") / (s + ".json")).is_file()}
-    if os.environ["MEASURE_RESULT"] in ("failure", "cancelled"):
+    distributed_sha = os.environ.get("DISTRIBUTED_PLAN_SHA256")
+    if not distributed_sha and os.environ["MEASURE_RESULT"] in ("failure", "cancelled"):
         _, inputs = contract(config)
         value["stages"].update(recover(config, inputs, set(STAGES) - value["stages"].keys()))
     if config["tag"] in target_locks():
@@ -267,6 +272,16 @@ def archive(config, intake):
     if intake["documents"]:
         value.update(schema_version=3, intake_sha256=snapshot_sha(intake))
         value.setdefault("stage_sources", {})
+    shard_execution = Path("incoming/shard-execution.json")
+    if distributed_sha and (value["stages"] or shard_execution.exists() or os.environ["MEASURE_RESULT"] == "success"):
+        from track_worker_archive import verify_plan
+        metadata = read_json(shard_execution)
+        plan = read_json(Path("track-input/track-shards.json"))
+        verify_plan(config, intake, plan, metadata, distributed_sha, int(os.environ["PLAN_ATTEMPT"]))
+        value.update(schema_version=4, intake_sha256=snapshot_sha(intake), shard_execution=metadata)
+        value.setdefault("stage_sources", {})
+    elif shard_execution.exists():
+        raise ValueError("Unexpected distributed producer for the selected execution path")
     return validate_archive(value)
 
 
@@ -282,12 +297,14 @@ def publish():
         entries[f"compatibility/{run_id}-{plan_attempt}.json"] = report
     if os.environ["ENGINE_SHA"] or os.environ.get("INTAKE_CHANGED") == "true":
         intake = intake_for_run(tracked_config()["corpus_sha"])
-        if intake["documents"]:
-            entries[f"receipt-intake/{snapshot_sha(intake)}.json"] = intake
+        record = None
         if os.environ["ENGINE_SHA"]:
             config = tracked_config(intake)
             config.update(engine_sha=match(SHA, os.environ["ENGINE_SHA"]), tag=os.environ["TRACK_TAG"])
-            entries["cohorts/" + key] = archive(config, intake)
+            record = archive(config, intake)
+            entries["cohorts/" + key] = record
+        if intake["documents"] or (record is not None and "intake_sha256" in record):
+            entries[f"receipt-intake/{snapshot_sha(intake)}.json"] = intake
     if not entries:
         raise ValueError("No observed measurement or compatibility evidence")
     persist_records(entries, Path("ledger"))

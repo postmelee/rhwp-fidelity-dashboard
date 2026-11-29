@@ -18,7 +18,7 @@ devel과 안정 릴리즈의 Track 계획 job은 이번 실행에 필요한 pilo
 
 측정 job은 엔진 checkout 전에 같은 artifact ID의 `track-intake.json`과 계획을 가져옵니다. job 출력의 SHA-256과 고정 입력으로 다시 만든 계획을 모두 대조합니다. 같은 실행에서 재시도할 때는 원래 계획의 attempt를 사용합니다. 작업자용 입력은 이 검사를 통과한 뒤 `track_shards.py verify <intake> <plan> --stage expanded --shard 0 --output corpus/manifest.json`으로 추출할 수 있습니다. shard 번호는 단계마다 0에서 시작합니다.
 
-이 계획은 작업 범위를 나타냅니다. 측정 완료와 점수는 각 backend의 실제 산출물을 보존한 원장에서 집계합니다. 현재 운영 실행은 단일 측정 job을 사용합니다.
+이 계획은 작업 범위를 나타냅니다. 측정 완료와 점수는 각 backend의 실제 산출물을 보존한 원장에서 집계합니다. 기본 경로는 단일 측정 job이며, 수동 입력 또는 저장소 변수로 분산 경로를 선택할 수 있습니다. 분산 경로는 한 번 빌드한 실행물과 고정된 계획을 독립 runner에 전달합니다. 원장 보관 전에 각 숫자 파일을 실제 생산 workflow·job·attempt와 업로드 시간에 연결하고 ZIP 및 원문 SHA-256을 대조합니다. 판본 4에 기록되는 worker별 재현 조건과 중단 복구 절차는 [운영 문서](OPERATIONS.md)에 있습니다.
 
 ## 빌드 산출물의 runner 간 전달 검증
 

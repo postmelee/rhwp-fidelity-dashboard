@@ -423,19 +423,9 @@ def local_checkpoint(output, docs, config):
     return None
 
 
-def measure(upstream, output, stage, config=None, early_checkpoint=False):
+def materialize(config, docs, corpus):
+    """Verify held source bytes, layout and independent PDF page counts on each measurement runner."""
     import pypdfium2
-    config, docs = contract(config)
-    cached = local_checkpoint(output, docs, config) if stage == "expanded" and not early_checkpoint else None
-    if early_checkpoint:
-        docs = checkpoint_documents(docs)
-        if not docs:
-            return
-    else:
-        docs = docs[:1] if stage == "pilot" else docs[1:]
-    verify_receipt(config)
-    verify_registered(config)
-    corpus = output / "corpus"
     write_json(corpus / "manifest.json", {"schema_version": 1, "documents": docs})
     adapter.materialize(corpus, docs)
     by_id = {row["id"]: row for row in config["documents"]}
@@ -449,6 +439,21 @@ def measure(upstream, output, stage, config=None, early_checkpoint=False):
         with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as pdf:
             if len(pdf) != doc["pages"]:
                 raise ValueError("Independent PDF page count mismatch")
+
+
+def measure(upstream, output, stage, config=None, early_checkpoint=False):
+    config, docs = contract(config)
+    cached = local_checkpoint(output, docs, config) if stage == "expanded" and not early_checkpoint else None
+    if early_checkpoint:
+        docs = checkpoint_documents(docs)
+        if not docs:
+            return
+    else:
+        docs = docs[:1] if stage == "pilot" else docs[1:]
+    verify_receipt(config)
+    verify_registered(config)
+    corpus = output / "corpus"
+    materialize(config, docs, corpus)
     pilot = output / "numeric" / "pilot.json"
     prepared = None
     if cached:
