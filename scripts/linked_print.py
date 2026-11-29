@@ -166,6 +166,31 @@ def verify_linked_terminal_pairs(doc, raw, read):
         raise ValueError("Held file layout or PDF byte count differs from the Print record")
 
 
+def verify_measured_case(doc, case, archive):
+    """Recover the original render basename from both archived capture commands."""
+    result = case["print"]
+    pages = result.get("pdf_page_count")
+    if (type(pages) is not int or pages != doc["pages"] or archive.get("compat") != doc["compat"]
+            or ("engine_profile" in result and result["engine_profile"] != "2020")
+            or ("backend" in result and result["backend"] != "hwp-managed-direct-dll-host")):
+        raise ValueError("Archived Print page count or profile differs")
+    runs = case["measurements"]
+    if len(runs) != 2 or {r["backend"] for r in runs} != {"native", "wasm"}:
+        raise ValueError("Expected one Native and one WASM capture")
+    for run in runs:
+        args = run["executed_command"]
+        if (not isinstance(args, list) or any(not isinstance(arg, str) for arg in args)
+                or args.count("--file-target") != 1 or args.count("--compat") != 1
+                or type(run["pages"]) is not int or run["pages"] != pages):
+            raise ValueError("Invalid archived capture scope")
+        target = args[args.index("--file-target") + 1:][:3]
+        compat = args[args.index("--compat") + 1:][:1]
+        if (len(target) != 3 or target[0] != case["label"]
+                or PurePosixPath(target[1]).name != doc["render_basename"]
+                or not doc["render_basename"].endswith(".hwpx") or compat != [doc["compat"]]):
+            raise ValueError("Archived capture identifies a different input or layout")
+
+
 def verify_relative_cases(doc, archive):
     """Resolve bundle-relative Print records for unchanged Windows HWPX inputs."""
     from indexed_print import relative
@@ -180,19 +205,22 @@ def verify_relative_cases(doc, archive):
     case = matches[0]
     if (case["input"] != str(source) or case["pdf"] != str(pdf) or case["job_id"] != doc["print_job"]
             or case["input_sha256"] != doc["source_sha256"] or case["pdf_sha256"] != doc["pdf_sha256"]
-            or type(case["pages"]) is not int or type(doc["pages"]) is not int
-            or case["pages"] != doc["pages"] or doc["pages"] < 1):
-        raise ValueError("Archived Print files, job or page count differ")
+            or type(doc["pages"]) is not int or doc["pages"] < 1):
+        raise ValueError("Archived Print files or job differ")
     result = case["print"]
-    if (doc["hancom"] != "2020" or doc["compat"] != "2022" or result.get("engine_profile") != "2020"
-            or result.get("backend") != "hwp-managed-direct-dll-host" or result.get("preprocess") is not None
+    if (doc["hancom"] != "2020" or doc["compat"] != "2022" or result.get("preprocess") is not None
             or result.get("status", "success") != "success"):
         raise ValueError("Expected original-input Windows Hancom 2020 Print")
     verify_hwpx_job(result, case["job_id"], doc["hancom"], "11.0.0.9136", "hancom2020_pdf_driver_one_up")
+    if doc.get("reference_archive") == "linked-print-measured-cases-v1":
+        verify_measured_case(doc, case, archive)
+    elif (type(case["pages"]) is not int or case["pages"] != doc["pages"]
+          or result.get("engine_profile") != "2020" or result.get("backend") != "hwp-managed-direct-dll-host"):
+        raise ValueError("Archived Print page count or driver differs")
 
 
 def verify_linked_print(doc, raw, read):
-    if doc["reference_archive"] == "linked-print-relative-cases-v1":
+    if doc["reference_archive"] in {"linked-print-relative-cases-v1", "linked-print-measured-cases-v1"}:
         return verify_relative_cases(doc, json.loads(raw))
     if doc["reference_archive"] == "linked-print-terminal-pairs-v1":
         return verify_linked_terminal_pairs(doc, raw, read)
