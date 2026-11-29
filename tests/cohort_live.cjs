@@ -15,6 +15,9 @@ async function run() {
         const ready = snapshot.print_readiness;
         assert.equal(ready.source_revision, index.source_revision);
         assert.equal(ready.ready_paths + ready.paths_without_admitted_print_pair, index.rows.length);
+        assert.equal(index.rows.length, snapshot.corpus_inventory.source_paths);
+        assert.equal(new Set(index.rows.map(row => row.path_sha256)).size, index.rows.length);
+        assert.equal(index.rows.filter(row => row.current_print_pair).length, ready.ready_paths);
         const integer = new Intl.NumberFormat("en-US");
         await page.goto(base + "#overview");
         const selected = page.locator("#overview .surface[data-preferred]:visible").first();
@@ -38,17 +41,8 @@ async function run() {
         for (const scope of [index.runs[0], index.runs.at(-1)].filter(Boolean)) {
             await page.goto(base + "corpus-index.html?run=" + scope.key);
             await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
-            assert.equal(await page.locator("#run").inputValue(), scope.key);
-            const values = await (await page.request.get(base + "measured-paths/" + scope.key + ".json")).json();
-            const observed = Object.values(values).find(row => row.status === "Paired");
-            if (observed) {
-                await page.locator("#query").fill(observed.id);
-                await page.getByText("1–1 of 1", {exact: true}).waitFor();
-                const row = page.locator("tbody tr");
-                assert.equal(await row.locator("td").first().textContent(), observed.id);
-                assert.equal(await row.locator("td").nth(5).innerText(), observed.page_median_percent.native.toFixed(5));
-                assert.equal(await row.locator("td").nth(6).innerText(), observed.page_median_percent.wasm.toFixed(5));
-            }
+            const scores = await (await page.request.get(base + "measured-paths/" + scope.key + ".json")).json();
+            await verifyCorpusPrintRows(page, index, {key: scope.key, scores});
         }
         for (const run of runs.slice(-1)) {
             const record = await (await page.request.get(base + run.record)).json();
