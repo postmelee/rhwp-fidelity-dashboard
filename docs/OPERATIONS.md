@@ -92,6 +92,11 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 
 ### 기존 PDF의 위치 확인
 
+resolver가 이름으로 PDF 후보를 찾은 원본에도 기존 원장을 대조합니다. 원본 경로와 해시가 맞는
+Print 작업은 `review_print_table`, 두 파일의 경로와 해시가 맞는 기록은 `review_paired_files`에서
+먼저 검토합니다. 바이트만 같은 다른 경로에 Print 작업이 기록된 경우에는 이름 후보도 계속 검토합니다.
+각 항목은 기존 PDF 후보와 감사 상태를 보존합니다. 실제 측정 편입에는 개별 Print 조건 검증이 필요합니다.
+
 `Verify oracle queue`의 `registered-print.json`에서
 `acquisition.queue.review_pdf_name_leads`를 열면 원본 경로·SHA-256과
 `pdf_review_leads`의 PDF 경로를 함께 볼 수 있다. 이 목록은 고정 corpus에서

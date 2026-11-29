@@ -104,6 +104,15 @@ def acquisition_plan(worklist, ready):
             status = states["verified"]
         elif sha in verified_hashes:
             status = "review_same_bytes_reference"
+        elif task["oracle_state"] == "review_candidate":
+            # A resolver candidate can point at a different edition. Prefer records
+            # bound to this exact source path and its bytes. Keep every candidate below.
+            if any(lead.get("exact_path") is True for lead in task.get("print_table_leads", [])):
+                status = "review_print_table"
+            elif task.get("paired_file_leads") or task.get("reproduction_leads"):
+                status = "review_paired_files"
+            else:
+                status = "review_existing_pdf"
         elif task.get("print_table_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_print_table"
         elif ((task.get("paired_file_leads") or task.get("reproduction_leads"))
