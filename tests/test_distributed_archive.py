@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_checkpoint_index import build_checkpoints
-from cohort_site import summarize
+from cohort_site import other_worker_coverage, summarize
 from receipt_archive import validate_archive
 from track_cohort import archive_docs, tracked_config
 from track_workers import BACKENDS, assemble, canonical, digest, identity, prepare, scheduled
@@ -72,6 +72,10 @@ class DistributedStageTests(unittest.TestCase):
         self.assertEqual(source["state"], "observed_other_environment")
         self.assertEqual(result["shard_execution"]["other_environments"][other["slot"]]["worker"], other)
         self.assertEqual(summarize(result)["paired_docs"], 8 - len(source["documents"]))
+        primary = summarize(result)
+        observed = other_worker_coverage(result)[other["slot"]]
+        self.assertEqual(primary["paired_docs"] + observed["paired_docs"], 8)
+        self.assertEqual(primary["paired_pages"] + observed["paired_pages"], sum(doc["pages"] for doc in result["docs"]))
         self.assertEqual(len(result["docs"]), 8)
         self.assertEqual(result["stages"]["expanded"]["measurement"]["backends"]["wasm"]["status"], "partial")
         other["runner_environment_sha256"] = "1"*64

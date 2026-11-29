@@ -56,6 +56,21 @@ def summarize(record, current_inputs=None):
     return summary
 
 
+def other_worker_coverage(record):
+    execution = record["shard_execution"]
+    docs = {doc["id"]: doc for doc in record["docs"]}
+    coverage_by_slot = {}
+    for sources in execution["stages"].values():
+        for source in sources:
+            if source["state"] != "observed_other_environment":
+                continue
+            slot = source["slot"]
+            numeric = execution["other_environments"][slot]["worker"]["numeric"]
+            summary = summarize({"docs": [docs[key] for key in source["documents"]], "stages": {slot: numeric}})
+            coverage_by_slot[slot] = {key: summary[key] for key in ("paired_docs", "paired_pages")}
+    return coverage_by_slot
+
+
 def page(title, body, script="", *, section="documents", section_label="Documents & pages"):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
@@ -121,6 +136,11 @@ def build(folder, out, inventory, current_inputs=None):
         checkpoint_index, _ = build_checkpoints(record)
         write_json(out / checkpoint_path, checkpoint_index)
         headline = {k: v for k, v in summary.items() if k != "pages"}
+        other_workers = record.get("shard_execution", {}).get("other_environments", {})
+        if "shard_execution" in record:
+            observed = other_worker_coverage(record)
+            for key in ("paired_docs", "paired_pages"):
+                headline["all_worker_environments_" + key] = summary[key] + sum(item[key] for item in observed.values())
         archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"],
                         "documents": len(record["docs"]), "target_pages": sum(d["pages"] for d in record["docs"]),
                         "run_id": record["run_id"], "attempt": record["attempt"],
@@ -142,18 +162,22 @@ def build(folder, out, inventory, current_inputs=None):
             f'<a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/{s["run_id"]}/attempts/{s["attempt"]}">'
             f'original run {s["run_id"]}, attempt {s["attempt"]}</a></p>'
             for stage, s in record.get("stage_sources", {}).items())
-        other_workers = record.get("shard_execution", {}).get("other_environments", {})
         if other_workers:
+            all_docs = headline["all_worker_environments_paired_docs"]
+            all_pages = headline["all_worker_environments_paired_pages"]
+            links += (f'<p>Paired across all recorded worker environments · {all_docs}/{len(record["docs"])} documents · '
+                      f'{all_pages}/{len(rows)} reference pages. Score comparisons below use the primary environment.</p>')
             links += table("Shards measured under a different worker environment",
-                           ["Shard", "Worker runtime SHA-256", "Attempt", "Job"],
-                           [[slot, item["worker"]["runner_environment_sha256"], item["worker"]["numeric"]["attempt"],
+                           ["Shard", "Paired documents", "Paired pages", "Worker runtime SHA-256", "Attempt", "Job"],
+                           [[slot, observed[slot]["paired_docs"], observed[slot]["paired_pages"],
+                             item["worker"]["runner_environment_sha256"], item["worker"]["numeric"]["attempt"],
                              item["upload"]["job_id"]] for slot, item in sorted(other_workers.items())], cards=True)
-            links += '<p>These original measurements are preserved separately in the numeric record. The comparison uses the primary worker environment.</p>'
+        primary_label = "Primary worker environment · " if other_workers else ""
         registry = "tests/fixtures/oracle_page_count_verified_references.json"
         registry_url = f'https://github.com/edwardkim/rhwp/blob/{record["corpus_sha"]}/{registry}'
         tag = esc(record["tag"])
         body = (f'<p>{("Development branch" if tag == "devel" else "Release")} {tag} · <code>{record["engine_sha"][:12]}</code> · Hancom Print · 96 DPI · 2 px</p>'
-                f'<p>Paired documents {summary["paired_docs"]}/{len(record["docs"])} · '
+                f'<p>{primary_label}Paired documents {summary["paired_docs"]}/{len(record["docs"])} · '
                 f'Paired pages {summary["paired_pages"]}/{len(rows)}. Matching page counts required for score differences.</p>'
                 f'<p><a id="cohort-record" href="{name}">Numeric record and producer hashes</a> · '
                 f'<a href="{checkpoint_path}">Verified numeric shard index</a> · '
