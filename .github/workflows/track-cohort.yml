@@ -7,7 +7,7 @@ on:
     - cron: '23 */4 * * *'
     - cron: '47 1 * * *'
   pull_request:
-    paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
+    paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/preserved_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
   workflow_dispatch:
     inputs:
       track:

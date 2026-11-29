@@ -118,6 +118,12 @@ def tracked_config(intake=None):
         raise ValueError("Registered Print inputs belong to a different corpus tree")
     config["registry"] = extra["registry"]
     config["documents"].extend(extra["documents"])
+    for group in extra.get("document_groups", []):
+        conditions = group["conditions"]
+        for row in group["documents"]:
+            if conditions.keys() & row.keys():
+                raise ValueError("Grouped Print document redefines shared conditions")
+            config["documents"].append({**conditions, **row})
     if intake:
         known = {doc["input"]: doc for doc in config["documents"]}
         for doc in validate_snapshot(intake, config["corpus_sha"])["documents"]:
