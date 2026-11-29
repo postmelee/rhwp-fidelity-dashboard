@@ -9,7 +9,7 @@ from receipt_cohort import contract
 esc = html.escape
 
 
-def summarize(record):
+def summarize(record, current_inputs=None):
     rows = {b: [] for b in BACKENDS}
     for stage in record["stages"].values():
         for b in BACKENDS:
@@ -17,6 +17,7 @@ def summarize(record):
     by_id = {b: {r["id"]: r for r in rows[b]} for b in BACKENDS}
     counts = {b: coverage({"documents": rows[b]}, record["docs"]) for b in BACKENDS}
     paired_docs = 0
+    current_ready_paired = 0
     all_pages_above_floor = 0
     lowest = None
     paired_pages = 0
@@ -30,6 +31,9 @@ def summarize(record):
         paired_docs += int(complete_pair)
         scores = [{p["page"]: p["raw"] for p in r.get("scores", [])} for r in pair]
         if complete_pair:
+            ready = current_inputs.get(doc["path_sha256"]) if current_inputs is not None else None
+            if ready and all(ready[k] == doc[k] for k in ("source_sha256", "pdf_sha256", "pages")):
+                current_ready_paired += 1
             score, page_number, backend = min((score, page_number, backend)
                                               for backend, page_scores in zip(BACKENDS, scores)
                                               for page_number, score in page_scores.items())
@@ -45,8 +49,11 @@ def summarize(record):
                             "delta": n - w if paired else None, "status": " / ".join(status),
                             "page_counts": [r.get("rendered_pages") for r in pair] + [doc["pages"]],
                             "path_sha256": doc["path_sha256"]})
-    return {"by_backend": counts, "paired_docs": paired_docs, "paired_pages": paired_pages,
-            "docs_at_or_above_90": all_pages_above_floor, "lowest_below_90": lowest, "pages": details}
+    summary = {"by_backend": counts, "paired_docs": paired_docs, "paired_pages": paired_pages,
+               "docs_at_or_above_90": all_pages_above_floor, "lowest_below_90": lowest, "pages": details}
+    if current_inputs is not None:
+        summary["current_ready_paths_paired_here"] = current_ready_paired
+    return summary
 
 
 def page(title, body, script="", *, section="documents", section_label="Documents & pages"):
@@ -82,7 +89,7 @@ def family_table(record, config, details):
                  "Paired / target pages", "Native Skia (%)", "WASM Canvas2D (%)"], rows, cards=True)
 
 
-def build(folder, out, inventory):
+def build(folder, out, inventory, current_inputs=None):
     from cohort_checkpoint_index import build_checkpoints
 
     config, docs = contract()
@@ -104,7 +111,10 @@ def build(folder, out, inventory):
                 raise ValueError("Archived indexed Print snapshot hash changed")
             intake_link = ('<p><a href="https://github.com/postmelee/rhwp-fidelity-dashboard/blob/data/'
                            f'receipt-intake/{intake_hash}.json">Pinned indexed Print intake</a></p>')
-        summary = summarize(record)
+        ready_for_run = current_inputs
+        if current_inputs is not None and record["corpus_sha"] != inventory["source_revision"]:
+            ready_for_run = {}
+        summary = summarize(record, ready_for_run)
         name = "cohorts/" + run_key + ".json"
         write_json(out / name, record)
         checkpoint_path = "cohort-checkpoints/" + run_key + ".json"
