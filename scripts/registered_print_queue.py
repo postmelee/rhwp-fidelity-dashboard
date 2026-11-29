@@ -9,11 +9,10 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 
-from core import SHA, match, read_json, write_json
+from core import SHA, match, read_json, read_public_asset, write_json
 from corpus_inventory import REV
 
 REGISTRY = "tests/fixtures/oracle_page_count_verified_references.json"
-LIMIT = 32 * 1024 * 1024
 REVIEWED_NOTES = Path(__file__).resolve().parents[1] / "corpus/print-reference-notes.json"
 
 
@@ -23,10 +22,7 @@ def fetch(revision, name):
         raise ValueError("Invalid upstream reference path")
     url = f"https://raw.githubusercontent.com/edwardkim/rhwp/{match(SHA, revision)}/{quote(name)}"
     with urlopen(url, timeout=60) as response:
-        data = response.read(LIMIT + 1)
-    if len(data) > LIMIT:
-        raise ValueError("Public reference exceeds the measurement size limit")
-    return data
+        return read_public_asset(response, name)
 
 
 def explicit_print(registered, evidence):

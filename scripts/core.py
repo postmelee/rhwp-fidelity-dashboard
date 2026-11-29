@@ -16,6 +16,14 @@ BACKENDS = ("native", "wasm")
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+def read_public_asset(stream, path):
+    # The pinned corpus includes 59 MiB HWP and 92 MiB PDF blobs.
+    limit = (100 if Path(path).suffix.lower() in {".hwp", ".hwpx", ".pdf"} else 32) * 1024 * 1024
+    data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Public asset exceeds its byte limit")
+    return data
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 

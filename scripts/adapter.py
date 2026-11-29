@@ -181,12 +181,14 @@ def materialize(root, documents):
         parsed = urllib.parse.urlsplit(source)
         if parsed.hostname not in {"raw.githubusercontent.com", "cdn.jsdelivr.net"} or parsed.username or parsed.port:
             raise ValueError("asset origin rejected")
-        if not (re.fullmatch(r"https://raw.githubusercontent.com/edwardkim/rhwp/[0-9a-f]{40}/(?:samples|pdf|mydocs)/[^?#]+", source)
+        if ".." in Path(urllib.parse.unquote(parsed.path)).parts:
+            raise ValueError("asset source outside allowed immutable origins")
+        if not (re.fullmatch(r"https://raw.githubusercontent.com/edwardkim/rhwp/[0-9a-f]{40}/(?:(?:samples|pdf|mydocs)/[^?#]+|tests/fixtures/[^?#]+\.(?i:hwp|hwpx|pdf))", source)
                 or re.fullmatch(r"https://cdn.jsdelivr.net/gh/(?:fonts-archive/(?:KoPubBatang|KoPubDotum)@[0-9a-f]{40}/KoPub[A-Za-z-]+\.ttf|projectnoonnu/noonfonts_2104@1\.0/HANBatang\.woff)", source)):
             raise ValueError("asset source outside allowed immutable origins")
         with urllib.request.urlopen(source, timeout=60) as response:
-            data = response.read(32*1024*1024+1)
-        if len(data) > 32*1024*1024 or digest(data) != asset["sha256"]:
+            data = read_public_asset(response, parsed.path)
+        if digest(data) != asset["sha256"]:
             raise ValueError("downloaded asset hash mismatch")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
