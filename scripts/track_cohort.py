@@ -149,18 +149,9 @@ def intake_for_run(corpus):
 
 
 def discover(config, lookup_revision, current, *, require_fresh=False):
-    import pypdfium2
-
-    def pages(data):
-        try:
-            with pypdfium2.PdfDocument(data) as pdf:
-                return len(pdf)
-        except pypdfium2.PdfiumError as error:
-            raise ValueError("unsupported_receipt_or_asset") from error
-
     try:
         lookup = pinned_blob_lookup(api, config["corpus_sha"])
-        novel, statuses = admit(config, lookup_revision, fetch, lookup, pages)
+        novel, statuses = admit(config, lookup_revision, fetch, lookup)
     except READ_ERRORS as error:
         if require_fresh:
             raise

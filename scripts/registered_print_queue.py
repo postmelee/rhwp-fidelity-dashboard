@@ -76,10 +76,12 @@ def reviewed_print_note(revision, registered, read):
     }
 
 
-def acquisition_plan(worklist, ready):
+def acquisition_plan(worklist, ready, indexed=()):
     """Queue every path once, retaining aliases for evaluation before new Print."""
     known = {d["input"]: d["source_sha256"] for d in ready}
+    indexed_paths = {doc["input"]: doc["source_sha256"] for doc in indexed}
     verified_hashes = set(known.values())
+    reference_hashes = verified_hashes | set(indexed_paths.values())
     states = {
         "verified": "review_verified_pair_for_admission",
         "review_candidate": "review_existing_pdf",
@@ -87,7 +89,7 @@ def acquisition_plan(worklist, ready):
         "outside_resolver_scope": "check_other_reference_sources",
         "deferred_oracle": "review_deferral",
     }
-    order = ("ready", "review_verified_pair_for_admission", "review_same_bytes_reference",
+    order = ("ready", "indexed_pending_intake", "review_verified_pair_for_admission", "review_same_bytes_reference",
              "review_existing_pdf", "review_print_table", "review_paired_files", "review_pdf_name_leads", "check_local_print_preflight", "check_other_reference_sources",
              "review_deferral", "review_other")
     queue = {state: [] for state in order}
@@ -101,9 +103,13 @@ def acquisition_plan(worklist, ready):
             if known[path] != sha:
                 raise ValueError("Ready Print no longer matches the source inventory")
             status = "ready"
+        elif path in indexed_paths:
+            if indexed_paths[path] != sha:
+                raise ValueError("Indexed Print no longer matches the source inventory")
+            status = "indexed_pending_intake"
         elif task["oracle_state"] == "verified":
             status = states["verified"]
-        elif sha in verified_hashes:
+        elif sha in reference_hashes:
             status = "review_same_bytes_reference"
         elif task["oracle_state"] == "review_candidate":
             # A resolver candidate can point at a different edition. Prefer records
@@ -174,12 +180,14 @@ def alias_evidence(worklist, acquisition, ready):
 
 def audit(revision, worklist, intake=None):
     import pypdfium2
+    from indexed_print import admit
     from track_cohort import tracked_config
 
     if worklist["revision"] != REV:
         raise ValueError("Wrong source inventory revision")
     tasks = {r["path"]: r for r in worklist["tasks"]}
-    tracked = tracked_config(intake)["documents"]
+    config = tracked_config(intake)
+    tracked = config["documents"]
     known = {r["input"] for r in tracked}
     registry = json.loads(fetch(revision, REGISTRY))
     reports, admitted = [], []
@@ -239,11 +247,13 @@ def audit(revision, worklist, intake=None):
                          "reference_evidence_sha256": hashlib.sha256(evidence_raw).hexdigest(),
                          "hancom": conditions[0], "compat": conditions[1], **note_data})
     ready = tracked + admitted
-    acquisition = acquisition_plan(worklist, ready)
+    indexed, index_status = admit(config, revision, fetch, tasks.get, allow_missing_index=True)
+    acquisition = acquisition_plan(worklist, ready, indexed)
     return {"source_revision": REV, "reference_revision": revision, "registry": REGISTRY,
             "status_counts": dict(Counter(row["status"] for row in reports)),
             "rows": reports, "admitted": admitted,
-            "acquisition": acquisition, "alias_review": alias_evidence(worklist, acquisition, ready)}
+            "index_status_counts": dict(index_status), "indexed_candidates": indexed,
+            "acquisition": acquisition, "alias_review": alias_evidence(worklist, acquisition, ready + indexed)}
 
 
 if __name__ == "__main__":
@@ -260,6 +270,7 @@ if __name__ == "__main__":
     report = audit(args.reference_revision, read_json(args.worklist), intake)
     write_json(args.output, report)
     print("Print registration audit:", report["status_counts"], flush=True)
+    print("Indexed Print review:", report["index_status_counts"], flush=True)
     print("Acquisition queue:", report["acquisition"]["counts"], flush=True)
     for entry in report["admitted"][:20]:
         print("Verified reference:", json.dumps(entry, ensure_ascii=False, separators=(",", ":")), flush=True)
