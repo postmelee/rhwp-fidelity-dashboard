@@ -92,6 +92,16 @@ def build(folder, out, inventory):
         run_key = f'{record["run_id"]}-{record["attempt"]}'
         if source.stem != run_key:
             raise ValueError("Mislabeled archived measurement")
+        intake_link = ""
+        if "intake_sha256" in record:
+            intake_hash = record["intake_sha256"]
+            from indexed_print import snapshot_sha, validate_snapshot
+            intake = validate_snapshot(read_json(folder.parent / "receipt-intake" / (intake_hash + ".json")),
+                                       record["corpus_sha"])
+            if snapshot_sha(intake) != intake_hash:
+                raise ValueError("Archived indexed Print snapshot hash changed")
+            intake_link = ('<p><a href="https://github.com/postmelee/rhwp-fidelity-dashboard/blob/data/'
+                           f'receipt-intake/{intake_hash}.json">Pinned indexed Print intake</a></p>')
         summary = summarize(record)
         name = "cohorts/" + run_key + ".json"
         write_json(out / name, record)
@@ -127,7 +137,7 @@ def build(folder, out, inventory):
                 f'<a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/{record["run_id"]}/attempts/{record["attempt"]}">Measurement run</a> · '
                 f'<a href="https://github.com/edwardkim/rhwp/blob/{record["corpus_sha"]}/{config["receipt"]}">Print receipts</a> · <a href="{registry_url}">Registered reference provenance</a></p>'
                 '<p>Each renderer is compared to its Hancom PDF. Direct backend pixel parity and the original Print font environment are unmeasured.</p>' +
-                links + stats + family_table(record, config, summary["pages"]) +
+                intake_link + links + stats + family_table(record, config, summary["pages"]) +
                 '<div class="filters"><label>Find a document <input type="search" id="query"></label> '
                 '<label><input type="checkbox" id="problems"> Failures, missing scores or page count mismatches</label>'
                 '<label><input type="checkbox" id="native-lower"> Native Skia scores below Canvas2D</label> '

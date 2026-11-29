@@ -78,3 +78,12 @@ Actions의 **Verify receipt shards**에서 정확한 engine SHA와 `scope=tracke
 Stable Track은 측정 job을 시작하기 전에 태그를 Git 커밋으로 해석하고 현재 Visual Sweep 생산기에 필요한 스크립트와 옵션을 검사합니다. 확인된 누락은 `compatibility/<run>-<attempt>.json`에 기록하고 다음 릴리즈를 확인합니다. 정적 검사를 통과한 릴리즈는 실제 빌드 및 측정으로 진행합니다. 인증·권한, 요청 제한, 시간 초과, API 응답 오류는 이후 시도에서 재확인합니다.
 
 Run history의 **Stable release compatibility**에서 고정된 커밋과 판정 근거를 확인할 수 있습니다. 기존 측정 및 실패 기록은 `cohorts/`에서 계속 조회할 수 있습니다. 스크립트나 옵션 요구가 달라지면 생산기 계약 식별값도 바뀌어 이전 판정은 새 계약에 적용되지 않습니다.
+
+
+### Upstream 색인으로 Print 대상 자동 수집
+
+정기 stable 및 devel 계획 작업은 upstream devel의 정확한 커밋에서 `tools/oracle_public/print_receipt_index.json`과 그 색인이 고정한 영수증 바이트를 읽습니다. 원본 경로는 현재 고정 인벤토리의 일반 Git 파일이어야 합니다. 공식 Windows 한컴 Print 작업의 원본 그대로·method 0·one-up 계약과 원본 및 PDF 해시, PDF 바이트 수와 쪽수를 대조합니다. HWP의 OLE 요약 정보 및 HWPX의 `version.xml`에 기록된 저장 제품으로 측정 호환 모드를 선택합니다. 2010·2018·2020·2022 저장 버전은 2022 호환 모드, 2024 저장 버전은 2024 호환 모드를 사용합니다. 저장 메타데이터 부족, 수동 Print, 전처리, 충돌 및 확인되지 않은 조건을 포함하는 사례는 자동 수집을 보류합니다.
+
+계획과 측정, 보관 작업은 같은 해시의 입력 스냅샷을 사용합니다. 새로 채택한 원본과 근거는 `data` 브랜치의 `receipt-intake/<sha256>.json`에 영구 기록되고 새 실측 원장이 해당 해시를 참조합니다. upstream 색인을 읽을 수 없으면 이미 보관한 스냅샷으로 실행합니다. 개별 Print 작업 및 공개 미리보기의 허용 범위는 별도로 관리합니다. 저장되는 자동 스냅샷에는 수치 측정용 경로와 근거만 들어 있습니다.
+
+계획 산출물은 생성한 artifact ID로 내려받으며, 측정 작업만 다시 실행해도 계획에 고정된 같은 입력 스냅샷을 사용합니다. 보관 작업만 재실행해 측정 숫자 artifact가 새 attempt에 없으면 전체 워크플로를 다시 시작합니다.

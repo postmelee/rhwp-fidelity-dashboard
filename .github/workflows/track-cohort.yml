@@ -7,7 +7,7 @@ on:
     - cron: '23 */4 * * *'
     - cron: '47 1 * * *'
   pull_request:
-    paths: ['scripts/track_cohort.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
+    paths: ['scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
   workflow_dispatch:
     inputs:
       track:
@@ -77,17 +77,35 @@ jobs:
       pilot: ${{ steps.plan.outputs.measure_pilot }}
       expanded: ${{ steps.plan.outputs.measure_expanded }}
       compatibility: ${{ steps.plan.outputs.compatibility }}
+      intake_changed: ${{ steps.plan.outputs.intake_changed }}
+      intake_sha256: ${{ steps.plan.outputs.intake_sha256 }}
+      intake_artifact: ${{ steps.upload-intake.outputs.artifact-id }}
+      compatibility_artifact: ${{ steps.upload-compatibility.outputs.artifact-id }}
+      plan_attempt: ${{ steps.plan.outputs.attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Install bounded Print input readers
+        run: python3 -m pip install pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/intake-deps"
       - id: plan
         env:
+          AUTO_PRINT_INDEX: '1'
+          PYTHONPATH: ${{ runner.temp }}/intake-deps
           GH_TOKEN: ${{ github.token }}
           RETRY_DEVEL: ${{ inputs.retry_devel }}
           TRACK: ${{ inputs.track || ((github.event_name == 'push' || github.event.schedule == '47 1 * * *') && 'stable' || 'devel') }}
         run: python3 scripts/track_cohort.py plan
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - id: upload-intake
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.plan.outputs.intake_sha256 != ''
+        with:
+          name: track-receipt-input-${{ github.run_attempt }}
+          path: track-intake.json
+          if-no-files-found: error
+          retention-days: 14
+      - id: upload-compatibility
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.plan.outputs.compatibility == 'true'
         with:
           name: track-cohort-compatibility-${{ github.run_attempt }}
@@ -102,6 +120,7 @@ jobs:
     env:
       ENGINE_SHA: ${{ needs.plan.outputs.sha }}
       TRACK_TAG: ${{ needs.plan.outputs.tag }}
+      INTAKE_SHA256: ${{ needs.plan.outputs.intake_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -120,9 +139,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
-          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
           rustup target add wasm32-unknown-unknown
           cargo install wasm-pack --version 0.15.0 --locked
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.intake_artifact != ''
+        with:
+          artifact-ids: ${{ needs.plan.outputs.intake_artifact }}
+          path: track-input
       - name: Measure two-page pilot with both renderers
         if: needs.plan.outputs.pilot == 'true'
         run: python3 dashboard/scripts/track_cohort.py pilot
@@ -138,7 +162,7 @@ jobs:
           retention-days: 14
   archive:
     needs: [plan, measure]
-    if: always() && needs.plan.result == 'success' && (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true')
+    if: always() && needs.plan.result == 'success' && (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true' || needs.plan.outputs.intake_changed == 'true')
     runs-on: ubuntu-24.04
     concurrency: fidelity-ledger
     permissions:
@@ -154,11 +178,19 @@ jobs:
           name: track-cohort-numeric-${{ github.run_attempt }}
           path: incoming
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: needs.plan.outputs.compatibility == 'true'
+        if: needs.plan.outputs.compatibility_artifact != ''
         with:
-          name: track-cohort-compatibility-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.plan.outputs.compatibility_artifact }}
           path: preflight
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.intake_artifact != ''
+        with:
+          artifact-ids: ${{ needs.plan.outputs.intake_artifact }}
+          path: track-input
       - env:
+          INTAKE_SHA256: ${{ needs.plan.outputs.intake_sha256 }}
+          INTAKE_CHANGED: ${{ needs.plan.outputs.intake_changed }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.plan_attempt }}
           COMPATIBILITY: ${{ needs.plan.outputs.compatibility }}
           ENGINE_SHA: ${{ needs.plan.outputs.sha }}
           TRACK_TAG: ${{ needs.plan.outputs.tag }}
