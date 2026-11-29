@@ -411,6 +411,36 @@
       "reference_archive": "visual-print-evidence-v1",
       "hancom": "2020",
       "compat": "2022"
+    },
+    {
+      "input": "mydocs/pr/assets/issue7445/aift74/aift.hwp",
+      "id": "registered-18aa172f6c8e31f2",
+      "source_sha256": "a3e94e613a7d3dad0ee11e2df8f9572a5b7c2d704602960c2075b5fd22df995c",
+      "pdf": "mydocs/pr/assets/issue7445/aift74/aift-hwp-2020.pdf",
+      "pdf_sha256": "481b46b3b0aa9c87ca3b0af979aba1e6b366efe2592268e1978370d6968f33e9",
+      "pages": 74,
+      "reference_revision": "da166daca6031c7ee6f3f939cdb61bcbd504d7fd",
+      "reference_evidence": "mydocs/pr/assets/issue7445/aift74/README.md",
+      "reference_evidence_sha256": "78f691df51cda5c674254a262967d23d7356856a01b22bbe7412ab2dbce78593",
+      "hancom": "2020",
+      "compat": "2022",
+      "print_note": "mydocs/pr/assets/issues7789_7812/receipt.json",
+      "print_note_sha256": "d112ed72c7921838a14fad578a15dda1a47947af9572e1f9cf77e5677913225d"
+    },
+    {
+      "input": "samples/hwpspec.hwp",
+      "id": "registered-5a20ebfb32085064",
+      "source_sha256": "64df877f3c4accda0111ecf39d837da889741bb821b220cf61b6c126dc88364d",
+      "pdf": "pdf/issue7772/hwpspec-hancom-one-up-2024.pdf",
+      "pdf_sha256": "a4f52594ead9e292f6d124a362f91ed28d84fa29a3e23858232b1a95f7bedd39",
+      "pages": 178,
+      "reference_revision": "da166daca6031c7ee6f3f939cdb61bcbd504d7fd",
+      "reference_evidence": "mydocs/pr/assets/issue7772/README.md",
+      "reference_evidence_sha256": "a8d3d2ca510a404d688bb198156574d24df546240765d07ac590f2e774fe9a27",
+      "hancom": "2024",
+      "compat": "2024",
+      "print_note": "mydocs/pr/assets/issue7772/README.md",
+      "print_note_sha256": "a8d3d2ca510a404d688bb198156574d24df546240765d07ac590f2e774fe9a27"
     }
   ]
 }

@@ -135,6 +135,73 @@
       ],
       "hancom": "2024",
       "compat": "2022"
+    },
+    {
+      "revision": "da166daca6031c7ee6f3f939cdb61bcbd504d7fd",
+      "registered": {
+        "sample": "mydocs/pr/assets/issue7445/aift74/aift.hwp",
+        "source_sha256": "a3e94e613a7d3dad0ee11e2df8f9572a5b7c2d704602960c2075b5fd22df995c",
+        "pdf": "mydocs/pr/assets/issue7445/aift74/aift-hwp-2020.pdf",
+        "pdf_sha256": "481b46b3b0aa9c87ca3b0af979aba1e6b366efe2592268e1978370d6968f33e9",
+        "pages": 74,
+        "provenance": "desktop_hancom_print",
+        "evidence": "mydocs/pr/assets/issue7445/aift74/README.md",
+        "logical_page_comparison": {
+          "native": {
+            "tsv": "mydocs/pr/assets/issues7789_7812/aift/native/silhouette.tsv",
+            "sha256": "b5f2ff0a5865b8076e32982a29d61c4a8b681fe1d3547a2479b1a740f1bb32c3"
+          },
+          "wasm": {
+            "tsv": "mydocs/pr/assets/issues7789_7812/aift/wasm/silhouette.tsv",
+            "sha256": "c7822a63c292424bab1ae491f44a21262e7d72eee3a82d3b6513364f004052e8"
+          }
+        }
+      },
+      "note": "mydocs/pr/assets/issues7789_7812/receipt.json",
+      "markers": [
+        "a3e94e613a7d3dad0ee11e2df8f9572a5b7c2d704602960c2075b5fd22df995c",
+        "481b46b3b0aa9c87ca3b0af979aba1e6b366efe2592268e1978370d6968f33e9",
+        "mydocs/pr/assets/issue7445/aift74/aift-hwp-2020.pdf",
+        "\"compat\": \"2022\"",
+        "\"creator\": \"Hwp 2020 0.0.0.0\"",
+        "\"producer\": \"Hancom PDF 1.3.0.550\""
+      ],
+      "hancom": "2020",
+      "compat": "2022"
+    },
+    {
+      "revision": "da166daca6031c7ee6f3f939cdb61bcbd504d7fd",
+      "registered": {
+        "sample": "samples/hwpspec.hwp",
+        "source_sha256": "64df877f3c4accda0111ecf39d837da889741bb821b220cf61b6c126dc88364d",
+        "pdf": "pdf/issue7772/hwpspec-hancom-one-up-2024.pdf",
+        "pdf_sha256": "a4f52594ead9e292f6d124a362f91ed28d84fa29a3e23858232b1a95f7bedd39",
+        "pages": 178,
+        "provenance": "desktop_hancom_print",
+        "evidence": "mydocs/pr/assets/issue7772/README.md",
+        "logical_page_comparison": {
+          "native": {
+            "tsv": "mydocs/pr/assets/issue7772/hwpspec-native.tsv",
+            "sha256": "2dc76f5c6be5257ebd2d63752840213bf06a6f5ab150277b3984f9a0e43c750e"
+          },
+          "wasm": {
+            "tsv": "mydocs/pr/assets/issue7772/hwpspec-wasm.tsv",
+            "sha256": "0b1c1cb3fe554efa3d7b4e2023458095ffac078c9539cf043c9f6397312798d9"
+          }
+        }
+      },
+      "note": "mydocs/pr/assets/issue7772/README.md",
+      "markers": [
+        "64df877f3c4accda0111ecf39d837da889741bb821b220cf61b6c126dc88364d",
+        "a4f52594ead9e292f6d124a362f91ed28d84fa29a3e23858232b1a95f7bedd39",
+        "13.0.0.3901",
+        "직접 인쇄한 1-up PDF는 178쪽",
+        "e582655b-a02a-433b-9e38-150a302cc0a1",
+        "pdf_print_method=0",
+        "Print 프로필과 2024 조판"
+      ],
+      "hancom": "2024",
+      "compat": "2024"
     }
   ]
 }
