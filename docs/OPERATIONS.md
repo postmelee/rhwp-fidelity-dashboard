@@ -121,3 +121,9 @@ python3 scripts/cohort_shards.py "$engine_checkout" "$work" --engine-sha "$engin
 python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_sha" \
   --scope tracked --receipt-intake "$snapshot" --receipt-record "$record" --pages-per-shard 128 --expected-reused 0
 ```
+
+`acquisition.queue.review_print_table`에는 보존된 `references.tsv`의 원본 SHA-256과
+인벤토리 바이트가 같고 실제 PDF의 크기·SHA-256까지 일치하는 검토 대상이 있습니다.
+`print_table_leads`의 작업 ID와 원본 경로, `exact_path`, PDF, 기록된 쪽수를 함께 확인합니다.
+같은 바이트의 파일도 경로·파일명에 따라 인쇄 결과가 달라질 수 있습니다. 측정에 편입할 때는
+원본별 인쇄 조건과 실제 PDF 쪽수를 별도로 검증합니다.
