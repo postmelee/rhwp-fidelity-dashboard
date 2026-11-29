@@ -2,7 +2,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from core import digest
@@ -145,6 +145,34 @@ class ArchivedPrintTests(unittest.TestCase):
                             (row, note.replace("../pdf/case.pdf", "../pdf/another.pdf"))):
             with self.subTest(lines=lines, body=body), self.assertRaises(ValueError):
                 check(lines, body)
+
+    def test_manual_2022_requires_print_attestation_and_integrity(self):
+        from receipt_cohort import verify_manual_2022
+
+        source, pdf = b"input", b"pdf"
+        table = ("path\tbytes\tsha256\tprs\troles\tHEAD_content\n"
+                 f"x.hwpx\t5\t{digest(source)}\t1\tinput\t일치\n"
+                 f"x-2020.pdf\t3\t{digest(pdf)}\t1\tpdf\t일치\n").encode()
+        doc = dict(input="x.hwpx", pdf="x-2020.pdf", pages=1, hancom="2022", compat="2022",
+                   reference_revision="a"*40, integrity_table="table", integrity_sha256=digest(table),
+                   source_sha256=digest(source), pdf_sha256=digest(pdf), upstream_pr=1)
+        note = ("한/글 2022(12.0.0.4547) 파일 → 인쇄 → Hancom PDF(한 쪽씩)\n"
+                "//! 입력 `x.hwpx`; 독립 Print `x-2020.pdf`.\n//! 전체 1쪽,").encode()
+        assets = {"table": table, "x.hwpx": source, "x-2020.pdf": pdf}
+        with patch("indexed_print.layout_source", return_value="2022"), patch.dict(sys.modules, pypdfium2=MagicMock()):
+            reader = sys.modules["pypdfium2"].PdfDocument.return_value.__enter__.return_value
+            reader.__len__.return_value = 1
+            reader.get_metadata_dict.return_value = {"Creator": "Hwp 2022 12.0.0.4547", "Producer": "Hancom PDF 1.3.0.547"}
+            def verify(value):
+                verify_manual_2022(value, note, lambda revision, path: assets[path])
+            verify(doc)
+            for key, value in (("hancom", "2020"), ("compat", "2024"), ("pages", 2),
+                               ("upstream_pr", 2), ("pdf_sha256", digest(b"other"))):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    verify(dict(doc, **{key: value}))
+            reader.get_metadata_dict.return_value["Producer"] = "Other renderer"
+            with self.assertRaisesRegex(ValueError, "producer"):
+                verify(doc)
 
     def test_manual_print_requires_exact_attestation_and_pair(self):
         self.document["reference_archive"] = "reviewed-manual-print-v1"

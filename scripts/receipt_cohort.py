@@ -195,6 +195,41 @@ def verify_manual_print(doc, archive):
         raise ValueError("Manual Print conditions differ")
 
 
+def verify_manual_2022(doc, note, read):
+    """Verify the manual Print statement, both held files and the product recorded inside the PDF."""
+    import csv
+    from io import StringIO
+    import pypdfium2
+    from indexed_print import layout_source
+
+    condition = "한/글 2022(12.0.0.4547) 파일 → 인쇄 → Hancom PDF(한 쪽씩)"
+    pairing = f'입력 `{doc["input"]}`; 독립 Print `{doc["pdf"]}`.\n//! 전체 {doc["pages"]}쪽,'
+    text = note.decode("utf-8")
+    if (condition not in text or text.count(pairing) != 1 or doc["hancom"] != "2022"):
+        raise ValueError("Manual Print output does not match the reviewed one-up reference")
+    revision = doc["reference_revision"]
+    table = read(revision, doc["integrity_table"])
+    if digest(table) != doc["integrity_sha256"]:
+        raise ValueError("Manual Print integrity table changed")
+    rows = list(csv.DictReader(StringIO(table.decode("utf-8")), delimiter="\t"))
+    for key, role, sha in (("input", "input", doc["source_sha256"]), ("pdf", "pdf", doc["pdf_sha256"])):
+        records = [row for row in rows if row["path"] == doc[key] and role in row["roles"].split(",")
+                   and str(doc["upstream_pr"]) in row["prs"].split(",")]
+        data = read(revision, doc[key])
+        if (len(records) != 1 or records[0]["HEAD_content"] != "일치" or records[0]["sha256"] != sha
+                or records[0]["bytes"] != str(len(data)) or digest(data) != sha):
+            raise ValueError("Manual Print file differs from the integrity table")
+        if key == "input":
+            if layout_source(data, doc) != doc["compat"]:
+                raise ValueError("Manual Print input layout differs")
+        else:
+            with pypdfium2.PdfDocument(data) as pdf:
+                metadata = pdf.get_metadata_dict()
+                if (metadata.get("Creator") != "Hwp 2022 12.0.0.4547" or len(pdf) != doc["pages"]
+                        or metadata.get("Producer") != "Hancom PDF 1.3.0.547"):
+                    raise ValueError("Manual Print PDF producer or page count differs")
+
+
 def verify_documented_print_table(doc, table, read):
     """Link the archived Print row to its document-specific attestation and held output."""
     from csv import DictReader
@@ -260,6 +295,8 @@ def verify_later_registered(documents):
                 verify_preserved_print(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] == "documented-manual-2022-v1":
+                verify_manual_2022(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
