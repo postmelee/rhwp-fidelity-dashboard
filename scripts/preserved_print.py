@@ -82,3 +82,40 @@ def verify_preserved_print(doc, raw, read):
                 or name != doc["render_basename"] or not name.endswith(".hwpx")
                 or PurePosixPath(doc["input"]).suffix != ".hwpx"):
             raise ValueError("Preserved-input path, execution name or PDF differs")
+
+
+def verify_archived_hwp3(doc, raw, read):
+    """Verify a legacy HWP3 source and the explicit layout used for this Print pair."""
+    from indexed_print import JOB, checked_asset, relative
+
+    receipt = json.loads(raw)
+    source = relative(doc["input"], {".hwp"})
+    pdf = relative(doc["pdf"], {".pdf"})
+    job = receipt.get("job_id")
+    if (receipt.get("input") != source or receipt.get("pdf") != pdf
+            or receipt.get("input_sha256") != doc["source_sha256"] or receipt.get("pdf_sha256") != doc["pdf_sha256"]
+            or not isinstance(job, str) or not JOB.fullmatch(job) or job != doc["print_job"]):
+        raise ValueError("HWP3 Print job or file identities differ")
+    if (receipt.get("engine") != doc["hancom"] or doc["hancom"] != "2020"
+            or receipt.get("hancom_version") != "11.0.0.9136" or type(receipt.get("pdf_print_method")) is not int
+            or receipt["pdf_print_method"] != 0 or receipt.get("pdf_output_mode") != "hancom2020_pdf_driver_one_up"
+            or receipt.get("input_preprocess", "none") != "none" or receipt.get("preprocess") is not None
+            or receipt.get("scope") != "원본 무변경, 원본 용지·방향, 전쪽 한 쪽씩 Print"
+            or type(receipt.get("pdf_page_count")) is not int or type(doc["pages"]) is not int
+            or receipt["pdf_page_count"] != doc["pages"] or doc["pages"] < 1):
+        raise ValueError("Expected unchanged whole-document one-up Hancom Print")
+    rev = doc["reference_revision"]
+    data = checked_asset(read, rev, source, doc["source_sha256"])
+    if not data.startswith(b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05"):
+        raise ValueError("Expected the original HWP3 file signature")
+    table = checked_asset(read, rev, relative(doc["layout_evidence"], {".tsv"}), doc["layout_evidence_sha256"])
+    rows = [row for row in csv.DictReader(io.StringIO(table.decode("utf-8-sig")), delimiter="\t")
+            if row["input"] == source and row["pdf"] == pdf]
+    if len(rows) != 1:
+        raise ValueError("Expected one recorded execution for this source and Print PDF")
+    row = rows[0]
+    if (row["executed_input"] != source or row["executed_pdf"] != pdf
+            or row["input_sha256"] != doc["source_sha256"] or row["pdf_sha256"] != doc["pdf_sha256"]
+            or row["pages"] != str(doc["pages"]) or row["compat"] != doc["compat"]
+            or doc["compat"] not in {"2022", "2024"}):
+        raise ValueError("HWP3 execution paths, layout lane or extent differ")
