@@ -64,12 +64,29 @@ def completed(saved, identity, docs):
     )
 
 
-def receipt_inputs(scope):
+def receipt_inputs(scope, intake_path=None, record_path=None):
+    if (intake_path is None) != (record_path is None):
+        raise ValueError("Recorded intake and cohort archive must be supplied together")
+    if intake_path is not None and scope != "tracked":
+        raise ValueError("A recorded intake snapshot requires tracked scope")
     if scope == "original":
         return contract()
     if scope == "tracked":
         from track_cohort import tracked_config
-        return contract(tracked_config())
+        config = tracked_config()
+        if intake_path is not None:
+            from indexed_print import snapshot_sha, validate_snapshot
+            from receipt_archive import validate_archive
+            from track_cohort import archive_docs
+            record = validate_archive(read_json(record_path))
+            intake = validate_snapshot(read_json(intake_path), config["corpus_sha"])
+            if snapshot_sha(intake) != record.get("intake_sha256"):
+                raise ValueError("Receipt intake digest differs from the archived run")
+            config = tracked_config(intake)
+            config.update(tag=record["tag"], engine_sha=record["engine_sha"])
+            if digest(canonical(config)) != record["cohort_sha256"] or archive_docs(config) != record["docs"]:
+                raise ValueError("Current tracked configuration differs from the archived run")
+        return contract(config)
     raise ValueError("Unknown receipt scope")
 
 
@@ -83,14 +100,16 @@ def make_plan(sha, config, docs, budget, scope):
     return plan, groups
 
 
-def run(repo, folder, budget, limit, engine=None, local_corpus=None, scope="original"):
+def run(repo, folder, budget, limit, engine=None, local_corpus=None, scope="original", intake_path=None, record_path=None):
     import pypdfium2
     if local_corpus is None:
-        config, docs = receipt_inputs(scope)
+        config, docs = receipt_inputs(scope, intake_path, record_path)
+        if record_path is not None and engine is not None and engine != config["engine_sha"]:
+            raise ValueError("Engine revision differs from the archived run")
         verify_receipt(config)
         verify_registered(config)
     else:
-        if scope != "original":
+        if scope != "original" or intake_path is not None or record_path is not None:
             raise ValueError("Select a receipt scope or a local Print intake")
         scope = "local"
         if not engine:
@@ -168,11 +187,13 @@ if __name__ == "__main__":
     parser.add_argument("--engine-sha", help="Exact target engine SHA (defaults to the cohort release)")
     parser.add_argument("--local-corpus", type=Path, help="Directory prepared by local_print_intake.py")
     parser.add_argument("--scope", choices=SCOPES, default="original", help="Original receipt set or current tracked cohort")
+    parser.add_argument("--receipt-intake", type=Path, help="Recorded tracked intake <sha256>.json from the data branch")
+    parser.add_argument("--receipt-record", type=Path, help="Cohort archive binding the intake digest and exact scope")
     parser.add_argument("--pages-per-shard", type=int, default=DEFAULT_PAGES_PER_SHARD)
     parser.add_argument("--max-new-shards", type=int)
     args = parser.parse_args()
     if args.max_new_shards is not None and args.max_new_shards < 0:
         parser.error("max-new-shards must be nonnegative")
     done = run(args.upstream.resolve(), args.work.resolve(), args.pages_per_shard,
-               args.max_new_shards, args.engine_sha, args.local_corpus, args.scope)
+               args.max_new_shards, args.engine_sha, args.local_corpus, args.scope, args.receipt_intake, args.receipt_record)
     raise SystemExit(0 if done else 2)

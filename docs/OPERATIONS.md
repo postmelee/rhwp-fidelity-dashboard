@@ -87,3 +87,27 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 계획과 측정, 보관 작업은 같은 해시의 입력 스냅샷을 사용합니다. 새로 채택한 원본과 근거는 `data` 브랜치의 `receipt-intake/<sha256>.json`에 영구 기록되고 새 실측 원장이 해당 해시를 참조합니다. upstream 색인을 읽을 수 없으면 이미 보관한 스냅샷으로 실행합니다. 개별 Print 작업 및 공개 미리보기의 허용 범위는 별도로 관리합니다. 저장되는 자동 스냅샷에는 수치 측정용 경로와 근거만 들어 있습니다.
 
 계획 산출물은 생성한 artifact ID로 내려받으며, 측정 작업만 다시 실행해도 계획에 고정된 같은 입력 스냅샷을 사용합니다. 보관 작업만 재실행해 측정 숫자 artifact가 새 attempt에 없으면 전체 워크플로를 다시 시작합니다.
+
+
+### Track 숫자 원장의 샤드 검증과 추출
+
+공개 Track 실행의 **Verified numeric shard index**는 페이지 예산에 따라 기록의 문서 범위를 일정하게 나누고, 실제 stage의 run·attempt·생산 커밋, 빌드·환경 해시, 문서별 아티팩트 검증에 사용할 체크포인트 SHA-256을 제공합니다. 양쪽의 모든 기준 쪽을 측정했고 쪽수가 같은 샤드만 완료로 분류합니다. 쪽수 차이, 실패, 남은 입력은 실행 기록에 남습니다.
+
+공개 숫자 원장과 색인으로 완료 샤드 하나를 수치 전용 JSON으로 복원할 수 있습니다.
+
+```sh
+python3 scripts/cohort_checkpoint_index.py 45080236986-1.json checkpoint.json \
+  --index 45080236986-1-checkpoints.json --stage expanded --shard 0
+```
+
+색인과 원장이 일치하는 경우에만 점수와 manifest·TSV 해시를 복원합니다. 체크포인트는 이미 원장에 기록된 시도의 수치 증거로 사용합니다. 진행 중인 렌더링 작업이나 다른 실행의 점수를 합치는 정책은 변경하지 않습니다.
+
+
+자동 수집 범위를 수동 샤드로 검증할 때에는 실행 기록의 `intake_sha256`에 맞는 `receipt-intake/<sha256>.json`을 가져옵니다. 샤드 실행과 최종 검증에 숫자 원장과 스냅샷을 함께 넘깁니다. 원장에 기록된 스냅샷 다이제스트, 엔진 SHA, 전체 코호트 범위가 실제 입력과 일치해야 진행합니다.
+
+```sh
+python3 scripts/cohort_shards.py "$engine_checkout" "$work" --engine-sha "$engine_sha" \
+  --scope tracked --receipt-intake "$snapshot" --receipt-record "$record" --pages-per-shard 128
+python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_sha" \
+  --scope tracked --receipt-intake "$snapshot" --receipt-record "$record" --pages-per-shard 128 --expected-reused 0
+```
