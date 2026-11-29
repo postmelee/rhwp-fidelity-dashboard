@@ -74,6 +74,22 @@ class WorklistTests(unittest.TestCase):
         self.assertEqual([r["path"] for r in queue["queue"]["review_pdf_name_leads"]], ["fixture", "missing"])
         self.assertEqual(sum(queue["counts"].values()), 4)
 
+    def test_indexed_candidates_hold_print_and_preserve_untracked_alias(self):
+        tasks = [{"path": path, "source_sha256": sha, "source_blob": sha,
+                  "pdf_candidates": [], "oracle_state": "needs_print_review"}
+                 for path, sha in [("new", "a"), ("alias", "a"), ("pending", "b"), ("tracked", "c")]]
+        worklist = {"paths": len(tasks), "tasks": tasks}
+        tracked = [{"input": "tracked", "source_sha256": "c"}]
+        indexed = [{"input": "new", "source_sha256": "a"}]
+        report = acquisition_plan(worklist, tracked, indexed)
+        for state, path in [("ready", "tracked"), ("indexed_pending_intake", "new"),
+                            ("review_same_bytes_reference", "alias"), ("check_local_print_preflight", "pending")]:
+            self.assertEqual([row["path"] for row in report["queue"][state]], [path])
+        self.assertEqual(sum(report["counts"].values()), len(tasks))
+        self.assertEqual(report["ready_distinct_source_bytes"], 1)
+        with self.assertRaisesRegex(ValueError, "Indexed Print"):
+            acquisition_plan(worklist, tracked, [dict(indexed[0], source_sha256="wrong")])
+
     def test_acquisition_retains_deferral_axes_when_a_receipt_is_available(self):
         held = {"axes": ["oracle", "render_page"], "issue": "7729"}
         rows = [{"path": path, "source_sha256": "shared", "source_blob": "blob",

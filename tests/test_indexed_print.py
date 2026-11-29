@@ -252,6 +252,21 @@ class IndexedReceiptTests(unittest.TestCase):
         self.assertEqual(docs, [])
         self.assertEqual(status["already_tracked"], 2)
 
+    def test_queue_at_pre_index_revision_and_missing_index_dependency(self):
+        def missing_index(revision, name):
+            raise HTTPError(name, 404, "missing", {}, BytesIO())
+
+        docs, status = admit(self.config, REFERENCE, missing_index, lambda path: True, allow_missing_index=True)
+        self.assertEqual((docs, status), ([], {"index_not_found": 1}))
+
+        def missing_bundle(revision, name):
+            if name == INDEX:
+                return self.packets[revision, INDEX]
+            return missing_index(revision, name)
+
+        with self.assertRaises(HTTPError):
+            admit(self.config, REFERENCE, missing_bundle, lambda path: True, allow_missing_index=True)
+
     def test_snapshot_preserves_provenance_and_defers_failed_discovery(self):
         docs, _ = self.admit()
         current = snapshot(CORPUS, docs)
