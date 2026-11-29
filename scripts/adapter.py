@@ -210,20 +210,23 @@ def build_identity(repo):
     return digest(canonical({name: digest((repo / p).read_bytes()) for name, p in files.items()}))
 
 
+def document_runtime(base, backend, key):
+    provenance = read_json(base / "silhouette_manifest.json").get("provenance")
+    metadata = base / ("native-export.json" if backend == "native" else "wasm-export-complete.json")
+    return {"id": key, "backend": backend, "upstream_provenance": provenance,
+            "export_receipt_sha256": digest(metadata.read_bytes())}
+
+
 def document_evidence(work, backend, key):
     base = work / backend / "full" / key / key
-    provenance = read_json(base / "silhouette_manifest.json")["provenance"]
-    metadata = base / ("native-export.json" if backend == "native" else "wasm-export-complete.json")
-    export = digest(metadata.read_bytes())
-    font_supply = provenance.get("font_supply")
+    runtime = document_runtime(base, backend, key)
+    font_supply = runtime["upstream_provenance"].get("font_supply")
     evidence = {
         "run_manifest_sha256": digest((base / "run_manifest.json").read_bytes()),
-        "export_sha256": export,
+        "export_sha256": runtime["export_receipt_sha256"],
         "tsv_sha256": digest((base / "silhouette.tsv").read_bytes()),
         "font_supply_sha256": digest(canonical(font_supply)) if font_supply else None,
     }
-    runtime = {"id": key, "backend": backend, "upstream_provenance": provenance,
-               "export_receipt_sha256": export}
     return evidence, runtime
 
 
@@ -342,8 +345,7 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                         print("Sweep diagnosis: " + canonical(sweep_diagnosis(base, log)).decode(), flush=True)
                     row = consume(base, d, selected=smoke, backend=backend)
                     if not smoke:
-                        _, receipt = document_evidence(work, backend, d["id"])
-                        runtime_receipts.append(receipt)
+                        runtime_receipts.append(document_runtime(base, backend, d["id"]))
                     return code, row
                 try:
                     smoke_code, smoke_row = invoke(True)

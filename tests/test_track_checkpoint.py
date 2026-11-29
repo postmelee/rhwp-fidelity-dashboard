@@ -129,21 +129,23 @@ class CheckpointTests(unittest.TestCase):
                     "pdf_pages": count, "rendered_pages": count,
                     "scores": [{"page": p, "raw": 100} for p in range(1, (1 if selected else count) + 1)]}
 
-        def emit(_work, backend, key):
-            return evidence, {"id": key, "backend": backend}
+        def runtime(_base, backend, key):
+            return {"id": key, "backend": backend}
+
+        def emit(work, backend, key):
+            return evidence, runtime(work, backend, key)
 
         with TemporaryDirectory() as scratch, \
                 patch.multiple(adapter, materialize=Mock(), inventory=Mock(return_value=environment),
                                verify_document_inputs=Mock(), safe_file=Mock(return_value=Path("golden.pdf")),
                                probe=Mock(), build_identity=Mock(return_value=build), command=Mock(return_value=0),
-                               consume=consume, document_evidence=emit,
-                               sweep_document=Mock(return_value=(0, Path("private"), Path("log")))) as mocked, \
+                               consume=consume, document_evidence=emit, document_runtime=runtime,
+                               sweep_document=Mock(return_value=(0, Path("private"), Path("log")))), \
                 patch.object(adapter, "manifest", create=False) as manifest, \
                 patch.object(adapter, "sweep_diagnosis", return_value={}), \
                 patch.object(adapter.subprocess, "check_output", return_value=self.config["engine_sha"]), \
                 patch.object(adapter.subprocess, "run", return_value=CompletedProcess(
                     "help", 0, " ".join(adapter.REQUIRED).encode())):
-            del mocked
             base = Path(scratch)
             manifest.return_value = {"documents": checkpoint_documents(docs)}
             measured_first = adapter.run(base, base, base / "early" / "out.json", self.config["engine_sha"])
