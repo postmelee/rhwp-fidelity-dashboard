@@ -204,6 +204,36 @@ def add_reproduction_leads(repo, report, pdf_paths):
             leads.append(lead)
 
 
+def add_pr7200_reference_leads(repo, report, pdf_paths):
+    """Read the final input/PDF digest tables, including the relocated width sources."""
+    sample_dir = PurePosixPath("samples/stored-nested-content-flow")
+    fixture_dir = PurePosixPath("tests/fixtures/pr7200_hancom_recomposed")
+    tasks = {task["path"]: task for task in report["tasks"]}
+    row_pattern = re.compile(
+        r"\| `([^/`]+\.hwpx?)` / `([^/`]+\.pdf)` \| `([0-9a-f]{64})` \| `([0-9a-f]{64})` \|"
+    )
+    for guide in (sample_dir / "README.md", fixture_dir / "README.md"):
+        for line in (repo / guide).read_text(encoding="utf-8").splitlines():
+            row = row_pattern.fullmatch(line.strip())
+            if not row:
+                continue
+            name, pdf_name, source_hash, pdf_hash = row.groups()
+            # The fixture guide identifies the width sources at their restored samples paths.
+            root = sample_dir if guide.parent == fixture_dir and name.startswith("width-") else guide.parent
+            task = tasks.get(str(root / name))
+            pdf = str(PurePosixPath("pdf/pr7200") / pdf_name)
+            if task is None or task["source_sha256"] != source_hash or pdf not in pdf_paths:
+                continue
+            with (repo / pdf).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != pdf_hash:
+                    continue
+            lead = {"pdf": pdf, "pdf_sha256": pdf_hash, "pr": 7200,
+                    "guide": str(guide), "integrity": str(guide)}
+            leads = task.setdefault("reproduction_leads", [])
+            if lead not in leads:
+                leads.append(lead)
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
@@ -230,6 +260,7 @@ def add_pdf_review_leads(repo, report):
     add_print_table_leads(repo, report, tables, pdfs)
     add_paired_file_leads(repo, report, paired_tables, pdfs)
     add_reproduction_leads(repo, report, pdfs)
+    add_pr7200_reference_leads(repo, report, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
         if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:
