@@ -45,7 +45,7 @@ def complete(numeric):
     return all(backend["status"] == "complete" for backend in numeric["measurement"]["backends"].values())
 
 
-def assemble(config, plan, manifests, records, build_sha, build_receipt, full=False, allow_missing=False):
+def assemble(config, plan, manifests, records, build_sha, build_receipt, full=False, allow_missing=False, origins=None):
     slots = scheduled(plan, full)
     attempts = {}
     for record in records:
@@ -83,6 +83,10 @@ def assemble(config, plan, manifests, records, build_sha, build_receipt, full=Fa
     if full:
         from track_worker_archive import project
         stages, sources = project(results, identity(config, int(os.environ["GITHUB_RUN_ATTEMPT"])), plan, build_sha)
+        for group in sources.values():
+            for source in group:
+                if source["state"] == "observed":
+                    source["upload"] = origins[source["slot"], source["attempt"]]
         execution = {"plan_sha256": digest(canonical(plan)), "plan_attempt": plan["attempt"], "page_budget": plan["page_budget"],
                      "receipt_sha256": build_receipt, "build_sha256": build_sha,
                      "runner_environment_sha256": next(iter(environments), None), "stages": sources}
@@ -172,15 +176,21 @@ def main():
     elif args.action == "worker":
         worker(config, plan, manifests, os.environ["SLOT"], repo, bundle, work, full)
     else:
-        records = []
-        for path in Path("shards").glob("*/worker.json"):
-            record = read_json(path)
-            expected = f"trial-shard-{os.environ['PLAN_SHA256']}-{record['slot']}-{record['numeric']['attempt']}"
-            if path.parent.name != expected:
-                raise ValueError("Artifact and worker attempt disagree")
-            records.append(record)
+        origins = None
+        if full:
+            from track_worker_jobs import read_workers
+            records, origins = read_workers(plan, os.environ["PLAN_SHA256"], scheduled(plan, True),
+                                           int(os.environ["GITHUB_RUN_ATTEMPT"]))
+        else:
+            records = []
+            for path in Path("shards").glob("*/worker.json"):
+                record = read_json(path)
+                expected = f"trial-shard-{os.environ['PLAN_SHA256']}-{record['slot']}-{record['numeric']['attempt']}"
+                if path.parent.name != expected:
+                    raise ValueError("Artifact and worker attempt disagree")
+                records.append(record)
         report = assemble(config, plan, manifests, records, os.environ["BUILD_SHA256"], os.environ["RECEIPT_SHA256"],
-                          full, os.environ.get("MATRIX_RESULT") in ("failure", "cancelled"))
+                          full, os.environ.get("MATRIX_RESULT") in ("failure", "cancelled"), origins)
         if full:
             for stage, value in report["stages"].items():
                 write_json(work / "numeric" / (stage + ".json"), value)

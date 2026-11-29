@@ -199,7 +199,8 @@ jobs:
           path: transfer
       - id: measure
         run: python3 dashboard/scripts/track_workers.py worker
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - name: Upload numeric shard
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: trial-shard-${{ needs.plan.outputs.sha256 }}-${{ matrix.slot }}-${{ github.run_attempt }}
           path: work/worker.json
@@ -209,6 +210,9 @@ jobs:
         if: steps.measure.outputs.complete != 'true'
         run: exit 1
   assemble:
+    permissions:
+      contents: read
+      actions: read
     needs: [plan, build, worker]
     if: >-
       always() && needs.plan.result == 'success' && needs.build.result == 'success' &&
@@ -231,11 +235,14 @@ jobs:
         with:
           artifact-ids: ${{ needs.plan.outputs.artifact }}
           path: track-input
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - if: inputs.input_artifact == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: trial-shard-${{ needs.plan.outputs.sha256 }}-*
           path: shards
-      - run: python3 dashboard/scripts/track_workers.py assemble
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 dashboard/scripts/track_workers.py assemble
       - if: inputs.input_artifact == ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

@@ -141,7 +141,7 @@ Track은 두 백엔드의 pilot이 끝나면 숫자 결과를 즉시 업로드�
 **Re-run failed jobs**로 실패한 worker를 다시 시도할 수 있습니다. 재개 시 새 worker의 실행
 환경이나 입력 명세가 달라지면 원장 조립을 중단합니다.
 
-숫자 원장 판본 4의 `shard_execution.stages`에는 예정된 샤드별 실제 측정 attempt, 런타임
+숫자 원장 판본 4의 `shard_execution.stages`에는 예정된 샤드별 실제 측정 attempt, 생산 job·artifact ID 및 업로드 ZIP 해시, 런타임
 해시, 입력 manifest 및 숫자 원문의 해시가 있습니다. 수치가 도착하지 않은 샤드는
 `missing_numeric_artifact`로 남고 해당 쪽의 충실도는 미측정입니다. 중간까지 측정한 worker도 실제로 관측한 문서·쪽만 보관합니다. 재시도 원장은 해당 worker의 최신 시도를 가리키며 이전 공개 원장도 보존됩니다. 각 worker의 수치는
 기존 쪽 표와 샤드 색인에서 읽을 수 있습니다. 공개 기록은 Track의 기존 보관·게시 job이

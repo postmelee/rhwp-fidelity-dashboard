@@ -81,6 +81,7 @@ def validate_shard_sources(archive):
     if not isinstance(metadata["stages"], dict) or set(metadata["stages"]) != set(archive["stages"]) - archive["stage_sources"].keys():
         raise ValueError("Incomplete distributed execution provenance")
     any_observed = False
+    uploads = set()
     for stage, sources in metadata["stages"].items():
         row = archive["stages"][stage]
         measurement = row["measurement"]
@@ -95,7 +96,7 @@ def validate_shard_sources(archive):
         actual = []
         for index, (group, source) in enumerate(zip(groups, sources)):
             observed = source.get("state") == "observed"
-            fields = "slot documents manifest_sha256 state" + (" attempt environment_sha256 numeric_sha256 backends" if observed else "")
+            fields = "slot documents manifest_sha256 state" + (" attempt environment_sha256 numeric_sha256 backends upload" if observed else "")
             exact(source, fields)
             ids = [d["id"] for d in group]
             if source["slot"] != f"{stage}-{index}" or source["documents"] != ids:
@@ -105,6 +106,14 @@ def validate_shard_sources(archive):
                 if source["state"] != "missing_numeric_artifact":
                     raise ValueError("Unknown unresolved worker state")
                 continue
+            upload = source["upload"]
+            exact(upload, "job_id artifact_id artifact_sha256")
+            match(HASH, upload["artifact_sha256"])
+            for key in ("job_id", "artifact_id"):
+                item = (key, integer(upload[key], 10**16))
+                if not item[1] or item in uploads:
+                    raise ValueError("Duplicate or empty observed worker upload")
+                uploads.add(item)
             actual.append(source)
             any_observed = True
             if not metadata["plan_attempt"] <= integer(source["attempt"]) <= archive["attempt"]:

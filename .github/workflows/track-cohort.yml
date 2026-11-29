@@ -152,6 +152,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.distributed == 'true'
     permissions:
+      actions: read
       contents: read
     uses: ./.github/workflows/track-workers.yml
     with:

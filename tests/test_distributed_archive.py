@@ -40,8 +40,12 @@ class DistributedStageTests(unittest.TestCase):
         self.workers[-1]["numeric"]["attempt"] = 2
 
     def archive(self, workers, missing=False):
+        workers = list(workers)
         projection = assemble(self.config, self.plan, self.manifests, workers, self.build, self.receipt,
-                              full=True, allow_missing=missing)
+                              full=True, allow_missing=missing, origins={
+                                  (row["slot"], row["numeric"]["attempt"]): {"job_id": i+1, "artifact_id": i+101,
+                                                                            "artifact_sha256": "c"*64}
+                                  for i, row in enumerate(workers)})
         return validate_archive({**identity(self.config, 2), **projection, "schema_version": 4,
             "tag": self.config["tag"], "corpus_sha": self.config["corpus_sha"], "receipt_sha256": self.config["receipt_sha256"],
             "docs": archive_docs(self.config), "stage_sources": {}, "intake_sha256": self.plan["intake_sha256"]})
