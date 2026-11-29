@@ -22,7 +22,7 @@ devel과 안정 릴리즈의 Track 계획 job은 이번 실행에 필요한 pilo
 
 ## 보안
 
-Actions commit SHA pin, checkout `persist-credentials:false`, 최소 job 권한과 분리된 Pages OIDC를 사용합니다. ref를 환경변수로 전달하고 shell에 삽입하지 않습니다. tag chain, 경로 이탈/symlink, 고정 asset origin과 hash, asset당 최대 32MiB와 결과 JSON 최대 8MB, 타입·범위·NaN, 중복/누락 페이지 및 public field whitelist를 검사합니다. data branch를 코드로 checkout하거나 실행하지 않습니다.
+Actions commit SHA pin, checkout `persist-credentials:false`, 최소 job 권한과 분리된 Pages OIDC를 사용합니다. ref를 환경변수로 전달하고 shell에 삽입하지 않습니다. tag chain, 경로 이탈/symlink, 고정 asset origin과 hash, 고정 HWP·HWPX·PDF당 최대 100 MiB, 기타 자산당 최대 32 MiB, 결과 JSON 최대 8 MB, 타입·범위·NaN, 중복/누락 페이지 및 public field whitelist를 검사합니다. data branch를 코드로 checkout하거나 실행하지 않습니다.
 
 upstream contributor gate 결과에는 원래 PR, 측정 범위와 조건을 표시합니다. 릴리즈 측정에는 이 dashboard의 producer와 실제 실행 결과를 사용합니다. 기존 Print 자료는 새 한컴 인쇄 없이 재사용합니다. 전체 workflow 취소 또는 publisher 인프라 장애는 실측 성공으로 표시하지 않습니다.
 

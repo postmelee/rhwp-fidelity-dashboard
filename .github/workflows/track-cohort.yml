@@ -45,6 +45,7 @@ jobs:
           import urllib.request
           from urllib.parse import quote
           import pypdfium2
+          from core import read_public_asset
           from indexed_print import layout_source
           from receipt_cohort import verify_registered
           from track_cohort import tracked_config
@@ -59,8 +60,8 @@ jobs:
                   if path == "pdf" and "reference_revision" in row:
                       origin = "https://raw.githubusercontent.com/edwardkim/rhwp/" + row["reference_revision"] + "/"
                   with urllib.request.urlopen(origin + quote(row[path]), timeout=60) as stream:
-                      data = stream.read(32 * 1024 * 1024 + 1)
-                  assert len(data) <= 32 * 1024 * 1024 and hashlib.sha256(data).hexdigest() == row[key]
+                      data = read_public_asset(stream, row[path])
+                  assert hashlib.sha256(data).hexdigest() == row[key]
                   if path == "input" and row.get("reference_archive", "").startswith("linked-print-"):
                       assert layout_source(data, row) == row["compat"]
                   if path == "pdf":
