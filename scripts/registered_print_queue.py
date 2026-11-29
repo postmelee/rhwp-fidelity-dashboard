@@ -96,6 +96,7 @@ def acquisition_plan(worklist, ready):
         raise ValueError("Acquisition denominator mismatch")
     for task in sorted(tasks, key=lambda t: t["path"]):
         path, sha = task["path"], task["source_sha256"]
+        held_pair = task.get("paired_file_leads") or task.get("reproduction_leads") or task.get("archived_input_leads")
         if path in known:
             if known[path] != sha:
                 raise ValueError("Ready Print no longer matches the source inventory")
@@ -109,14 +110,13 @@ def acquisition_plan(worklist, ready):
             # bound to this exact source path and its bytes. Keep every candidate below.
             if any(lead.get("exact_path") is True for lead in task.get("print_table_leads", [])):
                 status = "review_print_table"
-            elif task.get("paired_file_leads") or task.get("reproduction_leads"):
+            elif held_pair:
                 status = "review_paired_files"
             else:
                 status = "review_existing_pdf"
         elif task.get("print_table_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_print_table"
-        elif ((task.get("paired_file_leads") or task.get("reproduction_leads"))
-              and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}):
+        elif held_pair and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_paired_files"
         elif task.get("pdf_review_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_pdf_name_leads"
@@ -126,6 +126,8 @@ def acquisition_plan(worklist, ready):
                 "source_blob": task["source_blob"], "pdf_candidates": task["pdf_candidates"]}
         if task.get("reproduction_leads"):
             item["reproduction_leads"] = task["reproduction_leads"]
+        if task.get("archived_input_leads"):
+            item["archived_input_leads"] = task["archived_input_leads"]
         if task.get("paired_file_leads"):
             item["paired_file_leads"] = task["paired_file_leads"]
         if task.get("print_table_leads"):

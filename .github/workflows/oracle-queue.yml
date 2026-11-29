@@ -9,7 +9,7 @@ on:
         type: string
         required: false
   pull_request:
-    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
+    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/archived_input_pairs.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
 permissions:
   contents: read
 jobs:
@@ -94,6 +94,14 @@ jobs:
           assert all(pdfs[lead["pdf"]] == lead["recorded_pages"] for lead in pairs)
           assert (len(pairs), len(pdfs)) == (179, 178)
           for path, pages in pdfs.items():
+              with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
+                  assert len(document) == pages, path
+          archived = [lead for items in acquisition["queue"].values() for item in items
+                      for lead in item.get("archived_input_leads", [])]
+          final_table = "mydocs/pr/assets/issue_7998/final-p5/inputs.tsv"
+          assert sum(final_table in lead["tables"] for lead in archived) == 84
+          for path, pages in {(lead["pdf"], lead["recorded_pages"]) for lead in archived
+                              if "recorded_pages" in lead}:
               with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
                   assert len(document) == pages, path
           aliases = report["alias_review"]
