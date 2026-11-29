@@ -202,7 +202,8 @@ def git(args, cwd, env=None, check=True):
     return subprocess.run(["git", *args], cwd=cwd, env=env, text=True, capture_output=True, check=check)
 
 def ledger_path(name):
-    return re.fullmatch(r"(?:records|cohorts|compatibility)/[0-9]+-[0-9]+\.json", name) is not None
+    return re.fullmatch(r"(?:records|cohorts|compatibility)/[0-9]+-[0-9]+\.json"
+                        r"|receipt-intake/[0-9a-f]{64}\.json", name) is not None
 
 
 def ledger_repository(destination, write=False):

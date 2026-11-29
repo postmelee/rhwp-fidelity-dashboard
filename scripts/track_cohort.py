@@ -3,7 +3,9 @@ import argparse
 import os
 from pathlib import Path
 
-from core import KEY, PROTOCOL, SHA, canonical, digest, match, read_json, write_json
+from core import HASH, KEY, PROTOCOL, SHA, canonical, digest, match, read_json, write_json
+from indexed_print import admit, pinned_blob_lookup, read_snapshots, receipt_identity, snapshot, snapshot_sha, validate_snapshot
+from registered_print_queue import fetch
 from pipeline import api, ledger_repository, resolve_ref, stable_releases
 from receipt_archive import STAGES, persist_records, validate_archive
 from receipt_cohort import CONFIG, contract, measure
@@ -108,23 +110,74 @@ def target_locks():
     return read_json(path) if path.is_file() else {}
 
 
-def tracked_config():
+def tracked_config(intake=None):
     config = read_json(CONFIG)
     extra = read_json(CONFIG.with_name("track-additions.json"))
     if extra["corpus_sha"] != config["corpus_sha"]:
         raise ValueError("Registered Print inputs belong to a different corpus tree")
     config["registry"] = extra["registry"]
     config["documents"].extend(extra["documents"])
+    if intake:
+        known = {doc["input"]: doc for doc in config["documents"]}
+        for doc in validate_snapshot(intake, config["corpus_sha"])["documents"]:
+            prior = known.get(doc["input"])
+            if prior is None:
+                config["documents"].append(doc)
+            elif receipt_identity(prior) != receipt_identity(doc):
+                raise ValueError("Tracked Print reference conflicts with a durable indexed receipt")
     for key in ("id", "input"):
         if len({d[key] for d in config["documents"]}) != len(config["documents"]):
             raise ValueError("Duplicate tracked document " + key)
     return config
 
 
+def intake_for_run(corpus):
+    expected = os.environ.get("INTAKE_SHA256")
+    if not expected:
+        return snapshot(corpus, [])
+    result = validate_snapshot(read_json(Path("track-input") / "track-intake.json"), corpus)
+    if snapshot_sha(result) != match(HASH, expected):
+        raise ValueError("Track receipt snapshot does not match the plan")
+    return result
+
+
+def discover(config, lookup_revision, current):
+    import pypdfium2
+
+    def pages(data):
+        try:
+            with pypdfium2.PdfDocument(data) as pdf:
+                return len(pdf)
+        except pypdfium2.PdfiumError as error:
+            raise ValueError("unsupported_receipt_or_asset") from error
+
+    try:
+        lookup = pinned_blob_lookup(api, config["corpus_sha"])
+        novel, statuses = admit(config, lookup_revision, fetch, lookup, pages)
+    except READ_ERRORS as error:
+        print(f"Indexed Print intake deferred ({error_status(error)}); using the durable snapshot")
+        return current
+    print("Indexed Print admission:", dict(sorted(statuses.items())))
+    return validate_snapshot(snapshot(config["corpus_sha"], [*current["documents"], *novel]),
+                             config["corpus_sha"])
+
+
 def plan(track):
     config = tracked_config()
     ledger = Path("ledger")
     ledger_repository(ledger)
+    previous_input = read_snapshots(ledger / "receipt-intake", config["corpus_sha"])
+    config = tracked_config(previous_input)
+    intake = previous_input
+    devel = None
+    if os.environ.get("AUTO_PRINT_INDEX") == "1":
+        try:
+            devel = match(SHA, api("commits/devel")["sha"])
+        except READ_ERRORS as error:
+            print(f"Indexed Print lookup deferred ({error_status(error)}); using the durable snapshot")
+        if devel:
+            intake = discover(config, devel, previous_input)
+            config = tracked_config(intake)
     previous = [validate_archive(read_json(p)) for p in (ledger / "cohorts").glob("*.json")]
     preflight = None
     if track == "baseline":
@@ -133,7 +186,7 @@ def plan(track):
             raise ValueError("Pinned baseline tag changed")
         candidates = [(config["tag"], resolved)]
     elif track == "devel":
-        candidates = [("devel", api("commits/devel")["sha"])]
+        candidates = [("devel", devel or api("commits/devel")["sha"])]
     else:
         preflight = StablePreflight(api, reports(ledger / "compatibility"))
         try:
@@ -154,7 +207,12 @@ def plan(track):
         for item in observed:
             if item["status"] not in ("static_pass", "unsupported"):
                 print(f'{item["tag"]}: compatibility check deferred ({item["status"]})')
+    changed = intake != previous_input
+    if sha or changed:
+        write_json(Path("track-intake.json"), intake)
     with open(os.environ["GITHUB_OUTPUT"], "a") as dst:
+        print(f"intake_changed={str(changed).lower()}", file=dst)
+        print(f"intake_sha256={snapshot_sha(intake) if sha or changed else ''}", file=dst)
         print(f"compatibility={str(bool(observed)).lower()}", file=dst)
         for stage in STAGES:
             print(f"measure_{stage}={str(stage not in links).lower()}", file=dst)
@@ -162,7 +220,7 @@ def plan(track):
     print(f"{track} · {sha or 'no new target'}")
 
 
-def archive(config):
+def archive(config, intake):
     docs = archive_docs(config)
     value = {"schema_version": 1, "docs": docs, "run_id": int(os.environ["GITHUB_RUN_ID"]),
              "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]), "producer_sha": os.environ["GITHUB_SHA"],
@@ -185,6 +243,9 @@ def archive(config):
             value["stage_sources"][stage] = source
     if os.environ["MEASURE_RESULT"] in ("success", "skipped") and set(value["stages"]) != set(STAGES):
         raise ValueError("Missing successful measurement")
+    if intake["documents"]:
+        value.update(schema_version=3, intake_sha256=snapshot_sha(intake))
+        value.setdefault("stage_sources", {})
     return validate_archive(value)
 
 
@@ -197,10 +258,14 @@ def publish():
         report = validate_preflight(read_json(Path("preflight") / "stable-compatibility.json"),
                                     run_id, attempt, os.environ["GITHUB_SHA"])
         entries["compatibility/" + key] = report
-    if os.environ["ENGINE_SHA"]:
-        config = tracked_config()
-        config.update(engine_sha=match(SHA, os.environ["ENGINE_SHA"]), tag=os.environ["TRACK_TAG"])
-        entries["cohorts/" + key] = archive(config)
+    if os.environ["ENGINE_SHA"] or os.environ.get("INTAKE_CHANGED") == "true":
+        intake = intake_for_run(tracked_config()["corpus_sha"])
+        if intake["documents"]:
+            entries[f"receipt-intake/{snapshot_sha(intake)}.json"] = intake
+        if os.environ["ENGINE_SHA"]:
+            config = tracked_config(intake)
+            config.update(engine_sha=match(SHA, os.environ["ENGINE_SHA"]), tag=os.environ["TRACK_TAG"])
+            entries["cohorts/" + key] = archive(config, intake)
     if not entries:
         raise ValueError("No observed measurement or compatibility evidence")
     persist_records(entries, Path("ledger"))
@@ -215,6 +280,6 @@ if __name__ == "__main__":
     elif args.command == "archive":
         publish()
     else:
-        config = tracked_config()
+        config = tracked_config(intake_for_run(tracked_config()["corpus_sha"]))
         config.update(engine_sha=match(SHA, os.environ["ENGINE_SHA"]), tag=os.environ["TRACK_TAG"])
         measure(Path("upstream").resolve(), Path("work").resolve(), args.command, config)

@@ -205,6 +205,10 @@ def verify_later_registered(documents):
     evidence = lru_cache(maxsize=None)(fetch)
     for doc in items:
         revision = doc["reference_revision"]
+        if doc.get("reference_archive", "").startswith("indexed-"):
+            from indexed_print import verify_indexed
+            verify_indexed(doc, evidence)
+            continue
         if "reference_archive" in doc:
             raw = evidence(revision, doc["reference_evidence"])
             if digest(raw) != doc["reference_evidence_sha256"]:
@@ -255,7 +259,12 @@ def measure(upstream, output, stage, config=None):
     corpus = output / "corpus"
     write_json(corpus / "manifest.json", {"schema_version": 1, "documents": docs})
     adapter.materialize(corpus, docs)
+    by_id = {row["id"]: row for row in config["documents"]}
     for doc in docs:
+        if by_id[doc["id"]].get("reference_archive", "").startswith("indexed-"):
+            from indexed_print import layout_source
+            if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
+                raise ValueError("Indexed Print layout lane differs from held input")
         with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as pdf:
             if len(pdf) != doc["pages"]:
                 raise ValueError("Independent PDF page count mismatch")

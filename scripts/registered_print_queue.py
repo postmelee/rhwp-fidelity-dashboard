@@ -146,14 +146,14 @@ def alias_evidence(worklist, acquisition, ready):
     return pairs
 
 
-def audit(revision, worklist):
+def audit(revision, worklist, intake=None):
     import pypdfium2
     from track_cohort import tracked_config
 
     if worklist["revision"] != REV:
         raise ValueError("Wrong source inventory revision")
     tasks = {r["path"]: r for r in worklist["tasks"]}
-    tracked = tracked_config()["documents"]
+    tracked = tracked_config(intake)["documents"]
     known = {r["input"] for r in tracked}
     registry = json.loads(fetch(revision, REGISTRY))
     reports, admitted = [], []
@@ -225,8 +225,13 @@ if __name__ == "__main__":
     parser.add_argument("reference_revision")
     parser.add_argument("worklist", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--receipt-intake", type=Path, help="Validated receipt-intake directory from durable data")
     args = parser.parse_args()
-    report = audit(args.reference_revision, read_json(args.worklist))
+    intake = None
+    if args.receipt_intake:
+        from indexed_print import read_snapshots
+        intake = read_snapshots(args.receipt_intake, REV)
+    report = audit(args.reference_revision, read_json(args.worklist), intake)
     write_json(args.output, report)
     print("Print registration audit:", report["status_counts"], flush=True)
     print("Acquisition queue:", report["acquisition"]["counts"], flush=True)

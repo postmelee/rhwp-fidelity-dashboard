@@ -36,10 +36,17 @@ def validate_stage(row, docs, stage, expected):
 
 def validate_archive(value):
     fields = "schema_version tag cohort_sha256 corpus_sha receipt_sha256 engine_sha docs run_id attempt producer_sha protocol stages"
-    exact(value, fields + (" stage_sources" if value.get("schema_version") == 2 else ""))
-    if value["schema_version"] not in (1, 2) or value["protocol"] != PROTOCOL:
+    version = value.get("schema_version")
+    if version in (2, 3):
+        fields += " stage_sources"
+    if version == 3:
+        fields += " intake_sha256"
+    exact(value, fields)
+    if version not in (1, 2, 3) or value["protocol"] != PROTOCOL:
         raise ValueError("Unsupported receipt report")
     match(KEY, value["tag"].replace(".", "-"))
+    if version == 3:
+        match(HASH, value["intake_sha256"])
     for key in ("cohort_sha256", "receipt_sha256"):
         match(HASH, value[key])
     for key in ("engine_sha", "corpus_sha", "producer_sha"):
@@ -129,6 +136,16 @@ def collect(request):
 
 def persist_records(entries, folder):
     env = ledger_repository(folder, write=True)
+    for name, value in entries.items():
+        if name.startswith("receipt-intake/"):
+            from indexed_print import read_snapshots, receipt_identity, snapshot_sha, validate_snapshot
+            corpus = value["corpus_sha"]
+            current = read_snapshots(folder / "receipt-intake", corpus)
+            existing = {doc["input"]: doc for doc in current["documents"]}
+            if (f"receipt-intake/{snapshot_sha(validate_snapshot(value, corpus))}.json" != name
+                    or any(receipt_identity(existing.get(doc["input"], doc)) != receipt_identity(doc)
+                           for doc in value["documents"])):
+                raise ValueError("Indexed receipt admission would overwrite a durable path")
     changed = []
     for name, value in entries.items():
         if not ledger_path(name):

@@ -2,7 +2,7 @@ name: Verify oracle queue
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/oracle_queue.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
+    paths: ['scripts/oracle_queue.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
 permissions:
   contents: read
 jobs:
@@ -37,11 +37,16 @@ jobs:
                      for row in tasks if row["oracle_state"] == "verified")
           print(report["states"])
           PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: data
+          path: ledger
+          persist-credentials: false
       - name: Verify newer registered Print sources against the pinned inventory
         run: |
           python3 -m pip install pypdfium2==5.13.0 --target "$RUNNER_TEMP/intake-deps"
           PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 dashboard/scripts/registered_print_queue.py \
-            321ab8f97791ecf58b56f178f49b7795a836fb79 worklist.json registered-print.json
+            321ab8f97791ecf58b56f178f49b7795a836fb79 worklist.json registered-print.json --receipt-intake ledger/receipt-intake
       - name: Check evidence for same-byte reference reuse
         run: |
           python3 - <<'PY'
