@@ -64,12 +64,21 @@ def assemble(config, plan, manifests, records, build_sha, build_receipt):
             "trial_documents": sum(len(r["documents"]) for r in slots.values()), "results": results}
 
 
+def logged_runtime():
+    components = adapter.inventory_components()
+    sha = digest(canonical(components))
+    public = {key: value for key, value in components.items() if key != "installed_font_hashes"}
+    public["installed_font_hashes"] = digest(canonical(components["installed_font_hashes"]))
+    print("Worker inventory " + json.dumps({"sha256": sha, "components": public}, sort_keys=True), flush=True)
+    return sha
+
+
 def worker(config, plan, manifests, slot, repo, bundle, work):
     part = sample(plan)[slot]
     selected = manifests[part["stage"], part["index"]]
     pilot = contract(config)[1][:1]
     build = install(repo, bundle, pilot, config, os.environ["RECEIPT_SHA256"], int(os.environ["PRODUCER_ATTEMPT"]))
-    runner_env = adapter.inventory()
+    runner_env = logged_runtime()
     corpus = work / "corpus"
     write_json(corpus / "manifest.json", selected)
     adapter.materialize(corpus, selected["documents"])
@@ -112,8 +121,11 @@ def output(key, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "build", "worker", "assemble"])
+    parser.add_argument("action", choices=["plan", "build", "worker", "assemble", "runtime"])
     args = parser.parse_args()
+    if args.action == "runtime":
+        logged_runtime()
+        return
     inputs = Path("track-input")
     if args.action == "plan":
         intake = read_snapshots(Path("ledger/receipt-intake"), tracked_config()["corpus_sha"])

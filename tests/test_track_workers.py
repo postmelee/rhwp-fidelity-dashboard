@@ -1,4 +1,6 @@
 import copy
+import io
+import json
 import os
 import sys
 import unittest
@@ -7,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from track_workers import BACKENDS, assemble, canonical, digest, identity, prepare, sample, tracked_config
+from track_workers import logged_runtime, BACKENDS, assemble, canonical, digest, identity, prepare, sample, tracked_config
 
 
 class TrackWorkerTrial(unittest.TestCase):
@@ -37,6 +39,16 @@ class TrackWorkerTrial(unittest.TestCase):
 
     def combine(self, rows):
         return assemble(self.config, self.plan, self.manifests, rows, self.build, self.receipt)
+
+    def test_runtime_diagnostic_retains_host_and_full_font_inventory(self):
+        components = {"platform": "linux-aws", "installed_font_hashes": ["a"*64, "b"*64]}
+        with patch("adapter.inventory_components", return_value=components), patch("sys.stdout", new_callable=io.StringIO) as stream:
+            measured = logged_runtime()
+        public = json.loads(stream.getvalue().removeprefix("Worker inventory "))
+        self.assertEqual(measured, digest(canonical(components)))
+        self.assertEqual(public["sha256"], measured)
+        self.assertEqual(public["components"]["platform"], "linux-aws")
+        self.assertEqual(public["components"]["installed_font_hashes"], digest(canonical(components["installed_font_hashes"])))
 
     def test_recovery_preserves_original_attempts_and_full_denominator(self):
         self.rows[-1]["numeric"]["attempt"] = 2
