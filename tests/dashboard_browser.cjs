@@ -225,6 +225,16 @@ async function test(browser) {
     assert.equal(await selection.isVisible(), false);
     assert.deepEqual(errors, []);
 
+    await page.goto(base + "#overview");
+    const currentReady = snapshot.print_readiness;
+    const readyCard = page.locator("#overview .coverage-card:visible").filter({hasText: "Print references ready now"});
+    assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
+    const measured = page.locator("#overview .coverage-main:visible progress");
+    assert.ok(Number(await measured.getAttribute("value")) > 0);
+    await picker.selectOption({label: "v0.9.0 · c9095c5f"});
+    assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
+    assert.equal(Number(await measured.getAttribute("value")), 0);
+
     const noScript = await browser.newPage({javaScriptEnabled: false});
     await noScript.goto(base + "#methods");
     assert.ok(await noScript.locator("#overview").isVisible());

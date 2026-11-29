@@ -10,6 +10,27 @@ async function run() {
         page.on("pageerror", error => errors.push(error.message));
         const runs = await (await page.request.get(base + "cohort-runs.json")).json();
         const index = await (await page.request.get(base + "corpus-index.json")).json();
+        const snapshot = await (await page.request.get(base + "summary.json")).json();
+        const ready = snapshot.print_readiness;
+        assert.equal(ready.source_revision, index.source_revision);
+        assert.equal(ready.ready_paths + ready.paths_without_admitted_print_pair, index.rows.length);
+        const integer = new Intl.NumberFormat("en-US");
+        await page.goto(base + "#overview");
+        const selected = page.locator("#overview .surface[data-preferred]:visible").first();
+        const readyCard = selected.locator(".coverage-card").filter({hasText: "Print references ready now"});
+        assert.equal(await readyCard.locator("strong").innerText(), integer.format(ready.ready_paths));
+        const measuredCard = selected.locator(".coverage-main");
+        const observedPathCount = Number(await measuredCard.locator("progress").getAttribute("value"));
+        const link = measuredCard.locator('a[href^="cohort-"]');
+        if (await link.count()) {
+            const href = await link.getAttribute("href");
+            const selectedRun = runs.find(run => href === "cohort-" + run.run_id + "-" + run.attempt + ".html");
+            assert.equal(observedPathCount, selectedRun.paired_docs);
+            assert.match(await readyCard.innerText(), new RegExp(integer.format(
+                ready.ready_paths - selectedRun.current_ready_paths_paired_here) + " ready paths"));
+        } else {
+            assert.equal(observedPathCount, 0);
+        }
         await page.goto(base + "corpus-index.html");
         await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
         for (const scope of [index.runs[0], index.runs.at(-1)].filter(Boolean)) {

@@ -38,20 +38,48 @@ def scores_for_run(record):
     return scores
 
 
-def build(out, inventory, archive):
+def inventory_rows(inventory):
     path = os.environ.get("DASHBOARD_INVENTORY_ROWS")
     if not path:
-        return ""
+        return None
     source = read_json(path)
     rows = source["rows"]
     if source["source_revision"] != inventory["source_revision"] or len(rows) != inventory["source_paths"]:
         raise ValueError("Wrong corpus inventory")
+    return rows
+
+
+def print_readiness(folder, inventory):
+    from indexed_print import read_snapshots
+    from track_cohort import archive_docs, tracked_config
+
+    rows = inventory_rows(inventory)
+    if rows is None:
+        return None, None
+    revision = inventory["source_revision"]
+    admitted = read_snapshots(folder, revision)
+    config = tracked_config(admitted)
+    paths = {row["path"] for row in rows}
+    if (config["corpus_sha"] != revision or len(paths) != len(rows)
+            or {d["input"] for d in config["documents"]} - paths):
+        raise ValueError("Print readiness differs from the fixed corpus inventory")
+    current_inputs = {d["path_sha256"]: d for d in archive_docs(config)}
+    return {"source_revision": revision, "ready_paths": len(current_inputs),
+            "ready_reference_pages": sum(d["pages"] for d in current_inputs.values()),
+            "paths_without_admitted_print_pair": len(paths) - len(current_inputs)}, current_inputs
+
+
+def build(out, inventory, archive):
+    rows = inventory_rows(inventory)
+    if rows is None:
+        return ""
+    revision = inventory["source_revision"]
     # Bind scores to one archived run and prefer a scored run for the unfiltered view.
     newest = None
     scopes = []
     selected = {}
     for record in archive:
-        if record["corpus_sha"] != source["source_revision"]:
+        if record["corpus_sha"] != revision:
             continue
         key = f'{record["run_id"]}-{record["attempt"]}'
         scores = scores_for_run(record)
@@ -82,12 +110,11 @@ def build(out, inventory, archive):
     statuses = {}
     for r in output:
         statuses[r["status"]] = statuses.get(r["status"], 0) + 1
-    write_json(out / "corpus-index.json", {"source_revision": source["source_revision"],
+    write_json(out / "corpus-index.json", {"source_revision": revision,
                "run_id": newest["run_id"] if newest else None, "attempt": newest["attempt"] if newest else None,
                "status_counts": statuses, "runs": scopes, "rows": output})
     (out / "corpus-index.js").write_bytes((Path(__file__).with_name("site") / "corpus-index.js").read_bytes())
-    revision = source["source_revision"][:12]
-    body = (f'<p>Inventory {revision} · {len(rows):,} paths · {inventory["unique_blobs"]:,} unique Git blobs</p>'
+    body = (f'<p>Inventory {revision[:12]} · {len(rows):,} paths · {inventory["unique_blobs"]:,} unique Git blobs</p>'
             '<p>Scope and deferrals are recorded per check. Sources outside this receipt set may have other reference PDFs.</p>'
             '<div class="filters"><label>Measured revision and run <select id="run"></select></label> '
             '<label>Find document ID, hash or upstream path <input type="search" id="query"></label> '

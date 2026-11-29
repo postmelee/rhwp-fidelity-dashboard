@@ -3,10 +3,13 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_checkpoint_index import build_checkpoints, extract
-from cohort_site import build
+from cohort_site import build, summarize
+from corpus_index import print_readiness
+from preview_presentation import corpus_measurement_panel
 from cohort_shards import receipt_inputs
 from indexed_print import snapshot, snapshot_sha
 from track_cohort import archive_docs, tracked_config
@@ -99,6 +102,50 @@ class CohortCheckpointTests(unittest.TestCase):
             index = read_json(out / "cohort-checkpoints" / "2-1.json")
             self.assertEqual(index["archive_sha256"], digest(canonical(record)))
             self.assertIn('href="cohort-checkpoints/2-1.json"', (out / "cohort-2-1.html").read_text())
+
+    def test_ready_coverage_and_selected_release_use_separate_evidence(self):
+        record = ledger()
+        pilot, large, small = record["docs"]
+        current = {pilot["path_sha256"]: {**pilot, "pdf_sha256": "3" * 64},
+                   large["path_sha256"]: {**large, "id": "different-current-id"},
+                   small["path_sha256"]: small}
+        prior = deepcopy(record)
+        del record["stages"]["expanded"]
+        self.assertEqual(summarize(prior, current)["current_ready_paths_paired_here"], 2)
+        measured = summarize(record, current)
+        self.assertEqual(measured["paired_docs"], 1)
+        self.assertEqual(measured["current_ready_paths_paired_here"], 0)
+        self.assertEqual(record["stages"]["pilot"], prior["stages"]["pilot"])
+        row = {**measured, **{k: record[k] for k in ("engine_sha", "tag", "run_id", "attempt")},
+               "documents": 3, "target_pages": 131}
+        readiness = {"ready_paths": 3, "ready_reference_pages": 131, "paths_without_admitted_print_pair": 1}
+        markup = corpus_measurement_panel({"source_paths": 4}, [(record["engine_sha"], record["tag"], [])],
+                                           [row], view="overview", print_readiness=readiness)
+        self.assertIn("1 / 4 source paths", markup)
+        self.assertIn("3 / 4 source paths · 131 reference pages", markup)
+        self.assertIn("3 ready paths lack a matching paired result in the selected run.", markup)
+        self.assertIn("Without an admitted Print pair</span><strong>1</strong>", markup)
+
+    def test_readiness_counts_only_admitted_paths_in_the_fixed_inventory(self):
+        revision = "a" * 40
+        inventory = {"source_revision": revision, "source_paths": 2}
+        config = {"corpus_sha": revision, "documents": [
+            {"id": "ready", "input": "samples/ready.hwp", "pages": 3,
+             "source_sha256": "b" * 64, "pdf_sha256": "c" * 64}]}
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            rows = folder / "rows.json"
+            write_json(rows, {"source_revision": revision, "rows": [
+                {"path": "samples/ready.hwp"}, {"path": "samples/no-oracle.hwpx"}]})
+            with patch.dict("os.environ", {"DASHBOARD_INVENTORY_ROWS": str(rows)}), \
+                    patch("track_cohort.tracked_config", return_value=config):
+                summary, inputs = print_readiness(folder / "receipts", inventory)
+                self.assertEqual(summary, {"source_revision": revision, "ready_paths": 1,
+                                           "ready_reference_pages": 3, "paths_without_admitted_print_pair": 1})
+                self.assertEqual(list(inputs), [digest(b"samples/ready.hwp")])
+                config["documents"][0]["input"] = "samples/outside.hwp"
+                with self.assertRaisesRegex(ValueError, "fixed corpus inventory"):
+                    print_readiness(folder / "receipts", inventory)
 
     def test_manual_tracked_shards_use_an_exact_snapshot_by_digest(self):
         base = tracked_config()

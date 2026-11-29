@@ -465,7 +465,7 @@ def studio_screen_evidence(out):
             + transition_scope(out, report))
 
 
-def corpus_measurement_panel(inventory, groups, runs, *, view="renderers"):
+def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print_readiness=None):
     total = inventory["source_paths"]
     sections = []
     for sha, tag, _ in groups:
@@ -485,16 +485,30 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers"):
             rows.extend([[title, 0, 0, "Unmeasured", "Unmeasured", "Unmeasured"]
                          for title in ("WASM CanvasKit", "Render IR output")])
         score_link = f'<a class="action primary" href="cohort-{run_key}.html">Document and page scores</a>' if run_key else ""
-        coverage = ("<div class=\"coverage-grid\">"
-                    f'<div class="coverage-card coverage-main"><span>Paired corpus coverage</span>'
-                    f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
-                    f'<progress aria-label="Completed by both renderers" value="{paired}" max="{max(total, 1)}"></progress>'
-                    f'<small>{paired:,} / {total:,} source paths</small></div>'
-                    f'<div class="coverage-card"><span>Paths without a paired result</span><strong>{total - paired:,}</strong>'
-                    '<small>Includes paths outside this run and incomplete results</small></div>'
-                    f'<div class="coverage-card"><span>Measurement target</span><b>{target}</b>'
-                    + (f'<small>{run["paired_pages"]:,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
-                       if run else "") + '</div></div>')
+        paired_pages = (f'<small>{run["paired_pages"]:,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
+                        if run else "")
+        measurement_card = (f'<div class="coverage-card coverage-main"><span>Measured by both renderers</span>'
+                            f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
+                            f'<progress aria-label="Completed by both renderers" value="{paired}" max="{max(total, 1)}"></progress>'
+                            f'<small>{paired:,} / {total:,} source paths</small>')
+        if view == "overview" and print_readiness is not None:
+            ready = print_readiness["ready_paths"]
+            paired_ready = run["current_ready_paths_paired_here"] if run else 0
+            pending = ready - paired_ready
+            absent = print_readiness["paths_without_admitted_print_pair"]
+            coverage = ('<div class="coverage-grid">' + measurement_card + paired_pages + '</div>'
+                        f'<div class="coverage-card"><span>Print references ready now</span><strong>{ready:,}</strong>'
+                        f'<small>{ready:,} / {total:,} source paths · {print_readiness["ready_reference_pages"]:,} reference pages</small>'
+                        f'<small>{pending:,} ready paths lack a matching paired result in the selected run.</small></div>'
+                        f'<div class="coverage-card"><span>Without an admitted Print pair</span><strong>{absent:,}</strong>'
+                        '<small>Current fixed corpus</small></div></div>'
+                        f'<p>Archived run target · {target}</p>')
+        else:
+            coverage = ('<div class="coverage-grid">' + measurement_card + '</div>'
+                        f'<div class="coverage-card"><span>Paths without a paired result</span><strong>{total - paired:,}</strong>'
+                        '<small>Includes paths outside this run and incomplete results</small></div>'
+                        f'<div class="coverage-card"><span>Measurement target</span><b>{target}</b>'
+                        + paired_pages + '</div></div>')
         if view == "overview":
             print_check = "No fully paired documents to evaluate."
             if paired:
@@ -541,7 +555,7 @@ def revision_summary(release, runs, total):
     return '<div class="revision-grid">' + "".join(cards) + '</div>' if cards else ""
 
 
-def render_site(out, records, docs, inventory, cohort_panel="", pr_panel=""):
+def render_site(out, records, docs, inventory, cohort_panel="", pr_panel="", *, print_readiness=None):
     snapshot = json.loads((SITE / "evidence.json").read_text())
     if os.environ.get("REFRESH_RELEASE") == "1":
         from datetime import datetime, timezone
@@ -565,7 +579,7 @@ def render_site(out, records, docs, inventory, cohort_panel="", pr_panel=""):
                 groups.append((run["engine_sha"], run["tag"], []))
                 known.add(run["engine_sha"])
     summary = revision_summary(snapshot["release"], cohort_runs, inventory["source_paths"])
-    whole = corpus_measurement_panel(inventory, groups, cohort_runs, view="overview")
+    whole = corpus_measurement_panel(inventory, groups, cohort_runs, view="overview", print_readiness=print_readiness)
     comparison = corpus_measurement_panel(inventory, groups, cohort_runs)
     documents = corpus_measurement_panel(inventory, groups, cohort_runs, view="documents")
     historical_pr_pages(out)
