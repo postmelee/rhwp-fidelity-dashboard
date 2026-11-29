@@ -1,6 +1,7 @@
 from copy import deepcopy
 from io import BytesIO
 import os
+import struct
 from pathlib import Path
 import sys
 import tempfile
@@ -134,6 +135,26 @@ class IndexedReceiptTests(unittest.TestCase):
         self.archive([self.row])
         self.assertEqual(self.admit(lambda _: None)[1]["outside_pinned_inventory"], 1)
         self.assertEqual(self.admit(pages=3)[1]["pdf_size_or_pages_mismatch"], 1)
+
+    def test_malformed_ole_properties_leave_other_receipts_eligible(self):
+        hwp = "samples/broken-metadata.hwp"
+        self.packets[CORPUS, hwp] = self.source
+        self.archive([self.row, dict(self.row, input=hwp)])
+        from indexed_print import source_version
+        def read_version(data, suffix):
+            if suffix == ".hwp":
+                raise struct.error("truncated HWP property header")
+            return source_version(data, suffix)
+        with patch("indexed_print.source_version", side_effect=read_version):
+            docs, status = self.admit()
+        self.assertEqual([doc["input"] for doc in docs], [PATH])
+        self.assertEqual(status["unsupported_layout_metadata"], 1)
+
+    def test_outside_inventory_row_does_not_block_an_indexed_archive(self):
+        self.archive([dict(self.row, input="other/held-elsewhere.hwpx"), self.row])
+        docs, status = self.admit()
+        self.assertEqual([doc["input"] for doc in docs], [PATH])
+        self.assertEqual(status["outside_pinned_inventory"], 1)
 
     def test_no_update_for_known_paths_and_conflicting_recipes_stay_pending(self):
         alternative = dict(self.row, pdf="pdf/alternative.pdf", pdf_sha256=digest(b"Different"), bytes=9)
