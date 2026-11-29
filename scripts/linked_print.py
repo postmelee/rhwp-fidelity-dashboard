@@ -11,6 +11,27 @@ def rows(raw):
     return csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), delimiter="\t")
 
 
+def verify_output_digests(doc, archive):
+    """Match the PDF-producing job in an archive of SaveAs and Print results."""
+    from indexed_print import TERMINAL_PAIRS, print_fields
+
+    if not isinstance(archive, list) or any(not isinstance(item, dict) for item in archive):
+        raise ValueError("Expected an array of conversion results")
+    matches = [item for item in archive if item.get("jobId") == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one conversion result for the Print job")
+    row = matches[0]
+    if (row.get("target") != "pdf" or row.get("inputSha256") != doc["source_sha256"]
+            or row.get("outputSha256") != doc["pdf_sha256"]):
+        raise ValueError("Print target or input/output digest differs")
+    engine, pages, size = print_fields({
+        "terminal": row.get("result"), "outer_job": row["jobId"],
+        "input": doc["input"], "pdf_sha256": doc["pdf_sha256"],
+    }, TERMINAL_PAIRS)
+    if (engine, pages, size) != (doc["hancom"], doc["pages"], doc["pdf_bytes"]):
+        raise ValueError("Print engine, page count or byte length differs")
+
+
 def verify_linked_print(doc, raw, read):
     table = PurePosixPath(doc["reference_evidence"])
     source, pdf = (PurePosixPath(doc[k]) for k in ("input", "pdf"))
@@ -57,22 +78,34 @@ def verify_linked_print(doc, raw, read):
         raise ValueError("Unknown linked Print record format")
 
 
-def verify_output_digests(doc, archive):
-    """Match the PDF-producing job in an archive of SaveAs and Print results."""
-    from indexed_print import TERMINAL_PAIRS, print_fields
+def verify_terminal_case(doc, raw):
+    """Match a source and its PDF to the same successful Print job in a case archive."""
+    import json
+    from indexed_print import JOB
 
-    if not isinstance(archive, list) or any(not isinstance(item, dict) for item in archive):
-        raise ValueError("Expected an array of conversion results")
-    matches = [item for item in archive if item.get("jobId") == doc["print_job"]]
+    cases = json.loads(raw)["cases"]
+    matches = [case for case in cases if case.get("input") == doc["input"]]
     if len(matches) != 1:
-        raise ValueError("Expected one conversion result for the Print job")
-    row = matches[0]
-    if (row.get("target") != "pdf" or row.get("inputSha256") != doc["source_sha256"]
-            or row.get("outputSha256") != doc["pdf_sha256"]):
-        raise ValueError("Print target or input/output digest differs")
-    engine, pages, size = print_fields({
-        "terminal": row.get("result"), "outer_job": row["jobId"],
-        "input": doc["input"], "pdf_sha256": doc["pdf_sha256"],
-    }, TERMINAL_PAIRS)
-    if (engine, pages, size) != (doc["hancom"], doc["pages"], doc["pdf_bytes"]):
-        raise ValueError("Print engine, page count or byte length differs")
+        raise ValueError("Expected one Print case for the source path")
+    case = matches[0]
+    job = case.get("print_source") or {}
+    job_id = doc["job_id"]
+    if (not JOB.fullmatch(job_id) or job.get("job_id") != job_id
+            or sum((row.get("print_source") or {}).get("job_id") == job_id for row in cases) != 1):
+        raise ValueError("Missing or ambiguous Print job")
+    if (case.get("input_sha256") != doc["source_sha256"] or case.get("pdf") != doc["pdf"]
+            or case.get("pdf_sha256") != doc["pdf_sha256"] or not doc["input"].endswith(".hwpx")):
+        raise ValueError("Print case input or reference PDF differs")
+    if (job.get("kind") != "MCP Hancom Print" or job.get("terminal_status") != "succeeded"
+            or job.get("result_status") != "success" or doc["hancom"] != "2020"
+            or job.get("engine") != doc["hancom"] or job.get("engine_profile") != doc["hancom"]
+            or job.get("hancom_version") != "11.0.0.9136" or job.get("input_preprocess") != "none"
+            or job.get("pdf_output_mode") != "hancom2020_pdf_driver_one_up"
+            or type(job.get("pdf_print_method")) is not int or job["pdf_print_method"] != 0):
+        raise ValueError("Terminal job does not attest unchanged one-up Windows Print")
+    for field, case_field in (("bytes", "pdf_bytes"), ("pdf_page_count", "page_count")):
+        count = job.get(field)
+        if type(count) is not int or count <= 0 or type(case.get(case_field)) is not int or case[case_field] != count:
+            raise ValueError("Terminal counts differ from the archived PDF")
+    if job["pdf_page_count"] != doc["pages"]:
+        raise ValueError("Terminal Print and target page counts differ")
