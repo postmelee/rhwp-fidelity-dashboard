@@ -74,6 +74,20 @@ class WorklistTests(unittest.TestCase):
         self.assertEqual([r["path"] for r in queue["queue"]["review_pdf_name_leads"]], ["fixture", "missing"])
         self.assertEqual(sum(queue["counts"].values()), 4)
 
+    def test_acquisition_retains_deferral_axes_when_a_receipt_is_available(self):
+        held = {"axes": ["oracle", "render_page"], "issue": "7729"}
+        rows = [{"path": path, "source_sha256": "shared", "source_blob": "blob",
+                 "oracle_state": "deferred_oracle", "visual_deferrals": [held], "pdf_candidates": []}
+                for path in ("registered.hwp", "alias.hwp")]
+        ready = [{"input": "registered.hwp", "source_sha256": "shared"}]
+        plan = acquisition_plan({"paths": 2, "tasks": rows}, ready)
+        for group in ("ready", "review_same_bytes_reference"):
+            item, = plan["queue"][group]
+            self.assertEqual(item["visual_deferrals"], [held])
+            self.assertEqual(item["oracle_state"], "deferred_oracle")
+        with self.assertRaisesRegex(ValueError, "denominator"):
+            acquisition_plan({"paths": 2, "tasks": rows + rows[:1]}, ready)
+
     def test_resolver_candidate_prefers_exact_evidence_and_retains_other_pdfs(self):
         candidates = [{"path": "other.pdf", "audit_status": "candidate"}]
         rows = [
