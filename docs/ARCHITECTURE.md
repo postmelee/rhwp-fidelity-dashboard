@@ -12,6 +12,14 @@
 안정 릴리즈 예약 측정과 별도로 `corpus/pr-evidence/`에 검토한 upstream PR 증적을 보존합니다. 첫 Render Diff 가져오기는 run/job/attempt와 ZIP의 GitHub SHA-256을 고정합니다. 원본 JSON의 판정과 빌드·브라우저 소비 영수증을 읽고, 파일 경로와 SHA-256을 숫자 원장에 남깁니다. 증적은 렌더러 비교와 실행 이력에서 열 수 있습니다. 릴리즈 선택과 cohort 집계의 입력은 기존 릴리즈 원장입니다.
 
 
+## Track 측정의 문서 분할
+
+devel과 안정 릴리즈의 Track 계획 job은 이번 실행에 필요한 pilot·expanded 문서를 `track-shards.json`에 기록합니다. 각 단계에서 문서 ID순으로 최대 128쪽씩 묶고 이를 초과하는 한 문서는 한 묶음으로 처리합니다. 이미 검증되어 재사용하는 단계는 계획에서 빠집니다.
+
+측정 job은 엔진 checkout 전에 같은 artifact ID의 `track-intake.json`과 계획을 가져옵니다. job 출력의 SHA-256과 고정 입력으로 다시 만든 계획을 모두 대조합니다. 같은 실행에서 재시도할 때는 원래 계획의 attempt를 사용합니다. 작업자용 입력은 이 검사를 통과한 뒤 `track_shards.py verify <intake> <plan> --stage expanded --shard 0 --output corpus/manifest.json`으로 추출할 수 있습니다. shard 번호는 단계마다 0에서 시작합니다.
+
+이 계획은 작업 범위를 나타냅니다. 측정 완료와 점수는 각 backend의 실제 산출물을 보존한 원장에서 집계합니다. 현재 운영 실행은 단일 측정 job을 사용합니다.
+
 ## 보안
 
 Actions commit SHA pin, checkout `persist-credentials:false`, 최소 job 권한과 분리된 Pages OIDC를 사용합니다. ref를 환경변수로 전달하고 shell에 삽입하지 않습니다. tag chain, 경로 이탈/symlink, 고정 asset origin과 hash, asset당 최대 32MiB와 결과 JSON 최대 8MB, 타입·범위·NaN, 중복/누락 페이지 및 public field whitelist를 검사합니다. data branch를 코드로 checkout하거나 실행하지 않습니다.

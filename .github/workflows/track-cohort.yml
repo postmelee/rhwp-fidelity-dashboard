@@ -81,6 +81,7 @@ jobs:
       intake_sha256: ${{ steps.plan.outputs.intake_sha256 }}
       intake_artifact: ${{ steps.upload-intake.outputs.artifact-id }}
       compatibility_artifact: ${{ steps.upload-compatibility.outputs.artifact-id }}
+      shard_plan_sha256: ${{ steps.shards.outputs.sha256 }}
       plan_attempt: ${{ steps.plan.outputs.attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -96,12 +97,24 @@ jobs:
           RETRY_DEVEL: ${{ inputs.retry_devel }}
           TRACK: ${{ inputs.track || ((github.event_name == 'push' || github.event.schedule == '47 1 * * *') && 'stable' || 'devel') }}
         run: python3 scripts/track_cohort.py plan
+      - id: shards
+        if: steps.plan.outputs.sha != ''
+        env:
+          ENGINE_SHA: ${{ steps.plan.outputs.sha }}
+          TRACK_TAG: ${{ steps.plan.outputs.tag }}
+          INTAKE_SHA256: ${{ steps.plan.outputs.intake_sha256 }}
+          MEASURE_PILOT: ${{ steps.plan.outputs.measure_pilot }}
+          MEASURE_EXPANDED: ${{ steps.plan.outputs.measure_expanded }}
+          PLAN_ATTEMPT: ${{ steps.plan.outputs.attempt }}
+        run: python3 scripts/track_shards.py plan track-intake.json track-shards.json
       - id: upload-intake
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.plan.outputs.intake_sha256 != ''
         with:
           name: track-receipt-input-${{ github.run_attempt }}
-          path: track-intake.json
+          path: |
+            track-intake.json
+            track-shards.json
           if-no-files-found: error
           retention-days: 14
       - id: upload-compatibility
@@ -126,6 +139,18 @@ jobs:
         with:
           path: dashboard
           persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.intake_artifact != ''
+        with:
+          artifact-ids: ${{ needs.plan.outputs.intake_artifact }}
+          path: track-input
+      - name: Verify planned document shards before building the engine
+        env:
+          MEASURE_PILOT: ${{ needs.plan.outputs.pilot }}
+          MEASURE_EXPANDED: ${{ needs.plan.outputs.expanded }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.plan_attempt }}
+          SHARD_PLAN_SHA256: ${{ needs.plan.outputs.shard_plan_sha256 }}
+        run: python3 dashboard/scripts/track_shards.py verify track-input/track-intake.json track-input/track-shards.json
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: edwardkim/rhwp
@@ -142,11 +167,6 @@ jobs:
           python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
           rustup target add wasm32-unknown-unknown
           cargo install wasm-pack --version 0.15.0 --locked
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: needs.plan.outputs.intake_artifact != ''
-        with:
-          artifact-ids: ${{ needs.plan.outputs.intake_artifact }}
-          path: track-input
       - name: Measure two-page pilot with both renderers
         if: needs.plan.outputs.pilot == 'true'
         run: python3 dashboard/scripts/track_cohort.py pilot
