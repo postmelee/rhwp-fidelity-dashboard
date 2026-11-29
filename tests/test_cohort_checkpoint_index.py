@@ -8,7 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_checkpoint_index import build_checkpoints, extract
 from cohort_site import build, summarize
-from corpus_index import print_readiness
+from corpus_index import print_readiness, scores_for_run
 from preview_presentation import corpus_measurement_panel
 from cohort_shards import receipt_inputs
 from indexed_print import snapshot, snapshot_sha
@@ -125,6 +125,26 @@ class CohortCheckpointTests(unittest.TestCase):
         self.assertIn("3 / 4 source paths · 131 reference pages", markup)
         self.assertIn("3 ready paths lack a matching paired result in the selected run.", markup)
         self.assertIn("Without an admitted Print pair</span><strong>1</strong>", markup)
+
+    def test_selected_run_pdf_and_scores_keep_the_archived_input_identity(self):
+        record = ledger()
+        pilot, large, small = record["docs"]
+        current = {
+            pilot["path_sha256"]: {**pilot, "pdf_sha256": "3" * 64},
+            large["path_sha256"]: {**large, "source_sha256": "4" * 64},
+            small["path_sha256"]: {**small, "id": "new-id"},
+        }
+        scores = scores_for_run(record, current)
+        pdf_changed = scores[pilot["path_sha256"]]
+        self.assertEqual(pdf_changed["run_print_pair"]["pdf_sha256"], pilot["pdf_sha256"])
+        self.assertEqual(pdf_changed["run_print_pair_difference"], "different_print_pair")
+        self.assertEqual(pdf_changed["page_median_percent"], {"native": 100, "wasm": 100})
+        source_changed = scores[large["path_sha256"]]
+        self.assertEqual(source_changed["run_print_pair"]["source_sha256"], large["source_sha256"])
+        self.assertEqual(source_changed["status"], "Different source in selected run")
+        self.assertEqual(source_changed["page_median_percent"], {"native": None, "wasm": None})
+        self.assertIsNone(scores[small["path_sha256"]]["run_print_pair_difference"])
+        self.assertEqual(scores[small["path_sha256"]]["id"], small["id"])
 
     def test_readiness_counts_only_admitted_paths_in_the_fixed_inventory(self):
         revision = "a" * 40

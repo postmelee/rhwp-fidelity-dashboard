@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
+const {verifyCorpusPrintRows} = require("./corpus_rows.cjs");
 
 const base = "http://127.0.0.1:8001/";
 const failedRun = "44694231379-1";
@@ -234,6 +235,11 @@ async function test(browser) {
     await picker.selectOption({label: "v0.9.0 · c9095c5f"});
     assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
     assert.equal(Number(await measured.getAttribute("value")), 0);
+
+    const index = await (await page.request.get(base + "corpus-index.json")).json();
+    await page.goto(base + "corpus-index.html");
+    await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
+    await verifyCorpusPrintRows(page, index);
 
     const noScript = await browser.newPage({javaScriptEnabled: false});
     await noScript.goto(base + "#methods");

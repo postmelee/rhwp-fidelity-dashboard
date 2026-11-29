@@ -38,10 +38,11 @@ async function start() {
         if (current !== generation) return;
         activeRows = data.rows.map(row => ({...row, ...(scores[row.path_sha256] || {
             id: null, page_median_percent: {native: null, wasm: null},
-            status: row.receipt_verified ? "Verified · unmeasured" : "Outside audited receipt set"
+            status: "Unmeasured", run_print_pair: null, run_print_pair_difference: null
         })}));
-        activeRows.sort((a, b) => Number(a.status === "Outside audited receipt set") -
-            Number(b.status === "Outside audited receipt set") || (a.id || a.path_sha256).localeCompare(b.id || b.path_sha256));
+        const rank = row => 2 * Number(!row.run_print_pair) + Number(!row.current_print_pair);
+        activeRows.sort((a, b) => rank(a) - rank(b) ||
+            (a.id || a.current_document_id || a.path_sha256).localeCompare(b.id || b.current_document_id || b.path_sha256));
         state.replaceChildren(new Option("All", ""));
         for (const value of [...new Set(activeRows.map(r => r.status))].sort()) state.add(new Option(value, value));
         offset = 0;
@@ -59,18 +60,31 @@ async function start() {
         }
         if (seq !== revision) return;
         const rows = activeRows.filter(r => (!state.value || r.status === state.value) &&
-            [r.path_sha256, r.blob, r.id || "", r.root].some(v => v.includes(needle)));
+            [r.path_sha256, r.blob, r.id || "", r.current_document_id || "", r.root].some(v => v.includes(needle)));
         if (offset >= rows.length) offset = 0;
         body.replaceChildren();
         for (const r of rows.slice(offset, offset + 50)) {
             const tr = body.insertRow();
             const axes = r.visual_deferrals.flatMap(x => x.axes.map(axis => axis + " #" + x.issue)).join(", ");
-            const fields = [r.id || r.path_sha256.slice(0, 16), r.root, r.format, r.paths_with_same_blob, r.status, ...["native", "wasm"].map(b => r.page_median_percent[b]?.toFixed(5) ?? "Unmeasured"), (r.id ? "Admitted run reference" : r.oracle_state.replaceAll("_", " ")), r.resolver_scope, axes || "—"];
+            const known = r.current_print_pair;
+            const measured = r.run_print_pair;
+            const currentLabel = known ? "Ready · " + known.pdf_sha256.slice(0, 12) :
+                data.current_print_available ? "Awaiting admission" : "Unavailable";
+            const difference = {different_source: "Different source · ", different_print_pair: "Different Print pair · "};
+            const runLabel = measured ? (difference[r.run_print_pair_difference] || "") + measured.pdf_sha256.slice(0, 12) : "—";
+            const displayId = r.run_print_pair_difference === "different_source" ? r.current_document_id :
+                r.id || r.current_document_id;
+            const fields = [displayId || r.path_sha256.slice(0, 16), r.root, r.format,
+                r.paths_with_same_blob, r.status, ...["native", "wasm"].map(b => r.page_median_percent[b]?.toFixed(5) ?? "Unmeasured"),
+                currentLabel, runLabel, r.resolver_scope, axes || "—"];
             fields.forEach((value, i) => {
                 const cell = tr.insertCell();
                 cell.dataset.label = labels[i];
                 cell.textContent = value;
                 if (!i) cell.title = r.path_sha256;
+                const pair = i === 7 ? known : i === 8 ? measured : null;
+                if (pair) cell.title = "PDF SHA-256 " + pair.pdf_sha256 + " · Source SHA-256 " + pair.source_sha256 +
+                    " · " + pair.pages + " reference pages";
             });
         }
         count.textContent = rows.length ? (offset + 1) + "–" + Math.min(offset + 50, rows.length) + " of " + rows.length : "0 paths";

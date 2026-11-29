@@ -181,5 +181,5 @@ def build(folder, out, inventory, current_inputs=None):
     if not archive:
         overview += '<p>No archived receipt-backed release measurements.</p>'
     from corpus_index import build as build_index
-    overview += build_index(out, inventory, sorted(records, key=lambda r: (r["run_id"], r["attempt"])))
+    overview += build_index(out, inventory, sorted(records, key=lambda r: (r["run_id"], r["attempt"])), current_inputs)
     return archive, overview
