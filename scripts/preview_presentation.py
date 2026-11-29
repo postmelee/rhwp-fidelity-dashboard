@@ -350,6 +350,7 @@ def methods():
         ("Inventory coverage", "Source paths paired on both backends for the selected revision / all inventoried source paths"),
         ("Print readiness", "Paths with an accepted Print reference / all inventoried source paths"),
         ("Smoke check", "Four fixed contributor documents · completion within this check"),
+        ("History", "Release, devel and smoke attempts with their original measurement timestamps"),
         ("Publication evidence", "Audited job per attempt · unknown otherwise"),
         ("PR evidence", "Measurements for the tested tree, backends and pages recorded by the PR"),
     ])
