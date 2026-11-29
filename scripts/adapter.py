@@ -118,10 +118,17 @@ def sweep_diagnosis(base, log):
                "invalid_embedded_font", "unavailable_document_page_counts"}
     states = {"complete", "incomplete", "failed"}
     failures = set()
+    canvas_invalid_style = False
     for part in sorted((base / "silhouette-parts").glob("p[0-9]*-[0-9]*/manifest.json")):
         try:
             candidate = read_json(part).get("pr_review_gate", {}).get("reason")
             failures.add(candidate if candidate in reasons else "other")
+            if candidate == "raster_export_failed" and not canvas_invalid_style:
+                canvas_log = part.with_name("wasm-canvas.log")
+                if canvas_log.is_file():
+                    with canvas_log.open("rb") as stream:
+                        stream.seek(max(0, canvas_log.stat().st_size - 65536))
+                        canvas_invalid_style = b"Canvas metrics: InvalidStyle" in stream.read(65536)
         except (OSError, ValueError, TypeError):
             failures.add("unreadable")
     result["part_failure_reasons"] = sorted(failures)
@@ -160,6 +167,8 @@ def sweep_diagnosis(base, log):
         "native-render-tree": "Native PNG와 같은 문서의 render tree가 누락됐습니다",
     }
     result["signals"] = [label for label, fragment in markers.items() if fragment in tail]
+    if canvas_invalid_style:
+        result["signals"].append("canvas-metrics-invalid-style")
     return result
 
 
