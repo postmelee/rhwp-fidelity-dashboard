@@ -16,7 +16,8 @@ from registered_print_queue import fetch
 from stable_preflight import tree_entries
 
 INDEX = "tools/oracle_public/print_receipt_index.json"
-FORMATS = {"cases-v1": "cases", "mcp-print-references-v1": "records"}
+EXECUTION_LIST = "mcp-print-execution-list-v1"
+FORMATS = {"cases-v1": "cases", "mcp-print-references-v1": "records", EXECUTION_LIST: None}
 MODES = {"2020": ("11", "hancom2020_pdf_driver_one_up"),
          "2024": ("13", "frame_print_to_pdf_ex_one_up")}
 DRIVER_2024 = "hancom2024_pdf_driver_one_up"
@@ -60,11 +61,16 @@ def checked_asset(read, revision, path, sha):
 
 
 def print_fields(row, format):
-    if format == "mcp-print-references-v1":
+    if format in ("mcp-print-references-v1", EXECUTION_LIST):
         if row.get("backend") != "hwp-managed-direct-dll-host" or row.get("input_preprocess") != "none":
             raise ValueError("unverified_print_conditions")
         result, engine, job = row, row.get("engine"), row.get("job_id")
-        pages, size = row.get("pages"), row.get("bytes")
+        pages = row.get("pdf_page_count" if format == EXECUTION_LIST else "pages")
+        size = row.get("bytes")
+        if format == EXECUTION_LIST and (row.get("engine_profile") != engine
+                or row.get("input_format") != PurePosixPath(row["input"]).suffix.lower()[1:]
+                or ("preprocess" in row and row["preprocess"] is not None)):
+            raise ValueError("unverified_print_conditions")
     else:
         origin = row["origin"]
         if origin.get("kind") != "MCP Print":
@@ -165,7 +171,13 @@ def pinned_blob_lookup(api, corpus):
 
 def archive_rows(raw, entry):
     archive = json.loads(raw)
-    rows = archive[FORMATS[entry["format"]]]
+    field = FORMATS[entry["format"]]
+    if field is None:
+        rows = archive
+    elif isinstance(archive, dict):
+        rows = archive.get(field)
+    else:
+        raise ValueError("invalid_receipt_rows")
     if (not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows)
             or (entry["format"] == "mcp-print-references-v1"
                 and (type(archive.get("count")) is not int or archive["count"] != len(rows)))):
