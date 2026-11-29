@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from core import digest, canonical, write_json
-from indexed_print import INDEX, admit, read_snapshots, snapshot, snapshot_sha, verify_indexed
+from indexed_print import EXECUTION_LIST, INDEX, admit, read_snapshots, snapshot, snapshot_sha, verify_indexed
 from track_cohort import discover, intake_for_run
 
 CORPUS = "a" * 40
@@ -46,7 +46,7 @@ class IndexedReceiptTests(unittest.TestCase):
 
     def archive(self, rows, format="mcp-print-references-v1"):
         archive = {"count": len(rows), "records": rows} if format.startswith("mcp") else {"cases": rows}
-        raw = canonical(archive)
+        raw = canonical(rows if format == EXECUTION_LIST else archive)
         self.packets[REFERENCE, BUNDLE] = raw
         self.packets[REFERENCE, INDEX] = canonical({"schema_version": 1, "receipts": [
             {"path": BUNDLE, "sha256": digest(raw), "format": format}]})
@@ -64,6 +64,22 @@ class IndexedReceiptTests(unittest.TestCase):
         self.packets[REFERENCE, BUNDLE] += b" "
         with self.assertRaisesRegex(ValueError, "asset_hash_mismatch"):
             verify_indexed(doc, lambda rev, path: self.packets[rev, path])
+
+    def test_execution_list_uses_recorded_page_count_and_original_input(self):
+        row = dict(self.row, pdf_page_count=2, engine_profile="2020", input_format="hwpx")
+        del row["pages"]
+        self.archive([row], EXECUTION_LIST)
+        doc, = self.admit()[0]
+        verify_indexed(doc, lambda rev, path: self.packets[rev, path])
+        self.assertEqual(doc["pages"], 2)
+        for changes in ({"input_preprocess": "scripts_disabled"}, {"pdf_page_count": True},
+                        {"input_format": "hwp"}, {"engine_profile": "2024"}, {"pdf_page_count": None, "pages": 2}):
+            with self.subTest(changes=changes):
+                self.archive([dict(row, **changes)], EXECUTION_LIST)
+                self.assertEqual(self.admit()[1]["unverified_print_conditions"], 1)
+        self.archive({"records": [row]}, EXECUTION_LIST)
+        with self.assertRaisesRegex(ValueError, "invalid_receipt_rows"):
+            self.admit()
 
     def test_hwp_and_canonical_unchanged_case(self):
         hwp = "samples/example.hwp"
