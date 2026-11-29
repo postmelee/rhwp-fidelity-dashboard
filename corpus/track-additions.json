@@ -1521,6 +1521,153 @@
           "print_job": "ad1d027f-e13f-4420-bbc3-f7593bef4f71"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/computed_split_host_20261022/provenance.json",
+        "reference_evidence_sha256": "75967cb901df519fc32e909b37f7bf1f52be3ef9847f95bfed3a08f14604da91",
+        "reference_archive": "linked-print-relative-cases-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "split-host-explicit-page-with-column",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/explicit-page-with-column.hwpx",
+          "source_sha256": "d24d69466686ea812943d4edf750e476d2b03f8c47651f560658cfa462dad63a",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/explicit-page-with-column-2020.pdf",
+          "pdf_sha256": "dd08f1769c31ce51211174de08161508e4811ae7af8bb1ba8079754ac32b7664",
+          "pages": 2,
+          "print_job": "02114c46-f7dd-407c-bcbd-244805227a50"
+        },
+        {
+          "id": "split-host-explicit-page-without-column",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/explicit-page-without-column.hwpx",
+          "source_sha256": "f1f0210a83bdbae64434a2a583df490e7977d9aa953e1a34db070a8533541a23",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/explicit-page-without-column-2020.pdf",
+          "pdf_sha256": "bdbde2be173df9b40fff0f049afc87d1b3851ba8eea508008fe3a572ca5f7200",
+          "pages": 3,
+          "print_job": "ac210949-4e96-4889-a073-e3bba34649b5"
+        },
+        {
+          "id": "split-host-with-column",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/with-column.hwpx",
+          "source_sha256": "1b199c5125c9be352d8b3e0345f2ca0c1ada1524a39ae31205316e38035b13ae",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/with-column-2020.pdf",
+          "pdf_sha256": "0c2d7bb71d0fab51eff07c5dd8b0a5aefeed14173d9ef6147dbfecb717238a5d",
+          "pages": 2,
+          "print_job": "f933a377-358a-470b-b6ac-d7a2458a869e"
+        },
+        {
+          "id": "split-host-without-column",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/without-column.hwpx",
+          "source_sha256": "4299dd15a00d44ba16024b1eea1300ce1dc425a13991ebbae2c3643d38e388a9",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/without-column-2020.pdf",
+          "pdf_sha256": "7509c59d9a25f1db01bfd9ae5344c61ba4399caed19385c87fc53e9b03fcaa9e",
+          "pages": 3,
+          "print_job": "51f11180-96e8-438c-95d3-03240cdadf60"
+        },
+        {
+          "id": "split-host-host-size1200-offset-1700",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/host-size1200-offset-1700.hwpx",
+          "source_sha256": "116955b1650114a08734326f175b89a3b9d0e7bbe0fae45e7b25e81ae69a8e9a",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/host-size1200-offset-1700-2020.pdf",
+          "pdf_sha256": "a33ef42f60beca51302469ca74c90fdc90c599b9c97619612f39476327f9a34b",
+          "pages": 2,
+          "print_job": "d11aef00-f66e-480b-9109-802a431b32fa"
+        },
+        {
+          "id": "split-host-host-size1200-offset0",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/host-size1200-offset0.hwpx",
+          "source_sha256": "b00df1ad6396b271cb4fe333cd3318a10196addb2df084eb765f179e44956710",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/host-size1200-offset0-2020.pdf",
+          "pdf_sha256": "78bdb5eb44b87f97585eecd25a1f31aa184b37c136d7429a61f05f2bcf23c49d",
+          "pages": 2,
+          "print_job": "7894ed53-f853-430f-b2ec-5ae43fbd8481"
+        },
+        {
+          "id": "split-host-host-size1200-offset1700",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/host-size1200-offset1700.hwpx",
+          "source_sha256": "ebe98e21936a0bf032003ee8b0dc1babdf92e7367fb30d0018e8b4f23a872d76",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/host-size1200-offset1700-2020.pdf",
+          "pdf_sha256": "ca4eb809cbecf42514061c91b65b8f900aa12254d103a992ba74c1191c52d44d",
+          "pages": 2,
+          "print_job": "abbb2729-a0ef-4a54-8462-dd9e973029b0"
+        },
+        {
+          "id": "split-host-host-size600-offset-1700",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/host-size600-offset-1700.hwpx",
+          "source_sha256": "0b8f5f39c75ac9c553de418299303ff58d2cb465ba3a788f26bb79c11ee2b7f6",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/host-size600-offset-1700-2020.pdf",
+          "pdf_sha256": "e4bbdab2a3c4a1bb445bced3515b4f8e41250e5f9c7cffb92701daf762090eef",
+          "pages": 2,
+          "print_job": "6e6573a5-b0fd-4f4a-a7b5-848d1e934e5b"
+        },
+        {
+          "id": "split-host-host-size600-offset0",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/host-size600-offset0.hwpx",
+          "source_sha256": "36933bb0fa2e0e85e2088fe5ab066c574d4047f72991f328535100ff0fe30192",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/host-size600-offset0-2020.pdf",
+          "pdf_sha256": "5be503b4551b8e3e4e0e98bb184a3e0ea90abbfc76e4814c8950171f84f360b4",
+          "pages": 2,
+          "print_job": "17835dce-7d4b-4aa2-a172-d791440ec1ab"
+        },
+        {
+          "id": "split-host-host-size600-offset1700",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/host-size600-offset1700.hwpx",
+          "source_sha256": "e64c315ccae809f5ad5bde15894ded8e68d6ac76dbe97dcd7ac2f881ae35050e",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/host-size600-offset1700-2020.pdf",
+          "pdf_sha256": "53ebf086571d1a22d68e2ef92aea0259448c0aa6f045e13285f4bce877654e04",
+          "pages": 2,
+          "print_job": "7b5b8528-c643-448a-89d9-b969179effd7"
+        },
+        {
+          "id": "split-host-body-budget-122",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/body-budget-122.hwpx",
+          "source_sha256": "3d13ce357f6dcdb680357c9bdff287babad12fe4e111cca6609e2df80355b6e5",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/body-budget-122-2020.pdf",
+          "pdf_sha256": "7eea13d14cc93d3c4e3884e8356e31fe90b5bd293b7add85a82ee591621a17cd",
+          "pages": 3,
+          "print_job": "73a024a1-0bf7-481c-bc27-b8f74567fe30"
+        },
+        {
+          "id": "split-host-body-budget-160",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/body-budget-160.hwpx",
+          "source_sha256": "cc2edd7f7f812c78e1423cfbcde4b72e6a256d07088294460a65ce6f11760d9b",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/body-budget-160-2020.pdf",
+          "pdf_sha256": "c6cc2b6234240617d6a383b51fe10ceada1ec892bc806c8b46a98a25f939d541",
+          "pages": 1,
+          "print_job": "059e4016-7556-4c1c-a4e6-51cdd41dbc0e"
+        },
+        {
+          "id": "split-host-body-budget-85",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/body-budget-85.hwpx",
+          "source_sha256": "5cf363f20f3255626676198eedfa0e1372640856fc4196c44607eda1c06883f5",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/body-budget-85-2020.pdf",
+          "pdf_sha256": "61ca271be3e11512bf3e416fb082bed7062cf2fc677388513cfd4a3480ed26f3",
+          "pages": 3,
+          "print_job": "f24e9a4c-ba57-4a3b-97f4-1d0a9dfd3976"
+        },
+        {
+          "id": "split-host-cell-boundary",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/cell-boundary.hwpx",
+          "source_sha256": "868d11ccc1bee4b887f74b201e4673d8e1f4f66db6c4bb07e560518df2eed531",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/cell-boundary-2020.pdf",
+          "pdf_sha256": "086c77471dd81d5dd620bb4bba4b9e0debc4681d0d52baf0e19f36acdf0d3436",
+          "pages": 3,
+          "print_job": "d54389f5-8c84-4405-bb16-1d388b15986c"
+        },
+        {
+          "id": "split-host-unbroken-table",
+          "input": "mydocs/pr/assets/computed_split_host_20261022/inputs/unbroken-table.hwpx",
+          "source_sha256": "2c219180f57bd3f290e32ce35414d4b0b048bd2ac3b511489b5fad5e9b03d760",
+          "pdf": "mydocs/pr/assets/computed_split_host_20261022/pdf/unbroken-table-2020.pdf",
+          "pdf_sha256": "9193389e44f98f308c365f54c1a40fa5331819dc456e008f41fada076f6230d8",
+          "pages": 2,
+          "print_job": "2db35f6b-ed09-428a-a448-ff871f5cface"
+        }
+      ]
     }
   ],
   "documents": [
