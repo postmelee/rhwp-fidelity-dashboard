@@ -1,6 +1,13 @@
 name: Verify oracle queue
 on:
+  schedule:
+    - cron: '23 3 * * 1'
   workflow_dispatch:
+    inputs:
+      reference_sha:
+        description: 'Upstream Print registry commit (defaults to current devel)'
+        type: string
+        required: false
   pull_request:
     paths: ['scripts/oracle_queue.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
 permissions:
@@ -42,17 +49,39 @@ jobs:
           ref: data
           path: ledger
           persist-credentials: false
+      - name: Resolve the upstream Print registry revision
+        id: reference
+        env:
+          REQUESTED_SHA: ${{ inputs.reference_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          revision="$REQUESTED_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            revision=da166daca6031c7ee6f3f939cdb61bcbd504d7fd
+          elif [[ -z "$revision" ]]; then
+            revision=$(gh api repos/edwardkim/rhwp/commits/devel --jq .sha)
+          fi
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$revision" >> "$GITHUB_OUTPUT"
       - name: Verify newer registered Print sources against the pinned inventory
+        env:
+          REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
           python3 -m pip install pypdfium2==5.13.0 --target "$RUNNER_TEMP/intake-deps"
           PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 dashboard/scripts/registered_print_queue.py \
-            321ab8f97791ecf58b56f178f49b7795a836fb79 worklist.json registered-print.json --receipt-intake ledger/receipt-intake
+            "$REFERENCE_SHA" worklist.json registered-print.json --receipt-intake ledger/receipt-intake
       - name: Check evidence for same-byte reference reuse
+        env:
+          REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
+          import os
           report = json.loads(Path("registered-print.json").read_bytes())
+          assert report["source_revision"] == "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"
+          assert report["reference_revision"] == os.environ["REFERENCE_SHA"]
+          print("Upstream registry:", report["reference_revision"], report["status_counts"])
           acquisition = report["acquisition"]
           leads = acquisition["queue"]["review_pdf_name_leads"]
           assert all(item["pdf_review_leads"] and not item["pdf_candidates"] for item in leads)
