@@ -5,6 +5,7 @@ on:
     paths: [corpus/track-additions.json]
   schedule:
     - cron: '23 */4 * * *'
+    - cron: '11 1 * * *'
     - cron: '47 1 * * *'
   pull_request:
     paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/preserved_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
@@ -12,7 +13,7 @@ on:
     inputs:
       track:
         type: choice
-        options: [devel, stable]
+        options: [devel, stable, intake]
         default: devel
         description: Upstream track
       retry_devel:
@@ -22,7 +23,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: cohort-track-${{ github.event.pull_request.number || inputs.track || ((github.event_name == 'push' || github.event.schedule == '47 1 * * *') && 'stable' || 'devel') }}
+  group: cohort-track-${{ github.event.pull_request.number || inputs.track || (github.event.schedule == '11 1 * * *' && 'intake') || ((github.event_name == 'push' || github.event.schedule == '47 1 * * *') && 'stable' || 'devel') }}
   cancel-in-progress: false
 jobs:
   preview:
@@ -95,7 +96,7 @@ jobs:
           PYTHONPATH: ${{ runner.temp }}/intake-deps
           GH_TOKEN: ${{ github.token }}
           RETRY_DEVEL: ${{ inputs.retry_devel }}
-          TRACK: ${{ inputs.track || ((github.event_name == 'push' || github.event.schedule == '47 1 * * *') && 'stable' || 'devel') }}
+          TRACK: ${{ inputs.track || (github.event.schedule == '11 1 * * *' && 'intake') || ((github.event_name == 'push' || github.event.schedule == '47 1 * * *') && 'stable' || 'devel') }}
         run: python3 scripts/track_cohort.py plan
       - id: shards
         if: steps.plan.outputs.sha != ''
@@ -242,8 +243,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/track_cohort.py archive
   publish:
-    needs: archive
-    if: always() && needs.archive.result == 'success'
+    needs: [plan, archive]
+    if: always() && needs.archive.result == 'success' && (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true')
     permissions:
       contents: read
       actions: read
