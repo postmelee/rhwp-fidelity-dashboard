@@ -198,6 +198,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   assemble:
+    timeout-minutes: 35
     needs: [plan, build, worker]
     runs-on: ubuntu-24.04
     env:
@@ -207,6 +208,7 @@ jobs:
       PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
       RECEIPT_SHA256: ${{ needs.build.outputs.receipt }}
       BUILD_SHA256: ${{ needs.build.outputs.sha256 }}
+      PRODUCER_ATTEMPT: ${{ needs.build.outputs.attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -220,6 +222,31 @@ jobs:
         with:
           pattern: trial-shard-${{ needs.plan.outputs.sha256 }}-*
           path: shards
+      - id: inspect
+        run: python3 dashboard/scripts/track_workers.py inspect
+      - name: Check out the engine for the bounded runtime replay
+        if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edwardkim/rhwp
+          ref: ${{ needs.plan.outputs.sha }}
+          path: upstream
+          persist-credentials: false
+      - if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install the replay runtime
+        if: steps.inspect.outputs.mixed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: transfer
       - run: python3 dashboard/scripts/track_workers.py assemble
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

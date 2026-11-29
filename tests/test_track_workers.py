@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from track_workers import logged_runtime, BACKENDS, assemble, canonical, digest, identity, prepare, sample, tracked_config
+from track_workers import assemble_trial, logged_runtime, BACKENDS, assemble, canonical, digest, identity, prepare, sample, tracked_config
 
 
 class TrackWorkerTrial(unittest.TestCase):
@@ -56,6 +56,23 @@ class TrackWorkerTrial(unittest.TestCase):
         self.assertEqual(result["trial_documents"], 3)
         self.assertGreater(result["target_documents"], 3)
         self.assertEqual([r["numeric"]["attempt"] for r in result["results"].values()], [1, 1, 2])
+
+    def test_mixed_workers_require_a_clean_replay_for_the_final_environment(self):
+        self.rows[-1]["runner_environment_sha256"] = "2"*64
+        expected = copy.deepcopy(self.rows[-1])
+        expected["runner_environment_sha256"] = "1"*64
+        with patch("track_workers.logged_runtime", return_value="1"*64):
+            calls = []
+            def replay(slot):
+                calls.append(slot)
+                return expected
+            report = assemble_trial(self.config, self.plan, self.manifests, self.rows, self.build, self.receipt, replay)
+            self.assertEqual(calls, [expected["slot"]])
+            self.assertEqual(report["replaced_observations"][expected["slot"]], self.rows[-1])
+            self.assertEqual(report["results"][expected["slot"]], expected)
+            self.assertEqual(report["original_environment_slots"]["2"*64], [expected["slot"]])
+            with self.assertRaisesRegex(ValueError, "collector runtime"):
+                assemble_trial(self.config, self.plan, self.manifests, self.rows, self.build, self.receipt, lambda slot: self.rows[-1])
 
     def test_missing_duplicate_and_unmeasured_document(self):
         for rows in (self.rows[1:], [*self.rows, self.rows[0]]):
