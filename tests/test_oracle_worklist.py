@@ -43,6 +43,30 @@ class WorklistTests(unittest.TestCase):
         self.assertEqual([r["path"] for r in queue["queue"]["review_pdf_name_leads"]], ["fixture", "missing"])
         self.assertEqual(sum(queue["counts"].values()), 4)
 
+    def test_resolver_candidate_prefers_exact_evidence_and_retains_other_pdfs(self):
+        candidates = [{"path": "other.pdf", "audit_status": "candidate"}]
+        rows = [
+            {"path": "job", "print_table_leads": [{"exact_path": True}]},
+            {"path": "alias", "print_table_leads": [{"exact_path": False}]},
+            {"path": "pair", "paired_file_leads": [{"pdf": "held.pdf"}]},
+            {"path": "repro", "reproduction_leads": [{"pdf": "held.pdf"}]},
+            {"path": "both", "paired_file_leads": [{"pdf": "held.pdf"}],
+             "print_table_leads": [{"exact_path": False}, {"exact_path": True}]},
+            {"path": "invalid", "oracle_state": "review_invalid_receipt",
+             "print_table_leads": [{"exact_path": True}]},
+        ]
+        tasks = [{"source_blob": "blob", "source_sha256": row["path"], "pdf_candidates": candidates,
+                  "oracle_state": "review_candidate", **row} for row in rows]
+        plan = acquisition_plan({"paths": len(tasks), "tasks": tasks}, [])
+        queue = plan["queue"]
+        self.assertEqual([r["path"] for r in queue["review_print_table"]], ["both", "job"])
+        self.assertEqual([r["path"] for r in queue["review_paired_files"]], ["pair", "repro"])
+        self.assertEqual([r["path"] for r in queue["review_existing_pdf"]], ["alias"])
+        self.assertEqual([r["path"] for r in queue["review_other"]], ["invalid"])
+        self.assertEqual(plan["counts"]["ready"], 0)
+        self.assertEqual(sum(plan["counts"].values()), len(tasks))
+        self.assertTrue(all(r["pdf_candidates"] == candidates for items in queue.values() for r in items))
+
     def test_table_lead_tracks_alias_without_admitting_it(self):
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp)
