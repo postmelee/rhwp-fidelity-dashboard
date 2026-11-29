@@ -236,19 +236,27 @@ def add_pr7200_reference_leads(repo, report, pdf_paths):
 
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
+    from archived_input_pairs import add_input_pairs
     from archived_print_leads import add_archive_leads
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
 
     names = defaultdict(list)
     entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
     tables, pdfs, paired_tables, archives = [], set(), set(), []
+    sources, input_tables = set(), []
     for entry in entries:
-        if not entry.lower().endswith((b".pdf", b".tsv", b".json")):
+        if not entry.lower().endswith((b".pdf", b".tsv", b".json", b".hwp", b".hwpx")):
             continue
         meta, path = entry.split(b"\t", 1)
         if meta.split()[0] not in {b"100644", b"100755"}:
             continue
         relative = path.decode()
+        if relative.lower().endswith((".hwp", ".hwpx")):
+            sources.add(relative)
+            continue
+        if relative.startswith("mydocs/pr/assets/") and relative.endswith("/inputs.tsv"):
+            input_tables.append(relative)
+            continue
         if relative.endswith(".json"):
             name = PurePosixPath(relative).name.lower()
             if relative.startswith("mydocs/pr/assets/") and any(k in name for k in ("print", "provenance", "receipt", "reference")):
@@ -268,6 +276,7 @@ def add_pdf_review_leads(repo, report):
     add_paired_file_leads(repo, report, paired_tables, pdfs)
     add_reproduction_leads(repo, report, pdfs)
     add_pr7200_reference_leads(repo, report, pdfs)
+    add_input_pairs(repo, report, input_tables, sources, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
         if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:
