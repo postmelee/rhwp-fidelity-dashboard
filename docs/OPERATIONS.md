@@ -97,3 +97,27 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 형식 규칙을 적용한 결과다. 동명 문서, 다른 한컴 버전, 일부 쪽만 출력한 PDF도
 들어갈 수 있다. 해당 원본과 PDF의 실제 해시·전체 쪽수 및 독립 Print 기록을
 확인한 뒤 영수증 수집 절차를 적용한다. 이름만 일치하는 경로는 미측정으로 집계한다.
+
+
+### Track 숫자 원장의 샤드 검증과 추출
+
+공개 Track 실행의 **Verified numeric shard index**는 페이지 예산에 따라 기록의 문서 범위를 일정하게 나누고, 실제 stage의 run·attempt·생산 커밋, 빌드·환경 해시, 문서별 아티팩트 검증에 사용할 체크포인트 SHA-256을 제공합니다. 양쪽의 모든 기준 쪽을 측정했고 쪽수가 같은 샤드만 완료로 분류합니다. 쪽수 차이, 실패, 남은 입력은 실행 기록에 남습니다.
+
+공개 숫자 원장과 색인으로 완료 샤드 하나를 수치 전용 JSON으로 복원할 수 있습니다.
+
+```sh
+python3 scripts/cohort_checkpoint_index.py 45080236986-1.json checkpoint.json \
+  --index 45080236986-1-checkpoints.json --stage expanded --shard 0
+```
+
+색인과 원장이 일치하는 경우에만 점수와 manifest·TSV 해시를 복원합니다. 체크포인트는 이미 원장에 기록된 시도의 수치 증거로 사용합니다. 진행 중인 렌더링 작업이나 다른 실행의 점수를 합치는 정책은 변경하지 않습니다.
+
+
+자동 수집 범위를 수동 샤드로 검증할 때에는 실행 기록의 `intake_sha256`에 맞는 `receipt-intake/<sha256>.json`을 가져옵니다. 샤드 실행과 최종 검증에 숫자 원장과 스냅샷을 함께 넘깁니다. 원장에 기록된 스냅샷 다이제스트, 엔진 SHA, 전체 코호트 범위가 실제 입력과 일치해야 진행합니다.
+
+```sh
+python3 scripts/cohort_shards.py "$engine_checkout" "$work" --engine-sha "$engine_sha" \
+  --scope tracked --receipt-intake "$snapshot" --receipt-record "$record" --pages-per-shard 128
+python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_sha" \
+  --scope tracked --receipt-intake "$snapshot" --receipt-record "$record" --pages-per-shard 128 --expected-reused 0
+```

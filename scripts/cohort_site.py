@@ -83,6 +83,8 @@ def family_table(record, config, details):
 
 
 def build(folder, out, inventory):
+    from cohort_checkpoint_index import build_checkpoints
+
     config, docs = contract()
     archive = []
     records = []
@@ -105,6 +107,9 @@ def build(folder, out, inventory):
         summary = summarize(record)
         name = "cohorts/" + run_key + ".json"
         write_json(out / name, record)
+        checkpoint_path = "cohort-checkpoints/" + run_key + ".json"
+        checkpoint_index, _ = build_checkpoints(record)
+        write_json(out / checkpoint_path, checkpoint_index)
         headline = {k: v for k, v in summary.items() if k != "pages"}
         archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"],
                         "documents": len(record["docs"]), "target_pages": sum(d["pages"] for d in record["docs"]),
@@ -134,6 +139,7 @@ def build(folder, out, inventory):
                 f'<p>Paired documents {summary["paired_docs"]}/{len(record["docs"])} · '
                 f'Paired pages {summary["paired_pages"]}/{len(rows)}. Matching page counts required for score differences.</p>'
                 f'<p><a id="cohort-record" href="{name}">Numeric record and producer hashes</a> · '
+                f'<a href="{checkpoint_path}">Verified numeric shard index</a> · '
                 f'<a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/{record["run_id"]}/attempts/{record["attempt"]}">Measurement run</a> · '
                 f'<a href="https://github.com/edwardkim/rhwp/blob/{record["corpus_sha"]}/{config["receipt"]}">Print receipts</a> · <a href="{registry_url}">Registered reference provenance</a></p>'
                 '<p>Each renderer is compared to its Hancom PDF. Direct backend pixel parity and the original Print font environment are unmeasured.</p>' +

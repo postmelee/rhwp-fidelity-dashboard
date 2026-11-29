@@ -102,6 +102,8 @@ if __name__ == "__main__":
     parser.add_argument("ledger", type=Path, nargs="?")
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--scope", choices=SCOPES, default="original")
+    parser.add_argument("--receipt-intake", type=Path, help="Recorded tracked intake <sha256>.json from the data branch")
+    parser.add_argument("--receipt-record", type=Path, help="Cohort archive binding the intake digest and exact scope")
     parser.add_argument("--engine-sha")
     parser.add_argument("--pages-per-shard", type=int, default=DEFAULT_PAGES_PER_SHARD)
     parser.add_argument("--expected-reused", type=int, default=1)
@@ -109,8 +111,12 @@ if __name__ == "__main__":
     if bool(args.ledger) == bool(args.work_dir):
         parser.error("specify an archived cohort or a work directory")
     if args.ledger:
+        if args.receipt_intake is not None or args.receipt_record is not None:
+            parser.error("Recorded intake validation requires --work-dir")
         replay(args.ledger)
     else:
-        config, docs = receipt_inputs(args.scope)
+        config, docs = receipt_inputs(args.scope, args.receipt_intake, args.receipt_record)
+        if args.receipt_record is not None and args.engine_sha not in (None, config["engine_sha"]):
+            parser.error("Engine revision differs from the archived run")
         check_work(args.work_dir, config, docs, args.scope, args.engine_sha,
                    args.pages_per_shard, args.expected_reused)
