@@ -290,7 +290,10 @@ def verify_later_registered(documents):
             raw = evidence(revision, doc["reference_evidence"])
             if digest(raw) != doc["reference_evidence_sha256"]:
                 raise ValueError("Archived Print evidence differs from the pinned evidence")
-            if doc["reference_archive"] == "preserved-input-print-v1":
+            if doc["reference_archive"] == "grouped-hwpx-print-v1":
+                from preserved_print import verify_grouped_hwpx_print
+                verify_grouped_hwpx_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "preserved-input-print-v1":
                 from preserved_print import verify_preserved_print
                 verify_preserved_print(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":

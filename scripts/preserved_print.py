@@ -39,3 +39,36 @@ def verify_preserved_print(doc, raw, read):
                 or name != doc["render_basename"] or not name.endswith(".hwpx")
                 or PurePosixPath(doc["input"]).suffix != ".hwpx"):
             raise ValueError("Preserved-input path, execution name or PDF differs")
+
+
+def verify_grouped_hwpx_print(doc, raw, read):
+    """Bind a preserved HWPX to its exact one-up Print job and layout lane."""
+    from indexed_print import layout_source, relative
+
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    source = relative(str(PurePosixPath(doc["input"]).relative_to(folder)), {".hwpx"}, ("inputs",))
+    pdf = relative(str(PurePosixPath(doc["pdf"]).relative_to(folder)), {".pdf"}, ("pdf",))
+    cases = json.loads(raw)["cases"].values()
+    matches = [case for case in cases if case["input"] == source]
+    if len(matches) != 1:
+        raise ValueError("Expected one preserved HWPX Print record for the input path")
+    case = matches[0]
+    job_id = case["job_id"]
+    printed = case["print"]
+    if (case["input_sha256"] != doc["source_sha256"] or case["pdf"] != pdf
+            or case["pdf_sha256"] != doc["pdf_sha256"] or job_id != doc["job_id"]
+            or str(UUID(job_id)) != job_id or sum(row["job_id"] == job_id for row in cases) != 1
+            or doc["hancom"] != "2020" or printed["engine"] != "2020"
+            or printed["hancom_version"] != "11.0.0.9136"
+            or type(printed["pdf_print_method"]) is not int or printed["pdf_print_method"] != 0
+            or printed["pdf_output_mode"] != "hancom2020_pdf_driver_one_up"
+            or printed["input_preprocess"] != "none"):
+        raise ValueError("Preserved HWPX bytes or original-input Print job differ")
+    backends = case["backends"]
+    if (set(backends) != {"native", "wasm"} or type(doc["pages"]) is not int or doc["pages"] < 1
+            or any(type(row["whole_pages"]) is not int or row["whole_pages"] != doc["pages"]
+                   for row in backends.values())):
+        raise ValueError("Preserved HWPX Print page scope differs")
+    content = read(doc["reference_revision"], doc["input"])
+    if sha256(content).hexdigest() != doc["source_sha256"] or layout_source(content, doc) != doc["compat"]:
+        raise ValueError("Preserved HWPX layout differs from the measurement input")

@@ -4,6 +4,54 @@
   "document_groups": [
     {
       "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/active_field_group_owner_20261021/provenance.json",
+        "reference_evidence_sha256": "480e4e39866211594c07b0165745e6191894f5c240c442e0b8863cf7cada136a",
+        "reference_archive": "grouped-hwpx-print-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "archived-0ae1882e8b6d2a4e",
+          "input": "mydocs/pr/assets/active_field_group_owner_20261021/inputs/group-after.hwpx",
+          "source_sha256": "c85a5f75fc0b144a017aa624d9fc7132a3f2074922782a84440c9270f782cf2c",
+          "pdf": "mydocs/pr/assets/active_field_group_owner_20261021/pdf/group-after-hwpx-2020.pdf",
+          "pdf_sha256": "f0f31bd0d20c73697dd9edea1df1f2c9ee4c138b86d5bc2633305fd906a4836a",
+          "pages": 1,
+          "job_id": "7514aaa3-73e3-4405-b341-cfa3d0139115"
+        },
+        {
+          "id": "archived-cb48728c0433a3e4",
+          "input": "mydocs/pr/assets/active_field_group_owner_20261021/inputs/group-before.hwpx",
+          "source_sha256": "604cfd31c0b6afd27a5460c8a080ec366e9391212bb9b605bcd8e08462ea4908",
+          "pdf": "mydocs/pr/assets/active_field_group_owner_20261021/pdf/group-before-hwpx-2020.pdf",
+          "pdf_sha256": "41fc2f1e72b332540eaec069be2c1d9e570829c1c5dba6827dc43c876ba8e8a0",
+          "pages": 1,
+          "job_id": "105d0883-0a57-40b8-8e99-97051fa52079"
+        },
+        {
+          "id": "archived-a71ae80c0a96f80e",
+          "input": "mydocs/pr/assets/active_field_group_owner_20261021/inputs/ungroup-after.hwpx",
+          "source_sha256": "30fe3166a453c90ea5cbc283998417b553251928e25f675aa1913f93da135eb5",
+          "pdf": "mydocs/pr/assets/active_field_group_owner_20261021/pdf/ungroup-after-hwpx-2020.pdf",
+          "pdf_sha256": "3d24d4994ef30873493b991a179568b462d72cd2305136c250032561888824e0",
+          "pages": 1,
+          "job_id": "b3d8ff2d-973f-4195-8cbe-25d5e493a652"
+        },
+        {
+          "id": "archived-3ad2724d576f9f9b",
+          "input": "mydocs/pr/assets/active_field_group_owner_20261021/inputs/ungroup-before.hwpx",
+          "source_sha256": "c85a5f75fc0b144a017aa624d9fc7132a3f2074922782a84440c9270f782cf2c",
+          "pdf": "mydocs/pr/assets/active_field_group_owner_20261021/pdf/ungroup-before-hwpx-2020.pdf",
+          "pdf_sha256": "df3c99a006a5fe980de756ed3d9df6f65bb35188eeb2ec6cb5b9dec11731626f",
+          "pages": 1,
+          "job_id": "f87bd744-43aa-420c-a7ee-88a53a3946a2"
+        }
+      ]
+    },
+    {
+      "conditions": {
         "hancom": "2020",
         "compat": "2022",
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
