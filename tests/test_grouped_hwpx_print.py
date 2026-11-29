@@ -23,7 +23,7 @@ class GroupedHwpxPrintTests(unittest.TestCase):
             "source_sha256": sha256(self.content).hexdigest(), "pdf_sha256": "f" * 64,
             "job_id": "7514aaa3-73e3-4405-b341-cfa3d0139115", "pages": 1,
             "reference_evidence": f"{folder}/provenance.json", "reference_revision": "1" * 40,
-            "hancom": "2020", "compat": "2022",
+            "hancom": "2020", "compat": "2022", "reference_archive": "grouped-hwpx-print-v1",
         }
         self.case = {
             "input": "inputs/group-after.hwpx", "pdf": "pdf/group-after-2020.pdf",
@@ -74,4 +74,30 @@ class GroupedHwpxPrintTests(unittest.TestCase):
     def test_held_source_bytes_changed(self):
         self.content += b"mutated"
         with self.assertRaisesRegex(ValueError, "layout differs"):
+            self.verify()
+
+    def use_case_list(self):
+        self.doc["reference_archive"] = "archived-hwpx-print-cases-v1"
+        self.cases = [self.case]
+        del self.case["backends"]
+
+    def test_case_list_with_recorded_page_scope(self):
+        self.use_case_list()
+        self.case["pages"] = 1
+        self.verify()
+        self.case["print"]["pdf_page_count"] = 2
+        with self.assertRaisesRegex(ValueError, "page scope"):
+            self.verify()
+
+    def test_case_list_with_flat_paths_and_both_page_rows(self):
+        self.use_case_list()
+        self.doc["input"] = "mydocs/pr/assets/grouped/group-after.hwpx"
+        self.doc["pdf"] = "mydocs/pr/assets/grouped/group-after-2020.pdf"
+        self.case["input"] = "group-after.hwpx"
+        self.case["pdf"] = "group-after-2020.pdf"
+        self.case["print"]["pdf_page_count"] = 1
+        self.case["measurements"] = [{"backend": "native", "pages": 1}, {"backend": "wasm", "pages": 1}]
+        self.verify()
+        self.case["measurements"][1]["backend"] = "native"
+        with self.assertRaisesRegex(ValueError, "both page-scope"):
             self.verify()
