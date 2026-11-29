@@ -330,6 +330,9 @@ def verify_later_registered(documents):
                 verify_terminal_case(doc, raw)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
+            elif doc["reference_archive"] == "refreshed-frame-print-v1":
+                from preserved_print import verify_refreshed_frame_print
+                verify_refreshed_frame_print(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
