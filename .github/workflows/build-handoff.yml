@@ -1,0 +1,80 @@
+name: Verify build handoff
+on:
+  pull_request:
+    paths: ['scripts/build_handoff_canary.py', '.github/workflows/build-handoff.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  producer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      receipt: ${{ steps.build.outputs.receipt }}
+      attempt: ${{ steps.build.outputs.attempt }}
+    steps:
+      - &dashboard
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - &engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edwardkim/rhwp
+          ref: 981ce66b4183b13c1a3b5907e04a8969c8c42034
+          path: upstream
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - &runtime
+        name: Install Print measurement runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - name: Install native and WASM build tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --version 0.15.0 --locked
+      - name: Build and measure the paired two-page Print pilot
+        id: build
+        run: python3 dashboard/scripts/build_handoff_canary.py produce upstream producer transfer
+      - name: Include repository binary and WASM distribution notices
+        run: |
+          cp upstream/LICENSE transfer/LICENSE
+          python3 upstream/scripts/prepare_release_notices.py transfer/notices
+      - id: upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: build-handoff-${{ github.run_attempt }}
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+  worker:
+    needs: producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *dashboard
+      - *engine
+      - *python
+      - *runtime
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.producer.outputs.artifact }}
+          path: transfer
+      - name: Verify the build and reproduce both TSVs on a fresh runner
+        env:
+          RECEIPT_SHA256: ${{ needs.producer.outputs.receipt }}
+          PRODUCER_ATTEMPT: ${{ needs.producer.outputs.attempt }}
+        run: python3 dashboard/scripts/build_handoff_canary.py consume upstream worker transfer
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: build-handoff-evidence-${{ github.run_attempt }}
+          path: worker/canary.json
+          if-no-files-found: error
+          retention-days: 14

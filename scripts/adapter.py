@@ -265,7 +265,7 @@ def restore_checkpoint(corpus, documents, result, checkpoint):
 
 
 def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkpoint=None,
-        sweep_timeout=3600):
+        sweep_timeout=3600, require_prepared=False):
     upstream, corpus, destination = map(lambda p: Path(p).resolve(), (upstream, corpus, destination))
     documents = manifest(corpus, verify=False)["documents"]
     result = {"schema_version": 1, "environment_sha256": None, "build_sha256": None,
@@ -304,6 +304,8 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
             ["npm", "ci", "--prefix", "rhwp-studio"],
         ]
         reuse = prepared_build is not None and build_identity(upstream) == prepared_build
+        if require_prepared and not reuse:
+            raise ValueError("Required transferred build is unavailable")
         for i, args in enumerate(builds):
             stage = ("native-build", "wasm-build", "browser-dependencies")[i]
             if reuse and i < 2:

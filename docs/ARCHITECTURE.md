@@ -20,6 +20,10 @@ devel과 안정 릴리즈의 Track 계획 job은 이번 실행에 필요한 pilo
 
 이 계획은 작업 범위를 나타냅니다. 측정 완료와 점수는 각 backend의 실제 산출물을 보존한 원장에서 집계합니다. 현재 운영 실행은 단일 측정 job을 사용합니다.
 
+## 빌드 산출물의 runner 간 전달 검증
+
+`Verify build handoff`는 고정된 v0.9.1의 두 쪽짜리 Print 문서 하나를 사용합니다. 첫 runner가 측정한 Native 실행 파일, WASM, JS와 배포 고지를 하루 동안 전달하고 두 번째 runner가 별도 checkout에서 같은 두 쪽을 다시 그립니다. 원본·정답 PDF·글꼴은 각 runner에서 해시를 대조해 따로 받습니다. 성공 조건은 실행물과 lockfile 해시, 두 backend의 쪽수·점수 및 실제 TSV 바이트가 모두 일치하는 것입니다. 수치 보고서에는 두 runner의 환경 해시를 각각 보존합니다. 이 검증은 샤드 작업자 도입을 위한 재현성 실험이며 공개 coverage는 Track 실측 원장에서 계산합니다.
+
 ## 보안
 
 Actions commit SHA pin, checkout `persist-credentials:false`, 최소 job 권한과 분리된 Pages OIDC를 사용합니다. ref를 환경변수로 전달하고 shell에 삽입하지 않습니다. tag chain, 경로 이탈/symlink, 고정 asset origin과 hash, asset당 최대 32MiB와 결과 JSON 최대 8MB, 타입·범위·NaN, 중복/누락 페이지 및 public field whitelist를 검사합니다. data branch를 코드로 checkout하거나 실행하지 않습니다.
