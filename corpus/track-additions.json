@@ -1057,6 +1057,162 @@
           "render_basename": "color-ungrouped.hwpx"
         }
       ]
+    },
+    {
+      "conditions": {
+        "hancom": "2020",
+        "compat": "2022",
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/pr_7833_print_controls/sources.json",
+        "reference_evidence_sha256": "ae0f35ae4f028e5e97268351804059473e5aa6a0cd68d66c3066f9bfd9514e47",
+        "reference_archive": "linked-print-control-results-v1"
+      },
+      "documents": [
+        {
+          "id": "pr7833-parent-frame-flat-false-tables-false-before",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-false-tables-false-before.hwpx",
+          "source_sha256": "c2a5504c194219a900762810f5816833711bd9bb5728aeb3d7f70bcc6a92329c",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-false-tables-false-before-hancom-print.pdf",
+          "pdf_sha256": "85ad46606ee35f02004c66dcaaaaabee351d62cd588ae8bd3b04a103fee7fd4b",
+          "pages": 1,
+          "print_job": "b90c41c2-0659-40f3-97c9-86b6bf9e3a3e"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-false-tables-false-cut",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-false-tables-false-cut.hwpx",
+          "source_sha256": "e39a9a1b0685697555a3d1016146e0a6df8c4390c991a3335e0ee20c453e1792",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-false-tables-false-cut-hancom-print.pdf",
+          "pdf_sha256": "1dde9e8a0777038ffddab38381e31b282c6dce8d55df9c331e3105139f0c66ee",
+          "pages": 1,
+          "print_job": "cedc2672-1d57-4ddd-bfe0-41f751b83721"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-false-tables-true-before",
+          "input": "tests/fixtures/inline_cell_physical_width/nested.hwpx",
+          "source_sha256": "29bd118673625ab5f773c46fc81cae9ca4672d809e02453e252050a7b2137e96",
+          "pdf": "pdf/semanticist21-20261019/pr7833-inline-cell-physical-width-2020.pdf",
+          "pdf_sha256": "54812721daf73c93012b359a669d1bb99bfccdb293494dcb2c5364cff17703bb",
+          "pages": 1,
+          "print_job": "b19f886f-ece2-45bf-a02b-e8588c3dad99"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-false-tables-true-cut",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-false-tables-true-cut.hwpx",
+          "source_sha256": "947e6ca33f3c73b9b8efbeff186e947cd9c63c116cb03b928d25fcd4a77e7f0c",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-false-tables-true-cut-hancom-print.pdf",
+          "pdf_sha256": "7ddf509bfa315ae47e53c95cfe33b8c44e64866a78e664ad37a3d565348bdaa6",
+          "pages": 1,
+          "print_job": "42e85a65-9aaa-443a-ad76-b972c30066be"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-true-tables-false-before",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-true-tables-false-before.hwpx",
+          "source_sha256": "64d460888af192a6d4ea90d7ab7da19cc563cf09ab92c030d90a0d8edd244038",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-true-tables-false-before-hancom-print.pdf",
+          "pdf_sha256": "45430104b9caeedd92e6796da94bda047815cbb643cfe16a3c03c40a17263075",
+          "pages": 1,
+          "print_job": "70071833-88db-4f1f-adb8-0e68ac79a8d4"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-true-tables-false-cut",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-true-tables-false-cut.hwpx",
+          "source_sha256": "348e072e86a0950a9f3361b71f0224229419309dc8f1adf088441ebcd0dc39c6",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-true-tables-false-cut-hancom-print.pdf",
+          "pdf_sha256": "0234d1264446812c48572716912f3bf20c8a740c847f9054ed8fcd5dc94e5ef9",
+          "pages": 1,
+          "print_job": "556dc9af-d1f9-4696-895c-7a5fc8ba2e8b"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-true-tables-true-before",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-true-tables-true-before.hwpx",
+          "source_sha256": "1298f4d6c732f737b08b824a85446c0224e0b7f0fd3c5b76d677462577a0d91a",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-true-tables-true-before-hancom-print.pdf",
+          "pdf_sha256": "731986a3c7de334257cd4fa919167aa59678fd39d47f228a1a48581a519b546e",
+          "pages": 1,
+          "print_job": "774a6b0c-191a-4762-a7c6-5ba0b5f9989f"
+        },
+        {
+          "id": "pr7833-parent-frame-flat-true-tables-true-cut",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-parent-frame-flat-true-tables-true-cut.hwpx",
+          "source_sha256": "6b811dd9b9fb7160f4bc50e74328c1f9b3f2c02b90665253c88e9742da949004",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-parent-frame-flat-true-tables-true-cut-hancom-print.pdf",
+          "pdf_sha256": "90a3edefdee754909f09709874f1901ca7a05e50bf438de506106be861f80dfd",
+          "pages": 1,
+          "print_job": "a96145c3-3501-4954-864c-b9c4079837c7"
+        },
+        {
+          "id": "pr7833-note-owner-valid-false-at0-tacfalse",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-false-at0-tacfalse.hwpx",
+          "source_sha256": "be36ac379db82624da3ea290378df82f3b05c4720ef99cf817b525e65c4597e4",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-false-at0-tacfalse-hancom-print.pdf",
+          "pdf_sha256": "2360e677ae2577e3aeaf4cda2e54189e2e2077e97825147e56116e43b39f3afb",
+          "pages": 1,
+          "print_job": "d319fed5-fee8-448f-b156-cb6205136cc2"
+        },
+        {
+          "id": "pr7833-note-owner-valid-false-at0-tactrue",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-false-at0-tactrue.hwpx",
+          "source_sha256": "69d4010f45dcff28d2ee6d11a30a36402dcd825e2d1daad753c5a7c3ee8a3e8d",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-false-at0-tactrue-hancom-print.pdf",
+          "pdf_sha256": "9f2e17c0c131635c32410fa0ca2f6051e32acde39c6caa996a25f80c2107c9c7",
+          "pages": 1,
+          "print_job": "f031bf36-a7e3-4212-9058-27a6e70f8919"
+        },
+        {
+          "id": "pr7833-note-owner-valid-false-at1-tacfalse",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-false-at1-tacfalse.hwpx",
+          "source_sha256": "5ed9e3af4a74f31999c3dd16ac2306e85d88688014838ee1ae4b55afe0af7d76",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-false-at1-tacfalse-hancom-print.pdf",
+          "pdf_sha256": "0c9ae0e137b80d8d7be44ad2610ad9d0a0ab747b7ab7b3e95db76092ee66af80",
+          "pages": 1,
+          "print_job": "68ff3beb-f7f4-493f-9bbe-0f07f906d833"
+        },
+        {
+          "id": "pr7833-note-owner-valid-false-at1-tactrue",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-false-at1-tactrue.hwpx",
+          "source_sha256": "f23e8611614cd146cee789cdd32e05c2a712f3efb43aa824e47a71fc1a66615e",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-false-at1-tactrue-hancom-print.pdf",
+          "pdf_sha256": "ae6755b15d523834e8d2abb2fe18023b0d2de322114e532efdcc16cd50616b7c",
+          "pages": 1,
+          "print_job": "156d6fdf-ec93-4dad-b33c-3a9e3b2ce510"
+        },
+        {
+          "id": "pr7833-note-owner-valid-true-at0-tacfalse",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-true-at0-tacfalse.hwpx",
+          "source_sha256": "5667f10be6c9a66738a553ad1891e45478f9bb1265af16616517c9e420ef96a1",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-true-at0-tacfalse-hancom-print.pdf",
+          "pdf_sha256": "8f07dc1c8d14135679067fd6edcaf926476b5ff4823012711af47cb7d62128bc",
+          "pages": 1,
+          "print_job": "9edb9f7b-ab00-4f73-afc3-a739dbb393f1"
+        },
+        {
+          "id": "pr7833-note-owner-valid-true-at0-tactrue",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-true-at0-tactrue.hwpx",
+          "source_sha256": "f556bf89103b30c0a9a57ba5d328f6d8b6d26d85040483230c1b0df84748da0a",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-true-at0-tactrue-hancom-print.pdf",
+          "pdf_sha256": "8a77c706cabf3538c14bab94ec06325664529b4dd38b2642efa215d484ce974a",
+          "pages": 1,
+          "print_job": "72c2eb15-12f2-42fc-a20b-42ab1a7f5bb8"
+        },
+        {
+          "id": "pr7833-note-owner-valid-true-at1-tacfalse",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-true-at1-tacfalse.hwpx",
+          "source_sha256": "b844323cb3c5c1adb1958c45352083ace3d8fbdb3a0a68d5b58ede18b177ef6f",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-true-at1-tacfalse-hancom-print.pdf",
+          "pdf_sha256": "6199f5b4bd626fd7634fcfe670014b9c3d0d8e32d2eb8a3562cb480b20e7b7d5",
+          "pages": 1,
+          "print_job": "32a64dcf-7828-4107-a6db-68cab6a32598"
+        },
+        {
+          "id": "pr7833-note-owner-valid-true-at1-tactrue",
+          "input": "tests/fixtures/pr7833_print_controls/pr7833-note-owner-valid-true-at1-tactrue.hwpx",
+          "source_sha256": "b3673b5c514bea1f7f7727d1a5389bb6d15c71f3ef95827b16122931c67fe488",
+          "pdf": "pdf/semanticist21-20261019/minimum-cell-controls/pr7833-note-owner-valid-true-at1-tactrue-hancom-print.pdf",
+          "pdf_sha256": "2cb5d8e30d8e4bf4968563e76fefe9b07c59c787d435ef9e9a26249dc8c016ba",
+          "pages": 1,
+          "print_job": "32e284fc-1c6b-4741-92f7-0958dae58acc"
+        }
+      ]
     }
   ],
   "documents": [
