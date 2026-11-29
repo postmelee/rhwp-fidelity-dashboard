@@ -87,7 +87,7 @@ def consume(base, document, selected=False, backend=None):
     return row
 
 
-def sweep_document(upstream, corpus, work, backend, document, smoke):
+def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=3600):
     out = work / backend / ("smoke" if smoke else "full") / document["id"]
     args = [sys.executable, "scripts/visual_sweep.py", "--silhouette-only", "--rasterizer", "png",
             "--dpi", "96", "--compat", document["compat"], "--rhwp-bin", str(upstream / "target/release/rhwp"),
@@ -105,7 +105,7 @@ def sweep_document(upstream, corpus, work, backend, document, smoke):
         args += ["--page", "1"]
     stage = "smoke" if smoke else "full"
     log = work / f'{backend}-{document["id"]}-{stage}.log'
-    return command(args, upstream, log), out / document["id"], log
+    return command(args, upstream, log, timeout=timeout), out / document["id"], log
 
 
 def sweep_diagnosis(base, log):
@@ -212,7 +212,60 @@ def build_identity(repo):
     return digest(canonical({name: digest((repo / p).read_bytes()) for name, p in files.items()}))
 
 
-def run(upstream, corpus, destination, expected_sha, prepared_build=None):
+def document_runtime(base, backend, key):
+    provenance = read_json(base / "silhouette_manifest.json").get("provenance")
+    metadata = base / ("native-export.json" if backend == "native" else "wasm-export-complete.json")
+    return {"id": key, "backend": backend, "upstream_provenance": provenance,
+            "export_receipt_sha256": digest(metadata.read_bytes())}
+
+
+def document_evidence(work, backend, key):
+    base = work / backend / "full" / key / key
+    runtime = document_runtime(base, backend, key)
+    font_supply = runtime["upstream_provenance"].get("font_supply")
+    evidence = {
+        "run_manifest_sha256": digest((base / "run_manifest.json").read_bytes()),
+        "export_sha256": runtime["export_receipt_sha256"],
+        "tsv_sha256": digest((base / "silhouette.tsv").read_bytes()),
+        "font_supply_sha256": digest(canonical(font_supply)) if font_supply else None,
+    }
+    return evidence, runtime
+
+
+def restore_checkpoint(corpus, documents, result, checkpoint):
+    """Reuse only a matching current-job checkpoint from this private workspace."""
+    if checkpoint is None:
+        return {}
+    record, work, reused_documents = checkpoint
+    if record["measurement"]["build_sha256"] != result["build_sha256"]:
+        return {}
+    by_id = {d["id"]: d for d in documents}
+    saved = {}
+    receipts = []
+    try:
+        for backend in BACKENDS:
+            previous = record["measurement"]["backends"][backend]
+            for row in previous["documents"]:
+                key = row["id"]
+                doc = by_id[key]
+                verify_document_inputs(corpus, doc)
+                base = work / backend / "full" / key / key
+                evidence, receipt = document_evidence(work, backend, key)
+                if (consume(base, doc, backend=backend) != row
+                        or evidence != record["artifacts"][backend + "/" + key]):
+                    return {}
+                receipts.append(receipt)
+                saved[backend, key] = row, previous["exit_code"], receipt
+        if runtime_environment_digest(corpus / "cache/fonts", receipts) != record["measurement"]["environment_sha256"]:
+            return {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    reused_documents.update(saved)
+    return saved
+
+
+def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkpoint=None,
+        sweep_timeout=3600):
     upstream, corpus, destination = map(lambda p: Path(p).resolve(), (upstream, corpus, destination))
     documents = manifest(corpus, verify=False)["documents"]
     result = {"schema_version": 1, "environment_sha256": None, "build_sha256": None,
@@ -272,24 +325,29 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None):
         if not result["build_sha256"] or (reuse and result["build_sha256"] != prepared_build):
             raise ValueError("Built output changed before measurement")
         result["environment_sha256"] = inventory(corpus/"cache/fonts")
+        cached = restore_checkpoint(corpus, documents, result, checkpoint)
         for backend in BACKENDS:
             rows, codes = [], []
             for d in documents:
+                previous = cached.get((backend, d["id"]))
+                if previous:
+                    row, code, receipt = previous
+                    rows.append(row)
+                    codes.append(code)
+                    runtime_receipts.append(receipt)
+                    print(f'Checkpoint reused: {backend}/{d["id"]}', flush=True)
+                    continue
                 def invoke(smoke):
                     verify_document_inputs(corpus, d)
                     stage_name = "smoke" if smoke else "full"
                     print(f'Measurement started: {backend}/{d["id"]}/{stage_name}', flush=True)
-                    code, base, log = sweep_document(upstream, corpus, work, backend, d, smoke)
+                    code, base, log = sweep_document(upstream, corpus, work, backend, d, smoke, timeout=sweep_timeout)
                     print(f'Measurement process exited: {backend}/{d["id"]} code={code}', flush=True)
                     if not (base / "run_manifest.json").is_file() or not (base / "silhouette_manifest.json").is_file():
                         print("Sweep diagnosis: " + canonical(sweep_diagnosis(base, log)).decode(), flush=True)
                     row = consume(base, d, selected=smoke, backend=backend)
                     if not smoke:
-                        raw = read_json(base/"silhouette_manifest.json")
-                        metadata = base/("native-export.json" if backend == "native" else "wasm-export-complete.json")
-                        runtime_receipts.append({"id":d["id"], "backend":backend,
-                            "upstream_provenance":raw.get("provenance"),
-                            "export_receipt_sha256":digest(metadata.read_bytes())})
+                        runtime_receipts.append(document_runtime(base, backend, d["id"]))
                     return code, row
                 try:
                     smoke_code, smoke_row = invoke(True)
