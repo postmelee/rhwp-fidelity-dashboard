@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
+const {verifyCorpusPrintRows} = require("./corpus_rows.cjs");
 const base = "https://postmelee.github.io/rhwp-fidelity-dashboard/";
 async function run() {
     const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, args: ["--no-sandbox"]});
@@ -33,6 +34,7 @@ async function run() {
         }
         await page.goto(base + "corpus-index.html");
         await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
+        await verifyCorpusPrintRows(page, index);
         for (const scope of [index.runs[0], index.runs.at(-1)].filter(Boolean)) {
             await page.goto(base + "corpus-index.html?run=" + scope.key);
             await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
