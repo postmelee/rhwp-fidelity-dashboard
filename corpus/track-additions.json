@@ -1459,6 +1459,68 @@
           "print_job": "32e284fc-1c6b-4741-92f7-0958dae58acc"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/working/assets/review_integration_20261026/hancom_print_inputs.json",
+        "reference_evidence_sha256": "e22691765d1365baa77bd263a4bfc04f39eb1dabd7079a11b1f03ea31763d422",
+        "reference_archive": "linked-print-terminal-pairs-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "archived-5caee737321f70a6",
+          "input": "samples/issue8271/tac_picture_topandbottom_textbox.hwpx",
+          "source_sha256": "5caee737321f70a63a396be04cc93cd24526fa4650fb549639dadbee7aedba0f",
+          "pdf": "pdf/issue8271/tac_picture_topandbottom_textbox-2020.pdf",
+          "pdf_sha256": "dc7b94bd0ccc8201713102f3c392256f0f9c9cce354ed0e5b86e5dd26975db02",
+          "pages": 1,
+          "pdf_bytes": 47234,
+          "print_job": "2e98d643-4410-4fe6-baf1-c0513d3b1e06"
+        },
+        {
+          "id": "archived-19ac4952c2d2254f",
+          "input": "samples/issue8271/tac_picture_behindtext_textbox.hwpx",
+          "source_sha256": "19ac4952c2d2254fce267b950b40dba10cfe607c9c6bf9b6139804dfdbbc7b00",
+          "pdf": "pdf/issue8271/tac_picture_behindtext_textbox-2020.pdf",
+          "pdf_sha256": "fe9dd3caedb3dabc7e38f81de03a3804bbf7430597f9c4fc3c3e86f3ba2e0ab0",
+          "pages": 1,
+          "pdf_bytes": 47160,
+          "print_job": "f30f2cb2-5f27-42cf-9452-eaecf1cab102"
+        },
+        {
+          "id": "archived-fdd1cb7dcef5d077",
+          "input": "samples/issue8167/tac_rectangle_inline.hwpx",
+          "source_sha256": "fdd1cb7dcef5d077c4f19f749822bf3a76734105ef0a1443bdff75f038596abd",
+          "pdf": "pdf/issue8167/tac_rectangle_inline-2020.pdf",
+          "pdf_sha256": "2fc3532f64ccc0d7a8df032db06ef8b8dff652ed1644cb9bfb2ea50f4eaf20b2",
+          "pages": 1,
+          "pdf_bytes": 10837,
+          "print_job": "131de5e5-b86c-4811-a0f9-06fe7373d353"
+        },
+        {
+          "id": "archived-300db4c44b4b622a",
+          "input": "samples/issue8167/tac_textbox_inline.hwpx",
+          "source_sha256": "300db4c44b4b622a682bfb0744bba910d5620b29f089a51caf159ee40a3c544b",
+          "pdf": "pdf/issue8167/tac_textbox_inline-2020.pdf",
+          "pdf_sha256": "337ce08be0780c8b807d41b2640579519732e3a8d9478b0bbc98a706f0f3ac07",
+          "pages": 1,
+          "pdf_bytes": 11384,
+          "print_job": "b98f531b-2807-4c3f-8671-f0d714047946"
+        },
+        {
+          "id": "archived-24f37255ae293ef8",
+          "input": "samples/issue8168/tac_picture_with_topandbottom_textbox.hwpx",
+          "source_sha256": "24f37255ae293ef80db1cc248471e0ff7e239bd5113c461f2423484f2d12dab1",
+          "pdf": "pdf/issue8168/tac_picture_with_topandbottom_textbox-2020.pdf",
+          "pdf_sha256": "94e622f52eb75b64c739f9f0936fab27cfd3bf0e9c59c7b054db4ade018c3f72",
+          "pages": 1,
+          "pdf_bytes": 47234,
+          "print_job": "ad1d027f-e13f-4420-bbc3-f7593bef4f71"
+        }
+      ]
     }
   ],
   "documents": [

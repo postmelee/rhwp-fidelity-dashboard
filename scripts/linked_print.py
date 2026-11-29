@@ -141,7 +141,34 @@ def verify_control_print(doc, raw):
             raise ValueError("Archived capture source basename or PDF scope differs")
 
 
+def verify_linked_terminal_pairs(doc, raw, read):
+    """Check pinned held files against the terminal result on their archive row."""
+    from indexed_print import TERMINAL_PAIRS, archive_rows, checked_asset, layout_source, print_fields
+
+    entries = archive_rows(raw, {"format": TERMINAL_PAIRS})
+    matches = [row for row in entries
+               if row["input"] == doc["input"] or row["outer_job"] == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived path and Print job")
+    row = matches[0]
+    fields = ("input", "pdf", "pdf_sha256")
+    if (any(row[k] != doc[k] for k in fields) or row["input_sha256"] != doc["source_sha256"]
+            or row["outer_job"] != doc["print_job"]):
+        raise ValueError("Archived terminal Print pair differs from held inputs")
+    engine, pages, size = print_fields(row, TERMINAL_PAIRS)
+    if (engine, pages, size) != (doc["hancom"], doc["pages"], doc["pdf_bytes"]):
+        raise ValueError("Archived terminal Print lane, pages or bytes differ")
+
+    revision = doc["reference_revision"]
+    source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    pdf = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    if layout_source(source, doc) != doc["compat"] or len(pdf) != size:
+        raise ValueError("Held file layout or PDF byte count differs from the Print record")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-terminal-pairs-v1":
+        return verify_linked_terminal_pairs(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-results-v1":
         return verify_control_print(doc, raw)
     if doc["reference_archive"] in {"linked-print-rows-hwpx-v1", "linked-print-keyed-hwpx-v1"}:
