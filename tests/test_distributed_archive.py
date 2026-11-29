@@ -4,7 +4,7 @@ import sys
 import unittest
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_checkpoint_index import build_checkpoints
@@ -49,6 +49,17 @@ class DistributedStageTests(unittest.TestCase):
         return validate_archive({**identity(self.config, 2), **projection, "schema_version": 4,
             "tag": self.config["tag"], "corpus_sha": self.config["corpus_sha"], "receipt_sha256": self.config["receipt_sha256"],
             "docs": archive_docs(self.config), "stage_sources": {}, "intake_sha256": self.plan["intake_sha256"]})
+
+    def test_worker_checks_registered_style_delete_layout_before_rendering(self):
+        from receipt_cohort import materialize
+        doc = {"id": "source", "document": {"path": "source.hwpx"}, "compat": "2022"}
+        config = {"documents": [{"id": "source", "reference_archive": "pr7657-style-delete-print-v1"}]}
+        with tempfile.TemporaryDirectory() as directory, patch("adapter.materialize"), \
+                patch("indexed_print.layout_source", return_value="2020"), patch.dict(sys.modules, pypdfium2=Mock()):
+            corpus = Path(directory)
+            (corpus / "source.hwpx").write_bytes(b"checked")
+            with self.assertRaisesRegex(ValueError, "layout lane"):
+                materialize(config, [doc], corpus)
 
     def test_complete_and_recovered_worker_provenance(self):
         record = self.archive(reversed(self.workers))

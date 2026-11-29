@@ -9,7 +9,7 @@ from build_handoff_canary import identity, install, observation, produce
 from core import BACKENDS, HASH, SHA, canonical, digest, exact, integer, match, read_json, write_json
 from indexed_print import read_snapshots, snapshot_sha, validate_snapshot
 from receipt_archive import validate_stage
-from receipt_cohort import contract
+from receipt_cohort import contract, materialize
 from track_cohort import tracked_config
 from track_shards import prepare, verify
 
@@ -149,19 +149,7 @@ def worker(config, plan, manifests, slot, repo, bundle, work, full=False):
     build = install(repo, bundle, pilot, config, os.environ["RECEIPT_SHA256"], int(os.environ["PRODUCER_ATTEMPT"]))
     runner_env = logged_runtime()
     corpus = work / "corpus"
-    write_json(corpus / "manifest.json", selected)
-    adapter.materialize(corpus, selected["documents"])
-    from indexed_print import layout_source
-    import pypdfium2
-    by_id = {row["id"]: row for row in config["documents"]}
-    for doc in selected["documents"]:
-        source = by_id[doc["id"]]
-        if source.get("reference_archive", "").startswith(("indexed-", "linked-print-", "preserved-input-print-v1")):
-            if layout_source((corpus / doc["document"]["path"]).read_bytes(), source) != doc["compat"]:
-                raise ValueError("Print layout lane differs from held input")
-        with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as reference:
-            if len(reference) != doc["pages"]:
-                raise ValueError("Independent PDF page count mismatch")
+    materialize(config, selected["documents"], corpus)
     result = adapter.run(repo, corpus, work / "result.json", config["engine_sha"],
                          prepared_build=build["build_sha256"], require_prepared=True)
     artifacts = {}
