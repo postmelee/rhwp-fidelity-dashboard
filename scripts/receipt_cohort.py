@@ -331,6 +331,9 @@ def verify_later_registered(documents):
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
                 verify_mcp_hwpx_print(doc, json.loads(raw))
+            elif doc["reference_archive"] == "linked-print-output-digests-v1":
+                from linked_print import verify_output_digests
+                verify_output_digests(doc, json.loads(raw))
             elif doc["reference_archive"] in {"linked-print-files-v1", "linked-print-review-v1"}:
                 from linked_print import verify_linked_print
                 verify_linked_print(doc, raw, evidence)

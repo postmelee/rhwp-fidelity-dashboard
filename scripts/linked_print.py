@@ -55,3 +55,24 @@ def verify_linked_print(doc, raw, read):
             raise ValueError("Missing the per-job attestation for both files and the Print conditions")
     else:
         raise ValueError("Unknown linked Print record format")
+
+
+def verify_output_digests(doc, archive):
+    """Match the PDF-producing job in an archive of SaveAs and Print results."""
+    from indexed_print import TERMINAL_PAIRS, print_fields
+
+    if not isinstance(archive, list) or any(not isinstance(item, dict) for item in archive):
+        raise ValueError("Expected an array of conversion results")
+    matches = [item for item in archive if item.get("jobId") == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one conversion result for the Print job")
+    row = matches[0]
+    if (row.get("target") != "pdf" or row.get("inputSha256") != doc["source_sha256"]
+            or row.get("outputSha256") != doc["pdf_sha256"]):
+        raise ValueError("Print target or input/output digest differs")
+    engine, pages, size = print_fields({
+        "terminal": row.get("result"), "outer_job": row["jobId"],
+        "input": doc["input"], "pdf_sha256": doc["pdf_sha256"],
+    }, TERMINAL_PAIRS)
+    if (engine, pages, size) != (doc["hancom"], doc["pages"], doc["pdf_bytes"]):
+        raise ValueError("Print engine, page count or byte length differs")
