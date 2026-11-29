@@ -20,8 +20,9 @@ class LayoutPrintRows(unittest.TestCase):
     def test_refuse_failed_or_ambiguous_archive(self):
         with self.assertRaises(ValueError):
             verify_layout_row(self.doc, {"sources": [dict(self.case, status="failed")]})
-        with self.assertRaises(ValueError):
-            verify_layout_row(self.doc, {"sources": [self.case], "records": []})
+        for other in ("records", "fixtures"):
+            with self.subTest(other=other), self.assertRaises(ValueError):
+                verify_layout_row(self.doc, {"sources": [self.case], other: []})
 
     def test_direct_print_job_and_no_prior_pixel_scores(self):
         job = self.case["print"].copy()
@@ -33,7 +34,7 @@ class LayoutPrintRows(unittest.TestCase):
             verify_layout_row(self.doc, {"records": [row, dict(row, input="samples/other.hwpx")]})
 
     def test_mismatched_conditions_or_file_identity(self):
-        for field, val in [("pdf_print_method", False), ("status", "failed"), ("input_preprocess", "scripts_disabled"),
+        for field, val in [("pdf_print_method", False), ("status", "failed"), ("terminal_status", "cancelled"), ("result_status", "failed"), ("input_preprocess", "scripts_disabled"),
                            ("preprocess", "script"), ("pdf_page_count", 2), ("pdf_output_mode", "SaveAs")]:
             case = deepcopy(self.case)
             case["print"][field] = val

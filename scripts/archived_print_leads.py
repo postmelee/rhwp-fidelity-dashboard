@@ -102,7 +102,7 @@ def verify_layout_row(doc, archive):
     # Match a canonical archive-relative spelling without following that path on disk.
     source_paths = (source, posixpath.relpath(source, folder))
     pdf_paths = (pdf, posixpath.relpath(pdf, folder))
-    if not isinstance(archive, dict) or len({"records", "sources", "cases"}.intersection(archive)) != 1:
+    if not isinstance(archive, dict) or len({"records", "sources", "cases", "fixtures"}.intersection(archive)) != 1:
         raise ValueError("Expected one case collection in the Print archive")
     rows = archive_rows(archive)
     matches = [r for r in rows if r.get("input", r.get("source")) in source_paths]
@@ -123,7 +123,8 @@ def verify_layout_row(doc, archive):
             or result["pdf_print_method"] != 0 or result.get("preprocess") is not None
             or any(key in result and result[key] != expected for key, expected in (
                 ("engine_profile", "2020"), ("input_format", "hwpx"), ("format", "pdf"),
-                ("backend", "hwp-managed-direct-dll-host"), ("status", "success")))):
+                ("backend", "hwp-managed-direct-dll-host"), ("status", "success"),
+                ("terminal_status", "succeeded"), ("result_status", "success")))):
         raise ValueError("Archived layout case requires original-input Windows Hancom 2020 Print")
     pages = doc["pages"]
     counts = [result["pdf_page_count"]] if "pdf_page_count" in result else []
