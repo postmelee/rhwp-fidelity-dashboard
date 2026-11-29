@@ -36,6 +36,36 @@
     },
     {
       "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/computed_empty_host_line_20261020/public_api_originals/provenance.json",
+        "reference_evidence_sha256": "9265426bc13809893337fe04a677f26d43fb5a03e5d56446ff9a1d5dfc00172e",
+        "reference_archive": "copied-api-print-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "save-origin-offset-hwpx",
+          "input": "mydocs/pr/assets/computed_empty_host_line_20261020/public_api_originals/inputs/offset-hwpx.hwpx",
+          "source_sha256": "cf0903bc87b790495100f96e8a787f0ba00ce67cb72406c89d2be6a9533821ee",
+          "pdf": "pdf/pr7559_review/offset-hwpx-2020.pdf",
+          "pdf_sha256": "02179a917b9e5a917daa3d644b243be21050ee0688a11310fd722336d1bd0708",
+          "pages": 1,
+          "print_job": "37c54eb2-57f2-456b-89e2-f847589dbf6a"
+        },
+        {
+          "id": "save-origin-padding-hwpx",
+          "input": "mydocs/pr/assets/computed_empty_host_line_20261020/public_api_originals/inputs/padding-hwpx.hwpx",
+          "source_sha256": "2bdb13e3ecb7ebf40e186e154b17fcd29fde9b7bd00f191e1f9dc60478e1731d",
+          "pdf": "pdf/pr7559_review/padding-hwpx-2020.pdf",
+          "pdf_sha256": "88d7aeecfd348f5517b2a37c10f79aaf05f35f65f1d9944dd9c288e624f9ef56",
+          "pages": 1,
+          "print_job": "129e0c37-638e-4cb2-a2b4-c0650d004a85"
+        }
+      ]
+    },
+    {
+      "conditions": {
         "hancom": "2020",
         "compat": "2022",
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
