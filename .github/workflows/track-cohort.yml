@@ -8,7 +8,7 @@ on:
     - cron: '11 1 * * *'
     - cron: '47 1 * * *'
   pull_request:
-    paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/preserved_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
+    paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/preserved_print.py', 'scripts/linked_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
   workflow_dispatch:
     inputs:
       track:
@@ -39,12 +39,13 @@ jobs:
       - name: Verify additional registered Print pairs with actual file hashes and page counts
         if: matrix.track == 'stable'
         run: |
-          python3 -m pip install pypdfium2==5.13.0 --target "$RUNNER_TEMP/pdfcheck"
+          python3 -m pip install pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/pdfcheck"
           PYTHONPATH="scripts:$RUNNER_TEMP/pdfcheck" python3 - <<'PY'
           import hashlib
           import urllib.request
           from urllib.parse import quote
           import pypdfium2
+          from indexed_print import layout_source
           from receipt_cohort import verify_registered
           from track_cohort import tracked_config
           config = tracked_config()
@@ -60,6 +61,8 @@ jobs:
                   with urllib.request.urlopen(origin + quote(row[path]), timeout=60) as stream:
                       data = stream.read(32 * 1024 * 1024 + 1)
                   assert len(data) <= 32 * 1024 * 1024 and hashlib.sha256(data).hexdigest() == row[key]
+                  if path == "input" and row.get("reference_archive", "").startswith("linked-print-"):
+                      assert layout_source(data, row) == row["compat"]
                   if path == "pdf":
                       with pypdfium2.PdfDocument(data) as pdf:
                           assert len(pdf) == row["pages"]
