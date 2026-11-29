@@ -89,3 +89,60 @@ def add_archive_leads(repo, report, archives, pdf_paths):
             if type(pages) is int and pages > 0:
                 lead["recorded_pages"] = str(pages)
             tasks[source].setdefault("print_table_leads", []).append(lead)
+
+
+def verify_layout_row(doc, archive):
+    """Verify an explicitly registered HWPX against its archived job and page scope."""
+    import posixpath
+    from indexed_print import relative
+
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    source = relative(doc["input"], {".hwpx"})
+    pdf = relative(doc["pdf"], {".pdf"})
+    # Match a canonical archive-relative spelling without following that path on disk.
+    source_paths = (source, posixpath.relpath(source, folder))
+    pdf_paths = (pdf, posixpath.relpath(pdf, folder))
+    if not isinstance(archive, dict) or len({"records", "sources", "cases"}.intersection(archive)) != 1:
+        raise ValueError("Expected one case collection in the Print archive")
+    rows = archive_rows(archive)
+    matches = [r for r in rows if r.get("input", r.get("source")) in source_paths]
+    if len(matches) != 1:
+        raise ValueError("Expected one layout case for the pinned source path")
+    row = matches[0]
+    job = print_job(row)
+    if (job is None or job[0] != doc["print_job"]
+            or sum(1 for r in rows if (item := print_job(r)) and item[0] == job[0]) != 1
+            or row.get("input_sha256", row.get("source_sha256")) != doc["source_sha256"]
+            or row.get("pdf") not in pdf_paths or row.get("pdf_sha256") != doc["pdf_sha256"]):
+        raise ValueError("Archived pair or Print job identity differs")
+    result = job[1]
+    if (row.get("status", "success") not in ("success", "succeeded", "downloaded")
+            or doc["hancom"] != "2020" or result.get("engine") != "2020"
+            or result.get("hancom_version") != "11.0.0.9136" or result.get("input_preprocess") != "none"
+            or result.get("pdf_output_mode") != MODES["2020"][1] or type(result.get("pdf_print_method")) is not int
+            or result["pdf_print_method"] != 0 or result.get("preprocess") is not None
+            or any(key in result and result[key] != expected for key, expected in (
+                ("engine_profile", "2020"), ("input_format", "hwpx"), ("format", "pdf"),
+                ("backend", "hwp-managed-direct-dll-host"), ("status", "success")))):
+        raise ValueError("Archived layout case requires original-input Windows Hancom 2020 Print")
+    pages = doc["pages"]
+    counts = [result["pdf_page_count"]] if "pdf_page_count" in result else []
+    if "backends" in row:
+        if set(row["backends"]) != {"native", "wasm"}:
+            raise ValueError("Missing archived page scope")
+        for run in row["backends"].values():
+            if "whole_pages" in run:
+                counts.append(run["whole_pages"])
+            else:
+                numbers = [item["page"] for item in run["pages"]]
+                if numbers != [str(n) for n in range(1, len(numbers) + 1)]:
+                    raise ValueError("Archived reference page rows are incomplete")
+                counts.append(len(numbers))
+            args = run["command"]
+            if args.count("--file-target") != 1:
+                raise ValueError("Expected one archived input operand")
+            operands = args[args.index("--file-target") + 2:]
+            if not operands or PurePosixPath(operands[0]).name != PurePosixPath(source).name:
+                raise ValueError("Archived rendering used a different source basename")
+    if type(pages) is not int or pages < 1 or not counts or any(type(n) is not int or n != pages for n in counts):
+        raise ValueError("Archived reference page scope differs")

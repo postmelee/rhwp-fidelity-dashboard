@@ -318,6 +318,10 @@ def verify_later_registered(documents):
             raw = evidence(revision, doc["reference_evidence"])
             if digest(raw) != doc["reference_evidence_sha256"]:
                 raise ValueError("Archived Print evidence differs from the pinned evidence")
+            if doc["reference_archive"] == "linked-print-layout-rows-v1":
+                from archived_print_leads import verify_layout_row
+                verify_layout_row(doc, json.loads(raw))
+                continue
             if doc["reference_archive"] == "preserved-input-print-v1":
                 from preserved_print import verify_preserved_print
                 verify_preserved_print(doc, raw, evidence)
