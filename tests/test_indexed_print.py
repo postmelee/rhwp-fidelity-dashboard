@@ -162,6 +162,31 @@ class IndexedReceiptTests(unittest.TestCase):
                         self.archive([dict(row, origin=dict(origin, **change))], "cases-v1")
                         self.assertEqual(self.admit()[1]["unverified_print_conditions"], 1)
 
+    def test_legacy_cases_do_not_fall_back_when_driver_fields_are_present(self):
+        for engine, version, mode in (
+                ("2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up"),
+                ("2024", "13.0.0.3901", "frame_print_to_pdf_ex_one_up")):
+            with self.subTest(engine=engine):
+                result = {"engine": engine, "hancom_version": version, "pdf_print_method": 0,
+                          "pdf_output_mode": mode, "pdf_page_count": 2, "preprocess": None}
+                row = {k: self.row[k] for k in ("input", "input_sha256", "pdf", "pdf_sha256")}
+                origin = {"kind": "MCP Print", "engine": engine, "job_id": JOB,
+                          "bytes": len(self.pdf), "print_result": result}
+                self.archive([dict(row, origin=origin)], "cases-v1")
+                self.assertEqual(self.admit()[1]["admitted"], 1)
+                changes = [{"request_options": {}}, {"download_result": {}}]
+                if engine == "2020":
+                    changes += [
+                        {"print_result": dict(result, input_preprocess="none", **field)}
+                        for field in ({"job_id": JOB}, {"bytes": len(self.pdf)})
+                    ]
+                for change in changes:
+                    with self.subTest(changed=change):
+                        self.archive([dict(row, origin=dict(origin, **change))], "cases-v1")
+                        docs, statuses = self.admit()
+                        self.assertEqual(docs, [])
+                        self.assertEqual(statuses["unverified_print_conditions"], 1)
+
     def test_concurrent_equivalent_admissions_preserve_both_run_snapshots(self):
         docs, _ = self.admit()
         row = docs[0]
