@@ -135,20 +135,32 @@ class IndexedReceiptTests(unittest.TestCase):
             self.assertEqual(self.admit()[1]["unverified_print_conditions"], 1)
 
     def test_canonical_driver_case_requires_the_same_terminal_and_download_receipt(self):
-        mode = "hancom2024_pdf_driver_one_up"
-        result = {"engine": "2024", "job_id": JOB, "hancom_version": "13.0.0.3901",
-                  "pdf_print_method": 0, "pdf_output_mode": mode, "pdf_page_count": 2,
-                  "input_preprocess": "none", "bytes": len(self.pdf), "comment": None}
-        download = {k: v for k, v in result.items() if k != "bytes"}
-        download.update(size=len(self.pdf), sha256=digest(self.pdf))
-        row = {k: self.row[k] for k in ("input", "input_sha256", "pdf", "pdf_sha256")}
-        row["origin"] = {"kind": "MCP Print", "engine": "2024", "job_id": JOB, "print_result": result,
-                         "request_options": {"clear_distribution": False}, "download_result": download}
-        self.archive([row], "cases-v1")
-        self.assertEqual(self.admit()[1]["admitted"], 1)
-        download.pop("comment")
-        self.archive([row], "cases-v1")
-        self.assertEqual(self.admit()[1]["unverified_print_conditions"], 1)
+        for engine, version in (("2020", "11.0.0.9172"), ("2024", "13.0.0.3901")):
+            with self.subTest(engine=engine):
+                result = {"engine": engine, "job_id": JOB, "hancom_version": version,
+                          "pdf_print_method": 0, "pdf_output_mode": f"hancom{engine}_pdf_driver_one_up",
+                          "pdf_page_count": 2, "input_preprocess": "none", "bytes": len(self.pdf), "comment": None}
+                download = {k: v for k, v in result.items() if k != "bytes"}
+                download.update(size=len(self.pdf), sha256=digest(self.pdf))
+                row = {k: self.row[k] for k in ("input", "input_sha256", "pdf", "pdf_sha256")}
+                origin = {"kind": "MCP Print", "engine": engine, "job_id": JOB,
+                          "print_result": result, "request_options": {"timeout_seconds": 600},
+                          "download_result": download}
+                self.archive([dict(row, origin=origin)], "cases-v1")
+                self.assertEqual(self.admit()[1]["admitted"], 1)
+                mutations = (
+                    {"download_result": {k: v for k, v in download.items() if k != "comment"}},
+                    {"download_result": dict(download, sha256="0" * 64)},
+                    {"download_result": dict(download, pdf_print_method=False)},
+                    {"download_result": dict(download, engine="2018")},
+                    {"print_result": dict(result, preprocess=None), "bytes": len(self.pdf)},
+                    {"request_options": {"clear_distribution": True}},
+                    {"request_options": None},
+                )
+                for change in mutations:
+                    with self.subTest(changed=list(change)):
+                        self.archive([dict(row, origin=dict(origin, **change))], "cases-v1")
+                        self.assertEqual(self.admit()[1]["unverified_print_conditions"], 1)
 
     def test_concurrent_equivalent_admissions_preserve_both_run_snapshots(self):
         docs, _ = self.admit()

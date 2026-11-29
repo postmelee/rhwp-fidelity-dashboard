@@ -29,9 +29,15 @@ def contract(config=None):
         if "reference_archive" in row:
             print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] == "reviewed-manual-print-v1"
                                  else " (archived record)")
+        source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
+        if row.get("reference_archive") == "preserved-input-print-v1":
+            name = row["render_basename"]
+            if Path(name).name != name or not name.endswith(".hwpx") or "\\" in name:
+                raise ValueError("Invalid preserved HWPX execution basename")
+            source["path"] = str(Path(source["path"]).with_name(name))
         docs.append({
             "id": row["id"], "compat": row.get("compat", "2022"), "pages": row["pages"],
-            "document": asset(row["input"], row["source_sha256"], "Public upstream verification input", base),
+            "document": source,
             "golden": asset(row["pdf"], row["pdf_sha256"], print_provenance, reference_base),
             "publication": {"approved": True, "metadata_approved": True, "raw_files": False,
                             "evidence": reference_base + quote(row.get("reference_evidence", config["receipt"]))},
@@ -249,7 +255,10 @@ def verify_later_registered(documents):
             raw = evidence(revision, doc["reference_evidence"])
             if digest(raw) != doc["reference_evidence_sha256"]:
                 raise ValueError("Archived Print evidence differs from the pinned evidence")
-            if doc["reference_archive"] == "documented-print-table-v1":
+            if doc["reference_archive"] == "preserved-input-print-v1":
+                from preserved_print import verify_preserved_print
+                verify_preserved_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
@@ -348,7 +357,8 @@ def measure(upstream, output, stage, config=None, early_checkpoint=False):
     adapter.materialize(corpus, docs)
     by_id = {row["id"]: row for row in config["documents"]}
     for doc in docs:
-        if by_id[doc["id"]].get("reference_archive", "").startswith(("indexed-", "linked-print-")):
+        archive = by_id[doc["id"]].get("reference_archive", "")
+        if archive.startswith(("indexed-", "linked-print-")) or archive == "preserved-input-print-v1":
             from indexed_print import layout_source
             if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
                 raise ValueError("Print layout lane differs from held input")

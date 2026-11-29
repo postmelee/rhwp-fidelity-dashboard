@@ -84,11 +84,18 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 
 정기 stable 및 devel 계획 작업은 upstream devel의 정확한 커밋에서 `tools/oracle_public/print_receipt_index.json`과 그 색인이 고정한 영수증 바이트를 읽습니다. 원본 경로는 현재 고정 인벤토리의 일반 Git 파일이어야 합니다. 공식 Windows 한컴 Print 작업의 원본 그대로·method 0·one-up 계약과 원본 및 PDF 해시, PDF 바이트 수와 쪽수를 대조합니다. HWP의 OLE 요약 정보 및 HWPX의 `version.xml`에 기록된 저장 제품으로 측정 호환 모드를 선택합니다. 2010·2018·2020·2022 저장 버전은 2022 호환 모드, 2024 저장 버전은 2024 호환 모드를 사용합니다. 저장 메타데이터 부족, 수동 Print, 전처리, 충돌 및 확인되지 않은 조건을 포함하는 사례는 자동 수집을 보류합니다.
 
+현재 한컴 2020·2024 PDF 드라이버의 `cases-v1` 기록은 요청에 전처리 옵션을 사용하지 않았고 성공 상태와 다운로드가 같은 작업·엔진·인쇄 방식·쪽수·원본 무가공 표식을 보고할 때 수용합니다. 내려받은 PDF의 크기·해시·쪽수도 대조합니다. 한컴 2020은 기존 출력 모드 이름을 그대로 쓰므로, 예전 `preprocess: null` 기록과 현재의 `input_preprocess: "none"` 기록을 구분합니다. 현재 형식에서 요청이나 다운로드 기록이 빠지면 수집을 보류합니다.
+
 계획과 측정, 보관 작업은 같은 해시의 입력 스냅샷을 사용합니다. 새로 채택한 원본과 근거는 `data` 브랜치의 `receipt-intake/<sha256>.json`에 영구 기록되고 새 실측 원장이 해당 해시를 참조합니다. upstream 색인을 읽을 수 없으면 이미 보관한 스냅샷으로 실행합니다. 개별 Print 작업 및 공개 미리보기의 허용 범위는 별도로 관리합니다. 저장되는 자동 스냅샷에는 수치 측정용 경로와 근거만 들어 있습니다.
 
 계획 산출물은 생성한 artifact ID로 내려받으며, 측정 작업만 다시 실행해도 계획에 고정된 같은 입력 스냅샷을 사용합니다. 보관 작업만 재실행해 측정 숫자 artifact가 새 attempt에 없으면 전체 워크플로를 다시 시작합니다.
 
 ### 기존 PDF의 위치 확인
+
+resolver가 이름으로 PDF 후보를 찾은 원본에도 기존 원장을 대조합니다. 원본 경로와 해시가 맞는
+Print 작업은 `review_print_table`, 두 파일의 경로와 해시가 맞는 기록은 `review_paired_files`에서
+먼저 검토합니다. 바이트만 같은 다른 경로에 Print 작업이 기록된 경우에는 이름 후보도 계속 검토합니다.
+각 항목은 기존 PDF 후보와 감사 상태를 보존합니다. 실제 측정 편입에는 개별 Print 조건 검증이 필요합니다.
 
 `Verify oracle queue`의 `registered-print.json`에서
 `acquisition.queue.review_pdf_name_leads`를 열면 원본 경로·SHA-256과
@@ -133,6 +140,8 @@ python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_s
 `print_table_leads`의 작업 ID와 원본 경로, `exact_path`, PDF, 기록된 쪽수를 함께 확인합니다.
 같은 바이트의 파일도 경로·파일명에 따라 인쇄 결과가 달라질 수 있습니다. 측정에 편입할 때는
 원본별 인쇄 조건과 실제 PDF 쪽수를 별도로 검증합니다.
+
+상류 재현 가이드가 같은 행에 명시한 원본·PDF는 별도 무결성 TSV의 경로·PR·역할과 각 파일의 SHA-256을 대조합니다. 일치한 쌍은 `reproduction_leads`에 기록하며 새 인쇄 전에 기존 Print 출처를 검토합니다.
 
 `paired_file_leads`에는 upstream 쪽별 시험지 fixture와 보존된 전쪽 비교 TSV에서
 입력 경로·입력 SHA-256·보관 PDF 경로와 SHA-256이 일치한 쌍이 들어갑니다. 각 쌍은
