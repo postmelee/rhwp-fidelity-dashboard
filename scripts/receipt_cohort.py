@@ -189,6 +189,42 @@ def verify_manual_print(doc, archive):
         raise ValueError("Manual Print conditions differ")
 
 
+def verify_documented_print_table(doc, table, read):
+    """Link the archived Print row to its document-specific attestation and held output."""
+    from csv import DictReader
+    from io import StringIO
+    import posixpath
+    from pathlib import PurePosixPath
+
+    note_path = PurePosixPath(doc["print_note"])
+    note = read(doc["reference_revision"], doc["print_note"])
+    body = note.decode("utf-8")
+    conditions = "한컴2020 runtime11.0.0.9136/PrintMethod0/1-up/input_preprocess none"
+    if (digest(note) != doc["print_note_sha256"] or conditions not in body
+            or doc["hancom"] != "2020" or doc["compat"] != "2022"
+            or PurePosixPath(doc["input"]).parent != note_path.parent):
+        raise ValueError("Archived Print conditions differ from the reviewed note")
+
+    rows = [row for row in DictReader(StringIO(table.decode("utf-8")), delimiter="\t")
+            if row["input"] == doc["input"]]
+    if len(rows) != 1:
+        raise ValueError("Expected one Print row for this exact input path")
+    row = rows[0]
+    pdf = PurePosixPath(doc["reference_evidence"]).parent / row["pdf"]
+    if (str(pdf) != doc["pdf"] or row["input_sha256"] != doc["source_sha256"]
+            or row["pdf_sha256"] != doc["pdf_sha256"] or row["pages"] != str(doc["pages"])
+            or row["job_status"] != "succeeded" or row["input_integrity"] != "matched"
+            or row["engine"] != doc["hancom"] or row["print_method"] != "0"
+            or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", row["job_id"])):
+        raise ValueError("Archived Print row differs from the measurement input")
+    name = PurePosixPath(doc["input"]).name
+    link = posixpath.relpath(doc["pdf"], str(note_path.parent))
+    attestation = (f"| [{name}]({name}) | `{row['input_sha256']}` | [{pdf.name}]({link}) "
+                   f"| {row['pages']} | `{row['job_id']}` |")
+    if body.splitlines().count(attestation) != 1:
+        raise ValueError("Missing matching Print job in the reviewed note")
+
+
 def verify_later_registered(documents):
     import json
     from functools import lru_cache
@@ -213,7 +249,9 @@ def verify_later_registered(documents):
             raw = evidence(revision, doc["reference_evidence"])
             if digest(raw) != doc["reference_evidence_sha256"]:
                 raise ValueError("Archived Print evidence differs from the pinned evidence")
-            if doc["reference_archive"] == "reviewed-manual-print-v1":
+            if doc["reference_archive"] == "documented-print-table-v1":
+                verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
                 verify_mcp_hwpx_print(doc, json.loads(raw))
@@ -241,10 +279,14 @@ def verify_later_registered(documents):
             raise ValueError("Later Print measurement conditions differ")
 
 
+def stage_identity(config):
+    return {"engine_sha": config["engine_sha"], "protocol": PROTOCOL,
+            "cohort_sha256": digest(canonical(config)), "producer_sha": os.environ["GITHUB_SHA"],
+            "run_id": int(os.environ["GITHUB_RUN_ID"]), "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"])}
+
+
 def pilot_build(record, config):
-    expected = {"stage": "pilot", "engine_sha": config["engine_sha"], "protocol": PROTOCOL,
-                "cohort_sha256": digest(canonical(config)), "producer_sha": os.environ["GITHUB_SHA"],
-                "run_id": int(os.environ["GITHUB_RUN_ID"]), "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"])}
+    expected = {"stage": "pilot", **stage_identity(config)}
     if any(record.get(key) != value for key, value in expected.items()):
         return None
     result = record["measurement"]
@@ -253,12 +295,54 @@ def pilot_build(record, config):
     return result["build_sha256"]
 
 
-def measure(upstream, output, stage, config=None):
+def checkpoint_documents(docs):
+    # Deliberately leave large documents for the ongoing expanded job.
+    return [d for d in docs[1:] if 1 <= d["pages"] <= 4][:4]
+
+
+def validate_expanded_checkpoint(record, docs, config):
+    expected = {"stage": "expanded", **stage_identity(config)}
+    if not isinstance(record, dict) or any(record.get(key) != value for key, value in expected.items()) or not docs:
+        raise ValueError("Checkpoint identity or scope differs")
+    measurement = validate_measurement(record["measurement"], docs)
+    ids = {row["id"] for row in docs}
+    for backend in BACKENDS:
+        value = measurement["backends"][backend]
+        if (value["status"] != "partial" or value["exit_code"] not in (0, 1)
+                or {row["id"] for row in value["documents"]} != ids
+                or any(row["status"] != "complete" or row["pdf_pages"] != row["rendered_pages"]
+                       for row in value["documents"])):
+            raise ValueError("Expanded checkpoint lacks complete paired observations")
+    return record
+
+
+def checkpoint_identity(record):
+    return {"runner": digest(Path("/proc/sys/kernel/random/boot_id").read_bytes()),
+            "record": digest(canonical(record))}
+
+
+def local_checkpoint(output, docs, config):
+    try:
+        record = read_json(output / "checkpoints" / "expanded.json")
+        if read_json(output / "expanded-checkpoint" / "checkpoint-local.json") == checkpoint_identity(record):
+            return validate_expanded_checkpoint(record, checkpoint_documents(docs), config)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def measure(upstream, output, stage, config=None, early_checkpoint=False):
     import pypdfium2
     config, docs = contract(config)
+    cached = local_checkpoint(output, docs, config) if stage == "expanded" and not early_checkpoint else None
+    if early_checkpoint:
+        docs = checkpoint_documents(docs)
+        if not docs:
+            return
+    else:
+        docs = docs[:1] if stage == "pilot" else docs[1:]
     verify_receipt(config)
     verify_registered(config)
-    docs = docs[:1] if stage == "pilot" else docs[1:]
     corpus = output / "corpus"
     write_json(corpus / "manifest.json", {"schema_version": 1, "documents": docs})
     adapter.materialize(corpus, docs)
@@ -273,29 +357,35 @@ def measure(upstream, output, stage, config=None):
                 raise ValueError("Independent PDF page count mismatch")
     pilot = output / "numeric" / "pilot.json"
     prepared = None
-    if stage == "expanded" and pilot.is_file():
+    if cached:
+        prepared = cached["measurement"]["build_sha256"]
+    elif stage == "expanded" and pilot.is_file():
         prepared = pilot_build(read_json(pilot), config)
-    result = adapter.run(upstream, corpus, output / stage / "result.json", config["engine_sha"],
-                         prepared_build=prepared)
+    directory = output / ("expanded-checkpoint" if early_checkpoint else stage)
+    checkpoint_work = output / "expanded-checkpoint" / "private"
+    reused_documents = set()
+    checkpoint = (cached, checkpoint_work, reused_documents) if cached else None
+    result = adapter.run(upstream, corpus, directory / "result.json", config["engine_sha"],
+                         prepared_build=prepared, checkpoint=checkpoint, sweep_timeout=150 if early_checkpoint else 3600)
     validate_measurement(result, docs)
     artifacts = {}
     for backend in BACKENDS:
         for row in result["backends"][backend]["documents"]:
-            if not row["scores"]:
-                continue
-            folder = output / stage / "private" / backend / "full" / row["id"] / row["id"]
-            provenance = read_json(folder / "silhouette_manifest.json")["provenance"]
-            font_supply = provenance.get("font_supply")
-            receipt = folder / ("native-export.json" if backend == "native" else "wasm-export-complete.json")
-            artifacts[backend + "/" + row["id"]] = {
-                "run_manifest_sha256": digest((folder / "run_manifest.json").read_bytes()),
-                "export_sha256": digest(receipt.read_bytes()), "tsv_sha256": digest((folder / "silhouette.tsv").read_bytes()),
-                "font_supply_sha256": digest(canonical(font_supply)) if font_supply else None,
-            }
-    record = {"stage": stage, "run_id": int(os.environ["GITHUB_RUN_ID"]),
-              "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]), "producer_sha": os.environ["GITHUB_SHA"],
-              "engine_sha": config["engine_sha"], "cohort_sha256": digest(canonical(config)),
-              "protocol": PROTOCOL, "measurement": result, "artifacts": artifacts}
+            if row["scores"]:
+                work = checkpoint_work if (backend, row["id"]) in reused_documents else directory / "private"
+                artifacts[backend + "/" + row["id"]], _ = adapter.document_evidence(work, backend, row["id"])
+    record = {"stage": stage, **stage_identity(config), "measurement": result, "artifacts": artifacts}
+    if early_checkpoint:
+        if any(result["backends"][b]["status"] != "complete" for b in BACKENDS):
+            print("Early expanded slice did not complete. It remains scheduled in the expanded stage.")
+            return
+        for backend in BACKENDS:
+            result["backends"][backend]["status"] = "partial"
+        validate_expanded_checkpoint(record, docs, config)
+        write_json(output / "expanded-checkpoint" / "checkpoint-local.json", checkpoint_identity(record))
+        write_json(output / "checkpoints" / "expanded.json", record)
+        print(f"Early expanded checkpoint verified {len(docs)} paired documents as partial Track evidence.")
+        return
     write_json(output / "numeric" / (stage + ".json"), record)
     print("COHORT_RECORD " + canonical(record).decode(), flush=True)
     if any(result["backends"][backend]["status"] != "complete" for backend in BACKENDS):

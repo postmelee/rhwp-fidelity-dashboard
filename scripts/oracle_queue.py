@@ -117,15 +117,53 @@ def add_print_table_leads(repo, report, table_paths, pdf_paths):
                     })
 
 
+PAIRED_TABLES = {
+    "tests/fixtures/verified_exam_source_pages.tsv",
+    "mydocs/pr/assets/issue7642/final_sweep_20261019/summary.tsv",
+}
+
+
+def add_paired_file_leads(repo, report, tables, pdf_paths):
+    """Index exact held pairs from upstream page fixtures and whole-document sweeps."""
+    tasks = {task["path"]: task for task in report["tasks"]}
+    matches = defaultdict(lambda: defaultdict(set))
+    relocated = defaultdict(set)
+
+    @lru_cache(maxsize=None)
+    def pdf_sha256(path):
+        with (repo / path).open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    for table in sorted(tables):
+        with (repo / table).open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                task = tasks.get(row["input"])
+                pdf = row["pdf"]
+                if (task is None or task["source_sha256"] != row["input_sha256"] or pdf not in pdf_paths
+                        or pdf_sha256(pdf) != row["pdf_sha256"]
+                        or not row["pages"].isascii() or not row["pages"].isdecimal() or int(row["pages"]) < 1):
+                    continue
+                identity = (pdf, row["pdf_sha256"], int(row["pages"]))
+                matches[task["path"]][identity].add(table)
+                if row.get("executed_input", row["input"]) != row["input"] or row.get("executed_pdf", pdf) != pdf:
+                    relocated[(task["path"], identity)].add(table)
+    for path, references in matches.items():
+        tasks[path]["paired_file_leads"] = [
+            {"pdf": pdf, "pdf_sha256": sha, "recorded_pages": pages, "tables": sorted(evidence),
+             "relocated_execution_tables": sorted(relocated.get((path, (pdf, sha, pages)), set()))}
+            for (pdf, sha, pages), evidence in sorted(references.items())
+        ]
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
 
     names = defaultdict(list)
     entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
-    tables, pdfs = [], set()
+    tables, pdfs, paired_tables = [], set(), set()
     for entry in entries:
-        if not entry.lower().endswith((b".pdf", b"/references.tsv")):
+        if not entry.lower().endswith((b".pdf", b".tsv")):
             continue
         meta, path = entry.split(b"\t", 1)
         if meta.split()[0] not in {b"100644", b"100755"}:
@@ -134,9 +172,14 @@ def add_pdf_review_leads(repo, report):
         if relative.lower().endswith("/references.tsv"):
             tables.append(relative)
             continue
+        if relative in PAIRED_TABLES:
+            paired_tables.add(relative)
+        if not relative.lower().endswith(".pdf"):
+            continue
         pdfs.add(relative)
         names[nfc(Path(relative).name).lower()].append(relative)
     add_print_table_leads(repo, report, tables, pdfs)
+    add_paired_file_leads(repo, report, paired_tables, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
         if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:

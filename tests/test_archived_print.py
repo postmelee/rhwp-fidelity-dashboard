@@ -121,6 +121,31 @@ class ArchivedPrintTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.verify()
 
+    def test_documented_tsv_binds_the_same_job_note_and_input(self):
+        doc = dict(self.document, hancom="2020", compat="2022", pdf="pdf/case.pdf",
+                   reference_archive="documented-print-table-v1", reference_evidence="pdf/references.tsv",
+                   print_note="samples/README.md")
+        job = "1d535beb-ec42-4ea9-b3ef-a318fedddd61"
+        header = "input\tinput_sha256\tpdf\tpdf_sha256\tpages\tjob_status\tinput_integrity\tengine\tprint_method\tjob_id\n"
+        row = f"samples/case.hwpx\t{doc['source_sha256']}\tcase.pdf\t{doc['pdf_sha256']}\t2\tsucceeded\tmatched\t2020\t0\t{job}\n"
+        note = ("한컴2020 runtime11.0.0.9136/PrintMethod0/1-up/input_preprocess none\n"
+                f"| [case.hwpx](case.hwpx) | `{doc['source_sha256']}` | "
+                f"[case.pdf](../pdf/case.pdf) | 2 | `{job}` |\n")
+
+        def check(lines, body):
+            assets = {doc["reference_evidence"]: (header + lines).encode(), doc["print_note"]: body.encode()}
+            record = dict(doc, reference_evidence_sha256=digest(assets[doc["reference_evidence"]]),
+                          print_note_sha256=digest(assets[doc["print_note"]]))
+            with patch("registered_print_queue.fetch", side_effect=lambda rev, path: assets[path]):
+                verify_registered({"documents": [record]})
+
+        check(row, note)
+        for lines, body in ((row + row, note), (row.replace("matched", "unknown"), note),
+                            (row, note.replace(job, "another-job")), (row, note.replace("none", "scripts_disabled")),
+                            (row, note.replace("../pdf/case.pdf", "../pdf/another.pdf"))):
+            with self.subTest(lines=lines, body=body), self.assertRaises(ValueError):
+                check(lines, body)
+
     def test_manual_print_requires_exact_attestation_and_pair(self):
         self.document["reference_archive"] = "reviewed-manual-print-v1"
         row = {

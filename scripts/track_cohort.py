@@ -9,6 +9,7 @@ from registered_print_queue import fetch
 from pipeline import api, ledger_repository, resolve_ref, stable_releases
 from receipt_archive import STAGES, persist_records, validate_archive
 from receipt_cohort import CONFIG, contract, measure
+from track_checkpoint import recover
 from stable_preflight import CONTRACT, READ_ERRORS, StablePreflight, error_status, reports, validate as validate_preflight
 
 
@@ -229,6 +230,9 @@ def archive(config, intake):
              **{k: config[k] for k in ("tag", "engine_sha", "corpus_sha", "receipt_sha256")}}
     value["stages"] = {s: read_json(Path("incoming") / (s + ".json")) for s in STAGES
                        if (Path("incoming") / (s + ".json")).is_file()}
+    if os.environ["MEASURE_RESULT"] in ("failure", "cancelled"):
+        _, inputs = contract(config)
+        value["stages"].update(recover(config, inputs, set(STAGES) - value["stages"].keys()))
     if config["tag"] in target_locks():
         folder = Path("prior-ledger")
         ledger_repository(folder)
@@ -275,7 +279,7 @@ def publish():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "pilot", "expanded", "archive"))
+    parser.add_argument("command", choices=("plan", "pilot", "expanded", "expanded-checkpoint", "archive"))
     args = parser.parse_args()
     if args.command == "plan":
         plan(os.environ["TRACK"])
@@ -284,4 +288,6 @@ if __name__ == "__main__":
     else:
         config = tracked_config(intake_for_run(tracked_config()["corpus_sha"]))
         config.update(engine_sha=match(SHA, os.environ["ENGINE_SHA"]), tag=os.environ["TRACK_TAG"])
-        measure(Path("upstream").resolve(), Path("work").resolve(), args.command, config)
+        early = args.command == "expanded-checkpoint"
+        stage = "expanded" if early else args.command
+        measure(Path("upstream").resolve(), Path("work").resolve(), stage, config, early_checkpoint=early)
