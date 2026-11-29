@@ -182,7 +182,10 @@ async function test(browser) {
     await scope.getByRole("link", {name: "Browse corpus paths"}).click();
     await page.locator("#query").fill("registered-4382eabadb86cde5");
     await page.getByText("1–1 of 1", {exact: true}).waitFor();
-    assert.equal(await page.locator("tbody td").nth(7).innerText(), "Admitted run reference");
+    const develRows = await (await page.request.get(base + "measured-paths/44967062895-1.json")).json();
+    const registered = Object.values(develRows).find(row => row.id === "registered-4382eabadb86cde5");
+    const selectedPdf = page.locator('tbody td[data-label="Selected run PDF"]');
+    assert.match(await selectedPdf.getAttribute("title"), new RegExp(registered.run_print_pair.pdf_sha256));
 
     const cohortKey = "44766813207-1";
     const cohortUrl = base + "cohort-" + cohortKey + ".html";
