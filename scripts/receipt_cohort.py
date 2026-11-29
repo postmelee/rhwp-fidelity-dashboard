@@ -195,6 +195,42 @@ def verify_manual_print(doc, archive):
         raise ValueError("Manual Print conditions differ")
 
 
+def verify_documented_print_table(doc, table, read):
+    """Link the archived Print row to its document-specific attestation and held output."""
+    from csv import DictReader
+    from io import StringIO
+    import posixpath
+    from pathlib import PurePosixPath
+
+    note_path = PurePosixPath(doc["print_note"])
+    note = read(doc["reference_revision"], doc["print_note"])
+    body = note.decode("utf-8")
+    conditions = "한컴2020 runtime11.0.0.9136/PrintMethod0/1-up/input_preprocess none"
+    if (digest(note) != doc["print_note_sha256"] or conditions not in body
+            or doc["hancom"] != "2020" or doc["compat"] != "2022"
+            or PurePosixPath(doc["input"]).parent != note_path.parent):
+        raise ValueError("Archived Print conditions differ from the reviewed note")
+
+    rows = [row for row in DictReader(StringIO(table.decode("utf-8")), delimiter="\t")
+            if row["input"] == doc["input"]]
+    if len(rows) != 1:
+        raise ValueError("Expected one Print row for this exact input path")
+    row = rows[0]
+    pdf = PurePosixPath(doc["reference_evidence"]).parent / row["pdf"]
+    if (str(pdf) != doc["pdf"] or row["input_sha256"] != doc["source_sha256"]
+            or row["pdf_sha256"] != doc["pdf_sha256"] or row["pages"] != str(doc["pages"])
+            or row["job_status"] != "succeeded" or row["input_integrity"] != "matched"
+            or row["engine"] != doc["hancom"] or row["print_method"] != "0"
+            or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", row["job_id"])):
+        raise ValueError("Archived Print row differs from the measurement input")
+    name = PurePosixPath(doc["input"]).name
+    link = posixpath.relpath(doc["pdf"], str(note_path.parent))
+    attestation = (f"| [{name}]({name}) | `{row['input_sha256']}` | [{pdf.name}]({link}) "
+                   f"| {row['pages']} | `{row['job_id']}` |")
+    if body.splitlines().count(attestation) != 1:
+        raise ValueError("Missing matching Print job in the reviewed note")
+
+
 def verify_later_registered(documents):
     import json
     from functools import lru_cache
@@ -222,6 +258,8 @@ def verify_later_registered(documents):
             if doc["reference_archive"] == "preserved-input-print-v1":
                 from preserved_print import verify_preserved_print
                 verify_preserved_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "documented-print-table-v1":
+                verify_documented_print_table(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
