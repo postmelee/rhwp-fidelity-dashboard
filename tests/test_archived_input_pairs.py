@@ -73,6 +73,8 @@ class ArchivedInputPairs(unittest.TestCase):
             self.assertEqual(self.run_tables({"a.tsv": self.header + self.native + second}), [])
             self.assertEqual(self.run_tables({"a.tsv": self.header + self.native,
                                               "b.tsv": self.header + second}), [])
+            self.assertEqual(self.run_tables({"a.tsv": self.header + self.native + second,
+                                              "b.tsv": self.header + self.native}), [])
         self.task["paired_file_leads"] = [{"pdf_sha256": "different"}]
         self.assertEqual(self.run_tables({"a.tsv": self.header + self.native}), [])
 

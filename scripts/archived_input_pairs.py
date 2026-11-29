@@ -40,8 +40,10 @@ def table_pairs(reader):
                     groups[row["key"]].add(Pair(File(row[source], row[sha], row.get(size)),
                                                 File(row[pdf], row[pdf_sha], row.get(pdf_size)), row.get(pages)))
             for identities in groups.values():
-                if len(identities) == 1:
-                    yield next(iter(identities))
+                # One key can recur for several backends. Retain competing PDF
+                # identities for a held source so another table cannot hide them.
+                if len({pair.source.path for pair in identities}) == 1:
+                    yield from identities
             return
 
     if {"key", "role", "repository_path", "sha256", "bytes"} <= fields:
