@@ -266,6 +266,34 @@ def verify_documented_print_table(doc, table, read):
         raise ValueError("Missing matching Print job in the reviewed note")
 
 
+def verify_style_delete_print(doc, raw):
+    """Check the six edited originals against their documented one-up Print jobs."""
+    import posixpath
+    from pathlib import PurePosixPath
+
+    note = PurePosixPath(doc["reference_evidence"])
+    source, pdf = PurePosixPath(doc["input"]), PurePosixPath(doc["pdf"])
+    text = raw.decode("utf-8")
+    conditions = ("6개 입력의 같은 바이트를 실제 한컴2020 runtime11.0.0.9136에서 PrintMethod0/1-up/\n"
+                  "`hancom2020_pdf_driver_one_up`/input_preprocess none으로 출력했다.")
+    if (conditions not in text or doc["hancom"] != "2020" or source.parent != note.parent
+            or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", doc["job_id"])):
+        raise ValueError("Edited original does not match the documented Print conditions")
+    header = "| 편집 저장본 | 입력 SHA256 | 같은 입력의 독립 Print | PDF SHA256 | job |"
+    before, separator, after = text.partition(header + "\n")
+    if not separator or conditions not in before:
+        raise ValueError("Missing independent Print job table")
+    rows = after.split("\n\n", 1)[0].splitlines()[1:]
+    link = posixpath.relpath(str(pdf), str(note.parent))
+    expected = (f"| [{source.name}]({source.name}) | `{doc['source_sha256']}` | [{pdf.name}]({link}) "
+                f"| `{doc['pdf_sha256']}` | `{doc['job_id']}` |")
+    source_link = f"| [{source.name}]({source.name}) |"
+    job_cell = f"| `{doc['job_id']}` |"
+    if (len(rows) != 6 or [r for r in rows if r.startswith(source_link)] != [expected]
+            or sum(r.endswith(job_cell) for r in rows) != 1):
+        raise ValueError("No unique matching source, PDF and job in the Print table")
+
+
 def verify_later_registered(documents):
     import json
     from functools import lru_cache
@@ -293,6 +321,8 @@ def verify_later_registered(documents):
             if doc["reference_archive"] == "preserved-input-print-v1":
                 from preserved_print import verify_preserved_print
                 verify_preserved_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "pr7657-style-delete-print-v1":
+                verify_style_delete_print(doc, raw)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
@@ -395,7 +425,8 @@ def measure(upstream, output, stage, config=None, early_checkpoint=False):
     by_id = {row["id"]: row for row in config["documents"]}
     for doc in docs:
         archive = by_id[doc["id"]].get("reference_archive", "")
-        if archive.startswith(("indexed-", "linked-print-")) or archive == "preserved-input-print-v1":
+        if (archive.startswith(("indexed-", "linked-print-"))
+                or archive in {"preserved-input-print-v1", "pr7657-style-delete-print-v1"}):
             from indexed_print import layout_source
             if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
                 raise ValueError("Print layout lane differs from held input")
