@@ -65,3 +65,29 @@ class WorklistTests(unittest.TestCase):
             self.assertEqual(plan["counts"]["ready"], 0)
             self.assertEqual(plan["counts"]["review_print_table"], 2)
             self.assertEqual(plan["counts"]["review_deferral"], 1)
+
+    def test_archived_file_pairs_retain_review_scope_and_source_tables(self):
+        from oracle_queue import add_paired_file_leads
+
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            (repo / "ref.pdf").write_bytes(b"held")
+            sha = hashlib.sha256(b"held").hexdigest()
+            head = "input\tinput_sha256\tpdf\tpdf_sha256\tpages\texecuted_input\texecuted_pdf\n"
+            row = f"one.hwp\tinput-digest\tref.pdf\t{sha}\t4\tone.hwp\tref.pdf\n"
+            (repo / "fixture.tsv").write_text(head + row + row.replace("ref.pdf", "../ref.pdf")
+                                             + row.replace(sha, "a"*64) + row.replace("input-digest", "old-source"))
+            (repo / "sweep.tsv").write_text(head + row.replace("4\tone.hwp", "4\told/run.hwp"))
+            task = dict(path="one.hwp", source_blob="blob", source_sha256="input-digest",
+                        pdf_candidates=[], oracle_state="needs_print_review")
+            work = {"paths": 2, "tasks": [task, dict(task, path="alias.hwp")]}
+            add_paired_file_leads(repo, work, ["sweep.tsv", "fixture.tsv"], {"ref.pdf"})
+            plan = acquisition_plan(work, [])
+            self.assertEqual(plan["counts"]["ready"], 0)
+            self.assertEqual(plan["counts"]["check_local_print_preflight"], 1)
+            item, = plan["queue"]["review_paired_files"]
+            lead, = item["paired_file_leads"]
+            self.assertEqual(lead, {"pdf": "ref.pdf", "pdf_sha256": sha, "recorded_pages": 4,
+                                    "tables": ["fixture.tsv", "sweep.tsv"], "relocated_execution_tables": ["sweep.tsv"]})
+            task["oracle_state"] = "deferred_oracle"
+            self.assertEqual(acquisition_plan(work, [])["counts"]["review_deferral"], 1)

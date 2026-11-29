@@ -127,3 +127,10 @@ python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_s
 `print_table_leads`의 작업 ID와 원본 경로, `exact_path`, PDF, 기록된 쪽수를 함께 확인합니다.
 같은 바이트의 파일도 경로·파일명에 따라 인쇄 결과가 달라질 수 있습니다. 측정에 편입할 때는
 원본별 인쇄 조건과 실제 PDF 쪽수를 별도로 검증합니다.
+
+`paired_file_leads`에는 upstream 쪽별 시험지 fixture와 보존된 전쪽 비교 TSV에서
+입력 경로·입력 SHA-256·보관 PDF 경로와 SHA-256이 일치한 쌍이 들어갑니다. 각 쌍은
+쪽수와 출처 표를 보존합니다. Git에 보존한 파일과 과거 실행 경로가 다르면
+`relocated_execution_tables`에서 그 기록을 찾을 수 있습니다. 주간 검사는 실제 PDF의
+쪽수까지 대조합니다. 기존 원본에 독립 Print 작업과 출력 조건을 연결하는 데 이 목록을
+사용합니다. 릴리즈의 실측은 해당 엔진의 렌더러 원장에서 확인합니다.
