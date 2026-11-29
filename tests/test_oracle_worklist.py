@@ -11,6 +11,37 @@ from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
+    def test_pr7200_restored_input_joins_only_its_final_pdf_and_hash(self):
+        from oracle_queue import add_pr7200_reference_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sample = Path("samples/stored-nested-content-flow")
+            fixture = Path("tests/fixtures/pr7200_hancom_recomposed")
+            pdf = Path("pdf/pr7200/width-top-recomposed-2020.pdf")
+            for directory in (sample, fixture, pdf.parent):
+                (root / directory).mkdir(parents=True)
+            (root / sample / "README.md").write_text("")
+            (root / pdf).write_bytes(b"recomposed")
+            source_hash = hashlib.sha256(b"current source").hexdigest()
+            pdf_hash = hashlib.sha256(b"recomposed").hexdigest()
+            (root / fixture / "README.md").write_text(
+                f"| `width-top.hwp` / `{pdf.name}` | `{source_hash}` | `{pdf_hash}` |\n"
+            )
+            current = {"path": str(sample / "width-top.hwp"), "source_sha256": source_hash}
+            alias = dict(current, path=str(fixture / "width-top.hwp"))
+            report = {"tasks": [current, alias]}
+            add_pr7200_reference_leads(root, report, {str(pdf)})
+            self.assertEqual([lead["pdf"] for lead in current.pop("reproduction_leads")], [str(pdf)])
+            self.assertNotIn("reproduction_leads", alias)
+            current["source_sha256"] = "0" * 64
+            add_pr7200_reference_leads(root, report, {str(pdf)})
+            self.assertNotIn("reproduction_leads", current)
+            current["source_sha256"] = source_hash
+            (root / pdf).write_bytes(b"obsolete print")
+            add_pr7200_reference_leads(root, report, {str(pdf)})
+            self.assertNotIn("reproduction_leads", current)
+
     def test_same_blob_keeps_separate_receipt_decisions(self):
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp)
