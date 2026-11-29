@@ -1,0 +1,63 @@
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from archived_print_leads import add_archive_leads
+from registered_print_queue import acquisition_plan
+
+
+class ArchivedJobLeadsTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.archive = "mydocs/pr/assets/check/provenance.json"
+        self.folder = Path(self.archive).parent
+        (self.root / self.folder).mkdir(parents=True)
+        self.source = str(self.folder / "doc.hwpx")
+        self.pdf = str(self.folder / "ref.pdf")
+        (self.root / self.pdf).write_bytes(b"pdf bytes")
+        self.source_hash = hashlib.sha256(b"original").hexdigest()
+        self.job_id = "0f000000-0000-0000-0000-000000000003"
+        self.row = dict(input="doc.hwpx", input_sha256=self.source_hash, pdf="ref.pdf",
+                        pdf_sha256=hashlib.sha256(b"pdf bytes").hexdigest(), job_id=self.job_id,
+                        print=dict(engine="2020", hancom_version="11.0.0.9136", input_preprocess="none",
+                                   pdf_print_method=0, pdf_output_mode="hancom2020_pdf_driver_one_up"))
+
+    def scan(self, rows, state="needs_print_review", pdfs=None):
+        archive = self.root / self.archive
+        archive.write_text(json.dumps({"cases": rows}))
+        task = dict(path=self.source, source_sha256=self.source_hash, oracle_state=state,
+                    source_blob="0"*40, pdf_candidates=[])
+        report = {"tasks": [task], "paths": 1}
+        add_archive_leads(self.root, report, [self.archive], pdfs if pdfs is not None else {self.pdf})
+        return task.get("print_table_leads", []), acquisition_plan(report, [])["counts"]
+
+    def test_held_files_and_named_print_job_produce_only_a_lead(self):
+        (lead,), counts = self.scan({"case": self.row})
+        self.assertEqual((lead["pdf"], lead["job_id"], lead["exact_path"]), (self.pdf, self.job_id, True))
+        self.assertEqual(lead["evidence_sha256"], hashlib.sha256((self.root / self.archive).read_bytes()).hexdigest())
+        self.assertEqual((counts["ready"], counts["review_print_table"]), (0, 1))
+        _, deferred = self.scan([self.row], "deferred_oracle")
+        self.assertEqual(deferred["review_deferral"], 1)
+
+    def test_ambiguity_and_broken_file_links(self):
+        self.assertFalse(self.scan([self.row, self.row])[0])
+        self.assertFalse(self.scan([self.row], pdfs={self.pdf, "ref.pdf"})[0])
+        for field, value in (("input_sha256", "changed"), ("pdf_sha256", "changed"), ("input", "../doc.hwpx"),
+                             ("pdf", "/outside/ref.pdf"), ("job_id", "unknown")):
+            with self.subTest(field=field):
+                self.assertFalse(self.scan([dict(self.row, **{field: value})])[0])
+        (self.root / self.pdf).write_bytes(b"new PDF")
+        self.assertFalse(self.scan([self.row])[0])
+
+    def test_incompatible_or_failed_output(self):
+        for field, value in (("input_preprocess", "scripts_disabled"), ("pdf_print_method", False),
+                             ("pdf_output_mode", "export"), ("terminal_status", "failed"),
+                             ("hancom_version", "13.0.1.2"), ("job_id", "0f000000-0000-0000-0000-000000000004")):
+            with self.subTest(field=field):
+                self.assertFalse(self.scan([dict(self.row, print=dict(self.row["print"], **{field: value}))])[0])

@@ -9,7 +9,7 @@ on:
         type: string
         required: false
   pull_request:
-    paths: ['scripts/oracle_queue.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
+    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
 permissions:
   contents: read
 jobs:
