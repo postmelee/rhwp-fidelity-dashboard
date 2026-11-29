@@ -365,6 +365,84 @@
           "render_basename": "leading-equation.hwpx"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/cases/issue_8464_rowbreak_content_fit.rs",
+        "reference_evidence_sha256": "0ce6e32c2f69f461d735bfc2c9736661fc329c581b11a7ec8fd0fd7679a796bc",
+        "reference_archive": "documented-manual-2022-v1",
+        "hancom": "2022",
+        "compat": "2022",
+        "upstream_pr": 8469,
+        "integrity_table": "mydocs/pr/assets/planet6897_20261103/input-integrity.tsv",
+        "integrity_sha256": "7be80af551a344307db8e6114fb348df99e91f14abd7d887a7ec82eaa2f2c58a"
+      },
+      "documents": [
+        {
+          "id": "manual-2022-c546a97c8fe61b51",
+          "input": "samples/issue8464/rowbreak_content_fit_f1200_h2660_d14.hwpx",
+          "source_sha256": "c546a97c8fe61b51109ae564707b948ff66e142d798324b032098ad2625ae889",
+          "pdf": "pdf/issue8464_rowbreak_content_fit_f1200_h2660_d14-2020.pdf",
+          "pdf_sha256": "5d0920a50ab2c17049eb2c908da76c2dfeb19368f2b94c88be9db3eaca736a7e",
+          "pages": 3
+        },
+        {
+          "id": "manual-2022-a285a7946cbc8f3d",
+          "input": "samples/issue8464/rowbreak_content_fit_f1200_h2660_d16.hwpx",
+          "source_sha256": "a285a7946cbc8f3ddbf0ab1a13eebb828bc67d1c38a87862640b6fa25099fc92",
+          "pdf": "pdf/issue8464_rowbreak_content_fit_f1200_h2660_d16-2020.pdf",
+          "pdf_sha256": "4da1ce2b9e39c231f420bc91f7a83807db8e8551c2b8ecbedc95e1a876e5bee0",
+          "pages": 3
+        },
+        {
+          "id": "manual-2022-df125722104476e9",
+          "input": "samples/issue8464/rowbreak_content_fit_h2505.hwpx",
+          "source_sha256": "df125722104476e9492664ce53ada96aee70f906892f716fc2492c4197addc72",
+          "pdf": "pdf/issue8464_rowbreak_content_fit_h2505-2020.pdf",
+          "pdf_sha256": "4def9da1762762b8a9608c7bde2136d46cca43bce5e2aec889afb269c5eaf89c",
+          "pages": 3
+        },
+        {
+          "id": "manual-2022-8b0b9cbea7980cd8",
+          "input": "samples/issue8464/rowbreak_content_fit_h2570.hwpx",
+          "source_sha256": "8b0b9cbea7980cd84b6483d3d77629aef722cd145ed833c67445d8c81984c9b6",
+          "pdf": "pdf/issue8464_rowbreak_content_fit_h2570-2020.pdf",
+          "pdf_sha256": "845474521f380763b7771bad1da2c4ddf2b85fb6d2a60b55b6012ef24c9f0da9",
+          "pages": 3
+        },
+        {
+          "id": "manual-2022-2c8d0843a2c7f38e",
+          "input": "samples/issue8464/rowbreak_content_fit_h3180.hwpx",
+          "source_sha256": "2c8d0843a2c7f38efff9ead7e16e5cc258dd91c9c222ef3b3e180f97e53906be",
+          "pdf": "pdf/issue8464_rowbreak_content_fit_h3180-2020.pdf",
+          "pdf_sha256": "1fedb2dc548ba763e48a079829bedabde602356debe75a7a9e02f9f0cd34a6c4",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/cases/issue_8479_stored_ladder_missing_content.rs",
+        "reference_evidence_sha256": "fc02aa87992db637a84726a23732c9acc298d22dd1b4cde679fd600c81f99e1a",
+        "reference_archive": "documented-manual-2022-v1",
+        "hancom": "2022",
+        "compat": "2022",
+        "upstream_pr": 8487,
+        "integrity_table": "mydocs/pr/assets/planet6897_20261103/input-integrity.tsv",
+        "integrity_sha256": "7be80af551a344307db8e6114fb348df99e91f14abd7d887a7ec82eaa2f2c58a"
+      },
+      "documents": [
+        {
+          "id": "manual-2022-017c393e5a9f9628",
+          "input": "samples/issue8479/missing_lines.hwpx",
+          "source_sha256": "017c393e5a9f9628953f740ca7d021665e3b7d7d24827a8c0bd352939828463d",
+          "pdf": "pdf/issue8479_missing_lines-2020.pdf",
+          "pdf_sha256": "2179c2d62e3ed29da1b89b7f1c76a1bdfdd646ac5d514ff0aa267e830ee7e88f",
+          "pages": 2
+        }
+      ]
     }
   ],
   "documents": [
