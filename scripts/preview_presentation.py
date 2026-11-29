@@ -347,9 +347,12 @@ def methods():
         ("Score gap", "Native Skia − WASM Canvas2D · percentage points"),
         ("Runtime / fonts", "Native CLI / browser WASM · backend-specific font selection"),
         ("Quality alerts", "Below 90% · page-count mismatch"),
-        ("History", "Active smoke corpus · original measurement timestamps"),
+        ("Inventory coverage", "Source paths paired on both backends for the selected revision / all inventoried source paths"),
+        ("Print readiness", "Paths with an accepted Print reference / all inventoried source paths"),
+        ("Smoke check", "Four fixed contributor documents · completion within this check"),
+        ("History", "Release, devel and smoke attempts with their original measurement timestamps"),
         ("Publication evidence", "Audited job per attempt · unknown otherwise"),
-        ("Direct backend parity / PR regression", "Unmeasured"),
+        ("PR evidence", "Measurements for the tested tree, backends and pages recorded by the PR"),
     ])
     return f"""
 {contract}
@@ -369,8 +372,10 @@ def methods():
 <h3>Sources</h3>
 <ul>
   <li><a href="{REPO}/blob/main/docs/METHODOLOGY.md">Measurement methodology</a></li>
-  <li><a href="{REPO}/blob/main/docs/CORPUS.md">Smoke corpus and source approvals</a></li>
-  <li><a href="{REPO}/tree/data/records">Durable numeric ledger</a></li>
+  <li><a href="{REPO}/blob/main/docs/CORPUS.md">Corpus scopes and reference approvals</a></li>
+  <li><a href="cohort-runs.json">Release and devel measurements</a></li>
+  <li><a href="corpus-index.html">All source paths and their measurement status</a></li>
+  <li><a href="{REPO}/tree/data/records">Smoke runs</a></li>
   <li><a href="{UPSTREAM}/blob/197ce19e99438c2cba452c654ae1af504dab85ec/rhwp-studio/e2e/canvas-render-diff.test.mjs">Upstream Canvas tree comparison and pixel tolerances</a></li>
   <li><a href="summary.json">Machine-readable current snapshot</a></li>
 </ul>

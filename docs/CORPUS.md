@@ -5,7 +5,7 @@
 `publication.approved`는 기록한 근거에 따른 측정 사용과 허용 metadata 게시만을 뜻합니다. `raw_files:false`가 필수이며 원본/폰트 재배포 허가로 확대하지 않습니다. font의 `usage_approved`도 실행기 사용 범위입니다. 이 프로젝트는 original document, PDF, font 파일을 배포하지 않습니다.
 
 
-현재 승인된 범위는 기존 upstream contributor gate의 4개 문서·각 1쪽입니다. 기존 독립 Hancom Print PDF를 재사용하며 파일을 다시 출력하거나 재배포하지 않습니다. PDFium은 upstream 계약과 같은 pypdfium2 5.13.0을 사용합니다.
+Smoke 검사는 upstream contributor gate의 4개 문서·각 1쪽을 실행합니다. 4/4는 이 검사의 완료 건수입니다. 릴리즈와 devel에서 측정할 문서는 검증된 Print 영수증과 추가 등록 자료로 구성합니다. 기존 독립 Hancom Print PDF를 재사용하며 파일을 다시 출력하거나 재배포하지 않습니다. PDFium은 upstream 계약과 같은 pypdfium2 5.13.0을 사용합니다.
 
 - [고정 manifest](../corpus/manifest.json)
 - [4개 페어와 공개 사용 근거](../corpus/PROVENANCE.md)
@@ -15,7 +15,13 @@
 
 ## 전체 원본 인벤토리
 
-`summary.json`의 `corpus_inventory`는 네 루트에 있는 모든 HWP/HWPX 경로와 고유 Git blob을 집계합니다. 릴리즈별 `target_documents`와 `target_pages`는 해당 smoke 실행의 분모입니다. Print 영수증 집계는 지정한 한 묶음의 원본·PDF 실제 바이트와 Print 근거에 한정됩니다. 릴리즈 실측률은 별도의 실행 기록이 필요합니다.
+`summary.json`의 `corpus_inventory`는 네 루트에 있는 모든 HWP/HWPX 경로와 고유 Git blob을 집계합니다. [고정 인벤토리](../corpus/inventory-summary.json)의 기준은 rhwp `2f4f60fb`의 원본 3,800경로(고유 Git blob 3,651개)입니다. 동일한 바이트를 여러 경로가 가리키면 각 경로의 상태를 추적합니다.
+
+- **정답지 준비율**은 측정에 쓸 원본·Print PDF·인쇄 근거를 검증한 경로 수를 전체 경로 수로 나눕니다.
+- **실측률**은 선택한 엔진의 한 실행에서 두 백엔드 모두 비교를 마친 원본 경로 수를 전체 경로 수로 나눕니다. 정답지 대기와 렌더 실패도 분모에 남습니다.
+- **쪽별 충실도**는 해당 페이지의 렌더 이미지와 한컴 기준 이미지에서 잉크 모양이 겹치는 정도입니다. 결과를 읽을 때는 엔진 SHA, 비교한 쪽 수와 두 백엔드의 쪽수 일치 여부를 함께 봅니다.
+
+[전체 인벤토리](https://postmelee.github.io/rhwp-fidelity-dashboard/corpus-index.html)에서 경로를 찾고 [릴리즈·devel 실행 목록](https://postmelee.github.io/rhwp-fidelity-dashboard/cohort-runs.json)에서 버전별 실제 비교 범위를 확인할 수 있습니다.
 
 해당 Git 커밋과 객체를 읽을 수 있는 rhwp 저장소에서 아래 명령으로 전체 행을 재생성할 수 있습니다. 명령은 고정 커밋의 Git 객체를 읽습니다.
 

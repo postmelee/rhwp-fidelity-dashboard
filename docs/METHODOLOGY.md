@@ -2,20 +2,20 @@
 
 아래 Native/WASM 빌드 명령은 Actions runner가 exact SHA로 checkout한 **upstream rhwp 디렉터리**에서 실행합니다. 대시보드 저장소의 로컬 페이지 검증 명령은 [운영 문서](OPERATIONS.md)에 있습니다.
 
-- 원본/PDF snapshot: `67b4ff8d3a55e5bb50c46a44315de749a4ef07a7`의 contributor catalog. 측정 엔진 SHA는 매 실행 별도로 resolve하므로 corpus 파일 버전과 혼동하지 않습니다.
+- 4문서 smoke 검사의 원본/PDF snapshot: `67b4ff8d3a55e5bb50c46a44315de749a4ef07a7`의 contributor catalog. 측정 엔진 SHA는 매 실행 별도로 resolve하므로 corpus 파일 버전과 혼동하지 않습니다.
 - Native: `cargo build --locked --release --bin rhwp --features native-skia`.
 - WASM: upstream `scripts/wasm-pack-locked.sh --target web --release`; `npm ci --prefix rhwp-studio`.
 - Fontconfig/Freetype, Poppler, Pillow, PDFium, fonttools, Rust/WASM, Node/Chrome을 사용합니다. 실제 실행 환경·설치 및 공급 font inventory, native/WASM/lockfile fingerprint를 보존합니다. 측정 후 environment fingerprint에는 upstream의 실제 font_supply/native_webfont_fallback provenance와 export receipt hash도 포함합니다.
 - CLI flag static probe 및 runtime `--help`를 확인합니다. `--file-target KEY DOC PDF`, `--out`, `--rasterizer png`, `--silhouette-only`, `--dpi 96`, `--compat`를 명시합니다. WASM에는 `--wasm-pkg`를 전달합니다.
-- 현재 4개 PDF는 `compat=2022`입니다. 2024 golden을 추가하면 반드시 `2024`를 명시합니다.
+- `--compat`는 원본의 저장 조판 버전에 맞춥니다. 한컴 Print를 실행한 프로그램의 빌드와 인쇄 경로는 PDF 영수증에서 별도로 확인합니다.
 - 현재 font environment는 upstream 기여자 검사와 동일하게 **명시적 substitution 없음**이며 공개 웹폰트를 공급합니다. `font_environment.path=null`이 이 계약을 나타냅니다. 검증된 별도 mapping을 등록하면 `--font-environment`를 전달할 수 있습니다.
 - 공개 WOFF는 upstream과 같은 fonttools 방식으로 실행기에서 결정적으로 TTF container로 변환합니다. 원본 SHA, 변환 도구 버전, 변환 후 font inventory를 구분합니다.
-- `--resume`나 부분 결과 cache를 사용하지 않습니다. Git diff는 측정을 대체하지 않습니다. source/protocol/corpus/font/adapter가 다른 결과를 최신 전체 점수로 합치지 않습니다.
+- 추적 워크플로는 검증된 실행물을 재사용할 수 있습니다. 안정 릴리즈의 기존 측정 단계를 연결하려면 입력·쪽 범위·빌드·환경·측정 계약과 원장 해시를 대조합니다. [단계별 재사용 조건](release-stage-reuse.md)
 
 
 ## 지표 해석
 
-Golden fidelity, backend parity, PR regression은 별개입니다. 이 페이지의 점수는 첫 번째뿐이며 나머지는 unavailable입니다. 향후 PR artifact를 수집하더라도 실제 head와 synthetic merge tree, run/attempt 및 검증 출처를 확인하기 전에는 golden 결과에 넣지 않습니다.
+릴리즈와 devel의 실측률은 고정 인벤토리 전체 경로 중 해당 실행에서 두 백엔드가 한컴 Print와 대조를 마친 경로의 비율입니다. 경로·실행·쪽별 분모는 [corpus 설명](CORPUS.md)에 있습니다. PR 증거는 실제 검사한 tree와 run/attempt에 연결해 실행 이력에서 조회합니다.
 
 Raw silhouette는 96dpi, RGB 232 ink threshold와 2px dilation tolerance의 모양 겹침 보조값입니다. 의미 정확도, 미세 수식/글자 검증이나 Hancom 완전 호환 인증이 아닙니다. 단일 정확도% 대신 measured/target/failed/skipped 문서·페이지, unmeasured pages, page-count mismatch, median/nearest-rank P10/min/below90를 표시합니다. 각 run/backend 내 페이지 단위 집계입니다.
 
@@ -30,7 +30,7 @@ WASM Canvas2D는 측정 SHA에서 새로 빌드한 browser Canvas2D 경로이며
 
 비교표는 같은 immutable 실행의 동일 원본·golden·페이지·compat·font 계약·protocol만 사용합니다. 두 문서 모두 complete이고 rendered/golden/manifest 쪽수가 맞아야 나란히 점수를 표시합니다. Skia minus Canvas2D는 두 Hancom 대비 silhouette 점수의 차이이며 두 렌더러 이미지의 직접 유사도 또는 성숙도 비율이 아닙니다. 미완료·쪽수 불일치 결과는 비교표에서 unavailable이고 개별 상세에는 남습니다.
 
-각 실행의 요약과 문서·페이지 상세는 열 제목으로 정렬할 수 있습니다. 쪽수 일치율은 쪽수를 아는 문서 중 같은 문서의 비율이고, 쪽수 미상 문서를 별도로 표시합니다. 직접 backend parity와 PR regression, 이미지 비교는 아직 제공하지 않습니다. 허가 없는 원본 및 이미지는 게시하지 않습니다.
+각 실행의 요약과 문서·페이지 상세는 열 제목으로 정렬할 수 있습니다. 쪽수 일치율은 쪽수를 아는 문서 중 같은 문서의 비율이고, 쪽수 미상 문서를 별도로 표시합니다. PR의 Render Diff는 기록된 두 트리와 해당 쪽의 출력 변화를 보여 줍니다. 백엔드 간 직접 픽셀 비교에는 같은 쪽의 두 백엔드 이미지와 비교 조건이 필요합니다. 허가 없는 원본 및 이미지는 게시하지 않습니다.
 
 ## 릴리즈 탐색과 추가 지표
 
