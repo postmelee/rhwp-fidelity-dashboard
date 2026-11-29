@@ -217,6 +217,9 @@ def verify_later_registered(documents):
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
                 verify_mcp_hwpx_print(doc, json.loads(raw))
+            elif doc["reference_archive"] in {"linked-print-files-v1", "linked-print-review-v1"}:
+                from linked_print import verify_linked_print
+                verify_linked_print(doc, raw, evidence)
             else:
                 verify_archived_print(doc, json.loads(raw))
             continue
@@ -261,10 +264,10 @@ def measure(upstream, output, stage, config=None):
     adapter.materialize(corpus, docs)
     by_id = {row["id"]: row for row in config["documents"]}
     for doc in docs:
-        if by_id[doc["id"]].get("reference_archive", "").startswith("indexed-"):
+        if by_id[doc["id"]].get("reference_archive", "").startswith(("indexed-", "linked-print-")):
             from indexed_print import layout_source
             if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
-                raise ValueError("Indexed Print layout lane differs from held input")
+                raise ValueError("Print layout lane differs from held input")
         with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as pdf:
             if len(pdf) != doc["pages"]:
                 raise ValueError("Independent PDF page count mismatch")
