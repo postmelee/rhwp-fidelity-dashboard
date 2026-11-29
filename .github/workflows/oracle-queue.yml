@@ -53,6 +53,11 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("registered-print.json").read_bytes())
+          acquisition = report["acquisition"]
+          leads = acquisition["queue"]["review_pdf_name_leads"]
+          assert all(item["pdf_review_leads"] and not item["pdf_candidates"] for item in leads)
+          assert sum(acquisition["counts"].values()) == acquisition["paths"]
+          print("Paths with additional PDF names for receipt review:", len(leads))
           aliases = report["alias_review"]
           assert len(aliases) == report["acquisition"]["counts"]["review_same_bytes_reference"]
           assert len({row["path"] for row in aliases}) == len(aliases)

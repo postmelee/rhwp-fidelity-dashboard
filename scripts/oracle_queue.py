@@ -1,5 +1,6 @@
 """Classify the complete pinned inventory against upstream resolver and Print audits."""
 import argparse
+from bisect import bisect_left
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -75,6 +76,38 @@ def worklist(repo, rows, pairs, additional):
             "states": dict(Counter(task["oracle_state"] for task in tasks)), "tasks": tasks}
 
 
+def add_pdf_review_leads(repo, report):
+    """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
+    from oracle_resolver import format_allows, nfc, parse_oracle_suffix
+
+    names = defaultdict(list)
+    entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
+    for entry in entries:
+        if not entry.lower().endswith(b".pdf"):
+            continue
+        meta, path = entry.split(b"\t", 1)
+        if meta.split()[0] not in {b"100644", b"100755"}:
+            continue
+        relative = path.decode()
+        names[nfc(Path(relative).name).lower()].append(relative)
+    ordered = sorted(names)
+    for task in report["tasks"]:
+        if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:
+            continue
+        source = Path(task["path"])
+        prefix = nfc(source.stem).lower()
+        leads = []
+        for position in range(bisect_left(ordered, prefix), len(ordered)):
+            name = ordered[position]
+            if not name.startswith(prefix):
+                break
+            info = parse_oracle_suffix(source.stem, name)
+            if info and format_allows(source.suffix[1:].lower(), info["fmt"]):
+                leads.extend(names[name])
+        if leads:
+            task["pdf_review_leads"] = sorted(leads)
+
+
 def main(repo, output, worklist_output=None):
     repo = repo.resolve()
     sha = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
@@ -114,7 +147,9 @@ def main(repo, output, worklist_output=None):
                         "additional_receipts": bundles, "additional_verified_pairs": extra,
                         "states": counts, "rows": items})
     if worklist_output:
-        write_json(worklist_output, worklist(repo, rows, pairs, extra))
+        report = worklist(repo, rows, pairs, extra)
+        add_pdf_review_leads(repo, report)
+        write_json(worklist_output, report)
     print(json.dumps(counts, sort_keys=True))
 
 
