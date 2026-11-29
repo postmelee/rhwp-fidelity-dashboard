@@ -7,6 +7,38 @@
         "hancom": "2020",
         "compat": "2022",
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/pr9071/hancom-object-controls.json",
+        "reference_evidence_sha256": "2ca7f682a5afd81c8666019c30872786d522e8195760ebc69b77b0dc68bb780a",
+        "reference_archive": "linked-print-output-digests-v1"
+      },
+      "documents": [
+        {
+          "id": "pr9071-master-rectangle",
+          "input": "samples/pr9071/master-frame-controls/rectangle-normalized.hwpx",
+          "source_sha256": "83791f86650e1a50a3c652c1dad5401969b1c83d9e008f4f807e50f6729edab1",
+          "pdf": "pdf/pr9071/master-frame-controls/rectangle-2020.pdf",
+          "pdf_sha256": "ff9a3b2733ec607a20de6ceef85ce7a3545ab282d10b5c718c23ef1916e1a328",
+          "print_job": "3bcf039b-9622-4bb8-aea9-a7a5cfb89b44",
+          "pages": 3,
+          "pdf_bytes": 12670
+        },
+        {
+          "id": "pr9071-master-table",
+          "input": "samples/pr9071/master-frame-controls/table-normalized.hwpx",
+          "source_sha256": "22006178fc7a0ee63573a7ab3882bb773a00cd597faecad8b1a166f2f6ba39ca",
+          "pdf": "pdf/pr9071/master-frame-controls/table-2020.pdf",
+          "pdf_sha256": "7ebc103179663ce328482ef77186af90590ae65b006c897af19fafdf17cedd85",
+          "print_job": "7558f829-fb06-46fa-ad49-4eb14b3f3170",
+          "pages": 3,
+          "pdf_bytes": 13423
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "hancom": "2020",
+        "compat": "2022",
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
         "reference_evidence": "mydocs/pr/assets/s21_20261027/api-independent-print.json",
         "reference_evidence_sha256": "b190ca8826e046e407436348b5969c8d47fccb2ae287e4fae5961b8079e91b49",
         "reference_archive": "preserved-input-print-v1",
@@ -423,6 +455,162 @@
     },
     {
       "conditions": {
+        "hancom": "2020",
+        "compat": "2022",
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/provenance.json",
+        "reference_evidence_sha256": "ff967998ad84f35f351c3e7939c1e1d03d9bdbd88ee3a4d2bc3d3ec5be2248a4",
+        "reference_archive": "linked-print-case-result-v1"
+      },
+      "documents": [
+        {
+          "id": "mixed-b3b91cc36f8db3dd",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset--1200-picture-first-coherent.hwpx",
+          "source_sha256": "529db01db8e195b62e3adb2f6a65fe6ab89f00f6fc6a8eb690dfd82ee677ab64",
+          "pdf": "pdf/issue6133-mixed-host-line/offset--1200-picture-first-coherent-2020.pdf",
+          "pdf_sha256": "c2ca38f9b81d665de3f86034e3e9c9798e501def506c7cf4d05bd5c45254dfc1",
+          "pages": 1,
+          "job_id": "4d5db84d-a815-47e5-b452-3e213c1f2365"
+        },
+        {
+          "id": "mixed-12968cd306609186",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-0-picture-first-coherent.hwpx",
+          "source_sha256": "045dd7494ba3a83340d463e3280a5bb6ff5ada5b0bf13c80a02aeb466b546ac1",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-0-picture-first-coherent-2020.pdf",
+          "pdf_sha256": "8f7f391f29810475191421bfccc624dd43a3b4d48eefbd8b25d04ef8f4e204d6",
+          "pages": 1,
+          "job_id": "46935ffa-67b3-4ead-83ae-1000961de358"
+        },
+        {
+          "id": "mixed-c6c1f565ec1de070",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-1200-picture-first-coherent.hwpx",
+          "source_sha256": "47af9622430432e552546fb42a45562b899c67a1e58473cedcb6ecb2fdaca027",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-1200-picture-first-coherent-2020.pdf",
+          "pdf_sha256": "eef7bd5787cd32484a65c3beb425f883e081ec657c286307a518f3a96780e772",
+          "pages": 1,
+          "job_id": "846b9af3-5d2d-49fa-8489-8c188774a08b"
+        },
+        {
+          "id": "mixed-157a186b38ac5031",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-2831-picture-first-coherent.hwpx",
+          "source_sha256": "6eec76f547ad1aa0130b05443cb5517a5332af4f77ae0108d923bf07947c06ce",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-2831-picture-first-coherent-2020.pdf",
+          "pdf_sha256": "350d96aaef9909e7f24dd40ff724c65bf80d4d02c8cd67dd522912f47847a3c5",
+          "pages": 1,
+          "job_id": "73073480-f5a3-410d-8135-04ff6692d031"
+        },
+        {
+          "id": "mixed-60354f36b4984f54",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-1200-table-first-coherent.hwpx",
+          "source_sha256": "71d207a63ffd2fea13fa468eb948aaa949c341774560cef53ce21d6de3fda813",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-1200-table-first-coherent-2020.pdf",
+          "pdf_sha256": "46d74ea00b50a2794bcbb04ac1e1033a6df993f21b42dbd56dd8e2f98be50e5f",
+          "pages": 1,
+          "job_id": "f4ce311f-e0e2-48b2-9587-38b047dab409"
+        },
+        {
+          "id": "mixed-67a26061cb0ba218",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-3518-picture-first-coherent.hwpx",
+          "source_sha256": "6e871578e58ef6621dd0c28e3e8ff4a43b60ba98e880aca9e664fb723570ccca",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-3518-picture-first-coherent-2020.pdf",
+          "pdf_sha256": "2577ee574ebbbd273ef134f91fa67cefc8f66386f893f37bbcecffcd4d670362",
+          "pages": 1,
+          "job_id": "55ae73e4-c90b-4312-8fcc-cc4e54f77101"
+        },
+        {
+          "id": "mixed-ba371372a9999ee0",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-60000-offset-3518-coherent.hwpx",
+          "source_sha256": "e395d5a437333bb402353d881b117db3288eb6579b3967c85ca482f0ae58bc42",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-60000-offset-3518-coherent-2020.pdf",
+          "pdf_sha256": "a44708b7f45381b1d03a59f720db81c6800a040477bff0f1a1f3fbf07a4652e5",
+          "pages": 2,
+          "job_id": "1769ac91-8a62-481c-95a1-6cd916885bfd"
+        },
+        {
+          "id": "mixed-0349ebcceda855ac",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-3518-table-first-coherent.hwpx",
+          "source_sha256": "0d714b4a37153b77d8e9f686979f03b8225bd813c12c5de1d7441494e2a082e6",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-3518-table-first-coherent-2020.pdf",
+          "pdf_sha256": "9410ab33d39c53989f6435aa5118084c763ff0895fbfcfb88e4fe366e5909c7b",
+          "pages": 1,
+          "job_id": "3d46096b-926b-4adb-8b86-87a4ec6ed2cf"
+        },
+        {
+          "id": "mixed-a95f2e89a4cd7bd3",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-63000-offset-3518-coherent.hwpx",
+          "source_sha256": "ce7b75595eb92d00e6aa042137ac2c25aa3871f42a1ef339da5096e0aa9930cf",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-63000-offset-3518-coherent-2020.pdf",
+          "pdf_sha256": "358dec2c38841a1f0848dc5d53efc69449c5df3534bb64a78232d550a196a987",
+          "pages": 2,
+          "job_id": "e2c17c34-1e5c-4b33-a2d8-cc5c2b3dd649"
+        },
+        {
+          "id": "mixed-f6379a2cfd9e6059",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-62000-offset-3518-coherent.hwpx",
+          "source_sha256": "67e796794b9482892e7e999fa0a77c0e637702f173e842e7459900b7ba71cf69",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-62000-offset-3518-coherent-2020.pdf",
+          "pdf_sha256": "48565f6431e8fe44565c3c2a65b161e6cfaf4bb5608c8c768581027fc1ed0bd8",
+          "pages": 2,
+          "job_id": "19905421-990a-4189-b420-4ca57b85f90c"
+        },
+        {
+          "id": "mixed-5474ea2228d5b7c8",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-65000-offset-3518-coherent.hwpx",
+          "source_sha256": "9bb91401916770d45b2de8bf4e3a21d5deccbc3a4a6bd70d957163f93cd025ff",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-65000-offset-3518-coherent-2020.pdf",
+          "pdf_sha256": "54840f946a24e84b907665915fa856a94ff6a2da4bca5c577a06711018d19ac8",
+          "pages": 2,
+          "job_id": "0144c904-f583-4a05-8c0d-8aa9e392df4a"
+        },
+        {
+          "id": "mixed-8a605a8519c053a6",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-68200-offset-3518-coherent.hwpx",
+          "source_sha256": "c6e54e72de76458217263c66548af5919f8d53ccd460965516e4d56e975c5f63",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-68200-offset-3518-coherent-2020.pdf",
+          "pdf_sha256": "00397d2ec61299fb59c3862c4a5c9348cefd04729f84431e805f428f9d710afc",
+          "pages": 2,
+          "job_id": "f45455c7-d6bc-46d1-b4cd-28ffb7c8eade"
+        },
+        {
+          "id": "mixed-a7b305222f92cb06",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-0-picture-first-coherent-successor.hwpx",
+          "source_sha256": "90c53e4fbbf498ab54baaf1a68fc782aa9c4c5ff40771589cca5e64e7479043d",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-0-picture-first-coherent-successor-2020.pdf",
+          "pdf_sha256": "6e2711b2ac370331ac84445c43d4df90f5df9265f9f1f085de7f42040db9a781",
+          "pages": 1,
+          "job_id": "216314a4-d1a8-409b-8164-dcb1614c2bab"
+        },
+        {
+          "id": "mixed-c2e863b0b5ae288d",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/offset-3518-table-first-coherent-successor.hwpx",
+          "source_sha256": "9272f908aa0284f458610aaecc55d236dd2355a1b749feaee6530bd4b415d78c",
+          "pdf": "pdf/issue6133-mixed-host-line/offset-3518-table-first-coherent-successor-2020.pdf",
+          "pdf_sha256": "93caf2ab34e3e88c1112f2b0262f1bc938cca7bc8d999c756684f7a035fffdc3",
+          "pages": 1,
+          "job_id": "77460af3-808f-4738-beac-1268a25a0e52"
+        },
+        {
+          "id": "mixed-9365a0092a6d1b64",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-60000-offset-3518-coherent-successor.hwpx",
+          "source_sha256": "1fd059799bfe5f0c7e72dfd43a02bc3fb2206ecab9bc5f77b5bd54acb7c6cf2a",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-60000-offset-3518-coherent-successor-2020.pdf",
+          "pdf_sha256": "c1a6448d3488529b4119b8f7494cac90c5ba088faae530ac47af17bd802a6daa",
+          "pages": 2,
+          "job_id": "cbd0f494-8fa7-41f4-b677-95d433929554"
+        },
+        {
+          "id": "mixed-d5489f46fa2d2645",
+          "input": "mydocs/pr/assets/issue_6133_mixed_host_line_20261025/inputs/picture-height-68200-offset-3518-coherent-successor.hwpx",
+          "source_sha256": "6156d59b951ad2b0932d5045393356e8245b801876f90e3b2618d0888fb22788",
+          "pdf": "pdf/issue6133-mixed-host-line/picture-height-68200-offset-3518-coherent-successor-2020.pdf",
+          "pdf_sha256": "83b8ca32ec696d46217bce8c5f14589f32411ac7c8a0c9568366ebc98c62fa1e",
+          "pages": 2,
+          "job_id": "99b96683-c607-4a81-b5bd-cf7b488c851d"
+        }
+      ]
+    },
+    {
+      "conditions": {
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
         "reference_evidence": "tests/cases/issue_8479_stored_ladder_missing_content.rs",
         "reference_evidence_sha256": "fc02aa87992db637a84726a23732c9acc298d22dd1b4cde679fd600c81f99e1a",
@@ -512,6 +700,196 @@
           "pages": 46,
           "job_id": "3abc4929-9768-440e-aaaa-0c04c60e068f",
           "compat": "2024"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/computed_table_outer_box_20261025/evidence.json",
+        "reference_evidence_sha256": "e73297bfdb4d039326789d4f7ec9c279c665a4e34e6dbeeebd580a799a8e7f43",
+        "reference_archive": "linked-print-rows-hwpx-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "archived-d183c665fc835476",
+          "input": "mydocs/pr/assets/computed_table_outer_box_20261025/inputs/column-top-empty-margin-0.hwpx",
+          "source_sha256": "d183c665fc835476618b88bc2cc1d3794e7e86615c0a03668b8250818303692f",
+          "pdf": "pdf/computed-table-outer-box/column-top-empty-margin-0-2020.pdf",
+          "pdf_sha256": "65ddc43008c83ed8afc70a7515c07d03fd5a203275e8c19b7d342074bdae0c88",
+          "pages": 1,
+          "print_job": "20892bf4-0c37-4623-a9ac-9601c0ab2c95"
+        },
+        {
+          "id": "archived-5cab2813a8f3f180",
+          "input": "mydocs/pr/assets/computed_table_outer_box_20261025/inputs/column-top-empty-margin-5000.hwpx",
+          "source_sha256": "5cab2813a8f3f1806487e7168a59f4be5bc585c76ab79bae7c7909f38ac96218",
+          "pdf": "pdf/computed-table-outer-box/column-top-empty-margin-5000-2020.pdf",
+          "pdf_sha256": "4ce159629d7c22fc5d5320f8fe222aacf2522ce38a4be50cd2ad86fa2839c00a",
+          "pages": 1,
+          "print_job": "cad2a4b7-d300-4301-bff2-3efcbf8c4af6"
+        },
+        {
+          "id": "archived-3665fc60f5ce83d6",
+          "input": "mydocs/pr/assets/computed_table_outer_box_20261025/inputs/column-top-text-margin-0.hwpx",
+          "source_sha256": "3665fc60f5ce83d628c13a0c6f0f46ef0096ef567bee41862eb4a52901c12674",
+          "pdf": "pdf/computed-table-outer-box/column-top-text-margin-0-2020.pdf",
+          "pdf_sha256": "a439d62b003a02569f41baad15f8967cbb0d72ab4555b1e3a6d6a1fc90b464f9",
+          "pages": 1,
+          "print_job": "0f97f745-e046-4935-8395-01373bc4e664"
+        },
+        {
+          "id": "archived-3fc94a9f12743188",
+          "input": "mydocs/pr/assets/computed_table_outer_box_20261025/inputs/column-top-text-margin-5000.hwpx",
+          "source_sha256": "3fc94a9f12743188e5222be825455b410bfd6c326ae1e06750b67e3c7fc12ab7",
+          "pdf": "pdf/computed-table-outer-box/column-top-text-margin-5000-2020.pdf",
+          "pdf_sha256": "14fe936ae9c355a3c28af61df25de14165b732037ecadf2a22577559c4d016ed",
+          "pages": 1,
+          "print_job": "3aa097cb-4f11-4ba7-b39e-d8e6e0fe1fbb"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/evidence.json",
+        "reference_evidence_sha256": "9def0de89f90f556f7fe7c1b5730845e050c6e4deac891c8936de7c9fdbd71d3",
+        "reference_archive": "linked-print-keyed-hwpx-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "archived-02c8c34c52732c76",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/equation-cc9-legacy-color.hwpx",
+          "source_sha256": "02c8c34c52732c76f8accb1d22a5782d0145a773d1473fd1bcf62b0158a85db4",
+          "pdf": "pdf/legacy-literal-operator-plane/equation-cc9-legacy-color-2020.pdf",
+          "pdf_sha256": "ba89fd52be966502c122a7146662ce38c2fa532989b096c139176119f70ead77",
+          "pages": 1,
+          "print_job": "c94dc550-fd2d-49bb-bbcf-0335bf6f371b"
+        },
+        {
+          "id": "archived-37b6eb05e0d654b3",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/equation-cc9-legacy-percent.hwpx",
+          "source_sha256": "37b6eb05e0d654b3a123e1a161f416229a076242d40be290d73bef2f78e9d8b6",
+          "pdf": "pdf/legacy-literal-operator-plane/equation-cc9-legacy-percent-2020.pdf",
+          "pdf_sha256": "37c66830de2d6de33fa0285c7eba23622e9f94ecf8e3f14341e4d9434c39becd",
+          "pages": 1,
+          "print_job": "e3e1c5b2-8f8d-4876-b56e-509284d8529e"
+        },
+        {
+          "id": "archived-15acb3261c09957e",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/equation-cc9-legacy-triangle-dot.hwpx",
+          "source_sha256": "15acb3261c09957e26e7a671c6c846200e61c8075ec96352ecc76bfce82908f3",
+          "pdf": "pdf/legacy-literal-operator-plane/equation-cc9-legacy-triangle-dot-2020.pdf",
+          "pdf_sha256": "5dae648078651ee8f11861988865c0a970ffe0fb2338ecd8073a6f7d30ca2082",
+          "pages": 1,
+          "print_job": "081c645a-8af5-48b7-afb9-50a46ffa1f81"
+        },
+        {
+          "id": "archived-9342b6a2e8453890",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/equation-cc9-legacy-plain.hwpx",
+          "source_sha256": "9342b6a2e84538900c6eb0e730982f2c8e49c8ca044b205b8880b6fb51e772c6",
+          "pdf": "pdf/legacy-literal-operator-plane/equation-cc9-legacy-plain-2020.pdf",
+          "pdf_sha256": "cd5cd09e8610802a78caf32e75aab59d6e52a56504df65bf35e7bb62e4bab620",
+          "pages": 1,
+          "print_job": "1a6917db-20e1-4393-99e1-1e6ad14aa76c"
+        },
+        {
+          "id": "archived-a7cb4d44ad0f4d41",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/equation-cc9-modern-color.hwpx",
+          "source_sha256": "a7cb4d44ad0f4d41ddf04cfa515f3f0343f0a220d9bbbf67687e6db711883e0d",
+          "pdf": "pdf/legacy-literal-operator-plane/equation-cc9-modern-color-2020.pdf",
+          "pdf_sha256": "8ed42264af1e5388fa1ba4e64846eb8501040180593d410a40eed9936bd964b1",
+          "pages": 1,
+          "print_job": "63048841-69ee-4271-ae5d-4eaa4472c6c0"
+        },
+        {
+          "id": "archived-d1ad6abdfbcd7b11",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/equation-cc9-modern-percent.hwpx",
+          "source_sha256": "d1ad6abdfbcd7b11d982f556df85e04da67f1ad0502d8ef756dd750d45b39a1b",
+          "pdf": "pdf/legacy-literal-operator-plane/equation-cc9-modern-percent-2020.pdf",
+          "pdf_sha256": "3216b6784c61b83e2e34d47d0df6a158aec9a1377e6403040bf7e55814fc01f7",
+          "pages": 1,
+          "print_job": "f6b15f01-8bd8-4e7b-b8b2-e4d8006bd342"
+        },
+        {
+          "id": "archived-1c4e8ff31c8a997a",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/legacy-cjk-operator-grid.hwpx",
+          "source_sha256": "1c4e8ff31c8a997a6ac5e39f728e5f7a5ce8d391c6009451002e6a5dc4de1211",
+          "pdf": "pdf/legacy-literal-operator-plane/legacy-cjk-operator-grid-2020.pdf",
+          "pdf_sha256": "98f85298f6c7f34370a53430f0fa95ba739b9885a6925eb3428fc171011d73fe",
+          "pages": 7,
+          "print_job": "19f5d19d-f53c-4fd2-8cb0-7387e4a358e4"
+        },
+        {
+          "id": "archived-091a280867b228c5",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/legacy-literal-advance-grid.hwpx",
+          "source_sha256": "091a280867b228c53eaefdf66ffecd4c1dbc189edc81d5be9461b2ec62a9493c",
+          "pdf": "pdf/legacy-literal-operator-plane/legacy-literal-advance-grid-2020.pdf",
+          "pdf_sha256": "deb21d0e1b01b6fdaa5af60a72951a514da65cb302490f62e4e07c5ff8ebaa2f",
+          "pages": 10,
+          "print_job": "4d8e7afd-b1fe-45a5-9436-1a237d4723b6"
+        },
+        {
+          "id": "archived-a835c1e4526951bb",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/legacy-group-operator-boundaries.hwpx",
+          "source_sha256": "a835c1e4526951bb49745404ed40737a2bd141fec07fb77a207484118abeeda8",
+          "pdf": "pdf/legacy-literal-operator-plane/legacy-group-operator-boundaries-2020.pdf",
+          "pdf_sha256": "149ba2d5e772ff9163b2e2c6685985475291adf5e38b766a0891fc4472f25d63",
+          "pages": 1,
+          "print_job": "071c9446-9696-43d8-a24b-9c64481815d9"
+        },
+        {
+          "id": "archived-9e85b2079cf0036d",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/legacy-mixed-operator-grid.hwpx",
+          "source_sha256": "9e85b2079cf0036df424d9ab6a3f286f8bf2e838118edb5c151832908924ec46",
+          "pdf": "pdf/legacy-literal-operator-plane/legacy-mixed-operator-grid-2020.pdf",
+          "pdf_sha256": "99e023a13b763da4f9edeecaf6caee651c1835edfe741fa5fc0b4b36fabf95b8",
+          "pages": 5,
+          "print_job": "37c18568-84a1-4906-8a80-400ad6fee468"
+        },
+        {
+          "id": "archived-a72ff25868686ce2",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/modern-group-plain.hwpx",
+          "source_sha256": "a72ff25868686ce244141711c4b5774319acf5ba128bcdb36c127c672dfdadd3",
+          "pdf": "pdf/legacy-literal-operator-plane/modern-group-plain-2020.pdf",
+          "pdf_sha256": "5bee16dddfa22c47fc72d60b40d2e82fd332b87972728d721301ba927550e157",
+          "pages": 1,
+          "print_job": "0008fba8-adec-414f-bc1b-b636425590e1",
+          "render_basename": "plain.hwpx"
+        },
+        {
+          "id": "archived-653070a43ac14f1c",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/modern-group-grouped.hwpx",
+          "source_sha256": "653070a43ac14f1cd711688a0fb6df310a7b85a78a3cc57cc5d0a582502fb56d",
+          "pdf": "pdf/legacy-literal-operator-plane/modern-group-grouped-2020.pdf",
+          "pdf_sha256": "c858d7f4942866af863c78c85609cd6d9a6e40937d390d2c58660a784fb66e55",
+          "pages": 1,
+          "print_job": "4ee88513-11a9-4545-a730-73e99074161c",
+          "render_basename": "grouped.hwpx"
+        },
+        {
+          "id": "archived-ec928563411ec46e",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/modern-group-color-grouped.hwpx",
+          "source_sha256": "ec928563411ec46ed480ed157445bc2eb452d1a5509434f483b15f456fcc7b00",
+          "pdf": "pdf/legacy-literal-operator-plane/modern-group-color-grouped-2020.pdf",
+          "pdf_sha256": "cc06ac787fdf574a93638902fb5e05551b99002ef1f4dbecca9d8c7bc3a8e15b",
+          "pages": 1,
+          "print_job": "8f914365-5c40-4841-aee9-f1dd551f2518",
+          "render_basename": "color-grouped.hwpx"
+        },
+        {
+          "id": "archived-b6214018b647deb5",
+          "input": "mydocs/pr/assets/legacy_literal_operator_plane_20261025/inputs/modern-group-color-ungrouped.hwpx",
+          "source_sha256": "b6214018b647deb551c574978dd1e1dca07e01906464fca9c6cc2e70c153ce92",
+          "pdf": "pdf/legacy-literal-operator-plane/modern-group-color-ungrouped-2020.pdf",
+          "pdf_sha256": "d11544b0a9a62308e687640a31a6b1f0cbd38fd179c9f612022094beb73524a0",
+          "pages": 1,
+          "print_job": "e0c79302-4bee-4fa3-8c92-2c2f4bae956c",
+          "render_basename": "color-ungrouped.hwpx"
         }
       ]
     },
@@ -673,6 +1051,37 @@
     }
   ],
   "documents": [
+    {
+      "input": "samples/hwp3-sample16-hwp5.hwpx",
+      "id": "archived-49e3e809eb41e22b",
+      "source_sha256": "49e3e809eb41e22b2c059383db32b0cf038787269b5c523d1ff59d1a52b4340c",
+      "pdf": "pdf/hwp3-sample16-hwp5-hwpx-2024.pdf",
+      "pdf_sha256": "be4a0286d3ad5209a1a0787fd4ff691e110ddbcf7bde3a52a4547958e452a1ee",
+      "pages": 64,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue_8160/mcp-reference-refresh.json",
+      "reference_evidence_sha256": "bbf8d78130cde40fb560bf6399dc38a459474d12963c142afdbd4355b3a9356b",
+      "reference_archive": "refreshed-frame-print-v1",
+      "hancom": "2024",
+      "compat": "2024",
+      "print_job": "a4523a14-cd2a-41c6-a774-f9c990bc15e1"
+    },
+    {
+      "input": "mydocs/pr/assets/issue7445/hwp3-sample16-hwp5.hwpx",
+      "id": "alias-49e3e809eb41e22b",
+      "source_sha256": "49e3e809eb41e22b2c059383db32b0cf038787269b5c523d1ff59d1a52b4340c",
+      "pdf": "pdf/hwp3-sample16-hwp5-hwpx-2024.pdf",
+      "pdf_sha256": "be4a0286d3ad5209a1a0787fd4ff691e110ddbcf7bde3a52a4547958e452a1ee",
+      "pages": 64,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue_8160/mcp-reference-refresh.json",
+      "reference_evidence_sha256": "bbf8d78130cde40fb560bf6399dc38a459474d12963c142afdbd4355b3a9356b",
+      "reference_archive": "refreshed-frame-print-v1",
+      "hancom": "2024",
+      "compat": "2024",
+      "print_job": "a4523a14-cd2a-41c6-a774-f9c990bc15e1",
+      "reference_alias_of": "archived-49e3e809eb41e22b"
+    },
     {
       "id": "registered-4382eabadb86cde5",
       "input": "samples/issue6782/1480000-201900042-chemical-labeling-standards.hwp",

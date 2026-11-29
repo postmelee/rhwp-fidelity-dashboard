@@ -30,7 +30,8 @@ def contract(config=None):
             print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] == "reviewed-manual-print-v1"
                                  else " (archived record)")
         source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
-        if row.get("reference_archive") == "preserved-input-print-v1":
+        if (row.get("reference_archive") == "preserved-input-print-v1" or
+                row.get("reference_archive") == "linked-print-keyed-hwpx-v1" and "render_basename" in row):
             name = row["render_basename"]
             if Path(name).name != name or not name.endswith(".hwpx") or "\\" in name:
                 raise ValueError("Invalid preserved HWPX execution basename")
@@ -169,12 +170,8 @@ def verify_mcp_hwpx_print(doc, archive):
             or row.get("pdf") != doc["pdf"] or row.get("pdf_sha256") != doc["pdf_sha256"]
             or type(row.get("pages")) is not int or row["pages"] != doc["pages"]):
         raise ValueError("Archived HWPX or PDF differs from the pinned measurement input")
-    if (row.get("engine") != doc["hancom"] or row.get("hancom_version") != build
-            or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", row.get("job_id") or "")
-            or type(row.get("pdf_print_method")) is not int or row["pdf_print_method"] != 0
-            or row.get("pdf_output_mode") != mode
-            or row.get("input_preprocess") != "none"):
-        raise ValueError("Archived HWPX Print job conditions differ")
+    from linked_print import verify_hwpx_job
+    verify_hwpx_job(row, row.get("job_id"), doc["hancom"], build, mode)
 
 
 def verify_manual_print(doc, archive):
@@ -325,16 +322,22 @@ def verify_later_registered(documents):
                 verify_style_delete_print(doc, raw)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-case-result-v1":
+                from linked_print import verify_terminal_case
+                verify_terminal_case(doc, raw)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
+            elif doc["reference_archive"] == "refreshed-frame-print-v1":
+                from preserved_print import verify_refreshed_frame_print
+                verify_refreshed_frame_print(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
                 verify_mcp_hwpx_print(doc, json.loads(raw))
-            elif doc["reference_archive"] == "linked-print-control-results-v1":
-                from linked_print import verify_control_print
-                verify_control_print(doc, raw)
-            elif doc["reference_archive"] in {"linked-print-files-v1", "linked-print-review-v1"}:
+            elif doc["reference_archive"] == "linked-print-output-digests-v1":
+                from linked_print import verify_output_digests
+                verify_output_digests(doc, json.loads(raw))
+            elif doc["reference_archive"].startswith("linked-print-"):
                 from linked_print import verify_linked_print
                 verify_linked_print(doc, raw, evidence)
             else:

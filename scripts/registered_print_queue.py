@@ -92,7 +92,7 @@ def acquisition_plan(worklist, ready):
              "review_deferral", "review_other")
     queue = {state: [] for state in order}
     tasks = worklist["tasks"]
-    if len({t["path"] for t in tasks}) != worklist["paths"]:
+    if not len(tasks) == len({t["path"] for t in tasks}) == worklist["paths"]:
         raise ValueError("Acquisition denominator mismatch")
     for task in sorted(tasks, key=lambda t: t["path"]):
         path, sha = task["path"], task["source_sha256"]
@@ -124,6 +124,9 @@ def acquisition_plan(worklist, ready):
             status = states.get(task["oracle_state"], "review_other")
         item = {"path": path, "source_sha256": sha,
                 "source_blob": task["source_blob"], "pdf_candidates": task["pdf_candidates"]}
+        item["oracle_state"] = task["oracle_state"]
+        if "visual_deferrals" in task:
+            item["visual_deferrals"] = task["visual_deferrals"]
         if task.get("reproduction_leads"):
             item["reproduction_leads"] = task["reproduction_leads"]
         if task.get("archived_input_leads"):
