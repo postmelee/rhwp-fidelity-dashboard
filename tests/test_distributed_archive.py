@@ -131,6 +131,18 @@ class DistributedStageTests(unittest.TestCase):
             finally:
                 os.chdir(cwd)
 
+    def test_empty_intake_referenced_by_distributed_archive_is_published(self):
+        from indexed_print import snapshot, snapshot_sha
+        from track_cohort import publish
+        empty = snapshot(self.config["corpus_sha"], [])
+        with patch.dict(os.environ, ENGINE_SHA=self.config["engine_sha"], TRACK_TAG=self.config["tag"]), \
+                patch("track_cohort.intake_for_run", return_value=empty), \
+                patch("track_cohort.archive", return_value={"intake_sha256": snapshot_sha(empty)}), \
+                patch("track_cohort.persist_records") as store:
+            publish()
+        entries = store.call_args.args[0]
+        self.assertEqual(entries[f"receipt-intake/{snapshot_sha(empty)}.json"], empty)
+
     def test_all_unobserved(self):
         record = self.archive([], missing=True)
         self.assertIsNone(record["shard_execution"]["runner_environment_sha256"])

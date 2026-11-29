@@ -297,12 +297,14 @@ def publish():
         entries[f"compatibility/{run_id}-{plan_attempt}.json"] = report
     if os.environ["ENGINE_SHA"] or os.environ.get("INTAKE_CHANGED") == "true":
         intake = intake_for_run(tracked_config()["corpus_sha"])
-        if intake["documents"]:
-            entries[f"receipt-intake/{snapshot_sha(intake)}.json"] = intake
+        record = None
         if os.environ["ENGINE_SHA"]:
             config = tracked_config(intake)
             config.update(engine_sha=match(SHA, os.environ["ENGINE_SHA"]), tag=os.environ["TRACK_TAG"])
-            entries["cohorts/" + key] = archive(config, intake)
+            record = archive(config, intake)
+            entries["cohorts/" + key] = record
+        if intake["documents"] or (record is not None and "intake_sha256" in record):
+            entries[f"receipt-intake/{snapshot_sha(intake)}.json"] = intake
     if not entries:
         raise ValueError("No observed measurement or compatibility evidence")
     persist_records(entries, Path("ledger"))
