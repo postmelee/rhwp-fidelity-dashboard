@@ -88,7 +88,7 @@ def acquisition_plan(worklist, ready):
         "deferred_oracle": "review_deferral",
     }
     order = ("ready", "review_verified_pair_for_admission", "review_same_bytes_reference",
-             "review_existing_pdf", "review_print_table", "review_pdf_name_leads", "check_local_print_preflight", "check_other_reference_sources",
+             "review_existing_pdf", "review_print_table", "review_paired_files", "review_pdf_name_leads", "check_local_print_preflight", "check_other_reference_sources",
              "review_deferral", "review_other")
     queue = {state: [] for state in order}
     tasks = worklist["tasks"]
@@ -106,12 +106,16 @@ def acquisition_plan(worklist, ready):
             status = "review_same_bytes_reference"
         elif task.get("print_table_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_print_table"
+        elif task.get("paired_file_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
+            status = "review_paired_files"
         elif task.get("pdf_review_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_pdf_name_leads"
         else:
             status = states.get(task["oracle_state"], "review_other")
         item = {"path": path, "source_sha256": sha,
                 "source_blob": task["source_blob"], "pdf_candidates": task["pdf_candidates"]}
+        if task.get("paired_file_leads"):
+            item["paired_file_leads"] = task["paired_file_leads"]
         if task.get("print_table_leads"):
             item["print_table_leads"] = task["print_table_leads"]
         if status == "review_pdf_name_leads":

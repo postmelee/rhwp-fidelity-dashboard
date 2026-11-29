@@ -74,10 +74,11 @@ jobs:
         env:
           REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
-          python3 - <<'PY'
+          PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 - <<'PY'
           import json
           from pathlib import Path
           import os
+          import pypdfium2
           report = json.loads(Path("registered-print.json").read_bytes())
           assert report["source_revision"] == "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"
           assert report["reference_revision"] == os.environ["REFERENCE_SHA"]
@@ -87,6 +88,14 @@ jobs:
           assert all(item["pdf_review_leads"] and not item["pdf_candidates"] for item in leads)
           assert sum(acquisition["counts"].values()) == acquisition["paths"]
           print("Paths with additional PDF names for receipt review:", len(leads))
+          pairs = [lead for items in acquisition["queue"].values() for item in items
+                   for lead in item.get("paired_file_leads", [])]
+          pdfs = {lead["pdf"]: lead["recorded_pages"] for lead in pairs}
+          assert all(pdfs[lead["pdf"]] == lead["recorded_pages"] for lead in pairs)
+          assert (len(pairs), len(pdfs)) == (179, 178)
+          for path, pages in pdfs.items():
+              with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
+                  assert len(document) == pages, path
           aliases = report["alias_review"]
           assert len(aliases) == report["acquisition"]["counts"]["review_same_bytes_reference"]
           assert len({row["path"] for row in aliases}) == len(aliases)
