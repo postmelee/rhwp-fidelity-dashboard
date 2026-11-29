@@ -258,10 +258,24 @@ def receipt_identity(doc):
                  for k in ("source_sha256", "pdf_sha256", "pages", "hancom", "compat"))
 
 
-def admit(config, revision, read, lookup, pdf_pages):
+def count_pdf_pages(data):
+    import pypdfium2
+    try:
+        with pypdfium2.PdfDocument(data) as pdf:
+            return len(pdf)
+    except pypdfium2.PdfiumError as error:
+        raise ValueError("unsupported_receipt_or_asset") from error
+
+
+def admit(config, revision, read, lookup, pdf_pages=count_pdf_pages, *, allow_missing_index=False):
     """Return new cases only. Ambiguous supported recipes stay out of the snapshot."""
     known = {doc["input"] for doc in config["documents"]}
-    raw = read(revision, INDEX)
+    try:
+        raw = read(revision, INDEX)
+    except HTTPError as error:
+        if allow_missing_index and error.code == 404:
+            return [], Counter(index_not_found=1)
+        raise
     index_sha = digest(raw)
     candidates = defaultdict(list)
     statuses = Counter()
