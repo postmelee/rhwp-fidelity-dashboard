@@ -96,6 +96,51 @@ def verify_linked_hwpx(doc, archive):
             raise ValueError("Archived execution basename differs")
 
 
+def verify_control_print(doc, raw):
+    """Bind the archived control's Print job and capture conditions to the held files."""
+    from indexed_print import print_fields
+
+    records = json.loads(raw)["records"]
+    matches = [row for row in records if row["independent_print"]["job_id"] == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived control for the Print job")
+    row = matches[0]
+    receipt = row["independent_print"]
+    engine, pages, _ = print_fields(
+        {**receipt, "pages": receipt.get("pdf_page_count"), "bytes": row.get("pdf_bytes")},
+        "mcp-print-references-v1",
+    )
+    if (row["key"] != doc["id"]
+            or (row["input"], row["pdf"]) != (doc["input"], doc["pdf"])
+            or (row["input_sha256"], row["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"])
+            or (receipt["input_sha256"], receipt["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"])
+            or type(row["input_bytes"]) is not int or row["input_bytes"] < 1
+            or (engine, pages) != (doc["hancom"], doc["pages"])
+            or engine != "2020" or receipt["hancom_version"] != "11.0.0.9136"
+            or receipt["input_format"] != "hwpx" or receipt["format"] != "pdf"
+            or receipt.get("preprocess") is not None or doc["compat"] != "2022"):
+        raise ValueError("Archived control Print job differs from the held input or PDF")
+
+    captures = row["captures"]
+    if len(captures) != 2 or {capture["backend"] for capture in captures} != {"native", "wasm"}:
+        raise ValueError("Expected Native and WASM archived captures")
+    basename = PurePosixPath(doc["input"]).name
+    for capture in captures:
+        command = capture["command"]
+        if not isinstance(command, list) or any(not isinstance(arg, str) for arg in command):
+            raise ValueError("Invalid archived capture command")
+        for option, expected in (("--compat", doc["compat"]), ("--dpi", "96")):
+            values = [value for name, value in zip(command, command[1:]) if name == option]
+            if command.count(option) != 1 or values != [expected]:
+                raise ValueError("Archived capture layout or DPI differs")
+        if command.count("--file-target") != 1:
+            raise ValueError("Expected one archived capture target")
+        targets = command[command.index("--file-target") + 1:][:3]
+        if (len(targets) != 3 or PurePosixPath(targets[1]).name != basename
+                or PurePosixPath(targets[2]).suffix != ".pdf" or capture["page_counts"]["pdf"] != pages):
+            raise ValueError("Archived capture source basename or PDF scope differs")
+
+
 def verify_linked_print(doc, raw, read):
     if doc["reference_archive"] == "linked-print-control-results-v1":
         return verify_control_print(doc, raw)
@@ -177,48 +222,3 @@ def verify_terminal_case(doc, raw):
             raise ValueError("Terminal counts differ from the archived PDF")
     if job["pdf_page_count"] != doc["pages"]:
         raise ValueError("Terminal Print and target page counts differ")
-
-
-def verify_control_print(doc, raw):
-    """Bind the archived control's Print job and capture conditions to the held files."""
-    from indexed_print import print_fields
-
-    records = json.loads(raw)["records"]
-    matches = [row for row in records if row["independent_print"]["job_id"] == doc["print_job"]]
-    if len(matches) != 1:
-        raise ValueError("Expected one archived control for the Print job")
-    row = matches[0]
-    receipt = row["independent_print"]
-    engine, pages, _ = print_fields(
-        {**receipt, "pages": receipt.get("pdf_page_count"), "bytes": row.get("pdf_bytes")},
-        "mcp-print-references-v1",
-    )
-    if (row["key"] != doc["id"]
-            or (row["input"], row["pdf"]) != (doc["input"], doc["pdf"])
-            or (row["input_sha256"], row["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"])
-            or (receipt["input_sha256"], receipt["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"])
-            or type(row["input_bytes"]) is not int or row["input_bytes"] < 1
-            or (engine, pages) != (doc["hancom"], doc["pages"])
-            or engine != "2020" or receipt["hancom_version"] != "11.0.0.9136"
-            or receipt["input_format"] != "hwpx" or receipt["format"] != "pdf"
-            or receipt.get("preprocess") is not None or doc["compat"] != "2022"):
-        raise ValueError("Archived control Print job differs from the held input or PDF")
-
-    captures = row["captures"]
-    if len(captures) != 2 or {capture["backend"] for capture in captures} != {"native", "wasm"}:
-        raise ValueError("Expected Native and WASM archived captures")
-    basename = PurePosixPath(doc["input"]).name
-    for capture in captures:
-        command = capture["command"]
-        if not isinstance(command, list) or any(not isinstance(arg, str) for arg in command):
-            raise ValueError("Invalid archived capture command")
-        for option, expected in (("--compat", doc["compat"]), ("--dpi", "96")):
-            values = [value for name, value in zip(command, command[1:]) if name == option]
-            if command.count(option) != 1 or values != [expected]:
-                raise ValueError("Archived capture layout or DPI differs")
-        if command.count("--file-target") != 1:
-            raise ValueError("Expected one archived capture target")
-        targets = command[command.index("--file-target") + 1:][:3]
-        if (len(targets) != 3 or PurePosixPath(targets[1]).name != basename
-                or PurePosixPath(targets[2]).suffix != ".pdf" or capture["page_counts"]["pdf"] != pages):
-            raise ValueError("Archived capture source basename or PDF scope differs")
