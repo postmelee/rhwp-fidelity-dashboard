@@ -1,6 +1,7 @@
 """Verify linked upstream Print job tables whose file identities are recorded separately."""
 import csv
 import io
+import json
 import re
 from pathlib import PurePosixPath
 
@@ -11,7 +12,72 @@ def rows(raw):
     return csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), delimiter="\t")
 
 
+def verify_hwpx_job(result, job, engine, build, mode):
+    from indexed_print import JOB
+    if (not isinstance(job, str) or not JOB.fullmatch(job)
+            or result.get("engine") != engine or result.get("hancom_version") != build
+            or type(result.get("pdf_print_method")) is not int or result["pdf_print_method"] != 0
+            or result.get("pdf_output_mode") != mode or result.get("input_preprocess") != "none"):
+        raise ValueError("Archived HWPX Print job conditions differ")
+
+
+def verify_linked_hwpx(doc, archive):
+    """Resolve the source/PDF pair and its own Print job in either archived layout."""
+    keyed = doc["reference_archive"] == "linked-print-keyed-hwpx-v1"
+    pairs = archive["pairs"] if keyed else archive["prints"]
+    matches = [row for row in pairs if row["input"] == doc["input"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived pair for the source path")
+    pair = matches[0]
+    key = pair["key"]
+    if (not key or sum(row["key"] == key for row in pairs) != 1 or not doc["input"].endswith(".hwpx")
+            or (pair["input_sha256"], pair["pdf"], pair["pdf_sha256"]) !=
+            (doc["source_sha256"], doc["pdf"], doc["pdf_sha256"])):
+        raise ValueError("Archived pair key, source or Print PDF differs")
+    jobs = archive["hancom_print_contracts"] if keyed else pairs
+    matches = [row for row in jobs if row["key"] == key]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived Print contract for the key")
+    job = matches[0]
+    if (job["job_id"] != doc["print_job"] or sum(r["job_id"] == job["job_id"] for r in jobs) != 1
+            or (job["input_sha256"], job["pdf_sha256"]) != (pair["input_sha256"], pair["pdf_sha256"])):
+        raise ValueError("Print job and both file identities must agree")
+    result = job["result"] if keyed else job["print"]
+    if (doc["hancom"] != "2020" or type(doc["pages"]) is not int or doc["pages"] < 1
+            or result.get("preprocess") is not None or result.get("status", "success") != "success"):
+        raise ValueError("Expected original-input Windows Hancom 2020 Print")
+    verify_hwpx_job(result, job["job_id"], doc["hancom"], "11.0.0.9136", "hancom2020_pdf_driver_one_up")
+    if keyed:
+        if (result.get("engine_profile") != doc["hancom"] or result.get("input_format") != "hwpx"
+                or result.get("format") != "pdf" or result.get("backend") != "hwp-managed-direct-dll-host"
+                or type(result.get("pdf_page_count")) is not int or result["pdf_page_count"] != doc["pages"]):
+            raise ValueError("Print result profile, format or page count differs")
+        runs = [r for r in archive["scores"] if r["key"] == key]
+    else:
+        runs = [r for r in archive["records"] if r["key"] == key and r["role"] == "candidate"]
+        if (archive["compat"] != doc["compat"] or any(
+                (r["input"], r["input_sha256"], r["pdf"], r["pdf_sha256"]) !=
+                (doc["input"], doc["source_sha256"], doc["pdf"], doc["pdf_sha256"])
+                or type(r["reference_pages"]) is not int or r["reference_pages"] != doc["pages"]
+                for r in runs)):
+            raise ValueError("Archived held files and reference page count differ")
+    # Four files were preserved with a longer basename than their original run.
+    # Read only the source operand of the historical command. Never execute it.
+    expected = doc.get("render_basename", PurePosixPath(doc["input"]).name)
+    if len(runs) != 2 or {r["backend"] for r in runs} != {"native", "wasm"}:
+        raise ValueError("Expected both runs for the archived input basename")
+    for row in runs:
+        command = row["command"]
+        if command.count("--file-target") != 1:
+            raise ValueError("Ambiguous archived sweep command")
+        args = command[command.index("--file-target") + 2:]
+        if not args or PurePosixPath(args[0]).name != expected:
+            raise ValueError("Archived execution basename differs")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] in {"linked-print-rows-hwpx-v1", "linked-print-keyed-hwpx-v1"}:
+        return verify_linked_hwpx(doc, json.loads(raw))
     table = PurePosixPath(doc["reference_evidence"])
     source, pdf = (PurePosixPath(doc[k]) for k in ("input", "pdf"))
     job = doc["print_job"]
