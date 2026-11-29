@@ -17,7 +17,8 @@ from stable_preflight import tree_entries
 
 INDEX = "tools/oracle_public/print_receipt_index.json"
 EXECUTION_LIST = "mcp-print-execution-list-v1"
-FORMATS = {"cases-v1": "cases", "mcp-print-references-v1": "records", EXECUTION_LIST: None}
+TERMINAL_PAIRS = "mcp-print-terminal-pairs-v1"
+FORMATS = {"cases-v1": "cases", "mcp-print-references-v1": "records", EXECUTION_LIST: None, TERMINAL_PAIRS: None}
 MODES = {"2020": ("11", "hancom2020_pdf_driver_one_up"),
          "2024": ("13", "frame_print_to_pdf_ex_one_up")}
 DRIVER_2024 = "hancom2024_pdf_driver_one_up"
@@ -61,6 +62,19 @@ def checked_asset(read, revision, path, sha):
 
 
 def print_fields(row, format):
+    if format == TERMINAL_PAIRS:
+        result = row["terminal"]
+        if (not isinstance(result, dict) or result.get("status") != "success" or result.get("format") != "pdf"
+                or row["outer_job"] != result.get("job_id")
+                or row.get("status", "succeeded") not in ("succeeded", "downloaded", "success")
+                or row.get("download_sha256", row["pdf_sha256"]) != row["pdf_sha256"]
+                or row.get("engine", result.get("engine")) != result.get("engine")):
+            raise ValueError("unverified_print_conditions")
+        for key in ("bytes", "pdf_bytes", "page_count"):
+            expected = result.get("pdf_page_count" if key == "page_count" else "bytes")
+            if key in row and (type(row[key]) is not int or row[key] != expected):
+                raise ValueError("unverified_print_conditions")
+        return print_fields(dict(result, input=row["input"]), EXECUTION_LIST)
     if format in ("mcp-print-references-v1", EXECUTION_LIST):
         if row.get("backend") != "hwp-managed-direct-dll-host" or row.get("input_preprocess") != "none":
             raise ValueError("unverified_print_conditions")
@@ -169,10 +183,35 @@ def pinned_blob_lookup(api, corpus):
     return lookup
 
 
+def terminal_rows(archive):
+    if not isinstance(archive, dict):
+        raise ValueError("invalid_receipt_rows")
+    collections = [key for key in ("records", "outputs") if key in archive]
+    if len(collections) > 1 or (collections and ("print_result" in archive or "result" in archive)):
+        raise ValueError("invalid_receipt_rows")
+    rows = archive[collections[0]] if collections else [archive]
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError("invalid_receipt_rows")
+    normalized = []
+    for row in rows:
+        direct = "input" in row or "pdf" in row
+        path_fields = ("input", "pdf") if direct else ("input_path", "pdf_path")
+        results = [key for key in ("result", "print_result") if key in row]
+        jobs = [key for key in ("job_id", "print_job_id") if key in row]
+        if ((direct and ("input_path" in row or "pdf_path" in row))
+                or not all(key in row for key in path_fields) or len(results) != 1 or len(jobs) != 1):
+            raise ValueError("invalid_receipt_rows")
+        normalized.append(dict(row, input=row[path_fields[0]], pdf=row[path_fields[1]],
+                               terminal=row[results[0]], outer_job=row[jobs[0]]))
+    return normalized
+
+
 def archive_rows(raw, entry):
     archive = json.loads(raw)
     field = FORMATS[entry["format"]]
-    if field is None:
+    if entry["format"] == TERMINAL_PAIRS:
+        rows = terminal_rows(archive)
+    elif field is None:
         rows = archive
     elif isinstance(archive, dict):
         rows = archive.get(field)

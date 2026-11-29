@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from core import digest, canonical, write_json
-from indexed_print import EXECUTION_LIST, INDEX, admit, read_snapshots, snapshot, snapshot_sha, verify_indexed
+from indexed_print import EXECUTION_LIST, INDEX, TERMINAL_PAIRS, admit, read_snapshots, snapshot, snapshot_sha, verify_indexed
 from track_cohort import discover, intake_for_run
 
 CORPUS = "a" * 40
@@ -80,6 +80,37 @@ class IndexedReceiptTests(unittest.TestCase):
         self.archive({"records": [row]}, EXECUTION_LIST)
         with self.assertRaisesRegex(ValueError, "invalid_receipt_rows"):
             self.admit()
+
+    def test_terminal_envelopes_bind_print_result_to_original_and_download(self):
+        result = dict(self.row, pdf_page_count=2, input_format="hwpx", engine_profile="2020",
+                      format="pdf", status="success")
+        row = {k: self.row[k] for k in ("input", "pdf", "input_sha256", "pdf_sha256", "job_id")}
+        row.update(result=result, pdf_bytes=len(self.pdf), download_sha256=digest(self.pdf))
+        def register(archive):
+            raw = canonical(archive)
+            self.packets[REFERENCE, BUNDLE] = raw
+            self.packets[REFERENCE, INDEX] = canonical({"schema_version": 1, "receipts": [
+                {"path": BUNDLE, "sha256": digest(raw), "format": TERMINAL_PAIRS}]})
+        other = dict(row)
+        for before, after in (("input", "input_path"), ("pdf", "pdf_path"),
+                              ("job_id", "print_job_id"), ("result", "print_result")):
+            other[after] = other.pop(before)
+        for archive in (row, {"outputs": [row]}, {"records": [other]}):
+            register(archive)
+            doc, = self.admit()[0]
+            verify_indexed(doc, lambda rev, path: self.packets[rev, path])
+        for changes in ({"job_id": "different"}, {"download_sha256": "0" * 64},
+                        {"pdf_bytes": True}, {"status": "failed"},
+                        {"result": dict(result, status="pending")},
+                        {"result": dict(result, format="hwpx")},
+                        {"result": dict(result, input_preprocess="scripts_disabled")}):
+            register(dict(row, **changes))
+            self.assertEqual(self.admit()[1]["unverified_print_conditions"], 1)
+        for archive in (dict(row, print_job_id=JOB), dict(row, print_result=result),
+                        dict(row, input_path=PATH), {"records": [row], "outputs": [row]}):
+            register(archive)
+            with self.assertRaisesRegex(ValueError, "invalid_receipt_rows"):
+                self.admit()
 
     def test_hwp_and_canonical_unchanged_case(self):
         hwp = "samples/example.hwp"
