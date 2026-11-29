@@ -322,12 +322,21 @@ def verify_later_registered(documents):
                 verify_style_delete_print(doc, raw)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-case-result-v1":
+                from linked_print import verify_terminal_case
+                verify_terminal_case(doc, raw)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
+            elif doc["reference_archive"] == "refreshed-frame-print-v1":
+                from preserved_print import verify_refreshed_frame_print
+                verify_refreshed_frame_print(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
                 verify_mcp_hwpx_print(doc, json.loads(raw))
+            elif doc["reference_archive"] == "linked-print-output-digests-v1":
+                from linked_print import verify_output_digests
+                verify_output_digests(doc, json.loads(raw))
             elif doc["reference_archive"].startswith("linked-print-"):
                 from linked_print import verify_linked_print
                 verify_linked_print(doc, raw, evidence)
