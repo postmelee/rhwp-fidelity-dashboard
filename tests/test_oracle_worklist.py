@@ -66,6 +66,36 @@ class WorklistTests(unittest.TestCase):
             self.assertEqual(plan["counts"]["review_print_table"], 2)
             self.assertEqual(plan["counts"]["review_deferral"], 1)
 
+    def test_reproduction_table_requires_explicit_pair_and_both_hashes(self):
+        from oracle_queue import add_reproduction_leads, REPRODUCTION_DIR
+
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            directory = repo / REPRODUCTION_DIR
+            directory.mkdir(parents=True)
+            (repo / "ok.pdf").write_bytes(b"pdf")
+            sha = hashlib.sha256(b"pdf").hexdigest()
+            (directory / "input-integrity.tsv").write_text(
+                "path\tbytes\tsha256\tprs\troles\tHEAD_content\n"
+                f"ok.pdf\t3\t{sha}\t321\tpdf\t일치\nx.hwp\t3\thash\t321\tinput\t일치\n")
+            row = "| PR #321 | [x](<../../../../x.hwp>) | [pdf](<../../../../ok.pdf>) | 2022 | default |\n"
+            (directory / "visual-reproduction.md").write_text(row * 2 + row.replace("#321", "#123"))
+            task = dict(path="x.hwp", source_sha256="hash", source_blob="blob", pdf_candidates=[],
+                        oracle_state="needs_print_review")
+            work = {"paths": 1, "tasks": [task]}
+            add_reproduction_leads(repo, work, {"ok.pdf"})
+            item, = acquisition_plan(work, [])["queue"]["review_paired_files"]
+            lead, = item["reproduction_leads"]
+            self.assertEqual((lead["pr"], lead["pdf_sha256"]), (321, sha))
+            del task["reproduction_leads"]
+            task["source_sha256"] = "changed"
+            add_reproduction_leads(repo, work, {"ok.pdf"})
+            self.assertNotIn("reproduction_leads", task)
+            task["source_sha256"] = "hash"
+            (repo / "ok.pdf").write_bytes(b"replacement")
+            add_reproduction_leads(repo, work, {"ok.pdf"})
+            self.assertNotIn("reproduction_leads", task)
+
     def test_archived_file_pairs_retain_review_scope_and_source_tables(self):
         from oracle_queue import add_paired_file_leads
 
