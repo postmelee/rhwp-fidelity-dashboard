@@ -447,6 +447,77 @@
     {
       "conditions": {
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/README.md",
+        "reference_evidence_sha256": "089ab06b711c72694364ecfb7723569c839cc42644bdd9997d8a1c0cb6965806",
+        "reference_archive": "pr7657-style-delete-print-v1",
+        "hancom": "2020"
+      },
+      "documents": [
+        {
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/original-143e-after-delete.hwp",
+          "id": "archived-5cc3b088df64c233",
+          "source_sha256": "d4ce355e04edf942628a82d1722fad387f74afa70f855d025d470b9d295c90a6",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-style-delete-v397/original-143e-after-delete-d4ce355e04ed-2020.pdf",
+          "pdf_sha256": "90a0b8fb03a4f2389c65cd5e03acb8c9b8ff9a4d3127200dd5dfb6c258c8c174",
+          "pages": 1,
+          "job_id": "6ad90c0a-3908-4f40-8eea-ac8ebfa148a9",
+          "compat": "2022"
+        },
+        {
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/original-cell-style-after-delete.hwp",
+          "id": "archived-2a8d928b27007b2a",
+          "source_sha256": "a7b954842ef693b99f72eba020c450bb5554974fc1bea7131a758335bba1906d",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-style-delete-v397/original-cell-style-after-delete-a7b954842ef6-2020.pdf",
+          "pdf_sha256": "df70f217fd2242aedb9e4d58f36be20cbadf9ff4366729c969852e43f73a4d73",
+          "pages": 1,
+          "job_id": "972f84ba-5467-442b-8c51-fcbeb016012b",
+          "compat": "2022"
+        },
+        {
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/original-ruby-style-after-delete.hwp",
+          "id": "archived-918b1b162327ba82",
+          "source_sha256": "0b8e4afed62e11a71a67488e7ad8ad7e956a14d15078e26ba6d18c3e7778c95a",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-style-delete-v397/original-ruby-style-after-delete-0b8e4afed62e-2020.pdf",
+          "pdf_sha256": "5b59276665ad9c9db2450432cf7260be6c3a593ace9030c2c213ba5d3029c074",
+          "pages": 2,
+          "job_id": "7eeb7394-5704-4776-8cd7-3cce4367cb28",
+          "compat": "2022"
+        },
+        {
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/original-cell-style-after-delete.hwpx",
+          "id": "archived-38bc13145c45be98",
+          "source_sha256": "cd7c8fc9fde5fca72482408a216b70bb771590d2de4d3b50ae157298cb0559bd",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-style-delete-v397/original-cell-style-after-delete-cd7c8fc9fde5-2020.pdf",
+          "pdf_sha256": "c1f2b9ddd8a4bb1ebf193498f8625fcbac24fc9bf8e1c868324303d3a04beaf4",
+          "pages": 1,
+          "job_id": "74deccc7-bbf9-438e-beef-e85aef255f68",
+          "compat": "2022"
+        },
+        {
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/original-ruby-style-after-delete.hwpx",
+          "id": "archived-0e3efe037d08a78f",
+          "source_sha256": "1a2b454f56dc12c7fd3a4b2dc70b49f94d868fa3e29d932d8ca6733e793ab505",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-style-delete-v397/original-ruby-style-after-delete-1a2b454f56dc-2020.pdf",
+          "pdf_sha256": "91e2e7f2a121ed6ac3067013a9e971c8e8b56d29ce0c8b6b1402ec95768fdaff",
+          "pages": 2,
+          "job_id": "60f5897b-bebe-4fdf-ae47-d60eb20b8171",
+          "compat": "2022"
+        },
+        {
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-cell-style-before-correction-v399/original-sosueop-after-delete.hwpx",
+          "id": "archived-3ce965c024b8b36c",
+          "source_sha256": "c43961693982d75b1803c8c0c96b20f8ccd87ce02d65f7af8aa408b4a94cf85c",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-style-delete-v397/original-sosueop-after-delete-c43961693982-2020.pdf",
+          "pdf_sha256": "4727e7a1c9aee21760b0e0b5548a27b8cea9b8a988d1736c368488e2178a5c25",
+          "pages": 46,
+          "job_id": "3abc4929-9768-440e-aaaa-0c04c60e068f",
+          "compat": "2024"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
         "reference_evidence": "mydocs/pr/assets/computed_table_outer_box_20261025/evidence.json",
         "reference_evidence_sha256": "e73297bfdb4d039326789d4f7ec9c279c665a4e34e6dbeeebd580a799a8e7f43",
         "reference_archive": "linked-print-rows-hwpx-v1",

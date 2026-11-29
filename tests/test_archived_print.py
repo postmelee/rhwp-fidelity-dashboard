@@ -10,6 +10,31 @@ from receipt_cohort import verify_registered
 
 
 class ArchivedPrintTests(unittest.TestCase):
+    def test_style_delete_table_binds_one_row_to_print_conditions(self):
+        from receipt_cohort import verify_style_delete_print
+
+        job = "12345678-abcd-abcd-abcd-0123456789ab"
+        doc = {"input": "samples/edited.hwp", "pdf": "pdf/edited.pdf", "reference_evidence": "samples/README.md",
+               "source_sha256": "a" * 64, "pdf_sha256": "b" * 64, "hancom": "2020", "job_id": job}
+        conditions = ("6개 입력의 같은 바이트를 실제 한컴2020 runtime11.0.0.9136에서 PrintMethod0/1-up/\n"
+                      "`hancom2020_pdf_driver_one_up`/input_preprocess none으로 출력했다.")
+        header = "| 편집 저장본 | 입력 SHA256 | 같은 입력의 독립 Print | PDF SHA256 | job |"
+        row = (f"| [edited.hwp](edited.hwp) | `{doc['source_sha256']}` | [edited.pdf](../pdf/edited.pdf) "
+               f"| `{doc['pdf_sha256']}` | `{job}` |")
+        other_rows = [row.replace("edited", f"file-{n}").replace(job, f"0000000{n}" + job[8:]) for n in range(5)]
+        note = "\n".join([conditions, header, "| --- |", row, *other_rows])
+        verify_style_delete_print(doc, note.encode())
+        for bad in (note.replace("input_preprocess none", "unknown"),
+                    note.replace("edited.pdf", "previous.pdf"),
+                    note.replace(doc["source_sha256"], "c" * 64),
+                    note.replace(doc["pdf_sha256"], "e" * 64),
+                    note.replace(job, "abcdef01-abcd-abcd-abcd-0123456789ab"),
+                    note.replace(row, "") + "\n\n" + row,
+                    note.replace("file-0", "edited"),
+                    note.replace("00000000" + job[8:], job)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_style_delete_print(doc, bad.encode())
+
     def setUp(self):
         self.document = {
             "id": "archived-case",
