@@ -1,10 +1,12 @@
 """Classify the complete pinned inventory against upstream resolver and Print audits."""
 import argparse
+import csv
+from functools import lru_cache
 from bisect import bisect_left
 from collections import Counter, defaultdict
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 import tempfile
@@ -76,20 +78,65 @@ def worklist(repo, rows, pairs, additional):
             "states": dict(Counter(task["oracle_state"] for task in tasks)), "tasks": tasks}
 
 
+def add_print_table_leads(repo, report, table_paths, pdf_paths):
+    """Keep archived job rows attached to matching bytes for later Print review."""
+    by_digest = defaultdict(list)
+    for task in report["tasks"]:
+        by_digest[task["source_sha256"]].append(task)
+
+    @lru_cache(maxsize=None)
+    def pdf_identity(relative):
+        path = repo / relative
+        with path.open("rb") as stream:
+            return str(path.stat().st_size), hashlib.file_digest(stream, "sha256").hexdigest()
+
+    fields = {"input", "input_sha256", "input_integrity", "pdf", "pdf_sha256", "bytes",
+              "pages", "job_id", "job_status", "print_method", "engine"}
+    for table in sorted(table_paths):
+        with (repo / table).open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream, delimiter="\t")
+            if not fields.issubset(reader.fieldnames or []):
+                continue
+            for row in reader:
+                targets = by_digest.get(row["input_sha256"])
+                if (not targets or row["input_integrity"] != "matched" or row["job_status"] != "succeeded"
+                        or row["print_method"] != "0" or not row["job_id"] or not row["pdf"]):
+                    continue
+                # Only read regular PDFs known to the pinned tree.
+                relative = PurePosixPath(row["pdf"])
+                if relative.is_absolute() or ".." in relative.parts:
+                    continue
+                pdf = str(PurePosixPath(table).parent / relative)
+                if pdf not in pdf_paths or pdf_identity(pdf) != (row["bytes"], row["pdf_sha256"]):
+                    continue
+                for task in targets:
+                    task.setdefault("print_table_leads", []).append({
+                        "table": table, "input": row["input"], "exact_path": row["input"] == task["path"],
+                        "pdf": pdf, "pdf_sha256": row["pdf_sha256"], "job_id": row["job_id"],
+                        "recorded_pages": row["pages"], "engine": row["engine"],
+                    })
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
 
     names = defaultdict(list)
     entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
+    tables, pdfs = [], set()
     for entry in entries:
-        if not entry.lower().endswith(b".pdf"):
+        if not entry.lower().endswith((b".pdf", b"/references.tsv")):
             continue
         meta, path = entry.split(b"\t", 1)
         if meta.split()[0] not in {b"100644", b"100755"}:
             continue
         relative = path.decode()
+        if relative.lower().endswith("/references.tsv"):
+            tables.append(relative)
+            continue
+        pdfs.add(relative)
         names[nfc(Path(relative).name).lower()].append(relative)
+    add_print_table_leads(repo, report, tables, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
         if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:
