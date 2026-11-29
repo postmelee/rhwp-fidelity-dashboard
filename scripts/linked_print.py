@@ -166,7 +166,34 @@ def verify_linked_terminal_pairs(doc, raw, read):
         raise ValueError("Held file layout or PDF byte count differs from the Print record")
 
 
+def verify_relative_cases(doc, archive):
+    """Resolve bundle-relative Print records for unchanged Windows HWPX inputs."""
+    from indexed_print import relative
+
+    root = PurePosixPath(doc["reference_evidence"]).parent
+    source = PurePosixPath(relative(doc["input"], {".hwpx"})).relative_to(root)
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"})).relative_to(root)
+    cases = archive["cases"]
+    matches = [row for row in cases if row["input"] == str(source) or row["job_id"] == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived source path and Print job")
+    case = matches[0]
+    if (case["input"] != str(source) or case["pdf"] != str(pdf) or case["job_id"] != doc["print_job"]
+            or case["input_sha256"] != doc["source_sha256"] or case["pdf_sha256"] != doc["pdf_sha256"]
+            or type(case["pages"]) is not int or type(doc["pages"]) is not int
+            or case["pages"] != doc["pages"] or doc["pages"] < 1):
+        raise ValueError("Archived Print files, job or page count differ")
+    result = case["print"]
+    if (doc["hancom"] != "2020" or doc["compat"] != "2022" or result.get("engine_profile") != "2020"
+            or result.get("backend") != "hwp-managed-direct-dll-host" or result.get("preprocess") is not None
+            or result.get("status", "success") != "success"):
+        raise ValueError("Expected original-input Windows Hancom 2020 Print")
+    verify_hwpx_job(result, case["job_id"], doc["hancom"], "11.0.0.9136", "hancom2020_pdf_driver_one_up")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-relative-cases-v1":
+        return verify_relative_cases(doc, json.loads(raw))
     if doc["reference_archive"] == "linked-print-terminal-pairs-v1":
         return verify_linked_terminal_pairs(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-results-v1":
