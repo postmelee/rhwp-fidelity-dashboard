@@ -148,7 +148,7 @@ def intake_for_run(corpus):
     return result
 
 
-def discover(config, lookup_revision, current):
+def discover(config, lookup_revision, current, *, require_fresh=False):
     import pypdfium2
 
     def pages(data):
@@ -162,6 +162,8 @@ def discover(config, lookup_revision, current):
         lookup = pinned_blob_lookup(api, config["corpus_sha"])
         novel, statuses = admit(config, lookup_revision, fetch, lookup, pages)
     except READ_ERRORS as error:
+        if require_fresh:
+            raise
         print(f"Indexed Print intake deferred ({error_status(error)}); using the durable snapshot")
         return current
     print("Indexed Print admission:", dict(sorted(statuses.items())))
@@ -177,17 +179,25 @@ def plan(track):
     config = tracked_config(previous_input)
     intake = previous_input
     devel = None
-    if os.environ.get("AUTO_PRINT_INDEX") == "1":
+    intake_only = track == "intake"
+    if intake_only or os.environ.get("AUTO_PRINT_INDEX") == "1":
         try:
             devel = match(SHA, api("commits/devel")["sha"])
         except READ_ERRORS as error:
+            if intake_only:
+                raise
             print(f"Indexed Print lookup deferred ({error_status(error)}); using the durable snapshot")
         if devel:
-            intake = discover(config, devel, previous_input)
+            intake = discover(config, devel, previous_input, require_fresh=intake_only)
             config = tracked_config(intake)
-    previous = [validate_archive(read_json(p)) for p in (ledger / "cohorts").glob("*.json")]
+    previous = []
+    if not intake_only:
+        previous = [validate_archive(read_json(p)) for p in (ledger / "cohorts").glob("*.json")]
     preflight = None
-    if track == "baseline":
+    if intake_only:
+        tag, sha = "", ""
+        candidates = None
+    elif track == "baseline":
         resolved, _ = resolve_ref(config["tag"])
         if resolved != config["engine_sha"]:
             raise ValueError("Pinned baseline tag changed")
@@ -223,7 +233,7 @@ def plan(track):
         print(f"intake_sha256={snapshot_sha(intake) if sha or changed else ''}", file=dst)
         print(f"compatibility={str(bool(observed)).lower()}", file=dst)
         for stage in STAGES:
-            print(f"measure_{stage}={str(stage not in links).lower()}", file=dst)
+            print(f"measure_{stage}={str(bool(sha) and stage not in links).lower()}", file=dst)
         print(f"tag={tag}\nsha={sha}", file=dst)
     print(f"{track} · {sha or 'no new target'}")
 

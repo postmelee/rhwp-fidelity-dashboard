@@ -13,7 +13,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from core import digest, canonical, write_json
 from indexed_print import EXECUTION_LIST, INDEX, TERMINAL_PAIRS, admit, read_snapshots, snapshot, snapshot_sha, verify_indexed
-from track_cohort import discover, intake_for_run
+from track_cohort import discover, intake_for_run, plan, publish
 
 CORPUS = "a" * 40
 REFERENCE = "b" * 40
@@ -235,6 +235,8 @@ class IndexedReceiptTests(unittest.TestCase):
                 side_effect=HTTPError("https://raw.githubusercontent.com", 404, "missing", {}, BytesIO())), \
                 patch.dict(sys.modules, {"pypdfium2": object()}):
             self.assertEqual(discover(complete, NEWER, current), current)
+            with self.assertRaises(HTTPError):
+                discover(complete, NEWER, current, require_fresh=True)
         for (rev, name), value in list(self.packets.items()):
             if rev == REFERENCE:
                 self.packets[NEWER, name] = value
@@ -242,6 +244,44 @@ class IndexedReceiptTests(unittest.TestCase):
                        lambda _: "d" * 40, lambda _: 2)
         self.assertEqual(new, [])
         self.assertEqual(snapshot(CORPUS, [*current["documents"], *new]), current)
+
+    def test_intake_sync_persists_new_inputs_without_rendering_and_then_skips(self):
+        docs, _ = self.admit()
+        fresh = snapshot(CORPUS, docs)
+        fingerprint = snapshot_sha(fresh)
+        with tempfile.TemporaryDirectory() as folder:
+            self.addCleanup(os.chdir, os.getcwd())
+            os.chdir(folder)
+            output = Path("plan-outputs")
+            env = {"GITHUB_OUTPUT": str(output), "GITHUB_RUN_ATTEMPT": "1",
+                   "GITHUB_RUN_ID": "12", "ENGINE_SHA": "", "INTAKE_CHANGED": "true",
+                   "INTAKE_SHA256": fingerprint, "COMPATIBILITY": "false"}
+            with patch.dict(os.environ, env), patch("track_cohort.ledger_repository"), \
+                    patch("track_cohort.tracked_config", return_value=self.config), \
+                    patch("track_cohort.api", return_value={"sha": NEWER}), \
+                    patch("track_cohort.discover", return_value=fresh) as discover_receipts, \
+                    patch("track_cohort.select", side_effect=AssertionError("unexpected engine selection")), \
+                    patch("track_cohort.stable_releases", side_effect=AssertionError("unexpected release lookup")):
+                plan("intake")
+                discover_receipts.assert_called_once_with(self.config, NEWER, snapshot(CORPUS, []),
+                                                         require_fresh=True)
+                values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                self.assertEqual((values["sha"], values["measure_pilot"], values["measure_expanded"]),
+                                 ("", "false", "false"))
+                self.assertEqual((values["intake_changed"], values["intake_sha256"]), ("true", fingerprint))
+                Path("track-input").mkdir()
+                Path("track-intake.json").rename("track-input/track-intake.json")
+                with patch("track_cohort.persist_records") as store:
+                    publish()
+                path = "receipt-intake/" + fingerprint + ".json"
+                store.assert_called_once_with({path: fresh}, Path("ledger"))
+                write_json(Path("ledger") / path, fresh)
+                output.unlink()
+                plan("intake")
+                self.assertIn("intake_changed=false", output.read_text().splitlines())
+                self.assertFalse(Path("track-intake.json").exists())
+                with patch("track_cohort.api", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+                    plan("intake")
 
     def test_both_jobs_download_the_same_upload_id(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/track-cohort.yml").read_text()
