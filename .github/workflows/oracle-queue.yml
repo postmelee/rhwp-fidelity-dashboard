@@ -9,7 +9,7 @@ on:
         type: string
         required: false
   pull_request:
-    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/archived_input_pairs.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'scripts/print_source_plan.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
+    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/archived_input_pairs.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'scripts/print_source_plan.py', 'corpus/print-reference-notes.json', 'corpus/documented-pdf-leads.json', '.github/workflows/oracle-queue.yml']
 permissions:
   contents: read
 jobs:
@@ -108,6 +108,13 @@ jobs:
                               if "recorded_pages" in lead}:
               with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
                   assert len(document) == pages, path
+          items = {item["path"]: item for group in acquisition["queue"].values() for item in group}
+          records = json.loads(Path("dashboard/corpus/documented-pdf-leads.json").read_bytes())
+          for record in records:
+              item = items[record["source"]]
+              assert item["source_sha256"] == record["source_sha256"]
+              assert any(lead["pdf"] == record["pdf"] and lead["pdf_sha256"] == record["pdf_sha256"]
+                         and lead["guide"] == record["guide"] for lead in item.get("reproduction_leads", [])), record
           aliases = report["alias_review"]
           assert len(aliases) == report["acquisition"]["counts"]["review_same_bytes_reference"]
           assert len({row["path"] for row in aliases}) == len(aliases)

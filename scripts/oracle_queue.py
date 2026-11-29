@@ -234,6 +234,42 @@ def add_pr7200_reference_leads(repo, report, pdf_paths):
                 leads.append(lead)
 
 
+def add_documented_pdf_leads(repo, report, records, pdf_paths, evidence_files):
+    """Retain reviewed upstream source-to-PDF links without admitting a Print pair."""
+    tasks = {task["path"]: task for task in report["tasks"]}
+    for record in records:
+        source, pdf = record["source"], record["pdf"]
+        task = tasks.get(source)
+        if task is None or task["source_sha256"] != record["source_sha256"] or pdf not in pdf_paths:
+            continue
+        manifest = record.get("manifest")
+        if record["guide"] not in evidence_files or (manifest and manifest not in evidence_files):
+            continue
+        guide = PurePosixPath(record["guide"])
+        raw = (repo / guide).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != record["guide_sha256"]:
+            continue
+        note = raw.decode("utf-8")
+        link = posixpath.relpath(pdf, guide.parent)
+        if PurePosixPath(source).name not in note or f"]({link})" not in note:
+            continue
+        if manifest:
+            provenance = json.loads((repo / manifest).read_bytes())["provenance"]
+            if (provenance["hwp"] != {"path": source, "sha256": task["source_sha256"]}
+                    or provenance["pdf"] != {"path": pdf, "sha256": record["pdf_sha256"]}):
+                continue
+        elif source not in note or record["pdf_sha256"] not in note:
+            continue
+        with (repo / pdf).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != record["pdf_sha256"]:
+                continue
+        lead = {"pr": record["pr"], "pdf": pdf, "pdf_sha256": record["pdf_sha256"],
+                "guide": str(guide), "integrity": manifest or str(guide)}
+        leads = task.setdefault("reproduction_leads", [])
+        if lead not in leads:
+            leads.append(lead)
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from archived_input_pairs import add_input_pairs
@@ -243,14 +279,16 @@ def add_pdf_review_leads(repo, report):
     names = defaultdict(list)
     entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
     tables, pdfs, paired_tables, archives = [], set(), set(), []
-    sources, input_tables = set(), []
+    sources, input_tables, evidence_files = set(), [], set()
     for entry in entries:
-        if not entry.lower().endswith((b".pdf", b".tsv", b".json", b".hwp", b".hwpx")):
+        if not entry.lower().endswith((b".pdf", b".tsv", b".json", b".hwp", b".hwpx", b".md")):
             continue
         meta, path = entry.split(b"\t", 1)
         if meta.split()[0] not in {b"100644", b"100755"}:
             continue
         relative = path.decode()
+        if relative.endswith((".md", ".json")):
+            evidence_files.add(relative)
         if relative.lower().endswith((".hwp", ".hwpx")):
             sources.add(relative)
             continue
@@ -276,6 +314,8 @@ def add_pdf_review_leads(repo, report):
     add_paired_file_leads(repo, report, paired_tables, pdfs)
     add_reproduction_leads(repo, report, pdfs)
     add_pr7200_reference_leads(repo, report, pdfs)
+    index = Path(__file__).resolve().parents[1] / "corpus" / "documented-pdf-leads.json"
+    add_documented_pdf_leads(repo, report, json.loads(index.read_bytes()), pdfs, evidence_files)
     add_input_pairs(repo, report, input_tables, sources, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
