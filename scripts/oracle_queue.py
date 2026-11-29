@@ -6,6 +6,8 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 import hashlib
 import json
+import posixpath
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -155,6 +157,53 @@ def add_paired_file_leads(repo, report, tables, pdf_paths):
         ]
 
 
+REPRODUCTION_DIR = PurePosixPath("mydocs/pr/assets/planet6897_20261103")
+
+
+def add_reproduction_leads(repo, report, pdf_paths):
+    """Join explicit source/PDF links to the companion per-file integrity table."""
+    guide = REPRODUCTION_DIR / "visual-reproduction.md"
+    hashes = REPRODUCTION_DIR / "input-integrity.tsv"
+    with (repo / hashes).open(encoding="utf-8", newline="") as stream:
+        records = defaultdict(list)
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["HEAD_content"] == "일치":
+                records[row["path"]].append(row)
+
+    tasks = {task["path"]: task for task in report["tasks"]}
+
+    def entry(path, pr, role):
+        rows = [row for row in records[path] if role in row["roles"].split(",")
+                and pr in row["prs"].split(",")]
+        return rows[0] if len(rows) == 1 else None
+
+    @lru_cache(maxsize=None)
+    def pdf_digest(path):
+        with (repo / path).open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    for line in (repo / guide).read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.split("|")]
+        if len(cells) != 7 or not re.fullmatch(r"PR #[0-9]+", cells[1]):
+            continue
+        links = [re.fullmatch(r"\[[^\]]+\]\(<([^>]+)>\)", cell) for cell in cells[2:4]]
+        if not all(links):
+            continue
+        source, pdf = [posixpath.normpath(posixpath.join(str(REPRODUCTION_DIR), link[1])) for link in links]
+        if source not in tasks or pdf not in pdf_paths:
+            continue
+        pr = cells[1][4:]
+        original, reference = entry(source, pr, "input"), entry(pdf, pr, "pdf")
+        if (not original or not reference or tasks[source]["source_sha256"] != original["sha256"]
+                or pdf_digest(pdf) != reference["sha256"]):
+            continue
+        lead = {"pdf": pdf, "pdf_sha256": reference["sha256"], "pr": int(pr),
+                "guide": str(guide), "integrity": str(hashes)}
+        leads = tasks[source].setdefault("reproduction_leads", [])
+        if lead not in leads:
+            leads.append(lead)
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
@@ -180,6 +229,7 @@ def add_pdf_review_leads(repo, report):
         names[nfc(Path(relative).name).lower()].append(relative)
     add_print_table_leads(repo, report, tables, pdfs)
     add_paired_file_leads(repo, report, paired_tables, pdfs)
+    add_reproduction_leads(repo, report, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
         if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:

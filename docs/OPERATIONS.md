@@ -136,6 +136,8 @@ python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_s
 같은 바이트의 파일도 경로·파일명에 따라 인쇄 결과가 달라질 수 있습니다. 측정에 편입할 때는
 원본별 인쇄 조건과 실제 PDF 쪽수를 별도로 검증합니다.
 
+상류 재현 가이드가 같은 행에 명시한 원본·PDF는 별도 무결성 TSV의 경로·PR·역할과 각 파일의 SHA-256을 대조합니다. 일치한 쌍은 `reproduction_leads`에 기록하며 새 인쇄 전에 기존 Print 출처를 검토합니다.
+
 `paired_file_leads`에는 upstream 쪽별 시험지 fixture와 보존된 전쪽 비교 TSV에서
 입력 경로·입력 SHA-256·보관 PDF 경로와 SHA-256이 일치한 쌍이 들어갑니다. 각 쌍은
 쪽수와 출처 표를 보존합니다. Git에 보존한 파일과 과거 실행 경로가 다르면
