@@ -1,35 +1,46 @@
 "use strict";
 const assert = require("node:assert/strict");
 
-async function verifyCorpusPrintRows(page, index) {
-    const rows = index.rows;
-    const readyWithoutRun = rows.find(row => row.current_print_pair && !row.run_print_pair);
-    const withoutPair = rows.find(row => !row.current_print_pair && !row.run_print_pair);
-    const previouslyPaired = rows.find(row => row.current_print_pair && row.run_print_pair && row.status === "Paired");
-    for (const entry of [readyWithoutRun, withoutPair, previouslyPaired]) {
-        assert.ok(entry);
+async function verifyCorpusPrintRows(page, index, scope = null) {
+    const defaultKey = index.run_id == null ? "" : index.run_id + "-" + index.attempt;
+    assert.equal(await page.locator("#run").inputValue(), scope?.key ?? defaultKey);
+    const samples = new Map();
+    for (const entry of index.rows) {
+        const observed = scope ? scope.scores[entry.path_sha256] : entry;
+        const current = entry.current_print_pair;
+        const measured = observed?.run_print_pair;
+        const status = observed?.status ?? "Unmeasured";
+        const kind = [Boolean(current), Boolean(measured), status, observed?.run_print_pair_difference].join("/");
+        if (!samples.has(kind)) samples.set(kind, {entry, current, measured, observed, status});
+    }
+    // A later run can cover every admitted Print pair. Exercise the states present in
+    // the selected run, and use a separate older scope to cover reference-only paths.
+    assert.ok(samples.size, "Corpus contains no source paths");
+    for (const {entry, current, measured, observed, status} of samples.values()) {
         await page.locator("#query").fill(entry.path_sha256);
         await page.getByText("1–1 of 1", {exact: true}).waitFor();
         const row = page.locator("tbody tr");
-        const current = row.locator('td[data-label="Current Print reference"]');
-        const selected = row.locator('td[data-label="Selected run PDF"]');
-        if (entry.current_print_pair) {
-            const match = entry.current_print_pair.pdf_sha256;
-            assert.equal(await current.innerText(), "Ready · " + match.slice(0, 12));
-            assert.match(await current.getAttribute("title"), new RegExp(match));
+        const cell = label => row.locator('td[data-label="' + label + '"]');
+        assert.equal(await cell("Run status").innerText(), status);
+        const currentCell = cell("Current Print reference");
+        if (current) {
+            assert.equal(await currentCell.innerText(), "Ready · " + current.pdf_sha256.slice(0, 12));
+            assert.match(await currentCell.getAttribute("title"), new RegExp(current.pdf_sha256));
         } else {
-            assert.equal(await current.innerText(), "Awaiting admission");
+            assert.equal(await currentCell.innerText(), index.current_print_available ? "Awaiting admission" : "Unavailable");
         }
-        const score = row.locator('td[data-label="Native Skia median (%)"]');
-        if (entry.run_print_pair) {
-            const archived = entry.run_print_pair.pdf_sha256;
-            assert.match(await selected.innerText(), new RegExp(archived.slice(0, 12)));
-            assert.match(await selected.getAttribute("title"), new RegExp(archived));
-            assert.equal(await score.innerText(), entry.page_median_percent.native.toFixed(5));
+        const selected = cell("Selected run PDF");
+        if (measured) {
+            const prefix = {different_source: "Different source · ", different_print_pair: "Different Print pair · "};
+            assert.equal(await selected.innerText(),
+                (prefix[observed.run_print_pair_difference] || "") + measured.pdf_sha256.slice(0, 12));
+            assert.match(await selected.getAttribute("title"), new RegExp(measured.pdf_sha256));
         } else {
-            assert.equal(await row.locator('td[data-label="Run status"]').innerText(), "Unmeasured");
             assert.equal(await selected.innerText(), "—");
-            assert.equal(await score.innerText(), "Unmeasured");
+        }
+        for (const [backend, label] of [["native", "Native Skia"], ["wasm", "Canvas2D"]]) {
+            const score = observed?.page_median_percent[backend];
+            assert.equal(await cell(label + " median (%)").innerText(), score?.toFixed(5) ?? "Unmeasured");
         }
     }
 }

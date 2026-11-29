@@ -244,6 +244,16 @@ async function test(browser) {
     await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
     await verifyCorpusPrintRows(page, index);
 
+    // Simulate a run that already covers every admitted Print reference.
+    const covered = {...index, rows: index.rows.map(row => row.run_print_pair ? row :
+        {...row, current_print_pair: null, current_document_id: null})};
+    const inventoryRoute = route => route.fulfill({json: covered});
+    await page.route("**/corpus-index.json", inventoryRoute);
+    await page.goto(base + "corpus-index.html");
+    await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
+    await verifyCorpusPrintRows(page, covered);
+    await page.unroute("**/corpus-index.json", inventoryRoute);
+
     const noScript = await browser.newPage({javaScriptEnabled: false});
     await noScript.goto(base + "#methods");
     assert.ok(await noScript.locator("#overview").isVisible());
