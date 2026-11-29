@@ -88,3 +88,33 @@ def verify_terminal_case(doc, raw):
             raise ValueError("Terminal counts differ from the archived PDF")
     if job["pdf_page_count"] != doc["pages"]:
         raise ValueError("Terminal Print and target page counts differ")
+
+
+def verify_print_file_objects(doc, archive):
+    """Check the two relative file records and the Print job embedded in their case."""
+    from indexed_print import EXECUTION_LIST, print_fields
+
+    root = PurePosixPath(doc["reference_evidence"]).parent
+    source = PurePosixPath(doc["input"]).relative_to(root)
+    pdf = PurePosixPath(doc["pdf"]).relative_to(root)
+    cases = archive["cases"]
+    matches = [case for case in cases if case["input"]["path"] == str(source)]
+    if (len(matches) != 1 or source.suffix != ".hwpx" or pdf.suffix != ".pdf"
+            or ".." in source.parts or ".." in pdf.parts):
+        raise ValueError("Expected one original HWPX and its Print PDF under the evidence directory")
+    case = matches[0]
+    source_file, pdf_file, job = case["input"], case["pdf"], case["print"]
+    if (source_file["sha256"] != doc["source_sha256"] or pdf_file["path"] != str(pdf)
+            or pdf_file["sha256"] != doc["pdf_sha256"] or job["job_id"] != doc["print_job"]
+            or sum(row["print"]["job_id"] == doc["print_job"] for row in cases) != 1):
+        raise ValueError("Print file identities or job differ")
+    if (job.get("format") != "pdf" or job.get("status", "success") != "success"
+            or job.get("hancom_version") != "11.0.0.9136" or doc["hancom"] != "2020"
+            or type(source_file["bytes"]) is not int or source_file["bytes"] < 1
+            or ("bytes" in job and (type(job["bytes"]) is not int or job["bytes"] != pdf_file["bytes"]))):
+        raise ValueError("Invalid Windows Hancom 2020 Print record")
+    # The archive keeps the output byte count on its PDF file record.
+    engine, pages, _ = print_fields(dict(job, input=str(source), bytes=pdf_file["bytes"]), EXECUTION_LIST)
+    if (engine != doc["hancom"] or type(case["pages"]) is not int or type(doc["pages"]) is not int
+            or pages != case["pages"] or pages != doc["pages"]):
+        raise ValueError("Print page count differs from the archived reference")

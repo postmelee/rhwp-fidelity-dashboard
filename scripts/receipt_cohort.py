@@ -328,6 +328,9 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "linked-print-case-result-v1":
                 from linked_print import verify_terminal_case
                 verify_terminal_case(doc, raw)
+            elif doc["reference_archive"] == "linked-print-file-objects-v1":
+                from linked_print import verify_print_file_objects
+                verify_print_file_objects(doc, json.loads(raw))
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
