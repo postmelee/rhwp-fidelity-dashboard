@@ -180,15 +180,19 @@ def build(folder, out, corpus):
         write_json(out / "records" / name, record)
     inventory = read_json(ROOT / "corpus/inventory-summary.json")
     from cohort_site import build as build_cohort_site
+    from corpus_index import print_readiness
     from pr_evidence_site import build as build_pr_site
-    cohort_runs, cohort_panel = build_cohort_site(Path(folder).parent / "cohorts", out, inventory)
+    ledger = Path(folder).parent
+    readiness, current_inputs = print_readiness(ledger / "receipt-intake", inventory)
+    cohort_runs, cohort_panel = build_cohort_site(ledger / "cohorts", out, inventory, current_inputs)
     from stable_preflight import build as build_compatibility
     compatibility_link = build_compatibility(Path(folder).parent / "compatibility", out)
     cohort_panel += compatibility_link
     pr_evidence, pr_panel = build_pr_site(ROOT / "corpus/pr-evidence", out)
-    render_site(out, records, docs, inventory, cohort_panel, pr_panel)
+    render_site(out, records, docs, inventory, cohort_panel, pr_panel, print_readiness=readiness)
     write_json(out / "summary.json", {
         "corpus_inventory": inventory,
+        "print_readiness": readiness,
         "receipt_cohort_runs": cohort_runs,
         "pr_evidence": pr_evidence,
         "latest_attempted": records[-1] if records else None,

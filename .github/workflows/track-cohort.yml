@@ -244,7 +244,9 @@ jobs:
         run: python3 scripts/track_cohort.py archive
   publish:
     needs: [plan, archive]
-    if: always() && needs.archive.result == 'success' && (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true')
+    if: >-
+      always() && needs.archive.result == 'success' &&
+      (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true' || needs.plan.outputs.intake_changed == 'true')
     permissions:
       contents: read
       actions: read
