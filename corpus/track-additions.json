@@ -400,6 +400,222 @@
     },
     {
       "conditions": {
+        "hancom": "2020",
+        "compat": "2022",
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/provenance.json",
+        "reference_evidence_sha256": "33b8933ccac790809d022b903e57e2146571d0dcb64c32cd22c62230af0e1f6d",
+        "reference_archive": "linked-print-layout-rows-v1"
+      },
+      "documents": [
+        {
+          "id": "archived-3999f78c928f709d",
+          "input": "samples/issue3587/c-form-labnote-001-stage11-filled.hwpx",
+          "source_sha256": "3999f78c928f709d9ac93b9efa03001168fe00935da78594242480f8816fcce4",
+          "pdf": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/c-form-labnote-001-stage11-filled-hwpx-hancom2020.pdf",
+          "pdf_sha256": "708c3c7d5174669761b801fb41f87baa3b42fc835e26daad169082113c53905e",
+          "pages": 2,
+          "print_job": "384b8e67-eec3-411b-8d6a-7f87066f400a"
+        },
+        {
+          "id": "archived-d7c09789a1b62007",
+          "input": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/outer-bottom-only.hwpx",
+          "source_sha256": "d7c09789a1b6200739cc9ef62620d5ba43731c065cea44fff0baf13f84d6c9d3",
+          "pdf": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/outer-bottom-only-hancom2020.pdf",
+          "pdf_sha256": "d4aa360fe4e00679add76f0481ce20aa565ce2fdfc83ed65aa3927746c96e89b",
+          "pages": 2,
+          "print_job": "2d40b643-7c49-4f48-bb2b-f34f8a7352f3"
+        },
+        {
+          "id": "archived-a4c8f2198b5a6fac",
+          "input": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/outer-top-only.hwpx",
+          "source_sha256": "a4c8f2198b5a6fac8260a9deb5e31c00abe995dfb68a1998544d98228383cdb0",
+          "pdf": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/outer-top-only-hancom2020.pdf",
+          "pdf_sha256": "bc2f1ee56fbd09c894786bcdc00a14914a9192e87daed418573ca077f9b35793",
+          "pages": 2,
+          "print_job": "9e1f6cea-3b2b-47c9-be06-6dd6595f120e"
+        },
+        {
+          "id": "archived-d9392895960dad28",
+          "input": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/outer-zero.hwpx",
+          "source_sha256": "d9392895960dad281982429ba5780fac8881fe91796245525024fc83f08d50e3",
+          "pdf": "mydocs/pr/assets/coanchored_float_outer_frame_20261020/outer-zero-hancom2020.pdf",
+          "pdf_sha256": "d79be25d7a49c0515ea303720cbdb891a5f184d344a7f6a5db32dcba08300a19",
+          "pages": 2,
+          "print_job": "0d83094b-39c6-4a56-9b9d-9bdfa1935720"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "hancom": "2020",
+        "compat": "2022",
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8266/provenance.json",
+        "reference_evidence_sha256": "85976d9dea619637371496c83d699ab6e67f975192b9fc336b2b2b63ecd4d06e",
+        "reference_archive": "linked-print-layout-rows-v1"
+      },
+      "documents": [
+        {
+          "id": "archived-7fe95b0b2db799ad",
+          "input": "tests/fixtures/inline-control-move/before.hwpx",
+          "source_sha256": "7fe95b0b2db799adecc29ecc7eb6dca9777da0177312c1b8b669ffbf0e5ec7c3",
+          "pdf": "pdf/issue_8266/before-hwpx-2020.pdf",
+          "pdf_sha256": "ed599c8e316b1e19c0c8dd9a749d7c4f35c71f003bf83870313c3c4437a52a99",
+          "pages": 1,
+          "print_job": "399d6935-c309-4ac1-a75e-253df94956a4"
+        },
+        {
+          "id": "archived-bc83ae03baafed90",
+          "input": "tests/fixtures/inline-control-move/after.hwpx",
+          "source_sha256": "bc83ae03baafed90c8d6b30c6227a86ea5b37d53ae298f663ff8183df0c37d9e",
+          "pdf": "pdf/issue_8266/after-hwpx-2020.pdf",
+          "pdf_sha256": "1dd01154156d26ccc700eeab0e3e095cd7ade9ed4fd8f3bed5f44f348323a4c4",
+          "pages": 1,
+          "print_job": "8d281958-f027-41e0-a9e7-77df7a416b3a"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "hancom": "2020",
+        "compat": "2022",
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/semanticist21_group_geometry_20261021/provenance.json",
+        "reference_evidence_sha256": "7feb7d3ac61dc98fe7efeb556fb695af6bd38ae37ea8e1228ae937ab9957a684",
+        "reference_archive": "linked-print-layout-rows-v1"
+      },
+      "documents": [
+        {
+          "id": "archived-8e0ec0643207cb4c",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr7588-pr8042-group-0.hwpx",
+          "source_sha256": "8e0ec0643207cb4c71932cda37b3192e828f6b245678f48e4e4a587adea518a1",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr7588-pr8042-group-0-2020.pdf",
+          "pdf_sha256": "f42956986ab18d2d03ebe66ca7c4e2007097258d3d9a1d37dd465145a628ce8a",
+          "pages": 1,
+          "print_job": "cd68b21e-3479-495e-ae12-96c5ad18edcf"
+        },
+        {
+          "id": "archived-9952ced252ca11d3",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr7588-pr8042-group-30.hwpx",
+          "source_sha256": "9952ced252ca11d336f7780f12d298721157a98ac3f669206d818d4798736f19",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr7588-pr8042-group-30-2020.pdf",
+          "pdf_sha256": "d6e5f044b00145823fe42d3cd3e39bba4321a00d63ebd77922f203b763eec9c1",
+          "pages": 1,
+          "print_job": "0c6b734f-29ed-4803-878e-4358bb589e73"
+        },
+        {
+          "id": "archived-15cbbee2db9309f1",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr7588-pr8042-ungroup-0.hwpx",
+          "source_sha256": "15cbbee2db9309f174d3d0cd170864a836a2b9530d1ac99c81450bd202e4f0f7",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr7588-pr8042-ungroup-0-2020.pdf",
+          "pdf_sha256": "ebf28607300ef6f8ae9a4846bca2a6278b0a35b396e112a6190444ce1c255699",
+          "pages": 1,
+          "print_job": "1048afbc-7983-4e4f-a9d3-5de290857d46"
+        },
+        {
+          "id": "archived-cd2c7fd270f1020b",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr7588-pr8042-ungroup-30.hwpx",
+          "source_sha256": "cd2c7fd270f1020bc960b5dce629251012b286e5912c8bbacf5908aa20cdd3ad",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr7588-pr8042-ungroup-30-2020.pdf",
+          "pdf_sha256": "5e3e31a234ce26f4a6e8517c5142c00f66e93576853ec66da80d4dc8e1295b71",
+          "pages": 1,
+          "print_job": "3dfab0c5-bca7-4724-9727-44ae1c7e0e6b"
+        },
+        {
+          "id": "archived-af7fb1b07e8bd3d7",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-1-after.hwpx",
+          "source_sha256": "af7fb1b07e8bd3d7565ec5b00e27caf0a30a95d5b771465c6d612cd83d19eb88",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-1-after-2020.pdf",
+          "pdf_sha256": "a5c93c3495582ce36ebd34c4d521288b2d19900f623ccdacb67b06849ca3e34d",
+          "pages": 1,
+          "print_job": "466e6dd7-c61e-4b2d-a83e-cac8d88d9d43"
+        },
+        {
+          "id": "archived-527a8617726ff344",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-1-before.hwpx",
+          "source_sha256": "527a8617726ff344122c34e50a675527a3ea62bb49f11218ffd5e933f62e8475",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-1-before-2020.pdf",
+          "pdf_sha256": "db2cd63943000258231ed37b6b3b7906b2e7401c694a7f1f534d29d3329cb1dc",
+          "pages": 1,
+          "print_job": "1e275e24-267b-4b45-892a-c240a691a819"
+        },
+        {
+          "id": "archived-aabaf5ea4a3f501e",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-2-after.hwpx",
+          "source_sha256": "aabaf5ea4a3f501e36af42fbb3154fad5e9186082cb3450d3ee8bff38cd7cd52",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-2-after-2020.pdf",
+          "pdf_sha256": "36a94efa373885e64ad010885b5a04ed63ffe99ffb6a2b6f30b7425a573d67c1",
+          "pages": 1,
+          "print_job": "34426793-fe0d-4458-ae76-96e7de44393a"
+        },
+        {
+          "id": "archived-7c3f12a91165ad66",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-2-before.hwpx",
+          "source_sha256": "7c3f12a91165ad666a778361bcc4a43b97d17b77c80587d5491d04d5c4f0c228",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-2-before-2020.pdf",
+          "pdf_sha256": "b4cce0536d024d36c69f88748a9f104068a6a47114e6dd4777436e9ed2f2871d",
+          "pages": 1,
+          "print_job": "b570ea22-d17e-49d2-b2d2-daf10cb332bf"
+        },
+        {
+          "id": "archived-d6eaa0ed71943ecf",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-3-base-0-after.hwpx",
+          "source_sha256": "d6eaa0ed71943ecf8559dc764b74e75487c81fc05c63c44b04c6fd6ea1040432",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-3-base-0-after-2020.pdf",
+          "pdf_sha256": "ede3f7bf8973520b6332b0f9bb8e4a4d688de1628d39c5768a731a4539f40b74",
+          "pages": 1,
+          "print_job": "abf49bec-af43-4c03-ada2-9e77dc83ff82"
+        },
+        {
+          "id": "archived-d22356e96273bae3",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-3-base-0-before.hwpx",
+          "source_sha256": "d22356e96273bae3e75f9d3903b0e2e3329dad2fecc11c0f829c7a152efa5b69",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-3-base-0-before-2020.pdf",
+          "pdf_sha256": "f38d1c524e1454fde029ac5e8325e263e3e455e21dd9e30b017af94cf10baa0b",
+          "pages": 1,
+          "print_job": "9c71b1b9-02a2-4e49-ae8a-44c0ef518159"
+        },
+        {
+          "id": "archived-9665a41a536680a8",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-3-base-1-after.hwpx",
+          "source_sha256": "9665a41a536680a838421ec759f304cfc26367df6d94aba2ee5548d156365243",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-3-base-1-after-2020.pdf",
+          "pdf_sha256": "3f64387a8351d2eca0b5e6e1607c5d24aedcf7edf7a3b6d3635481e61ace765a",
+          "pages": 1,
+          "print_job": "41dc5a6f-3d7e-4c8b-a8fb-07d5ea4b20f9"
+        },
+        {
+          "id": "archived-3fbe6b5136312af2",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-3-base-1-before.hwpx",
+          "source_sha256": "3fbe6b5136312af299e55fda0ada685abd0ec961559b36520c39c379ad3ae9c2",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-3-base-1-before-2020.pdf",
+          "pdf_sha256": "7bfa9e4cc0f0656c160fcfa66a3d78323629a182ee80b873eace78caf42e043c",
+          "pages": 1,
+          "print_job": "c627aaa1-e866-4d92-a153-a73063dff9f9"
+        },
+        {
+          "id": "archived-61ed5d90ea7722f0",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-3-base-2-after.hwpx",
+          "source_sha256": "61ed5d90ea7722f00a42396ba0042db7d07a1c696313f7dc479d267d846680e9",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-3-base-2-after-2020.pdf",
+          "pdf_sha256": "bf576a6b62de662daebc27cb72545858dbc99a21fc2791561e2a97704cd8c431",
+          "pages": 1,
+          "print_job": "7c4a86dc-aac9-4aa8-b6e3-487daf1c4399"
+        },
+        {
+          "id": "archived-d3bbf9ca7c1e2c5b",
+          "input": "mydocs/pr/assets/semanticist21_group_geometry_20261021/inputs/hwpx/pr8041-case-3-base-2-before.hwpx",
+          "source_sha256": "d3bbf9ca7c1e2c5b9536d9496c5558fe8bb9a9f3330f3fcba8498943bdf44903",
+          "pdf": "mydocs/pr/assets/semanticist21_group_geometry_20261021/pdf/hwpx/pr8041-case-3-base-2-before-2020.pdf",
+          "pdf_sha256": "2561c253c4c3d22027230081bd863a40342f1f485bea1cdca66baae4d6f64faf",
+          "pages": 1,
+          "print_job": "49c1c1fb-4175-49c3-b13c-c3ac09140b90"
+        }
+      ]
+    },
+    {
+      "conditions": {
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
         "reference_evidence": "mydocs/pr/assets/float_fragment_frames_20261020/provenance.json",
         "hancom": "2020",
