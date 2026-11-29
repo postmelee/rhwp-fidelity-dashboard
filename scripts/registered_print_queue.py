@@ -92,7 +92,7 @@ def acquisition_plan(worklist, ready):
         "deferred_oracle": "review_deferral",
     }
     order = ("ready", "review_verified_pair_for_admission", "review_same_bytes_reference",
-             "review_existing_pdf", "check_local_print_preflight", "check_other_reference_sources",
+             "review_existing_pdf", "review_pdf_name_leads", "check_local_print_preflight", "check_other_reference_sources",
              "review_deferral", "review_other")
     queue = {state: [] for state in order}
     tasks = worklist["tasks"]
@@ -108,10 +108,15 @@ def acquisition_plan(worklist, ready):
             status = states["verified"]
         elif sha in verified_hashes:
             status = "review_same_bytes_reference"
+        elif task.get("pdf_review_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
+            status = "review_pdf_name_leads"
         else:
             status = states.get(task["oracle_state"], "review_other")
-        queue[status].append({"path": path, "source_sha256": sha,
-                              "source_blob": task["source_blob"], "pdf_candidates": task["pdf_candidates"]})
+        item = {"path": path, "source_sha256": sha,
+                "source_blob": task["source_blob"], "pdf_candidates": task["pdf_candidates"]}
+        if status == "review_pdf_name_leads":
+            item["pdf_review_leads"] = task["pdf_review_leads"]
+        queue[status].append(item)
     return {"paths": len(tasks), "counts": {state: len(queue[state]) for state in order},
             "ready_distinct_source_bytes": len(verified_hashes), "queue": queue}
 

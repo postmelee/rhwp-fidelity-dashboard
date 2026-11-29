@@ -87,3 +87,13 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 계획과 측정, 보관 작업은 같은 해시의 입력 스냅샷을 사용합니다. 새로 채택한 원본과 근거는 `data` 브랜치의 `receipt-intake/<sha256>.json`에 영구 기록되고 새 실측 원장이 해당 해시를 참조합니다. upstream 색인을 읽을 수 없으면 이미 보관한 스냅샷으로 실행합니다. 개별 Print 작업 및 공개 미리보기의 허용 범위는 별도로 관리합니다. 저장되는 자동 스냅샷에는 수치 측정용 경로와 근거만 들어 있습니다.
 
 계획 산출물은 생성한 artifact ID로 내려받으며, 측정 작업만 다시 실행해도 계획에 고정된 같은 입력 스냅샷을 사용합니다. 보관 작업만 재실행해 측정 숫자 artifact가 새 attempt에 없으면 전체 워크플로를 다시 시작합니다.
+
+### 기존 PDF의 위치 확인
+
+`Verify oracle queue`의 `registered-print.json`에서
+`acquisition.queue.review_pdf_name_leads`를 열면 원본 경로·SHA-256과
+`pdf_review_leads`의 PDF 경로를 함께 볼 수 있다. 이 목록은 고정 corpus에서
+기존 resolver가 짝을 찾지 못했거나 수집하지 않는 원본을 대상으로 파일명과
+형식 규칙을 적용한 결과다. 동명 문서, 다른 한컴 버전, 일부 쪽만 출력한 PDF도
+들어갈 수 있다. 해당 원본과 PDF의 실제 해시·전체 쪽수 및 독립 Print 기록을
+확인한 뒤 영수증 수집 절차를 적용한다. 이름만 일치하는 경로는 미측정으로 집계한다.

@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from oracle_queue import worklist
+from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
@@ -28,3 +29,16 @@ class WorklistTests(unittest.TestCase):
             pairs["first.hwp"][0]["status"] = "mismatch"
             with self.assertRaisesRegex(ValueError, "Conflicting"):
                 worklist(repo, rows, pairs, [("first.hwp", "one.pdf")])
+
+
+    def test_pdf_name_leads_preserve_pending_paths_and_existing_priority(self):
+        tasks = [{"path": name, "source_sha256": name, "source_blob": name, "pdf_candidates": [],
+                  "pdf_review_leads": ["archive/file-2020.pdf"], "oracle_state": state}
+                 for name, state in (("ready", "outside_resolver_scope"), ("missing", "needs_print_review"),
+                                     ("fixture", "outside_resolver_scope"), ("held", "deferred_oracle"))]
+        queue = acquisition_plan({"paths": len(tasks), "tasks": tasks},
+                                 [{"input": "ready", "source_sha256": "ready"}])
+        self.assertEqual(queue["counts"]["ready"], 1)
+        self.assertEqual(queue["counts"]["review_deferral"], 1)
+        self.assertEqual([r["path"] for r in queue["queue"]["review_pdf_name_leads"]], ["fixture", "missing"])
+        self.assertEqual(sum(queue["counts"].values()), 4)
