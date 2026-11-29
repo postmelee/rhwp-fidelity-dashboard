@@ -1,0 +1,31 @@
+[
+  {
+    "pr": 2163,
+    "source": "samples/task2156/width_ladder.hwpx",
+    "source_sha256": "6adae607b8755791c8bd661652858c193ecf5a18102948c21adae545b05b9d67",
+    "pdf": "mydocs/pr/assets/pr_2163/width-ladder-2020.pdf",
+    "pdf_sha256": "699922ea07d0fd24bd796143258fc507bea281b413ee99aa35cac6818c8cd0d6",
+    "guide": "mydocs/pr/archives/pr_2163_review.md",
+    "guide_sha256": "9f0f1ddd957d9df14e9169f3032143cf9e56188842dc1764a3588f05e6bdba9f"
+  },
+  {
+    "pr": 7382,
+    "source": "samples/task2097/rowbreak_midpage_declared_fits.hwpx",
+    "source_sha256": "bde30c761ad42e3068c330ef3d1fc73d99708c898b04872fe101cff2c15b44ad",
+    "pdf": "pdf/issue2097/rowbreak-midpage-original-2020.pdf",
+    "pdf_sha256": "b6e9ff4ecc595ead7bf77987f9b57b51b389efea2abe180a7d46d840e23f3e80",
+    "guide": "samples/task2097/README.md",
+    "guide_sha256": "17d89d580735292d4c1156ef5fd8512ea11ca06b8cdd0e5b12bf9ba7cea6a1d8",
+    "manifest": "mydocs/pr/assets/pr7382_20260926/stage37_stage36_synthetic_run_manifest.json"
+  },
+  {
+    "pr": 7382,
+    "source": "samples/task2105/rowbreak_table_declared_fits.hwpx",
+    "source_sha256": "b1c0983308573ebbb4133b311f89ab4590b42faf49feda0d520cc81101ae2165",
+    "pdf": "pdf/issue2097/rowbreak-fragment-start-original-2020.pdf",
+    "pdf_sha256": "10a611ac0715f0ff8ac89b3f6d849d502786f04e217cbf22da7ae179dcf35d25",
+    "guide": "samples/task2105/README.md",
+    "guide_sha256": "24175abcc19eb074f32f14edf55017c88f03c777777ad28e87c2e6b4c0d339ae",
+    "manifest": "mydocs/pr/assets/pr7382_20260926/stage38_after_original_run_manifest.json"
+  }
+]

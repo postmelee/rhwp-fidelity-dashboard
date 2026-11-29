@@ -201,6 +201,8 @@ one-up Print 기록이 연결되면 같은 검토 대기열에 표시합니다. 
 
 상류 재현 가이드가 같은 행에 명시한 원본·PDF는 별도 무결성 TSV의 경로·PR·역할과 각 파일의 SHA-256을 대조합니다. 일치한 쌍은 `reproduction_leads`에 기록하며 새 인쇄 전에 기존 Print 출처를 검토합니다.
 
+검토 기록이나 표본 README가 다른 이름의 PDF를 명시하면 `corpus/documented-pdf-leads.json`에 원본과 PDF의 경로·SHA-256, 출처 문서와 SHA-256을 기록합니다. 실행 manifest를 함께 지정한 행은 그 안의 원본·PDF 경로와 두 SHA도 검사합니다. 이 경로는 기존 PDF를 찾아 검토하는 데 사용하며, Print 영수증이나 측정 점수를 생성하지 않습니다.
+
 `paired_file_leads`에는 upstream 쪽별 시험지 fixture와 보존된 전쪽 비교 TSV에서
 입력 경로·입력 SHA-256·보관 PDF 경로와 SHA-256이 일치한 쌍이 들어갑니다. 각 쌍은
 쪽수와 출처 표를 보존합니다. Git에 보존한 파일과 과거 실행 경로가 다르면

@@ -1,4 +1,5 @@
 import hashlib
+import json
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -11,6 +12,60 @@ from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
+    def test_documented_reference_requires_held_pair_and_reviewed_link(self):
+        from oracle_queue import add_documented_pdf_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, pdf = "samples/a.hwpx", "refs/alternate-name.pdf"
+            (root / "refs").mkdir()
+            (root / pdf).write_bytes(b"pdf")
+            sha = hashlib.sha256(b"pdf").hexdigest()
+            guide = f"`{source}` — [PDF]({pdf}) SHA-256 {sha}".encode()
+            (root / "review.md").write_bytes(guide)
+            record = {"pr": 1, "source": source, "source_sha256": "abc", "pdf": pdf, "pdf_sha256": sha,
+                      "guide": "review.md", "guide_sha256": hashlib.sha256(guide).hexdigest()}
+
+            def run(*records, pdfs=(pdf,), evidence=("review.md", "run_manifest.json")):
+                task = {"path": source, "source_sha256": "abc", "source_blob": "blob",
+                        "pdf_candidates": [], "oracle_state": "needs_print_review"}
+                alias = dict(task, path="samples/alias.hwpx")
+                report = {"paths": 2, "tasks": [task, alias]}
+                add_documented_pdf_leads(root, report, records, set(pdfs), set(evidence))
+                return acquisition_plan(report, [])
+
+            rows = run(record, record)["queue"]
+            kept, = rows["review_paired_files"]
+            self.assertEqual(kept["path"], source)
+            self.assertEqual(len(kept["reproduction_leads"]), 1)
+            self.assertEqual([r["path"] for r in rows["check_local_print_preflight"]], ["samples/alias.hwpx"])
+            self.assertEqual(rows["ready"], [])
+            self.assertEqual(run(record, pdfs=())["counts"]["review_paired_files"], 0)
+            self.assertEqual(run(record, evidence=())["counts"]["review_paired_files"], 0)
+            for field in ("source_sha256", "guide_sha256", "pdf_sha256"):
+                self.assertEqual(run(dict(record, **{field: "changed"}))["counts"]["review_paired_files"], 0)
+            (root / pdf).write_bytes(b"changed")
+            self.assertEqual(run(record)["counts"]["review_paired_files"], 0)
+
+            (root / pdf).write_bytes(b"pdf")
+            guide = f"## a.hwpx\n[reference]({pdf})".encode()
+            (root / "review.md").write_bytes(guide)
+            record = dict(record, guide_sha256=hashlib.sha256(guide).hexdigest())
+            self.assertEqual(run(record)["counts"]["review_paired_files"], 0)
+            run_record = dict(record, manifest="run_manifest.json")
+            provenance = {"hwp": {"path": source, "sha256": "abc"}, "pdf": {"path": pdf, "sha256": sha}}
+            manifest = root / "run_manifest.json"
+            manifest.write_text(json.dumps({"provenance": provenance}))
+            self.assertEqual(run(run_record)["counts"]["review_paired_files"], 1)
+            misplaced = b"## a.hwpx\n[reference](refs/resaved.pdf)"
+            (root / "review.md").write_bytes(misplaced)
+            changed = dict(run_record, guide_sha256=hashlib.sha256(misplaced).hexdigest())
+            self.assertEqual(run(changed)["counts"]["review_paired_files"], 0)
+            (root / "review.md").write_bytes(guide)
+            provenance["hwp"]["path"] = "samples/resaved.hwpx"
+            manifest.write_text(json.dumps({"provenance": provenance}))
+            self.assertEqual(run(run_record)["counts"]["review_paired_files"], 0)
+
     def test_pr7200_restored_input_joins_only_its_final_pdf_and_hash(self):
         from oracle_queue import add_pr7200_reference_leads
 
