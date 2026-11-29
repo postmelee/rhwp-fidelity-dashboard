@@ -16,6 +16,10 @@ on:
         options: [devel, stable, intake]
         default: devel
         description: Upstream track
+      distributed:
+        type: boolean
+        default: false
+        description: Measure eligible full plans on independent shard workers
       retry_devel:
         type: boolean
         default: false
@@ -88,6 +92,7 @@ jobs:
       compatibility_artifact: ${{ steps.upload-compatibility.outputs.artifact-id }}
       shard_plan_sha256: ${{ steps.shards.outputs.sha256 }}
       plan_attempt: ${{ steps.plan.outputs.attempt }}
+      distributed: ${{ steps.route.outputs.distributed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -112,6 +117,19 @@ jobs:
           MEASURE_EXPANDED: ${{ steps.plan.outputs.measure_expanded }}
           PLAN_ATTEMPT: ${{ steps.plan.outputs.attempt }}
         run: python3 scripts/track_shards.py plan track-intake.json track-shards.json
+      - id: route
+        if: >-
+          (inputs.distributed || vars.TRACK_PARALLEL_WORKERS == 'true') &&
+          steps.plan.outputs.measure_pilot == 'true' && steps.plan.outputs.measure_expanded == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          # Hosts that cannot distribute the build still use the single-runner path.
+          if jq -e '(.shards | length) <= 256' track-shards.json >/dev/null &&
+             gh api "repos/edwardkim/rhwp/contents/scripts/prepare_release_notices.py?ref=$ENGINE_SHA" --silent; then
+            echo "distributed=true" >> "$GITHUB_OUTPUT"
+          fi
       - id: upload-intake
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.plan.outputs.intake_sha256 != ''
@@ -130,9 +148,21 @@ jobs:
           path: stable-compatibility.json
           if-no-files-found: error
           retention-days: 14
+  distributed:
+    needs: plan
+    if: needs.plan.outputs.distributed == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/track-workers.yml
+    with:
+      sha: ${{ needs.plan.outputs.sha }}
+      tag: ${{ needs.plan.outputs.tag }}
+      plan_attempt: ${{ needs.plan.outputs.plan_attempt }}
+      input_artifact: ${{ needs.plan.outputs.intake_artifact }}
+      plan_sha256: ${{ needs.plan.outputs.shard_plan_sha256 }}
   measure:
     needs: plan
-    if: needs.plan.outputs.sha != '' && (needs.plan.outputs.pilot == 'true' || needs.plan.outputs.expanded == 'true')
+    if: needs.plan.outputs.distributed != 'true' && needs.plan.outputs.sha != '' && (needs.plan.outputs.pilot == 'true' || needs.plan.outputs.expanded == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
@@ -209,7 +239,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   archive:
-    needs: [plan, measure]
+    needs: [plan, measure, distributed]
     if: always() && needs.plan.result == 'success' && (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true' || needs.plan.outputs.intake_changed == 'true')
     runs-on: ubuntu-24.04
     concurrency: fidelity-ledger
@@ -225,6 +255,12 @@ jobs:
         continue-on-error: true
         with:
           name: track-cohort-numeric-${{ github.run_attempt }}
+          path: incoming
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.distributed == 'true'
+        continue-on-error: ${{ needs.distributed.result != 'success' }}
+        with:
+          name: track-cohort-distributed-${{ github.run_attempt }}
           path: incoming
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: needs.plan.outputs.compatibility_artifact != ''
@@ -243,7 +279,8 @@ jobs:
           COMPATIBILITY: ${{ needs.plan.outputs.compatibility }}
           ENGINE_SHA: ${{ needs.plan.outputs.sha }}
           TRACK_TAG: ${{ needs.plan.outputs.tag }}
-          MEASURE_RESULT: ${{ needs.measure.result }}
+          DISTRIBUTED_PLAN_SHA256: ${{ needs.plan.outputs.distributed == 'true' && needs.plan.outputs.shard_plan_sha256 || '' }}
+          MEASURE_RESULT: ${{ needs.plan.outputs.distributed == 'true' && needs.distributed.result || needs.measure.result }}
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/track_cohort.py archive
   publish:

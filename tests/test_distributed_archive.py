@@ -1,0 +1,119 @@
+import copy
+import os
+import sys
+import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from cohort_checkpoint_index import build_checkpoints
+from cohort_site import summarize
+from receipt_archive import validate_archive
+from track_cohort import archive_docs, tracked_config
+from track_workers import BACKENDS, assemble, canonical, digest, identity, prepare, scheduled
+
+
+class DistributedStageTests(unittest.TestCase):
+    def setUp(self):
+        context = patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2", GITHUB_RUN_ID="101", GITHUB_SHA="a"*40)
+        context.start()
+        self.addCleanup(context.stop)
+        self.config = tracked_config()
+        self.config["documents"] = self.config["documents"][:8]
+        self.build, self.receipt = "b"*64, "c"*64
+        self.plan, self.manifests = prepare(self.config, "d"*64, ["pilot", "expanded"], 1, budget=3)
+        self.workers = []
+        for slot, part in scheduled(self.plan, full=True).items():
+            docs = self.manifests[part["stage"], part["index"]]["documents"]
+            backend = {"status": "complete", "exit_code": 0, "quality_alert": False, "documents": [
+                {"id": d["id"], "status": "complete", "pdf_pages": d["pages"], "rendered_pages": d["pages"],
+                 "scores": [{"page": n, "raw": 99} for n in range(1, 1+d["pages"])]} for d in docs]}
+            artifacts = {b+"/"+d["id"]: dict.fromkeys(["run_manifest_sha256", "export_sha256", "tsv_sha256",
+                                                       "font_supply_sha256"], "e"*64) for b in BACKENDS for d in docs}
+            measurement = {"schema_version": 1, "build_sha256": self.build, "environment_sha256": digest(slot.encode()),
+                           "backends": {b: copy.deepcopy(backend) for b in BACKENDS}}
+            numeric = {"stage": part["stage"], **identity(self.config, 1), "measurement": measurement, "artifacts": artifacts}
+            self.workers.append({"slot": slot, "parent_sha256": digest(canonical(self.plan)),
+                                 "manifest_sha256": part["manifest_sha256"], "receipt_sha256": self.receipt,
+                                 "runner_environment_sha256": "1"*64, "numeric": numeric})
+        self.workers[-1]["numeric"]["attempt"] = 2
+
+    def archive(self, workers, missing=False):
+        projection = assemble(self.config, self.plan, self.manifests, workers, self.build, self.receipt,
+                              full=True, allow_missing=missing)
+        return validate_archive({**identity(self.config, 2), **projection, "schema_version": 4,
+            "tag": self.config["tag"], "corpus_sha": self.config["corpus_sha"], "receipt_sha256": self.config["receipt_sha256"],
+            "docs": archive_docs(self.config), "stage_sources": {}, "intake_sha256": self.plan["intake_sha256"]})
+
+    def test_complete_and_recovered_worker_provenance(self):
+        record = self.archive(reversed(self.workers))
+        self.assertEqual(summarize(record)["paired_docs"], 8)
+        self.assertEqual(build_checkpoints(record)[0]["target"]["intake_sha256"], self.plan["intake_sha256"])
+        originals = {w["slot"]: w["numeric"] for w in self.workers}
+        for workers in record["shard_execution"]["stages"].values():
+            for worker in workers:
+                numeric = originals[worker["slot"]]
+                self.assertEqual(worker["numeric_sha256"], digest(canonical(numeric)))
+                self.assertEqual(worker["attempt"], numeric["attempt"])
+        record["stages"]["expanded"]["measurement"]["backends"]["native"]["documents"][0]["scores"][0]["raw"] = 98
+        with self.assertRaisesRegex(ValueError, "original numeric receipt"):
+            validate_archive(record)
+
+    def test_partial_shard_is_explained_and_keeps_denominator(self):
+        with self.assertRaises(ValueError):
+            self.archive(self.workers[1:])
+        record = self.archive(self.workers[1:], missing=True)
+        self.assertEqual(summarize(record)["paired_docs"], 7)
+        source = record["shard_execution"]["stages"]["pilot"][0]
+        self.assertEqual(source["state"], "missing_numeric_artifact")
+        self.assertEqual(record["stages"]["pilot"]["measurement"]["backends"]["wasm"]["status"], "unavailable")
+        source["documents"].clear()
+        with self.assertRaisesRegex(ValueError, "membership"):
+            validate_archive(record)
+
+    def test_preserve_partial_observations_and_rerun_only_that_worker(self):
+        partial = copy.deepcopy(self.workers[-1])
+        partial["numeric"]["attempt"] = 1
+        backend = partial["numeric"]["measurement"]["backends"]["wasm"]
+        missing = backend["documents"].pop()
+        backend["status"] = "partial"
+        del partial["numeric"]["artifacts"]["wasm/"+missing["id"]]
+        record = self.archive([*self.workers[:-1], partial], missing=True)
+        self.assertEqual(summarize(record)["paired_docs"], 7)
+        self.assertEqual(record["stages"]["expanded"]["measurement"]["backends"]["wasm"]["status"], "partial")
+        recovered = self.archive([partial, *self.workers])
+        self.assertEqual(summarize(recovered)["paired_docs"], 8)
+        self.assertEqual(recovered["shard_execution"]["stages"]["expanded"][-1]["attempt"], 2)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            self.archive([*self.workers[:-1], partial, partial], missing=True)
+
+    def test_archive_writer_reconstructs_plan_before_accepting_worker_results(self):
+        from core import write_json
+        from indexed_print import snapshot, snapshot_sha
+        from track_cohort import archive
+        intake = snapshot(self.config["corpus_sha"], [])
+        plan, manifests = prepare(self.config, snapshot_sha(intake), ["pilot", "expanded"], 1)
+        projected = assemble(self.config, plan, manifests, [], self.build, self.receipt, full=True, allow_missing=True)
+        cwd = Path.cwd()
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, PLAN_ATTEMPT="1", MEASURE_RESULT="failure",
+                                                               DISTRIBUTED_PLAN_SHA256=digest(canonical(plan))):
+            try:
+                os.chdir(folder)
+                write_json("track-input/track-shards.json", plan)
+                for name, value in projected["stages"].items():
+                    write_json("incoming/"+name+".json", value)
+                metadata = projected["shard_execution"]
+                write_json("incoming/shard-execution.json", metadata)
+                self.assertEqual(archive(self.config, intake)["shard_execution"], metadata)
+                metadata["stages"]["pilot"][0]["manifest_sha256"] = "0"*64
+                write_json("incoming/shard-execution.json", metadata)
+                with self.assertRaisesRegex(ValueError, "manifest digests"):
+                    archive(self.config, intake)
+            finally:
+                os.chdir(cwd)
+
+    def test_all_unobserved(self):
+        record = self.archive([], missing=True)
+        self.assertIsNone(record["shard_execution"]["runner_environment_sha256"])
+        self.assertEqual(summarize(record)["paired_docs"], 0)

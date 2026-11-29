@@ -54,6 +54,10 @@ def build_checkpoints(record):
                 checkpoint = {"schema_version": 1, "archive_sha256": index["archive_sha256"],
                               "stage": name, "shard": number, "source": stage_index["source"],
                               "documents": group, "backend_documents": observed, "artifacts": evidence}
+                if record.get("schema_version") == 4 and name in record["shard_execution"]["stages"]:
+                    ids = {d["id"] for d in group}
+                    checkpoint["execution_shards"] = [worker for worker in record["shard_execution"]["stages"][name]
+                                                      if ids.intersection(worker["documents"])]
                 checkpoints[name, number] = checkpoint
                 shard_hash = digest(canonical(checkpoint))
             stage_index["shards"].append({"index": number, "documents": [d["id"] for d in group],

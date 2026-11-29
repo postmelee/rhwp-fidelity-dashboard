@@ -246,7 +246,8 @@ def archive(config, intake):
              **{k: config[k] for k in ("tag", "engine_sha", "corpus_sha", "receipt_sha256")}}
     value["stages"] = {s: read_json(Path("incoming") / (s + ".json")) for s in STAGES
                        if (Path("incoming") / (s + ".json")).is_file()}
-    if os.environ["MEASURE_RESULT"] in ("failure", "cancelled"):
+    distributed_sha = os.environ.get("DISTRIBUTED_PLAN_SHA256")
+    if not distributed_sha and os.environ["MEASURE_RESULT"] in ("failure", "cancelled"):
         _, inputs = contract(config)
         value["stages"].update(recover(config, inputs, set(STAGES) - value["stages"].keys()))
     if config["tag"] in target_locks():
@@ -267,6 +268,16 @@ def archive(config, intake):
     if intake["documents"]:
         value.update(schema_version=3, intake_sha256=snapshot_sha(intake))
         value.setdefault("stage_sources", {})
+    shard_execution = Path("incoming/shard-execution.json")
+    if distributed_sha and (value["stages"] or shard_execution.exists() or os.environ["MEASURE_RESULT"] == "success"):
+        from track_worker_archive import verify_plan
+        metadata = read_json(shard_execution)
+        plan = read_json(Path("track-input/track-shards.json"))
+        verify_plan(config, intake, plan, metadata, distributed_sha, int(os.environ["PLAN_ATTEMPT"]))
+        value.update(schema_version=4, intake_sha256=snapshot_sha(intake), shard_execution=metadata)
+        value.setdefault("stage_sources", {})
+    elif shard_execution.exists():
+        raise ValueError("Unexpected distributed producer for the selected execution path")
     return validate_archive(value)
 
 
