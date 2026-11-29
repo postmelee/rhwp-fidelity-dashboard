@@ -1,0 +1,256 @@
+name: Measure Track shard trial
+on:
+  pull_request:
+    paths: ['scripts/track_workers.py', '.github/workflows/track-workers.yml']
+  workflow_dispatch:
+    inputs:
+      runtime_only:
+        type: boolean
+        description: Inspect the Print runtime on different hosted runners without an engine build
+        default: false
+      track:
+        type: choice
+        options: [stable, devel]
+        description: Test the pinned baseline release or current development revision
+        default: stable
+      interrupt_worker:
+        type: boolean
+        description: Stop the last worker on attempt one to exercise rerun-failed
+        default: false
+permissions:
+  contents: read
+jobs:
+  runtime:
+    if: inputs.runtime_only || contains(github.event.pull_request.body, '[diagnose-runtime]')
+    strategy:
+      matrix:
+        runner: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Print measurement runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - run: python3 dashboard/scripts/track_workers.py runtime
+  plan:
+    if: ${{ !(inputs.runtime_only || contains(github.event.pull_request.body, '[diagnose-runtime]')) }}
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      tag: ${{ steps.target.outputs.tag }}
+      attempt: ${{ steps.target.outputs.attempt }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      last_slot: ${{ steps.plan.outputs.last_slot }}
+      sha256: ${{ steps.plan.outputs.sha256 }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: data
+          path: ledger
+          sparse-checkout: receipt-intake
+          persist-credentials: false
+      - id: target
+        env:
+          TRACK: ${{ inputs.track || 'stable' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$TRACK" = devel ]; then
+            sha=$(gh api repos/edwardkim/rhwp/commits/devel --jq .sha)
+            tag=devel
+          else
+            read -r sha tag < <(PYTHONPATH=dashboard/scripts python3 -c 'from track_cohort import tracked_config; c=tracked_config(); print(c["engine_sha"], c["tag"])')
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - id: plan
+        env:
+          ENGINE_SHA: ${{ steps.target.outputs.sha }}
+          TRACK_TAG: ${{ steps.target.outputs.tag }}
+          PLAN_ATTEMPT: ${{ github.run_attempt }}
+        run: python3 dashboard/scripts/track_workers.py plan
+      - id: upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: trial-input-${{ github.run_attempt }}
+          path: track-input/
+          if-no-files-found: error
+          retention-days: 7
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ENGINE_SHA: ${{ needs.plan.outputs.sha }}
+      TRACK_TAG: ${{ needs.plan.outputs.tag }}
+      PLAN_SHA256: ${{ needs.plan.outputs.sha256 }}
+      PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
+    outputs:
+      receipt: ${{ steps.build.outputs.receipt }}
+      attempt: ${{ steps.build.outputs.attempt }}
+      sha256: ${{ steps.build.outputs.build_sha256 }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edwardkim/rhwp
+          ref: ${{ needs.plan.outputs.sha }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.plan.outputs.artifact }}
+          path: track-input
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Print measurement runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - name: Install build tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --version 0.15.0 --locked
+      - id: build
+        run: python3 dashboard/scripts/track_workers.py build
+      - name: Collect distribution notices
+        run: |
+          cp upstream/LICENSE transfer/LICENSE
+          python3 upstream/scripts/prepare_release_notices.py transfer/notices
+      - id: upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: trial-build-${{ github.run_attempt }}
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 7
+  worker:
+    needs: [plan, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ENGINE_SHA: ${{ needs.plan.outputs.sha }}
+      TRACK_TAG: ${{ needs.plan.outputs.tag }}
+      PLAN_SHA256: ${{ needs.plan.outputs.sha256 }}
+      PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
+      SLOT: ${{ matrix.slot }}
+      RECEIPT_SHA256: ${{ needs.build.outputs.receipt }}
+      PRODUCER_ATTEMPT: ${{ needs.build.outputs.attempt }}
+    steps:
+      - name: Exercise a recoverable interruption before writing a shard
+        if: (inputs.interrupt_worker || contains(github.event.pull_request.body, '[exercise-shard-retry]')) && github.run_attempt == '1' && matrix.slot == needs.plan.outputs.last_slot
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edwardkim/rhwp
+          ref: ${{ needs.plan.outputs.sha }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.plan.outputs.artifact }}
+          path: track-input
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Print measurement runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: transfer
+      - run: python3 dashboard/scripts/track_workers.py worker
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: trial-shard-${{ needs.plan.outputs.sha256 }}-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: work/worker.json
+          if-no-files-found: error
+          retention-days: 7
+  assemble:
+    timeout-minutes: 35
+    needs: [plan, build, worker]
+    runs-on: ubuntu-24.04
+    env:
+      ENGINE_SHA: ${{ needs.plan.outputs.sha }}
+      TRACK_TAG: ${{ needs.plan.outputs.tag }}
+      PLAN_SHA256: ${{ needs.plan.outputs.sha256 }}
+      PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
+      RECEIPT_SHA256: ${{ needs.build.outputs.receipt }}
+      BUILD_SHA256: ${{ needs.build.outputs.sha256 }}
+      PRODUCER_ATTEMPT: ${{ needs.build.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: dashboard
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.plan.outputs.artifact }}
+          path: track-input
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: trial-shard-${{ needs.plan.outputs.sha256 }}-*
+          path: shards
+      - id: inspect
+        run: python3 dashboard/scripts/track_workers.py inspect
+      - name: Check out the engine for the bounded runtime replay
+        if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edwardkim/rhwp
+          ref: ${{ needs.plan.outputs.sha }}
+          path: upstream
+          persist-credentials: false
+      - if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install the replay runtime
+        if: steps.inspect.outputs.mixed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev poppler-utils
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 Brotli==1.2.0 olefile==0.47
+      - if: steps.inspect.outputs.mixed == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: transfer
+      - run: python3 dashboard/scripts/track_workers.py assemble
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: track-shard-trial-${{ github.run_attempt }}
+          path: work/trial.json
+          if-no-files-found: error
+          retention-days: 14

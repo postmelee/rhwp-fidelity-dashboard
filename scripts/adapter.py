@@ -32,7 +32,7 @@ def command(args, cwd, log=None, timeout=3600):
         return subprocess.run(args, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT,
                               timeout=timeout, check=False).returncode
 
-def inventory(extra_font_root=None):
+def inventory_components(extra_font_root=None):
     values = {"platform": platform.platform(), "python": sys.version,
               "image": os.environ.get("ImageVersion", "unavailable")}
     for name, args in {
@@ -53,7 +53,10 @@ def inventory(extra_font_root=None):
             fonts += sorted(digest(p.read_bytes()) for p in directory.rglob("*")
                             if p.is_file() and p.suffix.lower() in (".ttf", ".otf", ".ttc"))
     values["installed_font_hashes"] = sorted(fonts)
-    return digest(canonical(values))
+    return values
+
+def inventory(extra_font_root=None):
+    return digest(canonical(inventory_components(extra_font_root)))
 
 def runtime_environment_digest(font_root, receipts):
     return digest(canonical({"inventory_sha256":inventory(font_root), "runtime_receipts":receipts}))

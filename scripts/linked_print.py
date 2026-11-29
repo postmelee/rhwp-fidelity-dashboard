@@ -1,6 +1,7 @@
 """Verify linked upstream Print job tables whose file identities are recorded separately."""
 import csv
 import io
+import json
 import re
 from pathlib import PurePosixPath
 
@@ -32,7 +33,119 @@ def verify_output_digests(doc, archive):
         raise ValueError("Print engine, page count or byte length differs")
 
 
+def verify_hwpx_job(result, job, engine, build, mode):
+    from indexed_print import JOB
+    if (not isinstance(job, str) or not JOB.fullmatch(job)
+            or result.get("engine") != engine or result.get("hancom_version") != build
+            or type(result.get("pdf_print_method")) is not int or result["pdf_print_method"] != 0
+            or result.get("pdf_output_mode") != mode or result.get("input_preprocess") != "none"):
+        raise ValueError("Archived HWPX Print job conditions differ")
+
+
+def verify_linked_hwpx(doc, archive):
+    """Resolve the source/PDF pair and its own Print job in either archived layout."""
+    keyed = doc["reference_archive"] == "linked-print-keyed-hwpx-v1"
+    pairs = archive["pairs"] if keyed else archive["prints"]
+    matches = [row for row in pairs if row["input"] == doc["input"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived pair for the source path")
+    pair = matches[0]
+    key = pair["key"]
+    if (not key or sum(row["key"] == key for row in pairs) != 1 or not doc["input"].endswith(".hwpx")
+            or (pair["input_sha256"], pair["pdf"], pair["pdf_sha256"]) !=
+            (doc["source_sha256"], doc["pdf"], doc["pdf_sha256"])):
+        raise ValueError("Archived pair key, source or Print PDF differs")
+    jobs = archive["hancom_print_contracts"] if keyed else pairs
+    matches = [row for row in jobs if row["key"] == key]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived Print contract for the key")
+    job = matches[0]
+    if (job["job_id"] != doc["print_job"] or sum(r["job_id"] == job["job_id"] for r in jobs) != 1
+            or (job["input_sha256"], job["pdf_sha256"]) != (pair["input_sha256"], pair["pdf_sha256"])):
+        raise ValueError("Print job and both file identities must agree")
+    result = job["result"] if keyed else job["print"]
+    if (doc["hancom"] != "2020" or type(doc["pages"]) is not int or doc["pages"] < 1
+            or result.get("preprocess") is not None or result.get("status", "success") != "success"):
+        raise ValueError("Expected original-input Windows Hancom 2020 Print")
+    verify_hwpx_job(result, job["job_id"], doc["hancom"], "11.0.0.9136", "hancom2020_pdf_driver_one_up")
+    if keyed:
+        if (result.get("engine_profile") != doc["hancom"] or result.get("input_format") != "hwpx"
+                or result.get("format") != "pdf" or result.get("backend") != "hwp-managed-direct-dll-host"
+                or type(result.get("pdf_page_count")) is not int or result["pdf_page_count"] != doc["pages"]):
+            raise ValueError("Print result profile, format or page count differs")
+        runs = [r for r in archive["scores"] if r["key"] == key]
+    else:
+        runs = [r for r in archive["records"] if r["key"] == key and r["role"] == "candidate"]
+        if (archive["compat"] != doc["compat"] or any(
+                (r["input"], r["input_sha256"], r["pdf"], r["pdf_sha256"]) !=
+                (doc["input"], doc["source_sha256"], doc["pdf"], doc["pdf_sha256"])
+                or type(r["reference_pages"]) is not int or r["reference_pages"] != doc["pages"]
+                for r in runs)):
+            raise ValueError("Archived held files and reference page count differ")
+    # Four files were preserved with a longer basename than their original run.
+    # Read only the source operand of the historical command. Never execute it.
+    expected = doc.get("render_basename", PurePosixPath(doc["input"]).name)
+    if len(runs) != 2 or {r["backend"] for r in runs} != {"native", "wasm"}:
+        raise ValueError("Expected both runs for the archived input basename")
+    for row in runs:
+        command = row["command"]
+        if command.count("--file-target") != 1:
+            raise ValueError("Ambiguous archived sweep command")
+        args = command[command.index("--file-target") + 2:]
+        if not args or PurePosixPath(args[0]).name != expected:
+            raise ValueError("Archived execution basename differs")
+
+
+def verify_control_print(doc, raw):
+    """Bind the archived control's Print job and capture conditions to the held files."""
+    from indexed_print import print_fields
+
+    records = json.loads(raw)["records"]
+    matches = [row for row in records if row["independent_print"]["job_id"] == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived control for the Print job")
+    row = matches[0]
+    receipt = row["independent_print"]
+    engine, pages, _ = print_fields(
+        {**receipt, "pages": receipt.get("pdf_page_count"), "bytes": row.get("pdf_bytes")},
+        "mcp-print-references-v1",
+    )
+    if (row["key"] != doc["id"]
+            or (row["input"], row["pdf"]) != (doc["input"], doc["pdf"])
+            or (row["input_sha256"], row["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"])
+            or (receipt["input_sha256"], receipt["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"])
+            or type(row["input_bytes"]) is not int or row["input_bytes"] < 1
+            or (engine, pages) != (doc["hancom"], doc["pages"])
+            or engine != "2020" or receipt["hancom_version"] != "11.0.0.9136"
+            or receipt["input_format"] != "hwpx" or receipt["format"] != "pdf"
+            or receipt.get("preprocess") is not None or doc["compat"] != "2022"):
+        raise ValueError("Archived control Print job differs from the held input or PDF")
+
+    captures = row["captures"]
+    if len(captures) != 2 or {capture["backend"] for capture in captures} != {"native", "wasm"}:
+        raise ValueError("Expected Native and WASM archived captures")
+    basename = PurePosixPath(doc["input"]).name
+    for capture in captures:
+        command = capture["command"]
+        if not isinstance(command, list) or any(not isinstance(arg, str) for arg in command):
+            raise ValueError("Invalid archived capture command")
+        for option, expected in (("--compat", doc["compat"]), ("--dpi", "96")):
+            values = [value for name, value in zip(command, command[1:]) if name == option]
+            if command.count(option) != 1 or values != [expected]:
+                raise ValueError("Archived capture layout or DPI differs")
+        if command.count("--file-target") != 1:
+            raise ValueError("Expected one archived capture target")
+        targets = command[command.index("--file-target") + 1:][:3]
+        if (len(targets) != 3 or PurePosixPath(targets[1]).name != basename
+                or PurePosixPath(targets[2]).suffix != ".pdf" or capture["page_counts"]["pdf"] != pages):
+            raise ValueError("Archived capture source basename or PDF scope differs")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-control-results-v1":
+        return verify_control_print(doc, raw)
+    if doc["reference_archive"] in {"linked-print-rows-hwpx-v1", "linked-print-keyed-hwpx-v1"}:
+        return verify_linked_hwpx(doc, json.loads(raw))
     table = PurePosixPath(doc["reference_evidence"])
     source, pdf = (PurePosixPath(doc[k]) for k in ("input", "pdf"))
     job = doc["print_job"]
@@ -109,3 +222,33 @@ def verify_terminal_case(doc, raw):
             raise ValueError("Terminal counts differ from the archived PDF")
     if job["pdf_page_count"] != doc["pages"]:
         raise ValueError("Terminal Print and target page counts differ")
+
+
+def verify_print_file_objects(doc, archive):
+    """Check the two relative file records and the Print job embedded in their case."""
+    from indexed_print import EXECUTION_LIST, print_fields
+
+    root = PurePosixPath(doc["reference_evidence"]).parent
+    source = PurePosixPath(doc["input"]).relative_to(root)
+    pdf = PurePosixPath(doc["pdf"]).relative_to(root)
+    cases = archive["cases"]
+    matches = [case for case in cases if case["input"]["path"] == str(source)]
+    if (len(matches) != 1 or source.suffix != ".hwpx" or pdf.suffix != ".pdf"
+            or ".." in source.parts or ".." in pdf.parts):
+        raise ValueError("Expected one original HWPX and its Print PDF under the evidence directory")
+    case = matches[0]
+    source_file, pdf_file, job = case["input"], case["pdf"], case["print"]
+    if (source_file["sha256"] != doc["source_sha256"] or pdf_file["path"] != str(pdf)
+            or pdf_file["sha256"] != doc["pdf_sha256"] or job["job_id"] != doc["print_job"]
+            or sum(row["print"]["job_id"] == doc["print_job"] for row in cases) != 1):
+        raise ValueError("Print file identities or job differ")
+    if (job.get("format") != "pdf" or job.get("status", "success") != "success"
+            or job.get("hancom_version") != "11.0.0.9136" or doc["hancom"] != "2020"
+            or type(source_file["bytes"]) is not int or source_file["bytes"] < 1
+            or ("bytes" in job and (type(job["bytes"]) is not int or job["bytes"] != pdf_file["bytes"]))):
+        raise ValueError("Invalid Windows Hancom 2020 Print record")
+    # The archive keeps the output byte count on its PDF file record.
+    engine, pages, _ = print_fields(dict(job, input=str(source), bytes=pdf_file["bytes"]), EXECUTION_LIST)
+    if (engine != doc["hancom"] or type(case["pages"]) is not int or type(doc["pages"]) is not int
+            or pages != case["pages"] or pages != doc["pages"]):
+        raise ValueError("Print page count differs from the archived reference")
