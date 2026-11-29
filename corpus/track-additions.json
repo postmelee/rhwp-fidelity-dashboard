@@ -674,6 +674,37 @@
   ],
   "documents": [
     {
+      "input": "samples/hwp3-sample16-hwp5.hwpx",
+      "id": "archived-49e3e809eb41e22b",
+      "source_sha256": "49e3e809eb41e22b2c059383db32b0cf038787269b5c523d1ff59d1a52b4340c",
+      "pdf": "pdf/hwp3-sample16-hwp5-hwpx-2024.pdf",
+      "pdf_sha256": "be4a0286d3ad5209a1a0787fd4ff691e110ddbcf7bde3a52a4547958e452a1ee",
+      "pages": 64,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue_8160/mcp-reference-refresh.json",
+      "reference_evidence_sha256": "bbf8d78130cde40fb560bf6399dc38a459474d12963c142afdbd4355b3a9356b",
+      "reference_archive": "refreshed-frame-print-v1",
+      "hancom": "2024",
+      "compat": "2024",
+      "print_job": "a4523a14-cd2a-41c6-a774-f9c990bc15e1"
+    },
+    {
+      "input": "mydocs/pr/assets/issue7445/hwp3-sample16-hwp5.hwpx",
+      "id": "alias-49e3e809eb41e22b",
+      "source_sha256": "49e3e809eb41e22b2c059383db32b0cf038787269b5c523d1ff59d1a52b4340c",
+      "pdf": "pdf/hwp3-sample16-hwp5-hwpx-2024.pdf",
+      "pdf_sha256": "be4a0286d3ad5209a1a0787fd4ff691e110ddbcf7bde3a52a4547958e452a1ee",
+      "pages": 64,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue_8160/mcp-reference-refresh.json",
+      "reference_evidence_sha256": "bbf8d78130cde40fb560bf6399dc38a459474d12963c142afdbd4355b3a9356b",
+      "reference_archive": "refreshed-frame-print-v1",
+      "hancom": "2024",
+      "compat": "2024",
+      "print_job": "a4523a14-cd2a-41c6-a774-f9c990bc15e1",
+      "reference_alias_of": "archived-49e3e809eb41e22b"
+    },
+    {
       "id": "registered-4382eabadb86cde5",
       "input": "samples/issue6782/1480000-201900042-chemical-labeling-standards.hwp",
       "source_sha256": "4382eabadb86cde5730a7e7b972cea1828fea0c1c743a654c2a430cc19ae26c0",
