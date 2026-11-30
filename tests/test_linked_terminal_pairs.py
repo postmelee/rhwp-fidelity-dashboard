@@ -94,6 +94,20 @@ class LinkedTerminalPairsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.verify()
 
+    def test_completed_service_job_matches_held_source(self):
+        self.doc["reference_archive"] = "linked-print-job-status-v1"
+        job = dict(job_id=self.doc["print_job"], terminal=True, phase="completed", status="succeeded",
+                   error=None, target="pdf", engine="2020", output_bytes=self.doc["pdf_bytes"], result=self.result)
+        self.ledger = dict(self.row, status=job)
+        del self.ledger["result"]
+        self.verify()
+        for field, wrong in (("job_id", "other"), ("terminal", False), ("status", "running"),
+                             ("error", "failure"), ("target", "hwpx"), ("output_bytes", True),
+                             ("phase", "queued"), ("engine", "2024")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.ledger["status"] = dict(job, **{field: wrong})
+                self.verify()
+
     def test_conversion_uses_current_pdf_and_its_result(self):
         self.doc["reference_archive"] = "linked-print-conversion-v1"
         self.ledger = dict(source=self.doc["input"], source_sha256=self.doc["source_sha256"],
