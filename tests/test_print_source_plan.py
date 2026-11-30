@@ -3,12 +3,12 @@ from io import BytesIO
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from corpus_inventory import REV
-from print_source_plan import source_plan
+from print_source_plan import inspect_save_layout, source_plan
 
 
 class PrintSourcePlanTests(unittest.TestCase):
@@ -43,6 +43,22 @@ class PrintSourcePlanTests(unittest.TestCase):
             row["source_sha256"] = hashlib.sha256(data).hexdigest()
         self.assertEqual(source_plan(self.report, self.tree, self.read)["paths_by_saved_layout"],
                          {"undetermined": 2})
+
+    def test_layout_review_preserves_unmapped_versions_and_container_signatures(self):
+        for version, reason in (("9.0.0.1234", "unmapped_save_version"),
+                                ("", "missing_save_version"), ("unknown", "unrecognized_save_version")):
+            stream = BytesIO()
+            with ZipFile(stream, "w") as archive:
+                archive.writestr("version.xml", f'<HCFVersion appVersion="{version}"/>')
+            info = inspect_save_layout(stream.getvalue(), ".hwpx")
+            self.assertIsNone(info["saved_layout"])
+            self.assertEqual(info["layout_review"], reason)
+            self.assertEqual(info.get("saved_major"), "9" if version.startswith("9.") else None)
+        for data, suffix, reason in ((stream.getvalue(), ".hwp", "zip_with_hwp_suffix"),
+                                    (bytes.fromhex("d0cf11e0a1b11ae1"), ".hwpx", "ole_with_hwpx_suffix"),
+                                    (b"HWP Document File V3.00", ".hwp", "legacy_hwp3")):
+            with patch("print_source_plan.save_version_metadata", side_effect=ValueError):
+                self.assertEqual(inspect_save_layout(data, suffix), {"saved_layout": None, "layout_review": reason})
 
     def test_stale_hash_and_duplicate_path_rejected(self):
         self.rows[1]["source_sha256"] = "0" * 64

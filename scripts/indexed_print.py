@@ -152,19 +152,24 @@ def source_version(data, suffix):
     return raw.decode("ascii") if isinstance(raw, bytes) else raw
 
 
-def layout_source(data, row):
-    """Derive the lane from the held document's save metadata, independently of Print."""
-    suffix = PurePosixPath(row["input"]).suffix.lower()
+def save_version_metadata(data, suffix):
+    """Read the recorded application version and its four-part major version."""
     try:
         version = source_version(data, suffix)
         release = re.match(r"([0-9]+)(?:\s*[,\.]\s*[0-9]+){3}(?=\s|$)",
                            version.strip("\0 ") if isinstance(version, str) else "")
     except (OSError, BadZipFile, RuntimeError, ElementTree.ParseError, UnicodeError, TypeError, StructError) as error:
         raise ValueError("unsupported_layout_metadata") from error
+    return version, release[1] if release else None
+
+
+def layout_source(data, row):
+    """Derive the lane from the held document's save metadata, independently of Print."""
+    version, major = save_version_metadata(data, PurePosixPath(row["input"]).suffix.lower())
     recorded = (row.get("hwpx_version") or {}).get("appVersion")
-    if not release or release[1] not in SUPPORTED_LAYOUT or (recorded and recorded != version):
+    if major not in SUPPORTED_LAYOUT or (recorded and recorded != version):
         raise ValueError("unsupported_layout_metadata")
-    return SUPPORTED_LAYOUT[release[1]]
+    return SUPPORTED_LAYOUT[major]
 
 
 def pinned_blob_lookup(api, corpus):
