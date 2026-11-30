@@ -12,6 +12,47 @@ from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
+    def test_archived_download_requires_same_job_held_pdf_and_exact_sweep_path(self):
+        from archived_print_leads import add_downloaded_pdf_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = "samples/chart.hwpx"
+            pdf = "chart-2020.pdf"
+            (root / pdf).write_bytes(b"ref")
+            sha = hashlib.sha256(b"ref").hexdigest()
+            job = "6209c614-1048-4ea3-9a0b-8777ceb34685"
+            server = dict(job_id=job, status="success", engine="2020", target="pdf",
+                          input_filename="chart.hwpx", output_filename=pdf, size=3, sha256=sha)
+            receipt = dict(server, server=server.copy())
+            result = dict(job_id=job, status="success", engine="2020", format="pdf", bytes=3)
+            status = dict(job_id=job, terminal=True, status="succeeded", target="pdf",
+                          engine="2020", result=result, output_bytes=3)
+            summary = [{"hwp": original, "pdf": pdf}]
+
+            def lookup():
+                payload = {"pr_mcp2020_download.json": receipt, "pr_mcp2020_status.json": status,
+                           "pr_visual_sweep_summary.json": summary}
+                for name, value in payload.items():
+                    (root / name).write_text(json.dumps(value))
+                row = {"path": original}
+                alias = {"path": "samples/other/chart.hwpx"}
+                add_downloaded_pdf_leads(root, {"tasks": [row, alias]}, set(payload), {pdf})
+                self.assertNotIn("reproduction_leads", alias)
+                return row.get("reproduction_leads", [])
+
+            lead, = lookup()
+            self.assertEqual((lead["job_id"], lead["pdf_sha256"], lead["evidence_kind"]),
+                             (job, sha, "archived_pdf_download"))
+            summary[0]["hwp"] = "/private/chart.hwpx"
+            self.assertEqual(lookup(), [])
+            summary[0]["hwp"] = original
+            result["job_id"] = "ffffffff-0000-4000-8000-ffffffffffff"
+            self.assertEqual(lookup(), [])
+            result["job_id"] = job
+            (root / pdf).write_bytes(b"bad")
+            self.assertEqual(lookup(), [])
+
     def test_linked_print_table_binds_both_digests_to_the_same_row(self):
         from oracle_queue import add_linked_print_tables
 

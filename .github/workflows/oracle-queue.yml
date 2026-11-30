@@ -119,6 +119,9 @@ jobs:
               assert item["source_sha256"] == record["source_sha256"]
               assert any(lead["pdf"] == record["pdf"] and lead["pdf_sha256"] == record["pdf_sha256"]
                          and lead["guide"] == record["guide"] for lead in item.get("reproduction_leads", [])), record
+          downloads = [lead for item in items.values() for lead in item.get("reproduction_leads", [])
+                       if lead.get("evidence_kind") == "archived_pdf_download"]
+          assert len(downloads) == len({lead["job_id"] for lead in downloads}) == 20
           aliases = report["alias_review"]
           assert len(aliases) == report["acquisition"]["counts"]["review_same_bytes_reference"]
           assert len({row["path"] for row in aliases}) == len(aliases)
