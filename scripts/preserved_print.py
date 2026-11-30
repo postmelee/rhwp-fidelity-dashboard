@@ -143,9 +143,24 @@ def verify_archived_hwp3(doc, raw, read):
     """Verify a legacy HWP3 source and the explicit layout used for this Print pair."""
     from indexed_print import JOB, checked_asset, relative
 
-    receipt = json.loads(raw)
     source = relative(doc["input"], {".hwp"})
     pdf = relative(doc["pdf"], {".pdf"})
+    rev = doc["reference_revision"]
+    data = checked_asset(read, rev, source, doc["source_sha256"])
+    if not data.startswith(b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05"):
+        raise ValueError("Expected the original HWP3 file signature")
+    if doc.get("reference_evidence", "").endswith(".md"):
+        from linked_print import verify_path_print_table
+
+        verify_path_print_table(doc, raw)
+        body = raw.decode("utf-8").splitlines()
+        if (doc["hancom"] != "2020" or "compat" in doc
+                or "- 원본은 저장소의 기존 `samples/` 입력이다. RHWP 재저장 파일을 원본으로 바꾸지 않았다." not in body
+                or not any("기본 원본 용지·방향, 한 쪽씩 Print 출력을 사용했다." in line for line in body)):
+            raise ValueError("Expected original HWP3 with documented one-up Print conditions")
+        return
+
+    receipt = json.loads(raw)
     job = receipt.get("job_id")
     if (receipt.get("input") != source or receipt.get("pdf") != pdf
             or receipt.get("input_sha256") != doc["source_sha256"] or receipt.get("pdf_sha256") != doc["pdf_sha256"]
@@ -159,10 +174,6 @@ def verify_archived_hwp3(doc, raw, read):
             or type(receipt.get("pdf_page_count")) is not int or type(doc["pages"]) is not int
             or receipt["pdf_page_count"] != doc["pages"] or doc["pages"] < 1):
         raise ValueError("Expected unchanged whole-document one-up Hancom Print")
-    rev = doc["reference_revision"]
-    data = checked_asset(read, rev, source, doc["source_sha256"])
-    if not data.startswith(b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05"):
-        raise ValueError("Expected the original HWP3 file signature")
     table = checked_asset(read, rev, relative(doc["layout_evidence"], {".tsv"}), doc["layout_evidence_sha256"])
     rows = [row for row in csv.DictReader(io.StringIO(table.decode("utf-8-sig")), delimiter="\t")
             if row["input"] == source and row["pdf"] == pdf]

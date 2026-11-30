@@ -3693,6 +3693,20 @@
       "compat": "2022",
       "hancom": "2020",
       "reference_archive": "linked-print-ime-note-v1"
+    },
+    {
+      "id": "archived-ab6bb4e80c4b0f42",
+      "input": "samples/issue1892_hwp3_drawing_group_roundtrip.hwp",
+      "pdf": "pdf/issue7642-roundtrip-contract-print-20261014/issue1892_hwp3_drawing_group_roundtrip-2020.pdf",
+      "source_sha256": "ab6bb4e80c4b0f4228e62bbb3d180229e5cef5f52b20fddee8849bf1c7b4c438",
+      "pdf_sha256": "bde778b26c91635f14bf14272eca8b9199da7be7f9d4e0750b7402768b640bc9",
+      "pages": 2,
+      "hancom": "2020",
+      "reference_evidence": "pdf/issue7642-roundtrip-contract-print-20261014/README.md",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "print_job": "e91005c0-d814-436a-bbba-c5ba0b6e706a",
+      "reference_evidence_sha256": "93231ad124962fa560795ac55406f1941809c529098543866594dc36b15a5298",
+      "reference_archive": "documented-hwp3-print-v1"
     }
   ]
 }
