@@ -1668,6 +1668,48 @@
           "print_job": "2db35f6b-ed09-428a-a448-ff871f5cface"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/provenance.json",
+        "reference_evidence_sha256": "2007458c02bbb5c59b183186c0166733d9c343887a6d27bad4718dd560ed172c",
+        "reference_archive": "linked-print-measured-cases-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "emphasis-different-styles",
+          "input": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/different-styles.hwpx",
+          "source_sha256": "3dc4cdbfc8144294d8a482c5de7a5aa60b600b7f7f3fcd67854659a74f129e34",
+          "pdf": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/different-styles-hancom2020.pdf",
+          "pdf_sha256": "5381b9ba2635f4a68669f9adc5eed7cedf54ecfed35f14c97c2ce8dc879e31ed",
+          "pages": 1,
+          "print_job": "f9a839e4-16a5-46e0-92bb-4dde7dc53d0d",
+          "render_basename": "split.hwpx"
+        },
+        {
+          "id": "emphasis-equal-styles-distinct-ids",
+          "input": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/equal-styles-distinct-ids.hwpx",
+          "source_sha256": "22e5eaca088bb95f582f28d7b4f5807bba13567d1ee7634dc26ee33c46fcb49e",
+          "pdf": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/equal-styles-distinct-ids-hancom2020.pdf",
+          "pdf_sha256": "b6727a8826c6ccd66a8dcbb2c914306d686c96a603afb5621b7034f711b105d4",
+          "pages": 1,
+          "print_job": "4763ef7a-b5bf-43be-aae2-e7c370956367",
+          "render_basename": "equal-properties-distinct-ids.hwpx"
+        },
+        {
+          "id": "emphasis-shared-source-style",
+          "input": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/shared-source-style.hwpx",
+          "source_sha256": "c866c7fb3a976af9a504c3a9119f31f433880f239451737b8052db487d01dbc1",
+          "pdf": "mydocs/pr/assets/emphasis_source_style_boundary_20261020/shared-source-style-hancom2020.pdf",
+          "pdf_sha256": "62e7f2ee8bdb95473f9d3e09a7ecbb9530b652281157f3839b97ee3761c2f078",
+          "pages": 1,
+          "print_job": "b296c722-fb7e-40c7-861f-a22955b36e33",
+          "render_basename": "shared-source-style.hwpx"
+        }
+      ]
     }
   ],
   "documents": [

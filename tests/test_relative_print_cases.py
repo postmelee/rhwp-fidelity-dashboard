@@ -34,3 +34,31 @@ class RelativePrintCases(unittest.TestCase):
                        dict(backend="unknown"), dict(hancom_version="unknown")):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 verify_relative_cases(self.doc, {"cases": [dict(self.case, print=dict(self.result, **change))]})
+
+    def test_measurements_bind_original_name_and_extent_without_importing_scores(self):
+        from receipt_cohort import contract
+
+        doc = dict(self.doc, reference_archive="linked-print-measured-cases-v1", render_basename="original.hwpx",
+                   reference_revision="a"*40, id="case")
+        cmd = ["sweep", "--file-target", "case", "/work/original.hwpx", "/work/output.pdf", "--compat", "2022"]
+        runs = [dict(backend=k, pages=2, executed_command=list(cmd)) for k in ("native", "wasm")]
+        case = dict(self.case, label="case", print=dict(self.result, pdf_page_count=2), measurements=runs)
+        del case["pages"]
+        del case["print"]["backend"], case["print"]["engine_profile"]
+        def verify(row, config=doc):
+            verify_relative_cases(config, dict(compat="2022", cases=[row]))
+        verify(case)
+        config = dict(corpus_sha="a"*40, receipt="base.json", documents=[doc])
+        _, docs = contract(config)
+        self.assertTrue(docs[0]["document"]["path"].endswith("/original.hwpx"))
+        self.assertTrue(docs[0]["document"]["source"].endswith("/bundle/inputs/a.hwpx"))
+        for change in (dict(pdf_page_count=True), dict(pdf_page_count=3), dict(backend="other"),
+                       dict(engine_profile="2024"), dict(input_preprocess="scripts_disabled")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                verify(dict(case, print=dict(case["print"], **change)))
+        for changed in (dict(backend="native"), dict(pages=1), dict(executed_command=cmd[:-1]),
+                        dict(executed_command=[v.replace("original.hwpx", "other.hwpx") for v in cmd])):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                verify(dict(case, measurements=[runs[0], dict(runs[1], **changed)]))
+        with self.assertRaises(ValueError):
+            verify(case, dict(doc, render_basename="a.hwpx"))
