@@ -79,6 +79,7 @@ jobs:
           REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
           PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 - <<'PY'
+          from collections import Counter
           import json
           from pathlib import Path
           import os
@@ -96,7 +97,10 @@ jobs:
                    for lead in item.get("paired_file_leads", [])]
           pdfs = {lead["pdf"]: lead["recorded_pages"] for lead in pairs}
           assert all(pdfs[lead["pdf"]] == lead["recorded_pages"] for lead in pairs)
-          assert (len(pairs), len(pdfs)) == (179, 178)
+          assert (len(pairs), len(pdfs)) == (362, 360)
+          table_counts = Counter(table for lead in pairs for table in lead["tables"])
+          assert table_counts["mydocs/pr/assets/s21_20261027/main-condition-index.tsv"] == 151
+          assert table_counts["mydocs/pr/assets/issue7375/final-20261108/incoming-inputs.tsv"] == 32
           for path, pages in pdfs.items():
               with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
                   assert len(document) == pages, path

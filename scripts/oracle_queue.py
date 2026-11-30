@@ -120,6 +120,8 @@ def add_print_table_leads(repo, report, table_paths, pdf_paths):
 
 
 PAIRED_TABLES = {
+    "mydocs/pr/assets/issue7375/final-20261108/incoming-inputs.tsv",
+    "mydocs/pr/assets/s21_20261027/main-condition-index.tsv",
     "tests/fixtures/verified_exam_source_pages.tsv",
     "mydocs/pr/assets/issue7642/final_sweep_20261019/summary.tsv",
 }
@@ -139,13 +141,14 @@ def add_paired_file_leads(repo, report, tables, pdf_paths):
     for table in sorted(tables):
         with (repo / table).open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
+                pages = row.get("reference_pages", row.get("pages", ""))
                 task = tasks.get(row["input"])
                 pdf = row["pdf"]
                 if (task is None or task["source_sha256"] != row["input_sha256"] or pdf not in pdf_paths
                         or pdf_sha256(pdf) != row["pdf_sha256"]
-                        or not row["pages"].isascii() or not row["pages"].isdecimal() or int(row["pages"]) < 1):
+                        or not pages.isascii() or not pages.isdecimal() or int(pages) < 1):
                     continue
-                identity = (pdf, row["pdf_sha256"], int(row["pages"]))
+                identity = (pdf, row["pdf_sha256"], int(pages))
                 matches[task["path"]][identity].add(table)
                 if row.get("executed_input", row["input"]) != row["input"] or row.get("executed_pdf", pdf) != pdf:
                     relocated[(task["path"], identity)].add(table)
