@@ -2,7 +2,7 @@
 import html
 from pathlib import Path
 
-from core import BACKENDS, canonical, coverage, digest, read_json, stats, write_json
+from core import BACKENDS, CANVAS_INVALID_STYLE, canonical, coverage, digest, read_json, stats, write_json
 from receipt_archive import validate_archive
 from receipt_cohort import contract
 
@@ -43,12 +43,15 @@ def summarize(record, current_inputs=None):
                 all_pages_above_floor += 1
             elif lowest is None or score < lowest["score"]:
                 lowest = {"document": key, "page": page_number, "backend": backend, "score": score}
+        status_text = " / ".join(status)
+        if pair[1].get("failure_code") == CANVAS_INVALID_STYLE:
+            status_text += " (Canvas text measurement rejected a style)"
         for page in range(1, doc["pages"] + 1):
             n, w = (s.get(page) for s in scores)
             paired = matches and n is not None and w is not None
             paired_pages += int(paired)
             details.append({"document": key, "page": page, "native": n, "wasm": w,
-                            "delta": n - w if paired else None, "status": " / ".join(status),
+                            "delta": n - w if paired else None, "status": status_text,
                             "page_counts": [r.get("rendered_pages") for r in pair] + [doc["pages"]],
                             "path_sha256": doc["path_sha256"]})
     summary = {"by_backend": counts, "paired_docs": paired_docs, "paired_pages": paired_pages,

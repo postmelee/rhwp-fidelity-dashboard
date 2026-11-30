@@ -87,6 +87,7 @@ function reproduction(record, row, permalink) {
         const evidence = stage?.artifacts[backend + "/" + id];
         backendResults[name] = {
             status: observed?.status ?? "unavailable",
+            ...(observed?.failure_code ? {failure_code: observed.failure_code} : {}),
             rendered_pages: observed?.rendered_pages ?? null,
             silhouette_percent: observed?.scores.find(score => score.page === page)?.raw ?? null,
             ...evidence,

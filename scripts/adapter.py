@@ -111,6 +111,10 @@ def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=360
     return command(args, upstream, log, timeout=timeout), out / document["id"], log
 
 
+class CanvasMetricStyleError(ValueError):
+    """Canvas text measurement failed before a complete sweep manifest was written."""
+
+
 def sweep_diagnosis(base, log):
     """Report bounded producer signals without publishing raw logs or document content."""
     result = {}
@@ -171,7 +175,7 @@ def sweep_diagnosis(base, log):
     }
     result["signals"] = [label for label, fragment in markers.items() if fragment in tail]
     if canvas_invalid_style:
-        result["signals"].append("canvas-metrics-invalid-style")
+        result["signals"].append(CANVAS_INVALID_STYLE)
     return result
 
 
@@ -358,7 +362,10 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                     code, base, log = sweep_document(upstream, corpus, work, backend, d, smoke, timeout=sweep_timeout)
                     print(f'Measurement process exited: {backend}/{d["id"]} code={code}', flush=True)
                     if not (base / "run_manifest.json").is_file() or not (base / "silhouette_manifest.json").is_file():
-                        print("Sweep diagnosis: " + canonical(sweep_diagnosis(base, log)).decode(), flush=True)
+                        diagnosis = sweep_diagnosis(base, log)
+                        print("Sweep diagnosis: " + canonical(diagnosis).decode(), flush=True)
+                        if backend == "wasm" and CANVAS_INVALID_STYLE in diagnosis.get("signals", []):
+                            raise CanvasMetricStyleError(CANVAS_INVALID_STYLE)
                     row = consume(base, d, selected=smoke, backend=backend)
                     if not smoke:
                         runtime_receipts.append(document_runtime(base, backend, d["id"]))
@@ -376,8 +383,11 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                 except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
                     print("Measurement contract failed: " + backend + "/" + d["id"] + " (" + type(error).__name__ + ")", flush=True)
                     codes.append(2)
-                    rows.append({"id": d["id"], "status": "failed", "pdf_pages": None,
-                                 "rendered_pages": None, "scores": []})
+                    failed = {"id": d["id"], "status": "failed", "pdf_pages": None,
+                              "rendered_pages": None, "scores": []}
+                    if isinstance(error, CanvasMetricStyleError):
+                        failed["failure_code"] = CANVAS_INVALID_STYLE
+                    rows.append(failed)
             complete = all(r["status"] == "complete" for r in rows)
             result["backends"][backend] = {
                 "status": "complete" if complete else "partial" if any(r["scores"] for r in rows) else "failed",
