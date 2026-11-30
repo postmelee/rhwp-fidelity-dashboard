@@ -3339,6 +3339,22 @@
       "print_note": "pdf/semanticist21-20261008/remaining-failures-independent-print-v366/README.md",
       "print_note_sha256": "efd7d9fed159792b33d75c8c87f9a55fe97486e4f33bbd7a47bd822392b9b073",
       "reference_archive": "linked-print-attested-conversion-v1"
+    },
+    {
+      "id": "terminal-6d1868d4133c5e1c",
+      "input": "tests/fixtures/issue1949/legacy-character-plane.hwpx",
+      "pdf": "pdf/issue1949-legacy-character-plane/legacy-character-plane-2020.pdf",
+      "source_sha256": "51ee913457d2e476f5e60fa9856437e5c64874b845f2d0404ef5c2eeda13dbf9",
+      "pdf_sha256": "ea14a15b7f53dbd32353ff9fd7e244be8743fbea472ec3f39641c10b28c7fa94",
+      "pdf_bytes": 44738,
+      "pages": 9,
+      "compat": "2022",
+      "hancom": "2020",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_archive": "linked-print-terminal-pairs-v1",
+      "reference_evidence": "tests/fixtures/issue1949/legacy-character-plane.print.json",
+      "reference_evidence_sha256": "fe9dc1c685fa88d7c8e1a5109c6d0df4a45467d73a58df47f772da37d9eda672",
+      "print_job": "8d0992d1-ea91-4413-82ba-1f77d8e676ea"
     }
   ]
 }
