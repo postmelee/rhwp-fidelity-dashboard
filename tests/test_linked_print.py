@@ -5,6 +5,30 @@ from linked_print import verify_linked_print
 
 
 class LinkedPrintTest(unittest.TestCase):
+    def test_single_job_rejects_unrelated_pdf_and_preprocessed_source(self):
+        import json
+        from unittest.mock import patch
+
+        job = "00112233-4455-6677-8899-aabbccddeeff"
+        files = {"samples/one.hwp": b"original", "pdf/one.pdf": b"pdf"}
+        doc = dict(input="samples/one.hwp", pdf="pdf/one.pdf", source_sha256=digest(b"original"),
+                   pdf_sha256=digest(b"pdf"), print_job=job, pages=1, hancom="2020", compat="2022",
+                   reference_revision="rev", reference_archive="linked-print-single-result-v1")
+        result = dict(bytes=3, pdf_page_count=1, input_format="hwp", format="pdf", hancom_version="11.0.0.9136",
+                      pdf_print_method=0, pdf_output_mode="hancom2020_pdf_driver_one_up",
+                      backend="hwp-managed-direct-dll-host", input_preprocess="none")
+        record = dict(input=doc["input"], pdf=doc["pdf"], input_sha256=doc["source_sha256"],
+                      pdf_sha256=doc["pdf_sha256"], job_id=job, engine="2020", result=result)
+        def check(row):
+            verify_linked_print(doc, json.dumps(row).encode(), lambda rev, path: files[path])
+        with patch("indexed_print.layout_source", return_value="2022"), patch("indexed_print.count_pdf_pages", return_value=1):
+            check(record)
+            for changes in ({"job_id": "another"}, {"pdf_sha256": "0"*64}, {"transport_alias": "other.hwp"},
+                            {"result": result | {"bytes": 4}}, {"result": result | {"input_preprocess": "patched"}},
+                            {"result": result | {"pdf_page_count": 2}}, {"result": result | {"status": "failed"}}):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    check(record | changes)
+
     def test_operator_record_beside_pdf_binds_the_unchanged_original(self):
         from unittest.mock import patch
 

@@ -623,7 +623,35 @@ def verify_adjacent_print_note(doc, raw, read):
         raise ValueError("Missing matching unchanged-original Print attestation")
 
 
+def verify_single_print_result(doc, raw, read):
+    """Read a saved job result whose paths, digests, engine and job ID are in its parent record."""
+    from indexed_print import checked_asset, count_pdf_pages, layout_source, legal_pair, print_fields
+
+    record = json.loads(raw)
+    source, pdf = legal_pair(record)
+    result = record["result"]
+    if (source != doc["input"] or pdf != doc["pdf"] or record["input_sha256"] != doc["source_sha256"]
+            or record["pdf_sha256"] != doc["pdf_sha256"] or record["job_id"] != doc["print_job"]
+            or record["engine"] != doc["hancom"] or result.get("format") != "pdf"
+            or result.get("input_format") != PurePosixPath(source).suffix[1:]
+            or set(result) != {"format", "input_format", "bytes", "pdf_page_count", "backend", "hancom_version",
+                               "input_preprocess", "pdf_print_method", "pdf_output_mode"}
+            or record.get("status", "succeeded") not in {"succeeded", "downloaded", "success"}
+            or "transport_alias" in record or record.get("input_preprocess", "none") != "none"):
+        raise ValueError("Single Print result differs from the original pair or job")
+    product, pages, size = print_fields(dict(result, engine=record["engine"], job_id=record["job_id"],
+                                              pages=result["pdf_page_count"]), "mcp-print-references-v1")
+    revision = doc["reference_revision"]
+    original = checked_asset(read, revision, source, record["input_sha256"])
+    reference = checked_asset(read, revision, pdf, record["pdf_sha256"])
+    if (product != doc["hancom"] or layout_source(original, doc) != doc["compat"] or size != len(reference)
+            or type(doc["pages"]) is not int or pages != doc["pages"] or count_pdf_pages(reference) != pages):
+        raise ValueError("Source layout, downloaded PDF size or page scope differs from the Print result")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-single-result-v1":
+        return verify_single_print_result(doc, raw, read)
     if doc["reference_archive"] == "linked-print-adjacent-note-v1":
         return verify_adjacent_print_note(doc, raw, read)
     if doc["reference_archive"] == "linked-print-original-note-v1":
