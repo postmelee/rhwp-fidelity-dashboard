@@ -12,7 +12,13 @@ async function start() {
     for (const entry of [...data.runs].reverse()) {
         run.add(new Option(entry.tag + " · " + entry.sha.slice(0, 12) + " · " + entry.key, entry.key));
     }
-    const requested = new URL(location.href).searchParams.get("run");
+    const params = new URL(location.href).searchParams;
+    const coverage = document.getElementById("coverage");
+    coverage.disabled = !data.current_print_available;
+    if (!coverage.disabled && [...coverage.options].some(option => option.value === params.get("coverage"))) {
+        coverage.value = params.get("coverage");
+    }
+    const requested = params.get("run");
     if (requested && !data.runs.some(entry => entry.key === requested)) {
         throw new Error("Unknown measurement run");
     }
@@ -50,6 +56,12 @@ async function start() {
     }
     const prev = document.getElementById("prev"), next = document.getElementById("next");
     let offset = 0, revision = 0;
+    function matchesCoverage(row) {
+        if (!coverage.value) return true;
+        if (!row.current_print_pair) return coverage.value === "awaiting";
+        if (!row.run_print_pair || row.run_print_pair_difference) return coverage.value === "outside";
+        return coverage.value === "incomplete" && row.status !== "Paired";
+    }
     async function render() {
         const seq = ++revision;
         const input = query.value.trim();
@@ -59,7 +71,7 @@ async function start() {
             needle = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
         }
         if (seq !== revision) return;
-        const rows = activeRows.filter(r => (!state.value || r.status === state.value) &&
+        const rows = activeRows.filter(r => matchesCoverage(r) && (!state.value || r.status === state.value) &&
             [r.path_sha256, r.blob, r.id || "", r.current_document_id || "", r.root].some(v => v.includes(needle)));
         if (offset >= rows.length) offset = 0;
         body.replaceChildren();
@@ -81,7 +93,15 @@ async function start() {
                 const cell = tr.insertCell();
                 cell.dataset.label = labels[i];
                 cell.textContent = value;
-                if (!i) cell.title = r.path_sha256;
+                if (!i) {
+                    cell.title = r.path_sha256;
+                    if (r.id && run.value && !r.run_print_pair_difference) {
+                        const link = document.createElement("a");
+                        link.href = "cohort-" + run.value + ".html#page-" + r.id + "-1";
+                        link.textContent = value;
+                        cell.replaceChildren(link);
+                    }
+                }
                 const pair = i === 7 ? known : i === 8 ? measured : null;
                 if (pair) cell.title = "PDF SHA-256 " + pair.pdf_sha256 + " · Source SHA-256 " + pair.source_sha256 +
                     " · " + pair.pages + " reference pages";
@@ -93,6 +113,13 @@ async function start() {
     }
     function reset() { offset = 0; render(); }
     query.addEventListener("input", reset);
+    coverage.addEventListener("change", () => {
+        const url = new URL(location.href);
+        if (coverage.value) url.searchParams.set("coverage", coverage.value);
+        else url.searchParams.delete("coverage");
+        history.replaceState(null, "", url);
+        reset();
+    });
     state.addEventListener("change", reset);
     prev.onclick = () => { offset -= 50; render(); };
     next.onclick = () => { offset += 50; render(); };

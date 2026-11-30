@@ -506,17 +506,20 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                 if targeted is None:
                     gaps = f'<small>Ready paths without paired results: {ready - paired_ready:,}</small>'
                 else:
-                    gaps = (f'<small>Ready paths outside this run’s input set: {ready - targeted:,}</small>'
-                            f'<small>Targeted paths without complete paired results: {targeted - paired_ready:,}</small>')
+                    gaps = (f'<small><a href="{inventory_url}&amp;coverage=outside">'
+                            f'Ready paths outside this run’s input set: {ready - targeted:,}</a></small>'
+                            f'<small><a href="{inventory_url}&amp;coverage=incomplete">'
+                            f'Targeted paths without complete paired results: {targeted - paired_ready:,}</a></small>')
             else:
                 gaps = '<small>No archived measurement for this selection.</small>'
             absent = print_readiness["paths_without_admitted_print_pair"]
+            awaiting_url = f"{inventory_url}&amp;coverage=awaiting" if run_key else "corpus-index.html?coverage=awaiting"
             coverage = ('<div class="coverage-grid">' + measurement_card + paired_pages + '</div>'
                         f'<div class="coverage-card"><span>Print references ready now</span><strong>{ready:,}</strong>'
                         f'<small>{ready:,} / {total:,} source paths · {print_readiness["ready_reference_pages"]:,} reference pages</small>'
                         f'{gaps}</div>'
                         f'<div class="coverage-card"><span>Without an admitted Print pair</span><strong>{absent:,}</strong>'
-                        '<small>Current fixed corpus</small></div></div>'
+                        f'<small><a href="{awaiting_url}">Browse paths awaiting a Print pair</a></small></div></div>'
                         f'<p>Archived run target · {target}</p>')
         else:
             coverage = ('<div class="coverage-grid">' + measurement_card + '</div>'

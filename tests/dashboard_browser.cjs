@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
-const {verifyCorpusPrintRows} = require("./corpus_rows.cjs");
+const {verifyCorpusPrintRows, verifyCoverageLinks} = require("./corpus_rows.cjs");
 
 const base = "http://127.0.0.1:8001/";
 const failedRun = "44694231379-1";
@@ -235,6 +235,14 @@ async function test(browser) {
     assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
     const measured = page.locator("#overview .coverage-main:visible progress");
     assert.ok(Number(await measured.getAttribute("value")) > 0);
+    const surface = page.locator("#overview .surface[data-preferred]:visible").first();
+    const cardCounts = await readyCard.locator("small a").allTextContents();
+    const countAtEnd = label => Number(label.match(/[0-9,]+$/)[0].replaceAll(",", ""));
+    await verifyCoverageLinks(page, surface, {
+        outside: countAtEnd(cardCounts[0]), incomplete: countAtEnd(cardCounts[1]),
+        awaiting: currentReady.paths_without_admitted_print_pair,
+    });
+    await page.goto(base + "#overview");
     await picker.selectOption({label: "v0.9.0 · c9095c5f"});
     assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
     assert.equal(Number(await measured.getAttribute("value")), 0);

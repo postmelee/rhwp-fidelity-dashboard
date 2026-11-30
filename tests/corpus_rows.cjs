@@ -45,4 +45,26 @@ async function verifyCorpusPrintRows(page, index, scope = null) {
     }
 }
 
-module.exports = {verifyCorpusPrintRows};
+async function verifyCoverageLinks(page, section, expected) {
+    const links = [];
+    for (const [coverage, total] of Object.entries(expected)) {
+        const link = section.locator('a[href*="coverage=' + coverage + '"]');
+        links.push({coverage, total, href: new URL(await link.getAttribute("href"), page.url()).href});
+    }
+    for (const {coverage, total, href} of links) {
+        await page.goto(href);
+        const run = new URL(href).searchParams.get("run");
+        const text = total ? "1–" + Math.min(50, total) + " of " + total : "0 paths";
+        await page.getByText(text, {exact: true}).waitFor();
+        if (run) assert.equal(await page.locator("#run").inputValue(), run);
+        assert.equal(await page.locator("#coverage").inputValue(), coverage);
+        if (coverage === "incomplete" && total > 0) {
+            const first = page.locator("tbody tr").first().locator("td").first().getByRole("link");
+            assert.equal(await first.getAttribute("href"), "cohort-" + run + ".html#page-" + await first.innerText() + "-1");
+        }
+        await page.reload();
+        await page.getByText(text, {exact: true}).waitFor();
+    }
+}
+
+module.exports = {verifyCorpusPrintRows, verifyCoverageLinks};
