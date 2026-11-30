@@ -91,6 +91,48 @@ def verify_mixed_hwp3_print(doc, rows, read):
         raise ValueError("Held HWP3 or PDF bytes differ from the Print archive")
 
 
+def add_pdf_job_sidecar(repo, archive, data, evidence, tasks, pdf_paths, pdf_digest):
+    """Recover the two abbreviated job record shapes stored beside their Print PDFs."""
+    pdf = archive.removesuffix(".provenance.json") + ".pdf"
+    if pdf not in pdf_paths or not isinstance(data, dict):
+        return
+    identity = {"input", "input_sha256", "pdf_sha256", "engine", "job_id"}
+    settings = {"engine", "hancom_version", "bytes", "pdf_print_method", "pdf_output_mode"}
+    if set(data) == identity | settings:
+        result, status = data, "unrecorded"
+    elif set(data) - {"purpose"} == identity | {"result", "status"}:
+        result, status = data["result"], data["status"]
+        if not isinstance(result, dict) or set(result) != settings or status != "succeeded":
+            return
+    else:
+        return
+
+    source = held_path(data["input"], PurePosixPath(archive).parent, tasks)
+    engine, job = data["engine"], data["job_id"]
+    if (source is None or tasks[source]["source_sha256"] != data["input_sha256"]
+            or not isinstance(job, str) or not JOB.fullmatch(job)
+            or not isinstance(engine, str) or engine not in MODES or result["engine"] != engine):
+        return
+    major, mode = MODES[engine]
+    build = result["hancom_version"]
+    if (not isinstance(build, str) or not BUILD.fullmatch(build) or build.split(".")[0] != major
+            or result["pdf_output_mode"] != mode or type(result["pdf_print_method"]) is not int
+            or result["pdf_print_method"] != 0 or type(result["bytes"]) is not int
+            or result["bytes"] <= 0 or (repo / pdf).stat().st_size != result["bytes"]
+            or pdf_digest(pdf) != data["pdf_sha256"]):
+        return
+
+    lead = {
+        "pdf": pdf, "pdf_sha256": data["pdf_sha256"], "guide": archive, "integrity": archive,
+        "evidence_sha256": evidence, "job_id": job, "recorded_status": status,
+        "engine": engine, "hancom_version": build, "output_mode": mode,
+        "input_preprocess": "unrecorded",
+    }
+    leads = tasks[source].setdefault("reproduction_leads", [])
+    if lead not in leads:
+        leads.append(lead)
+
+
 def add_archive_leads(repo, report, archives, pdf_paths):
     tasks = {row["path"]: row for row in report["tasks"]}
 
@@ -105,13 +147,17 @@ def add_archive_leads(repo, report, archives, pdf_paths):
             continue
         raw = path.read_bytes()
         try:
-            rows = archive_rows(json.loads(raw))
+            data = json.loads(raw)
         except (ValueError, UnicodeError):
+            continue
+        evidence = hashlib.sha256(raw).hexdigest()
+        rows = archive_rows(data)
+        if not rows and archive.endswith(".provenance.json"):
+            add_pdf_job_sidecar(repo, archive, data, evidence, tasks, pdf_paths, pdf_digest)
             continue
         folder = PurePosixPath(archive).parent
         jobs = [(row, job[0], job[1]) for row in rows if (job := print_job(row))]
         counts = Counter(job for _, job, _ in jobs)
-        evidence = hashlib.sha256(raw).hexdigest()
         for row, job, result in jobs:
             if "target" in row and "output" in row:
                 result = mixed_pdf_metadata(row)
