@@ -46,13 +46,15 @@ jobs:
           upstream/target/release/rhwp export-png --help > "$RUNNER_TEMP/export-help.txt"
           grep -F -- '--metadata-only' "$RUNNER_TEMP/export-help.txt"
       - name: Reproduce without Brotli
+        shell: bash
         run: |
           python -m venv "$RUNNER_TEMP/print-env"
           tool="$RUNNER_TEMP/print-env/bin/python"
-          "$tool" -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1
+          "$tool" -m pip install Pillow==11.3.0 pypdfium2==5.13.0 fonttools==4.60.1 olefile==0.47
           "$tool" -c 'from fontTools.ttLib import woff2; assert not woff2.haveBrotli'
           "$tool" dashboard/scripts/native_diagnostic.py upstream native-before | tee before.log
       - name: Re-run the same inputs and executable with Brotli
+        shell: bash
         run: |
           tool="$RUNNER_TEMP/print-env/bin/python"
           "$tool" -m pip install Brotli==1.2.0

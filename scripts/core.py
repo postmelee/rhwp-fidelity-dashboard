@@ -141,7 +141,10 @@ def empty_backend():
     return {"status": "unavailable", "exit_code": None, "quality_alert": False,
             "documents": []}
 
-def validate_backend(value, documents):
+CANVAS_INVALID_STYLE = "canvas-metrics-invalid-style"
+
+
+def validate_backend(value, documents, backend=None):
     exact(value, "status exit_code quality_alert documents")
     if value["status"] not in STATES:
         raise ValueError("backend status")
@@ -152,7 +155,13 @@ def validate_backend(value, documents):
     allowed = {d["id"]: d["pages"] for d in documents}
     seen = set()
     for row in value["documents"]:
-        exact(row, "id status pdf_pages rendered_pages scores")
+        fields = "id status pdf_pages rendered_pages scores"
+        if isinstance(row, dict) and "failure_code" in row:
+            fields += " failure_code"
+            if (row["failure_code"] != CANVAS_INVALID_STYLE or row.get("status") != "failed"
+                    or backend != "wasm" or row.get("scores") != []):
+                raise ValueError("unsupported backend failure code")
+        exact(row, fields)
         key = match(KEY, row["id"])
         if key not in allowed or key in seen or row["status"] not in STATES:
             raise ValueError("unexpected document")
@@ -200,7 +209,7 @@ def validate_measurement(value, documents):
             match(HASH, value[name])
     exact(value["backends"], "native wasm")
     for backend in BACKENDS:
-        validate_backend(value["backends"][backend], documents)
+        validate_backend(value["backends"][backend], documents, backend)
     if any(d["scores"] for b in BACKENDS for d in value["backends"][b]["documents"]):
         if value["environment_sha256"] is None or value["build_sha256"] is None:
             raise ValueError("scores lack producer provenance")
