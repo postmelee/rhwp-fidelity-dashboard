@@ -108,6 +108,11 @@ Print 작업은 `review_print_table`, 두 파일의 경로와 해시가 맞는 �
 확인한 뒤 영수증 수집 절차를 적용한다. 이름만 일치하는 경로는 미측정으로 집계한다.
 
 
+같은 바이트의 원본을 조사할 때는 `registered-print.json`의 `alias_review`에서 각 후보의
+`same_basename`을 확인합니다. `different_basename`은 Print 영수증의 입력과 파일명이 다른 경우입니다.
+이 경로는 현재 별칭 등록 조건을 충족하지 않으므로 해당 이름으로 인쇄된 근거를 찾습니다.
+`conflicting_recipes`와 `existing_pdf_review`에서는 출력 조건과 다른 PDF 후보도 확인합니다.
+
 ### 한컴 인쇄 전 원본 확인
 
 같은 `oracle-queue` 아티팩트의 `print-source-plan.json`에서 기존 근거 검토를 거쳐
