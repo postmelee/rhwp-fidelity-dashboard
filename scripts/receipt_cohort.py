@@ -327,6 +327,9 @@ def verify_later_registered(documents):
                 verify_mixed_hwp3_print(doc, json.loads(raw), evidence)
             elif doc["reference_archive"] == "pr7657-style-delete-print-v1":
                 verify_style_delete_print(doc, raw)
+            elif doc["reference_archive"] == "attested-original-print-jobs-v1":
+                from preserved_print import verify_original_print_jobs
+                verify_original_print_jobs(doc, json.loads(raw), evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
             elif doc["reference_archive"] == "linked-print-case-result-v1":

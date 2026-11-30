@@ -517,6 +517,79 @@
     },
     {
       "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-failed-inputs-followup-20261011/print-provenance.json",
+        "reference_evidence_sha256": "2eee21d29df2ca23a87d9a37a703796697de9345bbd26e2cb27eba299f22db3f",
+        "reference_archive": "attested-original-print-jobs-v1",
+        "print_note": "pdf/issue7642-failed-inputs-followup-20261011/README.md",
+        "print_note_sha256": "1ae6c4b56f9bbfd8b84a78cd21a980c25477e713147fc7ec8f18aefcc320e0f9",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "2599643-port-call-form",
+          "input": "samples/issue6172/2599643_port_call_form.hwp",
+          "source_sha256": "94b705e86e3894c14d38ffa8469e662426e2ddc3b86aa2013f99a4999afd2f1e",
+          "pdf": "pdf/issue7642-failed-inputs-followup-20261011/2599643_port_call_form-2020.pdf",
+          "pdf_sha256": "3e23db3c4d9da6a5163a16b59ab7e803b5e15e1ff1a24993cd167a1f28dc5b1a",
+          "print_job": "3b619400-ca88-4d7f-9ef9-afb1add3778e",
+          "pages": 1
+        },
+        {
+          "id": "20099369-yeongwol-forms",
+          "input": "samples/issue5699/20099369_yeongwol_forms.hwp",
+          "source_sha256": "6d723789148699479983fbcb6fa6368a252c1187fe0a7b3c922b583f6727ec09",
+          "pdf": "pdf/issue7642-failed-inputs-followup-20261011/20099369_yeongwol_forms-2020.pdf",
+          "pdf_sha256": "a04da624238d77da4832dd302017c7d2f559a01da02e4c1b4ae12cfd3f77b123",
+          "print_job": "96e81b5a-c911-448f-aab4-8f7deb383ebc",
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/pr7518_review/print-20261024/provenance.json",
+        "reference_evidence_sha256": "60d0db1098d48ef20a970cfb69030296fc932e0084e22d7c006bfe4354ec6039",
+        "reference_archive": "attested-original-print-jobs-v1",
+        "print_note": "pdf/pr7518_review/print-20261024/README.md",
+        "print_note_sha256": "59ddf48f71b739e3ef0c988beab4d6f849d115be884739e206590a8a11332419",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "pr7518-original",
+          "input": "samples/issue7500/picture_band_cell_spaces.hwp",
+          "source_sha256": "70c76b83f86a9d5ee4bd619c32f60c22d16ae406fb7bed452b766e8838d207bb",
+          "pdf": "pdf/pr7518_review/print-20261024/picture_band_cell_spaces-2020.pdf",
+          "pdf_sha256": "c6709ccaf2a16bb79355c6f338039349fc2b7def9df3f55d504323ae7b3b7fc5",
+          "pages": 2,
+          "print_job": "e9daf1a4-f378-4c4b-8c8a-49dc7e3f5aaa"
+        },
+        {
+          "id": "pr7518-nested-split",
+          "input": "tests/fixtures/pr7518_review_page_budget/valid_orientation/nested-split.hwp",
+          "source_sha256": "0f4d41b7a4de244f9032ea26d0cac2b66db446a35d16a62421a58ed0276002c0",
+          "pdf": "pdf/pr7518_review/print-20261024/nested-split-2020.pdf",
+          "pdf_sha256": "a0b889f66d6415a8c4b554e15f28fba92c509f331301e072b087781c8b449a97",
+          "pages": 6,
+          "print_job": "3169a9b3-32f8-4106-8a54-b838a3ed8852"
+        },
+        {
+          "id": "pr7518-terminal-follower",
+          "input": "tests/fixtures/pr7518_review_page_budget/valid_generated/terminal-follower.hwp",
+          "source_sha256": "e9402a615c7c40404f7df2e76b27471f8ef9a9813698c25a61b43577b7b227f5",
+          "pdf": "pdf/pr7518_review/print-20261024/terminal-follower-2020.pdf",
+          "pdf_sha256": "b46bc069be887e83a8ba350173bafbc0cd828993195df07574eb43dcdae35c78",
+          "pages": 3,
+          "print_job": "5c971a80-7560-4013-86b4-d25ab77607ec"
+        }
+      ]
+    },
+    {
+      "conditions": {
         "hancom": "2020",
         "compat": "2022",
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
