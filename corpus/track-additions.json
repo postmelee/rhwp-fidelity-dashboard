@@ -2064,6 +2064,192 @@
           "pages": 1
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-exam-print/README.md",
+        "reference_evidence_sha256": "5f2cf2828de51e5fb36b841e0b0691d1d15e7bd9b1add47f8782e69b4b6bc0ee",
+        "reference_archive": "linked-print-exam-sections-v1"
+      },
+      "documents": [
+        {
+          "id": "exam-01",
+          "input": "samples/21_언어_기출_편집가능본.hwp",
+          "source_sha256": "905454045ca2e236839a7cab59750678116d08af3db31dbf846819af355b8d15",
+          "pdf": "pdf/issue7642-exam-print/exam-01-21_언어_기출_편집가능본-hwp-print-2020.pdf",
+          "pdf_sha256": "68aa48724b4d6f68ed04ef30d6be5d67dcd3bcf57c916aa131f7ad15c2d81ba8",
+          "pages": 15,
+          "print_job": "6cc99b2a-79f9-4572-834f-75f0f4f7cfca",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-02",
+          "input": "samples/exam_eng.hwp",
+          "source_sha256": "7a5755a2f773fce4d295cbfeb1c5d722edb02c7f920bb067fa56940e8cd6a05b",
+          "pdf": "pdf/issue7642-exam-print/exam-02-exam_eng-hwp-print-2020.pdf",
+          "pdf_sha256": "08b34c32089b73b5535bd59c38171e698e0b11932c66c4172c54b01a796b2102",
+          "pages": 8,
+          "print_job": "275e6658-d16c-4eae-8d25-3d714b2a1e16",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-03",
+          "input": "samples/exam_kor.hwp",
+          "source_sha256": "0315576fb25dd29ad3b6b188ee2539d0e8d31c15b74847be801c2186a97aac69",
+          "pdf": "pdf/issue7642-exam-print/exam-03-exam_kor-hwp-print-2020.pdf",
+          "pdf_sha256": "72341eae4b56ca18894129e244ad00170991d91e7262bd3983c00720cd872972",
+          "pages": 20,
+          "print_job": "93228b23-c8e3-4c1c-b36c-563af7556897",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-04",
+          "input": "samples/exam_math.hwp",
+          "source_sha256": "e40e3d675373c8efb3a844fc71f209600d3b0db987a04b3808b8e74a6b1671fe",
+          "pdf": "pdf/issue7642-exam-print/exam-04-exam_math-hwp-print-2020.pdf",
+          "pdf_sha256": "21e1b6930f2fbd9a8be3c1d839f45be84396697b03d4b3b682efa23d765d836b",
+          "pages": 20,
+          "print_job": "e3ed2235-53ed-40c2-b823-80c935a935fe",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-05",
+          "input": "samples/exam_math_8.hwp",
+          "source_sha256": "f29e0d92c45c51306a482c9304e70820a18f55ec8c44b6cdffc26db0e54645ff",
+          "pdf": "pdf/issue7642-exam-print/exam-05-exam_math_8-hwp-print-2020.pdf",
+          "pdf_sha256": "a4aab7757207e2cc4838afd739641d5ea1546f3b0a57944a5dbca3e7bf3e2d6f",
+          "pages": 1,
+          "print_job": "9db2d5f0-ac4b-4ff1-a5a1-e2db4aa554a4",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-06",
+          "input": "samples/exam_math_no.hwp",
+          "source_sha256": "f4cb91a4deee10c7f2dd704fc96e500c9597c45cb430af9aa730014eb06bbeea",
+          "pdf": "pdf/issue7642-exam-print/exam-06-exam_math_no-hwp-print-2020.pdf",
+          "pdf_sha256": "c24467189b8e27ca780417865df3d388c3bbdda77d780acb409909c9566c8125",
+          "pages": 20,
+          "print_job": "22620f76-2080-4996-920a-bff4c266ee7d",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-07",
+          "input": "samples/exam_science.hwp",
+          "source_sha256": "22d29786a80d68a9b2ad9294c2dab4915e0eced941e790e37390b14312b8b6a8",
+          "pdf": "pdf/issue7642-exam-print/exam-07-exam_science-hwp-print-2020.pdf",
+          "pdf_sha256": "1c828fef29d7761d8ef46c8da50cc59936a95128920453ca5cc0d6440ac82d14",
+          "pages": 4,
+          "print_job": "d6a82fe2-4f2f-47ea-9a29-8012b8816fe4",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-08",
+          "input": "samples/exam_social.hwp",
+          "source_sha256": "ef1f84e7dd213194e68c243a67b0b60022472d9fa81e4db8dcf9bd9be0825146",
+          "pdf": "pdf/issue7642-exam-print/exam-08-exam_social-hwp-print-2020.pdf",
+          "pdf_sha256": "9cf208b8d0c2e5b9b814f1c6def5d28370d38e2c120b984590fdd3326d1c8799",
+          "pages": 4,
+          "print_job": "09efb75a-3bc4-47f0-8b23-e1c64f594074",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-09",
+          "input": "samples/exam-kor-2p.hwp",
+          "source_sha256": "bdf208426c35ec93e846c3f40651d26ae4b017d2cf82765a71bb03df38dc9326",
+          "pdf": "pdf/issue7642-exam-print/exam-09-exam-kor-2p-hwp-print-2020.pdf",
+          "pdf_sha256": "25392bf95b480343f31858570f051f955b35b96e20346ceeb4b5c4c1d030db1a",
+          "pages": 2,
+          "print_job": "15015549-c22b-4a90-83d2-2ad6111126be",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-10",
+          "input": "samples/exam-kor-3p.hwp",
+          "source_sha256": "1352c06c35db6425dab62e5c5c9c0848d224d914401d8f17c7cd16a56e853a33",
+          "pdf": "pdf/issue7642-exam-print/exam-10-exam-kor-3p-hwp-print-2020.pdf",
+          "pdf_sha256": "84e068dade902500a5479ffaca6bac557d6ae1c9af8f123ffe246055dcc70a96",
+          "pages": 3,
+          "print_job": "fe76c45d-d4c1-4948-91cb-ca773f30b724",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-11",
+          "input": "samples/exam-kor-4p.hwp",
+          "source_sha256": "530813c78612d78e2443faf9674df16b622ae3bde0d8cefc77fe120f784794e6",
+          "pdf": "pdf/issue7642-exam-print/exam-11-exam-kor-4p-hwp-print-2020.pdf",
+          "pdf_sha256": "859dc09d1340730a440ce3769cebe633af024eb9884dc98b74198e9798765c54",
+          "pages": 4,
+          "print_job": "489ca6d4-0037-42fb-92f3-c34dfcbd0a26",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-12",
+          "input": "samples/hwpx/exam_kor.hwpx",
+          "source_sha256": "c71a8991d63d084c18db1c90d2e32865b2af69cae5762b20cb554ee53a539b7c",
+          "pdf": "pdf/issue7642-exam-print/exam-12-exam_kor-hwpx-print-2020.pdf",
+          "pdf_sha256": "3328a5c8696aa8884ef3f7035e5fc4813773e0f8a49e1496e7bedf2179b2221f",
+          "pages": 20,
+          "print_job": "a7a22742-5a9e-4c23-bd6f-70fa839c73ec",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-13",
+          "input": "samples/hwpx/exam_social.hwpx",
+          "source_sha256": "c11b117dfc55606bb3ea703f9ea5b0a14481f7e70e918bc09ce4e202a04c9fd0",
+          "pdf": "pdf/issue7642-exam-print/exam-13-exam_social-hwpx-print-2020.pdf",
+          "pdf_sha256": "ef470c55d315f900220e6bcbd83df10f374a99d2cd010ffb29abd2e214eb7000",
+          "pages": 4,
+          "print_job": "d3fb8c00-a218-46b2-8fc2-a41d943c889f",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-14",
+          "input": "samples/hwpx/exam-kor-2p.hwpx",
+          "source_sha256": "c5c4599a35e17985e24c6899840808b9da0a26a359dd2fba7b8e332b65a53c82",
+          "pdf": "pdf/issue7642-exam-print/exam-14-exam-kor-2p-hwpx-print-2020.pdf",
+          "pdf_sha256": "b6a48dc980113a3a4817cf192a8d267f636db78806cc091938db3b904bea76c6",
+          "pages": 2,
+          "print_job": "8d842977-5107-4916-bac4-acdc6ed3d87f",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-15",
+          "input": "samples/hwpx/exam-kor-3p.hwpx",
+          "source_sha256": "d62e4ec0798088858b41e9e28767614ecc46988e45150cf6fec046c297f88736",
+          "pdf": "pdf/issue7642-exam-print/exam-15-exam-kor-3p-hwpx-print-2020.pdf",
+          "pdf_sha256": "382de8ac44858288b4c955d8e35d7e7e733a370822434879f390ce8a5cc3ab36",
+          "pages": 3,
+          "print_job": "b592e64d-abe5-41a7-8cff-e999d83231f8",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "exam-16",
+          "input": "samples/hwpx/exam-kor-4p.hwpx",
+          "source_sha256": "2478e53999984e6aa925a9d50c17c853ace8273863986432fe285089729f13f6",
+          "pdf": "pdf/issue7642-exam-print/exam-16-exam-kor-4p-hwpx-print-2020.pdf",
+          "pdf_sha256": "7bc46b216bd1b3fddbaddbb279e1b9e2b3b9eaf8f60aa26af77d8f0f55fe6a59",
+          "pages": 4,
+          "print_job": "c5f35706-7f0e-4de3-963c-d1cfd2478d08",
+          "hancom": "2020",
+          "compat": "2022"
+        }
+      ]
     }
   ],
   "documents": [
