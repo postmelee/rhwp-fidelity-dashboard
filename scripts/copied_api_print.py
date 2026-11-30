@@ -71,3 +71,56 @@ def verify_copied_api_print(doc, raw, read):
             raise ValueError("Public API Print byte count differs")
         if path == source and layout_source(data, doc) != doc["compat"]:
             raise ValueError("Public API fixture save metadata differs from the declared layout")
+
+
+def verify_fixture_copy(doc, raw, read):
+    """Bind a named fixture and its local reference to the archived completed Print."""
+    from indexed_print import checked_asset, layout_source, relative
+    from linked_print import verify_print_file_objects
+
+    revision = doc["reference_revision"]
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    label = source.stem
+    if source.parent != folder / "inputs" or pdf != folder / "reference" / (label + ".pdf"):
+        raise ValueError("Fixture is outside its recorded input and reference directories")
+    fixtures = [item for item in json.loads(raw)["fixtures"] if item["label"] == label]
+    expected = json.loads(checked_asset(read, revision, str(folder / "expected.json"), doc["expected_sha256"]))
+    entry = expected.get(label, {})
+    if (len(fixtures) != 1 or entry.get("input") != source.name
+            or entry.get("pdf_sha256") != doc["pdf_sha256"]):
+        raise ValueError("Fixture name or expected reference differs")
+
+    evidence = relative(doc["original_evidence"], {".json"})
+    original = json.loads(checked_asset(read, revision, evidence, doc["original_evidence_sha256"]))
+    cases = [case for case in original["cases"] if case["print"]["job_id"] == doc["print_job"]]
+    if len(cases) != 1 or cases[0]["label"] != label:
+        raise ValueError("Fixture and original Print require one common case")
+    case, fixture = cases[0], fixtures[0]
+    required = {"engine", "engine_profile", "hancom_version", "backend", "input_format",
+                "input_preprocess", "pdf_print_method", "pdf_output_mode", "pdf_page_count"}
+    settings = fixture["print"]
+    if not required.issubset(settings):
+        raise ValueError("Fixture is missing required Print settings")
+    for key, value in settings.items():
+        original_value = case["print"].get(key)
+        if key not in case["print"] or type(value) is not type(original_value) or value != original_value:
+            raise ValueError("Fixture and original Print settings differ")
+    if (fixture["input_sha256"], fixture["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"]):
+        raise ValueError("Fixture and original Print byte identities differ")
+
+    original_folder = PurePosixPath(evidence).parent
+    original_source = original_folder / relative(case["input"]["path"], {".hwpx"})
+    original_pdf = original_folder / relative(case["pdf"]["path"], {".pdf"})
+    verify_print_file_objects(dict(doc, reference_evidence=evidence, input=str(original_source),
+                                   pdf=str(original_pdf)), original)
+
+    for held_path, original_path, key in ((source, original_source, "input"), (pdf, original_pdf, "pdf")):
+        record = case[key]
+        original_data = checked_asset(read, revision, str(original_path), record["sha256"])
+        held_data = checked_asset(read, revision, str(held_path), record["sha256"])
+        if type(record["bytes"]) is not int or len(held_data) != record["bytes"] or held_data != original_data:
+            raise ValueError("Held fixture and original Print assets differ")
+        if key == "input" and layout_source(held_data, doc) != doc["compat"]:
+            raise ValueError("Held fixture layout differs from the measured lane")
