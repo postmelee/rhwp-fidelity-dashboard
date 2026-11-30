@@ -364,7 +364,10 @@ def verify_later_registered(documents):
                 from archived_print_leads import verify_layout_row
                 verify_layout_row(doc, json.loads(raw))
                 continue
-            if doc["reference_archive"] == "preserved-input-print-v1":
+            if doc["reference_archive"] == "grouped-hwpx-print-v1":
+                from preserved_print import verify_grouped_hwpx_print
+                verify_grouped_hwpx_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "preserved-input-print-v1":
                 from preserved_print import verify_preserved_print
                 verify_preserved_print(doc, raw, evidence)
             elif doc["reference_archive"] == "original-hwp3-mixed-jobs-v1":
@@ -500,7 +503,7 @@ def materialize(config, docs, corpus):
     for doc in docs:
         archive = by_id[doc["id"]].get("reference_archive", "")
         if (archive.startswith(("indexed-", "linked-print-"))
-                or archive in {"preserved-input-print-v1", "pr7657-style-delete-print-v1"}):
+                or archive in {"preserved-input-print-v1", "pr7657-style-delete-print-v1", "grouped-hwpx-print-v1"}):
             from indexed_print import layout_source
             if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
                 raise ValueError("Print layout lane differs from held input")
