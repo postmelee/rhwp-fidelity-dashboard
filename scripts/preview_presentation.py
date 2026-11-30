@@ -347,9 +347,12 @@ def methods():
         ("Score gap", "Native Skia − WASM Canvas2D · percentage points"),
         ("Runtime / fonts", "Native CLI / browser WASM · backend-specific font selection"),
         ("Quality alerts", "Below 90% · page-count mismatch"),
-        ("History", "Active smoke corpus · original measurement timestamps"),
+        ("Inventory coverage", "Source paths paired on both backends for the selected revision / all inventoried source paths"),
+        ("Print readiness", "Paths with an accepted Print reference / all inventoried source paths"),
+        ("Smoke check", "Four fixed contributor documents · completion within this check"),
+        ("History", "Release, devel and smoke attempts with their original measurement timestamps"),
         ("Publication evidence", "Audited job per attempt · unknown otherwise"),
-        ("Direct backend parity / PR regression", "Unmeasured"),
+        ("PR evidence", "Measurements for the tested tree, backends and pages recorded by the PR"),
     ])
     return f"""
 {contract}
@@ -369,8 +372,10 @@ def methods():
 <h3>Sources</h3>
 <ul>
   <li><a href="{REPO}/blob/main/docs/METHODOLOGY.md">Measurement methodology</a></li>
-  <li><a href="{REPO}/blob/main/docs/CORPUS.md">Smoke corpus and source approvals</a></li>
-  <li><a href="{REPO}/tree/data/records">Durable numeric ledger</a></li>
+  <li><a href="{REPO}/blob/main/docs/CORPUS.md">Corpus scopes and reference approvals</a></li>
+  <li><a href="cohort-runs.json">Release and devel measurements</a></li>
+  <li><a href="corpus-index.html">All source paths and their measurement status</a></li>
+  <li><a href="{REPO}/tree/data/records">Smoke runs</a></li>
   <li><a href="{UPSTREAM}/blob/197ce19e99438c2cba452c654ae1af504dab85ec/rhwp-studio/e2e/canvas-render-diff.test.mjs">Upstream Canvas tree comparison and pixel tolerances</a></li>
   <li><a href="summary.json">Machine-readable current snapshot</a></li>
 </ul>
@@ -470,7 +475,8 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
     sections = []
     for sha, tag, _ in groups:
         run = next((r for r in reversed(runs) if r["engine_sha"] == sha and r["tag"] == tag), None)
-        paired = run["paired_docs"] if run else 0
+        paired = run.get("all_worker_environments_paired_docs", run["paired_docs"]) if run else 0
+        primary_label = " · primary worker environment" if run and run.get("multiple_worker_environments") else ""
         run_key = f'{run["run_id"]}-{run["attempt"]}' if run else None
         inventory_url = f"corpus-index.html?run={run_key}" if run_key else "corpus-index.html"
         target = (f'{run["documents"]:,} paths · {run["target_pages"]:,} reference pages'
@@ -485,7 +491,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             rows.extend([[title, 0, 0, "Unmeasured", "Unmeasured", "Unmeasured"]
                          for title in ("WASM CanvasKit", "Render IR output")])
         score_link = f'<a class="action primary" href="cohort-{run_key}.html">Document and page scores</a>' if run_key else ""
-        paired_pages = (f'<small>{run["paired_pages"]:,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
+        paired_pages = (f'<small>{run.get("all_worker_environments_paired_pages", run["paired_pages"]):,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
                         if run else "")
         measurement_card = (f'<div class="coverage-card coverage-main"><span>Measured by both renderers</span>'
                             f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
@@ -493,15 +499,27 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                             f'<small>{paired:,} / {total:,} source paths</small>')
         if view == "overview" and print_readiness is not None:
             ready = print_readiness["ready_paths"]
-            paired_ready = run["current_ready_paths_paired_here"] if run else 0
-            pending = ready - paired_ready
+            paired_ready = run.get("all_worker_environments_current_ready_paths_paired_here",
+                                   run["current_ready_paths_paired_here"]) if run else 0
+            if run:
+                targeted = run.get("current_ready_paths_targeted_here")
+                if targeted is None:
+                    gaps = f'<small>Ready paths without paired results: {ready - paired_ready:,}</small>'
+                else:
+                    gaps = (f'<small><a href="{inventory_url}&amp;coverage=outside">'
+                            f'Ready paths outside this run’s input set: {ready - targeted:,}</a></small>'
+                            f'<small><a href="{inventory_url}&amp;coverage=incomplete">'
+                            f'Targeted paths without complete paired results: {targeted - paired_ready:,}</a></small>')
+            else:
+                gaps = '<small>No archived measurement for this selection.</small>'
             absent = print_readiness["paths_without_admitted_print_pair"]
+            awaiting_url = f"{inventory_url}&amp;coverage=awaiting" if run_key else "corpus-index.html?coverage=awaiting"
             coverage = ('<div class="coverage-grid">' + measurement_card + paired_pages + '</div>'
                         f'<div class="coverage-card"><span>Print references ready now</span><strong>{ready:,}</strong>'
                         f'<small>{ready:,} / {total:,} source paths · {print_readiness["ready_reference_pages"]:,} reference pages</small>'
-                        f'<small>{pending:,} ready paths lack a matching paired result in the selected run.</small></div>'
+                        f'{gaps}</div>'
                         f'<div class="coverage-card"><span>Without an admitted Print pair</span><strong>{absent:,}</strong>'
-                        '<small>Current fixed corpus</small></div></div>'
+                        f'<small><a href="{awaiting_url}">Browse paths awaiting a Print pair</a></small></div></div>'
                         f'<p>Archived run target · {target}</p>')
         else:
             coverage = ('<div class="coverage-grid">' + measurement_card + '</div>'
@@ -511,18 +529,19 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                         + paired_pages + '</div></div>')
         if view == "overview":
             print_check = "No fully paired documents to evaluate."
-            if paired:
+            scored = run["paired_docs"] if run else 0
+            if scored:
                 passed = run["docs_at_or_above_90"]
-                print_check = (f'<strong>{passed:,}/{paired:,} ({100 * passed / paired:.1f}%)</strong> '
+                print_check = (f'<strong>{passed:,}/{scored:,} ({100 * passed / scored:.1f}%)</strong> '
                                'fully measured documents scored at least 90% silhouette on every page '
                                'in both renderers. ')
                 if (low := run["lowest_below_90"]) is not None:
                     minimum = f'{low["score"]:.5f}%'
                     renderer = {"native": "Native Skia", "wasm": "WASM Canvas2D"}[low["backend"]]
                     href = f'cohort-{run_key}.html#page-{esc(low["document"])}-{low["page"]}'
-                    print_check += (f'{paired - passed:,} had a page below 90%. '
+                    print_check += (f'{scored - passed:,} had a page below 90%. '
                                     f'<a href="{href}">Lowest page ({renderer}, {minimum})</a>')
-            coverage += f'<h4>Whole-document Print check</h4><p>{print_check}</p>'
+            coverage += f'<h4>Whole-document Print check{primary_label}</h4><p>{print_check}</p>'
         actions = f'<div class="actions">{score_link}<a class="action" href="{inventory_url}">Browse corpus paths</a></div>'
         if view == "documents":
             sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true">'
@@ -532,7 +551,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             continue
         sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true"><div class="surface-heading">'
                         f'<h3>Hancom Print fidelity</h3><span class="revision-label">{esc(tag)} · {esc(sha[:8])}</span></div>'
-                        + coverage + actions + table("Fidelity among scored pages · 96 DPI silhouette",
+                        + coverage + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
                                           ["Output path", "Completed paths", "Scored pages", "Median (%)",
                                            "P10 (%)", "Minimum (%)"], rows, cards=True)
                         + '</section>')
@@ -547,7 +566,8 @@ def revision_summary(release, runs, total):
     for label, run in (("Current stable release", latest_stable), ("Latest archived devel", latest_devel)):
         if not run:
             continue
-        sha, tag, paired = run["engine_sha"], run["tag"], run["paired_docs"]
+        sha, tag = run["engine_sha"], run["tag"]
+        paired = run.get("all_worker_environments_paired_docs", run["paired_docs"])
         key = f'{run["run_id"]}-{run["attempt"]}'
         cards.append(f'<a class="revision-card" data-revision-overview href="cohort-{key}.html" '
                      f'data-revision="{esc(sha)}"><span>{label}</span><b>{esc(tag)} · {esc(sha[:8])}</b>'

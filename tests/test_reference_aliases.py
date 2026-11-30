@@ -5,10 +5,33 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from receipt_cohort import verify_reference_aliases
-from registered_print_queue import reviewed_print_note
+from registered_print_queue import alias_evidence, reviewed_print_note
 
 
 class PrintReferenceAliasTests(unittest.TestCase):
+    def test_queue_compares_each_candidate_name_before_suggesting_an_alias(self):
+        path = "samples/target.hwp"
+        candidate = {"path": path, "source_sha256": "a" * 64, "source_blob": "b" * 40,
+                     "pdf_candidates": []}
+        queue = {"queue": {"review_same_bytes_reference": [candidate]}}
+        renamed = {"input": "archive/original.hwp", "source_sha256": "a" * 64,
+                   "pdf": "pdf/original.pdf", "pdf_sha256": "c" * 64, "pages": 1, "hancom": "2020"}
+        same = dict(renamed, input="archive/target.hwp")
+        work = {"tasks": [candidate, dict(candidate, path=renamed["input"]),
+                          dict(candidate, path=same["input"])]}
+        def result(*references):
+            return alias_evidence(work, queue, references)[0]
+
+        row = result(renamed)
+        self.assertEqual(row["status"], "different_basename")
+        self.assertFalse(row["references"][0]["same_basename"])
+        row = result(renamed, same)
+        self.assertEqual(row["status"], "single_reference")
+        self.assertEqual([r["same_basename"] for r in row["references"]], [False, True])
+        self.assertEqual(result(renamed, dict(same, pdf_sha256="d" * 64))["status"], "conflicting_recipes")
+        candidate["pdf_candidates"] = [{"path": "pdf/other.pdf"}]
+        self.assertEqual(result(renamed)["status"], "existing_pdf_review")
+
     def test_only_identical_input_and_print_recipe_can_share_reference(self):
         original = {"id": "registered-original", "input": "samples/source.hwp",
                     "source_sha256": "a" * 64, "pdf_sha256": "b" * 64, "pages": 2,

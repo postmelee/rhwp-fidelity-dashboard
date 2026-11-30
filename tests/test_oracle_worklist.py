@@ -1,4 +1,5 @@
 import hashlib
+import json
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -11,6 +12,157 @@ from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
+    def test_archived_download_requires_same_job_held_pdf_and_exact_sweep_path(self):
+        from archived_print_leads import add_downloaded_pdf_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = "samples/chart.hwpx"
+            pdf = "chart-2020.pdf"
+            (root / pdf).write_bytes(b"ref")
+            sha = hashlib.sha256(b"ref").hexdigest()
+            job = "6209c614-1048-4ea3-9a0b-8777ceb34685"
+            server = dict(job_id=job, status="success", engine="2020", target="pdf",
+                          input_filename="chart.hwpx", output_filename=pdf, size=3, sha256=sha)
+            receipt = dict(server, server=server.copy())
+            result = dict(job_id=job, status="success", engine="2020", format="pdf", bytes=3)
+            status = dict(job_id=job, terminal=True, status="succeeded", target="pdf",
+                          engine="2020", result=result, output_bytes=3)
+            summary = [{"hwp": original, "pdf": pdf}]
+
+            def lookup():
+                payload = {"pr_mcp2020_download.json": receipt, "pr_mcp2020_status.json": status,
+                           "pr_visual_sweep_summary.json": summary}
+                for name, value in payload.items():
+                    (root / name).write_text(json.dumps(value))
+                row = {"path": original}
+                alias = {"path": "samples/other/chart.hwpx"}
+                add_downloaded_pdf_leads(root, {"tasks": [row, alias]}, set(payload), {pdf})
+                self.assertNotIn("reproduction_leads", alias)
+                return row.get("reproduction_leads", [])
+
+            lead, = lookup()
+            self.assertEqual((lead["job_id"], lead["pdf_sha256"], lead["evidence_kind"]),
+                             (job, sha, "archived_pdf_download"))
+            summary[0]["hwp"] = "/private/chart.hwpx"
+            self.assertEqual(lookup(), [])
+            summary[0]["hwp"] = original
+            result["job_id"] = "ffffffff-0000-4000-8000-ffffffffffff"
+            self.assertEqual(lookup(), [])
+            result["job_id"] = job
+            (root / pdf).write_bytes(b"bad")
+            self.assertEqual(lookup(), [])
+
+    def test_linked_print_table_binds_both_digests_to_the_same_row(self):
+        from oracle_queue import add_linked_print_tables
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            guide = "samples/group/README.md"
+            (root / guide).parent.mkdir(parents=True)
+            (root / "kept.pdf").write_bytes(b"pdf")
+            sha = hashlib.sha256(b"pdf").hexdigest()
+            source_sha = hashlib.sha256(b"original").hexdigest()
+            task = dict(path="samples/doc.hwp", source_sha256=source_sha)
+            alias = dict(task, path="samples/other/doc.hwp")
+            header = "| 대상 | 원문 | Print PDF | 원문 SHA-256 | PDF SHA-256 |"
+            row = f"| A | [doc](../doc.hwp) | [PDF](../../kept.pdf) | `{source_sha}` | `{sha}` |"
+            def check(lines):
+                task.pop("reproduction_leads", None)
+                (root / guide).write_text("\n".join(lines))
+                add_linked_print_tables(root, {"tasks": [task, alias]}, [guide], {"kept.pdf"})
+                self.assertNotIn("reproduction_leads", alias)
+                return task.get("reproduction_leads", [])
+
+            kept, = check([header, row, row])
+            self.assertEqual((kept["pdf"], kept["pdf_sha256"]), ("kept.pdf", sha))
+            self.assertFalse(check([header, row.replace(source_sha, sha), row.replace(sha + "` |", source_sha + "` |")]))
+            self.assertFalse(check([header, "", row]))
+            self.assertFalse(check([header, row.replace("../../kept.pdf", "../../../kept.pdf")]))
+            (root / "kept.pdf").write_bytes(b"changed")
+            self.assertFalse(check([header, row]))
+
+    def test_visual_ledger_checks_paths_and_pdf_digest_before_routing(self):
+        from oracle_queue import add_visual_ledger_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = "kept.pdf"
+            raw = b"archived PDF"
+            (root / pdf).write_bytes(raw)
+            sha = hashlib.sha256(raw).hexdigest()
+            good = f"s/a.hwp\t{pdf}\t{sha}\tok\n"
+            (root / "archive.tsv").write_text(
+                "sample\tpdf\tpdf_sha256\tconvert_status\n" + good * 2
+                + f"s/b.hwp\t{pdf}\twrong\tok\n"
+                + f"s/c.hwp\t{pdf}\t{sha}\tfailed\n"
+                + f"s/d.hwp\t../other.pdf\t{sha}\tok\n"
+                + f"other/a.hwp\t{pdf}\t{sha}\tok\n")
+            tasks = [dict(path=f"s/{name}.hwp", source_blob=name, source_sha256=name,
+                          pdf_candidates=[], oracle_state="needs_print_review") for name in "abcd"]
+            report = {"paths": len(tasks), "tasks": tasks}
+            add_visual_ledger_leads(root, report, ["archive.tsv"], {pdf})
+            plan = acquisition_plan(report, [])
+            item, = plan["queue"]["review_existing_pdf"]
+            lead, = item["visual_ledger_leads"]
+            self.assertEqual((item["path"], lead["pdf_sha256"]), ("s/a.hwp", sha))
+            self.assertEqual(plan["counts"]["check_local_print_preflight"], 3)
+            self.assertEqual(plan["counts"]["ready"], 0)
+
+    def test_documented_reference_requires_held_pair_and_reviewed_link(self):
+        from oracle_queue import add_documented_pdf_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, pdf = "samples/a.hwpx", "refs/alternate-name.pdf"
+            (root / "refs").mkdir()
+            (root / pdf).write_bytes(b"pdf")
+            sha = hashlib.sha256(b"pdf").hexdigest()
+            guide = f"`{source}` — [PDF]({pdf}) SHA-256 {sha}".encode()
+            (root / "review.md").write_bytes(guide)
+            record = {"pr": 1, "source": source, "source_sha256": "abc", "pdf": pdf, "pdf_sha256": sha,
+                      "guide": "review.md", "guide_sha256": hashlib.sha256(guide).hexdigest()}
+
+            def run(*records, pdfs=(pdf,), evidence=("review.md", "run_manifest.json")):
+                task = {"path": source, "source_sha256": "abc", "source_blob": "blob",
+                        "pdf_candidates": [], "oracle_state": "needs_print_review"}
+                alias = dict(task, path="samples/alias.hwpx")
+                report = {"paths": 2, "tasks": [task, alias]}
+                add_documented_pdf_leads(root, report, records, set(pdfs), set(evidence))
+                return acquisition_plan(report, [])
+
+            rows = run(record, record)["queue"]
+            kept, = rows["review_paired_files"]
+            self.assertEqual(kept["path"], source)
+            self.assertEqual(len(kept["reproduction_leads"]), 1)
+            self.assertEqual([r["path"] for r in rows["check_local_print_preflight"]], ["samples/alias.hwpx"])
+            self.assertEqual(rows["ready"], [])
+            self.assertEqual(run(record, pdfs=())["counts"]["review_paired_files"], 0)
+            self.assertEqual(run(record, evidence=())["counts"]["review_paired_files"], 0)
+            for field in ("source_sha256", "guide_sha256", "pdf_sha256"):
+                self.assertEqual(run(dict(record, **{field: "changed"}))["counts"]["review_paired_files"], 0)
+            (root / pdf).write_bytes(b"changed")
+            self.assertEqual(run(record)["counts"]["review_paired_files"], 0)
+
+            (root / pdf).write_bytes(b"pdf")
+            guide = f"## a.hwpx\n[reference]({pdf})".encode()
+            (root / "review.md").write_bytes(guide)
+            record = dict(record, guide_sha256=hashlib.sha256(guide).hexdigest())
+            self.assertEqual(run(record)["counts"]["review_paired_files"], 0)
+            run_record = dict(record, manifest="run_manifest.json")
+            provenance = {"hwp": {"path": source, "sha256": "abc"}, "pdf": {"path": pdf, "sha256": sha}}
+            manifest = root / "run_manifest.json"
+            manifest.write_text(json.dumps({"provenance": provenance}))
+            self.assertEqual(run(run_record)["counts"]["review_paired_files"], 1)
+            misplaced = b"## a.hwpx\n[reference](refs/resaved.pdf)"
+            (root / "review.md").write_bytes(misplaced)
+            changed = dict(run_record, guide_sha256=hashlib.sha256(misplaced).hexdigest())
+            self.assertEqual(run(changed)["counts"]["review_paired_files"], 0)
+            (root / "review.md").write_bytes(guide)
+            provenance["hwp"]["path"] = "samples/resaved.hwpx"
+            manifest.write_text(json.dumps({"provenance": provenance}))
+            self.assertEqual(run(run_record)["counts"]["review_paired_files"], 0)
+
     def test_pr7200_restored_input_joins_only_its_final_pdf_and_hash(self):
         from oracle_queue import add_pr7200_reference_leads
 
@@ -73,6 +225,36 @@ class WorklistTests(unittest.TestCase):
         self.assertEqual(queue["counts"]["review_deferral"], 1)
         self.assertEqual([r["path"] for r in queue["queue"]["review_pdf_name_leads"]], ["fixture", "missing"])
         self.assertEqual(sum(queue["counts"].values()), 4)
+
+    def test_indexed_candidates_hold_print_and_preserve_untracked_alias(self):
+        tasks = [{"path": path, "source_sha256": sha, "source_blob": sha,
+                  "pdf_candidates": [], "oracle_state": "needs_print_review"}
+                 for path, sha in [("new", "a"), ("alias", "a"), ("pending", "b"), ("tracked", "c")]]
+        worklist = {"paths": len(tasks), "tasks": tasks}
+        tracked = [{"input": "tracked", "source_sha256": "c"}]
+        indexed = [{"input": "new", "source_sha256": "a"}]
+        report = acquisition_plan(worklist, tracked, indexed)
+        for state, path in [("ready", "tracked"), ("indexed_pending_intake", "new"),
+                            ("review_same_bytes_reference", "alias"), ("check_local_print_preflight", "pending")]:
+            self.assertEqual([row["path"] for row in report["queue"][state]], [path])
+        self.assertEqual(sum(report["counts"].values()), len(tasks))
+        self.assertEqual(report["ready_distinct_source_bytes"], 1)
+        with self.assertRaisesRegex(ValueError, "Indexed Print"):
+            acquisition_plan(worklist, tracked, [dict(indexed[0], source_sha256="wrong")])
+
+    def test_acquisition_retains_deferral_axes_when_a_receipt_is_available(self):
+        held = {"axes": ["oracle", "render_page"], "issue": "7729"}
+        rows = [{"path": path, "source_sha256": "shared", "source_blob": "blob",
+                 "oracle_state": "deferred_oracle", "visual_deferrals": [held], "pdf_candidates": []}
+                for path in ("registered.hwp", "alias.hwp")]
+        ready = [{"input": "registered.hwp", "source_sha256": "shared"}]
+        plan = acquisition_plan({"paths": 2, "tasks": rows}, ready)
+        for group in ("ready", "review_same_bytes_reference"):
+            item, = plan["queue"][group]
+            self.assertEqual(item["visual_deferrals"], [held])
+            self.assertEqual(item["oracle_state"], "deferred_oracle")
+        with self.assertRaisesRegex(ValueError, "denominator"):
+            acquisition_plan({"paths": 2, "tasks": rows + rows[:1]}, ready)
 
     def test_resolver_candidate_prefers_exact_evidence_and_retains_other_pdfs(self):
         candidates = [{"path": "other.pdf", "audit_status": "candidate"}]
@@ -163,16 +345,21 @@ class WorklistTests(unittest.TestCase):
             (repo / "fixture.tsv").write_text(head + row + row.replace("ref.pdf", "../ref.pdf")
                                              + row.replace(sha, "a"*64) + row.replace("input-digest", "old-source"))
             (repo / "sweep.tsv").write_text(head + row.replace("4\tone.hwp", "4\told/run.hwp"))
+            # A sweep can render fewer pages than its reference. Duplicate backend
+            # rows identify one held pair and contribute no release scores.
+            ref_header = "input\tinput_sha256\tpdf\tpdf_sha256\treference_pages\tcandidate_pages\n"
+            ref_row = f"one.hwp\tinput-digest\tref.pdf\t{sha}\t4\t2\n"
+            (repo / "reference.tsv").write_text(ref_header + ref_row * 2 + ref_row.replace("\t4\t2", "\t0\t2"))
             task = dict(path="one.hwp", source_blob="blob", source_sha256="input-digest",
                         pdf_candidates=[], oracle_state="needs_print_review")
             work = {"paths": 2, "tasks": [task, dict(task, path="alias.hwp")]}
-            add_paired_file_leads(repo, work, ["sweep.tsv", "fixture.tsv"], {"ref.pdf"})
+            add_paired_file_leads(repo, work, ["sweep.tsv", "fixture.tsv", "reference.tsv"], {"ref.pdf"})
             plan = acquisition_plan(work, [])
             self.assertEqual(plan["counts"]["ready"], 0)
             self.assertEqual(plan["counts"]["check_local_print_preflight"], 1)
             item, = plan["queue"]["review_paired_files"]
             lead, = item["paired_file_leads"]
             self.assertEqual(lead, {"pdf": "ref.pdf", "pdf_sha256": sha, "recorded_pages": 4,
-                                    "tables": ["fixture.tsv", "sweep.tsv"], "relocated_execution_tables": ["sweep.tsv"]})
+                                    "tables": ["fixture.tsv", "reference.tsv", "sweep.tsv"], "relocated_execution_tables": ["sweep.tsv"]})
             task["oracle_state"] = "deferred_oracle"
             self.assertEqual(acquisition_plan(work, [])["counts"]["review_deferral"], 1)

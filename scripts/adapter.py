@@ -32,7 +32,7 @@ def command(args, cwd, log=None, timeout=3600):
         return subprocess.run(args, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT,
                               timeout=timeout, check=False).returncode
 
-def inventory(extra_font_root=None):
+def inventory_components(extra_font_root=None):
     values = {"platform": platform.platform(), "python": sys.version,
               "image": os.environ.get("ImageVersion", "unavailable")}
     for name, args in {
@@ -53,7 +53,10 @@ def inventory(extra_font_root=None):
             fonts += sorted(digest(p.read_bytes()) for p in directory.rglob("*")
                             if p.is_file() and p.suffix.lower() in (".ttf", ".otf", ".ttc"))
     values["installed_font_hashes"] = sorted(fonts)
-    return digest(canonical(values))
+    return values
+
+def inventory(extra_font_root=None):
+    return digest(canonical(inventory_components(extra_font_root)))
 
 def runtime_environment_digest(font_root, receipts):
     return digest(canonical({"inventory_sha256":inventory(font_root), "runtime_receipts":receipts}))
@@ -108,6 +111,10 @@ def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=360
     return command(args, upstream, log, timeout=timeout), out / document["id"], log
 
 
+class CanvasMetricStyleError(ValueError):
+    """Canvas text measurement failed before a complete sweep manifest was written."""
+
+
 def sweep_diagnosis(base, log):
     """Report bounded producer signals without publishing raw logs or document content."""
     result = {}
@@ -118,10 +125,17 @@ def sweep_diagnosis(base, log):
                "invalid_embedded_font", "unavailable_document_page_counts"}
     states = {"complete", "incomplete", "failed"}
     failures = set()
+    canvas_invalid_style = False
     for part in sorted((base / "silhouette-parts").glob("p[0-9]*-[0-9]*/manifest.json")):
         try:
             candidate = read_json(part).get("pr_review_gate", {}).get("reason")
             failures.add(candidate if candidate in reasons else "other")
+            if candidate == "raster_export_failed" and not canvas_invalid_style:
+                canvas_log = part.with_name("wasm-canvas.log")
+                if canvas_log.is_file():
+                    with canvas_log.open("rb") as stream:
+                        stream.seek(max(0, canvas_log.stat().st_size - 65536))
+                        canvas_invalid_style = b"Canvas metrics: InvalidStyle" in stream.read(65536)
         except (OSError, ValueError, TypeError):
             failures.add("unreadable")
     result["part_failure_reasons"] = sorted(failures)
@@ -160,6 +174,8 @@ def sweep_diagnosis(base, log):
         "native-render-tree": "Native PNG와 같은 문서의 render tree가 누락됐습니다",
     }
     result["signals"] = [label for label, fragment in markers.items() if fragment in tail]
+    if canvas_invalid_style:
+        result["signals"].append(CANVAS_INVALID_STYLE)
     return result
 
 
@@ -265,7 +281,7 @@ def restore_checkpoint(corpus, documents, result, checkpoint):
 
 
 def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkpoint=None,
-        sweep_timeout=3600):
+        sweep_timeout=3600, require_prepared=False):
     upstream, corpus, destination = map(lambda p: Path(p).resolve(), (upstream, corpus, destination))
     documents = manifest(corpus, verify=False)["documents"]
     result = {"schema_version": 1, "environment_sha256": None, "build_sha256": None,
@@ -304,6 +320,8 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
             ["npm", "ci", "--prefix", "rhwp-studio"],
         ]
         reuse = prepared_build is not None and build_identity(upstream) == prepared_build
+        if require_prepared and not reuse:
+            raise ValueError("Required transferred build is unavailable")
         for i, args in enumerate(builds):
             stage = ("native-build", "wasm-build", "browser-dependencies")[i]
             if reuse and i < 2:
@@ -344,7 +362,10 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                     code, base, log = sweep_document(upstream, corpus, work, backend, d, smoke, timeout=sweep_timeout)
                     print(f'Measurement process exited: {backend}/{d["id"]} code={code}', flush=True)
                     if not (base / "run_manifest.json").is_file() or not (base / "silhouette_manifest.json").is_file():
-                        print("Sweep diagnosis: " + canonical(sweep_diagnosis(base, log)).decode(), flush=True)
+                        diagnosis = sweep_diagnosis(base, log)
+                        print("Sweep diagnosis: " + canonical(diagnosis).decode(), flush=True)
+                        if backend == "wasm" and CANVAS_INVALID_STYLE in diagnosis.get("signals", []):
+                            raise CanvasMetricStyleError(CANVAS_INVALID_STYLE)
                     row = consume(base, d, selected=smoke, backend=backend)
                     if not smoke:
                         runtime_receipts.append(document_runtime(base, backend, d["id"]))
@@ -362,8 +383,11 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                 except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
                     print("Measurement contract failed: " + backend + "/" + d["id"] + " (" + type(error).__name__ + ")", flush=True)
                     codes.append(2)
-                    rows.append({"id": d["id"], "status": "failed", "pdf_pages": None,
-                                 "rendered_pages": None, "scores": []})
+                    failed = {"id": d["id"], "status": "failed", "pdf_pages": None,
+                              "rendered_pages": None, "scores": []}
+                    if isinstance(error, CanvasMetricStyleError):
+                        failed["failure_code"] = CANVAS_INVALID_STYLE
+                    rows.append(failed)
             complete = all(r["status"] == "complete" for r in rows)
             result["backends"][backend] = {
                 "status": "complete" if complete else "partial" if any(r["scores"] for r in rows) else "failed",

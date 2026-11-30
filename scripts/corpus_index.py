@@ -8,9 +8,16 @@ from core import digest, read_json, write_json
 from corpus_inventory import ROOTS
 
 
-def scores_for_run(record):
+def print_pair(doc):
+    return {"source_sha256": doc["source_sha256"], "pdf_sha256": doc["pdf_sha256"], "pages": doc["pages"]}
+
+
+def scores_for_run(record, current_inputs=None):
     measured = {}
-    for stage in record["stages"].values():
+    stages = list(record["stages"].values())
+    for item in record.get("shard_execution", {}).get("other_environments", {}).values():
+        stages.append(item["worker"]["numeric"])
+    for stage in stages:
         for backend, result in stage["measurement"]["backends"].items():
             for item in result["documents"]:
                 measured.setdefault(item["id"], {})[backend] = item
@@ -19,8 +26,18 @@ def scores_for_run(record):
         pair = measured.get(doc["id"], {})
         native, wasm = pair.get("native", {}), pair.get("wasm", {})
         states = [data.get("status", "unmeasured") for data in (native, wasm)]
+        mismatches = {}
+        for backend, result in pair.items():
+            rendered, pdf = result.get("rendered_pages"), result.get("pdf_pages")
+            if rendered is None or pdf is None or rendered == pdf:
+                continue
+            scored = {score["page"] for score in result["scores"]}
+            first_unscored = next((p for p in range(1, doc["pages"] + 1) if p not in scored), None)
+            mismatches[backend] = {"rendered": rendered, "pdf": pdf, "first_unscored": first_unscored}
         if not pair:
-            status = "Verified · unmeasured"
+            status = "Unmeasured"
+        elif mismatches:
+            status = "Page count mismatch"
         elif states != ["complete", "complete"]:
             status = "Incomplete"
         elif any(data.get("pdf_pages") != doc["pages"] or data.get("rendered_pages") != doc["pages"]
@@ -33,8 +50,22 @@ def scores_for_run(record):
             valid = (data.get("status") == "complete" and data.get("scores")
                      and data.get("pdf_pages") == data.get("rendered_pages") == doc["pages"])
             values[backend] = median(p["raw"] for p in data["scores"]) if valid else None
-        scores[doc["path_sha256"]] = {"id": doc["id"], "page_median_percent": values,
-                                     "status": status, "backend_status": states}
+        run_pair = print_pair(doc)
+        path_id = doc["path_sha256"]
+        current = current_inputs.get(path_id) if current_inputs is not None else None
+        if current and run_pair["source_sha256"] != current["source_sha256"]:
+            status = "Different source in selected run"
+            values = {"native": None, "wasm": None}
+            relation = "different_source"
+        elif current and run_pair != print_pair(current):
+            relation = "different_print_pair"
+        else:
+            relation = None
+        scores[path_id] = {"id": doc["id"], "page_median_percent": values, "status": status,
+                           "backend_status": states, "run_print_pair": run_pair,
+                           "run_print_pair_difference": relation}
+        if mismatches and relation != "different_source":
+            scores[path_id]["page_count_mismatches"] = mismatches
     return scores
 
 
@@ -69,7 +100,7 @@ def print_readiness(folder, inventory):
             "paths_without_admitted_print_pair": len(paths) - len(current_inputs)}, current_inputs
 
 
-def build(out, inventory, archive):
+def build(out, inventory, archive, current_inputs=None):
     rows = inventory_rows(inventory)
     if rows is None:
         return ""
@@ -82,7 +113,7 @@ def build(out, inventory, archive):
         if record["corpus_sha"] != revision:
             continue
         key = f'{record["run_id"]}-{record["attempt"]}'
-        scores = scores_for_run(record)
+        scores = scores_for_run(record, current_inputs)
         write_json(out / "measured-paths" / (key + ".json"), scores)
         scopes.append({"key": key, "tag": record["tag"], "sha": record["engine_sha"]})
         if newest is None or any(any(v is not None for v in row["page_median_percent"].values())
@@ -95,34 +126,47 @@ def build(out, inventory, archive):
         receipt = any(p["status"] == "verified" for p in row["receipt_pairs"])
         score = selected.get(key, {})
         states = score.get("backend_status", ["unmeasured", "unmeasured"])
-        state = score.get("status", "Verified · unmeasured" if receipt else "Outside audited receipt set")
+        state = score.get("status", "Unmeasured")
+        current = current_inputs.get(key) if current_inputs is not None else None
         fidelity = score.get("page_median_percent", {"native": None, "wasm": None})
         output.append({"page_median_percent": fidelity,"path_sha256": key, "id": score.get("id"), "root": next(r for r in ROOTS if name.startswith(r + "/")),
                        "oracle_state": row.get("oracle_state", "unaudited"),
                        "format": name.rsplit(".", 1)[1].lower(), "blob": row["blob"],
                        "paths_with_same_blob": row["paths_with_same_blob"], "resolver_scope": row["resolver_scope"],
                        "page_count_baseline": row["page_count_baseline"], "receipt_verified": receipt,
+                       "current_document_id": current["id"] if current else None,
+                       "current_print_pair": print_pair(current) if current else None,
+                       "run_print_pair": score.get("run_print_pair"),
+                       "run_print_pair_difference": score.get("run_print_pair_difference"),
                        "general_regression_deferred": row["general_regression_deferred"],
                        "visual_deferrals": row["visual_deferrals"], "status": state, "backend_status": states})
+        if score.get("page_count_mismatches"):
+            output[-1]["page_count_mismatches"] = score["page_count_mismatches"]
     if len({r["path_sha256"] for r in output}) != len(rows) or len({r["blob"] for r in output}) != inventory["unique_blobs"]:
         raise ValueError("Corpus identity count mismatch")
-    output.sort(key=lambda r: (r["status"] == "Outside audited receipt set", r["id"] or r["path_sha256"]))
+    output.sort(key=lambda r: (r["run_print_pair"] is None, r["current_print_pair"] is None,
+                               r["id"] or r["current_document_id"] or r["path_sha256"]))
     statuses = {}
     for r in output:
         statuses[r["status"]] = statuses.get(r["status"], 0) + 1
     write_json(out / "corpus-index.json", {"source_revision": revision,
                "run_id": newest["run_id"] if newest else None, "attempt": newest["attempt"] if newest else None,
+               "current_print_available": current_inputs is not None,
                "status_counts": statuses, "runs": scopes, "rows": output})
     (out / "corpus-index.js").write_bytes((Path(__file__).with_name("site") / "corpus-index.js").read_bytes())
     body = (f'<p>Inventory {revision[:12]} · {len(rows):,} paths · {inventory["unique_blobs"]:,} unique Git blobs</p>'
-            '<p>Scope and deferrals are recorded per check. Sources outside this receipt set may have other reference PDFs.</p>'
+            '<p>Current Print readiness comes from the admitted corpus. Scores and PDF hashes come from the selected run.</p>'
             '<div class="filters"><label>Measured revision and run <select id="run"></select></label> '
             '<label>Find document ID, hash or upstream path <input type="search" id="query"></label> '
+            '<label>Print coverage <select id="coverage"><option value="">All</option>'
+            '<option value="outside">Ready · outside this run</option>'
+            '<option value="incomplete">Targeted · incomplete pair</option>'
+            '<option value="awaiting">Awaiting a Print pair</option></select></label> '
             '<label>Status <select id="state"><option value="">All</option></select></label></div>'
             '<p id="count" aria-live="polite">Loading inventory…</p>'
             '<button id="prev" type="button">Previous</button> <button id="next" type="button">Next</button>'
             '<div class="scroll"><table class="page-grid"><caption>Source paths</caption><thead><tr>'
-            + "".join(f'<th scope="col">{h}</th>' for h in ("Path ID", "Root", "Format", "Aliases", "Run status", "Native Skia median (%)", "Canvas2D median (%)", "Print reference", "Resolver", "Deferred axes"))
+            + "".join(f'<th scope="col">{h}</th>' for h in ("Path ID", "Root", "Format", "Aliases", "Run status", "Native Skia median (%)", "Canvas2D median (%)", "Current Print reference", "Selected run PDF", "Resolver", "Deferred axes"))
             + '</tr></thead><tbody></tbody></table></div><p><a href="corpus-index.json">Complete inventory JSON</a></p>')
     (out / "corpus-index.html").write_text(page("Corpus inventory", body, '<script src="corpus-index.js" defer></script>'))
     paired = statuses.get("Paired", 0)

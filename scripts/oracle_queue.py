@@ -120,6 +120,8 @@ def add_print_table_leads(repo, report, table_paths, pdf_paths):
 
 
 PAIRED_TABLES = {
+    "mydocs/pr/assets/issue7375/final-20261108/incoming-inputs.tsv",
+    "mydocs/pr/assets/s21_20261027/main-condition-index.tsv",
     "tests/fixtures/verified_exam_source_pages.tsv",
     "mydocs/pr/assets/issue7642/final_sweep_20261019/summary.tsv",
 }
@@ -139,13 +141,14 @@ def add_paired_file_leads(repo, report, tables, pdf_paths):
     for table in sorted(tables):
         with (repo / table).open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
+                pages = row.get("reference_pages", row.get("pages", ""))
                 task = tasks.get(row["input"])
                 pdf = row["pdf"]
                 if (task is None or task["source_sha256"] != row["input_sha256"] or pdf not in pdf_paths
                         or pdf_sha256(pdf) != row["pdf_sha256"]
-                        or not row["pages"].isascii() or not row["pages"].isdecimal() or int(row["pages"]) < 1):
+                        or not pages.isascii() or not pages.isdecimal() or int(pages) < 1):
                     continue
-                identity = (pdf, row["pdf_sha256"], int(row["pages"]))
+                identity = (pdf, row["pdf_sha256"], int(pages))
                 matches[task["path"]][identity].add(table)
                 if row.get("executed_input", row["input"]) != row["input"] or row.get("executed_pdf", pdf) != pdf:
                     relocated[(task["path"], identity)].add(table)
@@ -234,23 +237,145 @@ def add_pr7200_reference_leads(repo, report, pdf_paths):
                 leads.append(lead)
 
 
+def add_linked_print_tables(repo, report, guides, pdf_paths):
+    """Find source/PDF digests on a single row of the pinned sample guides."""
+    tasks = {task["path"]: task for task in report["tasks"]}
+    header = ["대상", "원문", "Print PDF", "원문 SHA-256", "PDF SHA-256"]
+    link = r"\[[^\]]+\]\(([^()]+)\)"
+    digest = r"`([a-f0-9]{64})`"
+    row_pattern = re.compile(r"\|[^|]+\|\s*" + r"\s*\|\s*".join([link, link, digest, digest]) + r"\s*\|")
+
+    for guide in sorted(guides):
+        in_table = False
+        for line in (repo / guide).read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            line = line.strip()
+            if not line.startswith("|"):
+                in_table = False
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if cells == header:
+                in_table = True
+                continue
+            if not in_table or all(re.fullmatch("[-:]+", cell) for cell in cells):
+                continue
+            row = row_pattern.fullmatch(line)
+            if not row:
+                continue
+            source, pdf, source_sha, pdf_sha = row.groups()
+            parent = posixpath.dirname(guide)
+            source = posixpath.normpath(posixpath.join(parent, source))
+            pdf = posixpath.normpath(posixpath.join(parent, pdf))
+            task = tasks.get(source)
+            if task is None or task["source_sha256"] != source_sha or pdf not in pdf_paths:
+                continue
+            with (repo / pdf).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != pdf_sha:
+                    continue
+            lead = {"pdf": pdf, "pdf_sha256": pdf_sha, "guide": guide, "integrity": guide}
+            leads = task.setdefault("reproduction_leads", [])
+            if lead not in leads:
+                leads.append(lead)
+
+
+def add_documented_pdf_leads(repo, report, records, pdf_paths, evidence_files):
+    """Retain reviewed upstream source-to-PDF links without admitting a Print pair."""
+    tasks = {task["path"]: task for task in report["tasks"]}
+    for record in records:
+        source, pdf = record["source"], record["pdf"]
+        task = tasks.get(source)
+        if task is None or task["source_sha256"] != record["source_sha256"] or pdf not in pdf_paths:
+            continue
+        manifest = record.get("manifest")
+        if record["guide"] not in evidence_files or (manifest and manifest not in evidence_files):
+            continue
+        guide = PurePosixPath(record["guide"])
+        raw = (repo / guide).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != record["guide_sha256"]:
+            continue
+        note = raw.decode("utf-8")
+        link = posixpath.relpath(pdf, guide.parent)
+        if PurePosixPath(source).name not in note or f"]({link})" not in note:
+            continue
+        if manifest:
+            provenance = json.loads((repo / manifest).read_bytes())["provenance"]
+            if (provenance["hwp"] != {"path": source, "sha256": task["source_sha256"]}
+                    or provenance["pdf"] != {"path": pdf, "sha256": record["pdf_sha256"]}):
+                continue
+        elif source not in note or record["pdf_sha256"] not in note:
+            continue
+        with (repo / pdf).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != record["pdf_sha256"]:
+                continue
+        lead = {"pr": record["pr"], "pdf": pdf, "pdf_sha256": record["pdf_sha256"],
+                "guide": str(guide), "integrity": manifest or str(guide)}
+        leads = task.setdefault("reproduction_leads", [])
+        if lead not in leads:
+            leads.append(lead)
+
+
+def add_visual_ledger_leads(repo, report, tables, pdf_paths):
+    """Keep archived PDF links for review. The ledger omits the Print input digest."""
+    tasks = {row["path"]: row for row in report["tasks"]}
+
+    @lru_cache(maxsize=None)
+    def pdf_digest(path):
+        with (repo / path).open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    matches = defaultdict(set)
+    for table in sorted(tables):
+        with (repo / table).open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                sample, pdf = row.get("sample"), row.get("pdf")
+                status = row.get("convert_status")
+                if (sample in tasks and pdf in pdf_paths and status in {"ok", "mcp2020-ok"}
+                        and pdf_digest(pdf) == row.get("pdf_sha256")):
+                    matches[sample].add((pdf, row["pdf_sha256"], table, status))
+    for sample, leads in matches.items():
+        tasks[sample]["visual_ledger_leads"] = [
+            {"pdf": pdf, "pdf_sha256": sha, "table": table, "convert_status": status}
+            for pdf, sha, table, status in sorted(leads)
+        ]
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
+    from archived_input_pairs import add_input_pairs
+    from archived_print_leads import add_archive_leads, add_downloaded_pdf_leads
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
 
     names = defaultdict(list)
     entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
-    tables, pdfs, paired_tables = [], set(), set()
+    tables, pdfs, paired_tables, archives = [], set(), set(), []
+    sources, input_tables, evidence_files = set(), [], set()
+    visual_ledgers = []
     for entry in entries:
-        if not entry.lower().endswith((b".pdf", b".tsv")):
+        if not entry.lower().endswith((b".pdf", b".tsv", b".json", b".hwp", b".hwpx", b".md")):
             continue
         meta, path = entry.split(b"\t", 1)
         if meta.split()[0] not in {b"100644", b"100755"}:
             continue
         relative = path.decode()
+        if relative.endswith((".md", ".json")):
+            evidence_files.add(relative)
+        if relative.lower().endswith((".hwp", ".hwpx")):
+            sources.add(relative)
+            continue
+        if relative.startswith("mydocs/pr/assets/") and relative.endswith("/inputs.tsv"):
+            input_tables.append(relative)
+            continue
+        if relative.endswith(".json"):
+            name = PurePosixPath(relative).name.lower()
+            if relative.startswith("mydocs/pr/assets/") and name.endswith("_validation.json"):
+                archives.append(relative)
+            elif relative.startswith(("mydocs/pr/assets/", "pdf/")) and any(k in name for k in ("print", "provenance", "receipt", "reference")):
+                archives.append(relative)
+            continue
         if relative.lower().endswith("/references.tsv"):
             tables.append(relative)
             continue
+        if relative.startswith("mydocs/pr/assets/") and relative.endswith("_visual_evidence_ledger.tsv"):
+            visual_ledgers.append(relative)
         if relative in PAIRED_TABLES:
             paired_tables.add(relative)
         if not relative.lower().endswith(".pdf"):
@@ -258,9 +383,17 @@ def add_pdf_review_leads(repo, report):
         pdfs.add(relative)
         names[nfc(Path(relative).name).lower()].append(relative)
     add_print_table_leads(repo, report, tables, pdfs)
+    add_archive_leads(repo, report, archives, pdfs)
+    add_downloaded_pdf_leads(repo, report, evidence_files, pdfs)
     add_paired_file_leads(repo, report, paired_tables, pdfs)
+    add_visual_ledger_leads(repo, report, visual_ledgers, pdfs)
     add_reproduction_leads(repo, report, pdfs)
     add_pr7200_reference_leads(repo, report, pdfs)
+    index = Path(__file__).resolve().parents[1] / "corpus" / "documented-pdf-leads.json"
+    add_documented_pdf_leads(repo, report, json.loads(index.read_bytes()), pdfs, evidence_files)
+    guides = [p for p in evidence_files if p.startswith("samples/") and p.endswith("/README.md")]
+    add_linked_print_tables(repo, report, guides, pdfs)
+    add_input_pairs(repo, report, input_tables, sources, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:
         if task["oracle_state"] not in {"needs_print_review", "outside_resolver_scope"}:

@@ -97,7 +97,8 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 resolver가 이름으로 PDF 후보를 찾은 원본에도 기존 원장을 대조합니다. 원본 경로와 해시가 맞는
 Print 작업은 `review_print_table`, 두 파일의 경로와 해시가 맞는 기록은 `review_paired_files`에서
 먼저 검토합니다. 바이트만 같은 다른 경로에 Print 작업이 기록된 경우에는 이름 후보도 계속 검토합니다.
-각 항목은 기존 PDF 후보와 감사 상태를 보존합니다. 실제 측정 편입에는 개별 Print 조건 검증이 필요합니다.
+upstream 시각 검증 원장에 정확한 원본 경로와 보존된 PDF의 SHA-256이 있으면 작업 행의 `visual_ledger_leads`에 PDF와 근거 표를 남깁니다. 새 인쇄를 검토하던 경로는 기존 PDF 검토 대상으로 옮깁니다. 당시 인쇄한 원본의 해시와 출력 조건은 별도로 확인해야 합니다.
+각 경로에는 기존 PDF 후보와 감사 상태, 고정 인벤토리의 `oracle_state`가 있습니다. 원본 원장에 `visual_deferrals`가 있으면 해당 검사 축과 추적 이슈를 함께 제공합니다. 예를 들어 `ready` 경로에도 upstream의 `oracle` 축 이관 이력이 있을 수 있습니다. 실제 측정 편입에는 개별 Print 조건 검증이 필요합니다.
 
 `Verify oracle queue`의 `registered-print.json`에서
 `acquisition.queue.review_pdf_name_leads`를 열면 원본 경로·SHA-256과
@@ -108,11 +109,66 @@ Print 작업은 `review_print_table`, 두 파일의 경로와 해시가 맞는 �
 확인한 뒤 영수증 수집 절차를 적용한다. 이름만 일치하는 경로는 미측정으로 집계한다.
 
 
+같은 바이트의 원본을 조사할 때는 `registered-print.json`의 `alias_review`에서 각 후보의
+`same_basename`을 확인합니다. `different_basename`은 Print 영수증의 입력과 파일명이 다른 경우입니다.
+이 경로는 현재 별칭 등록 조건을 충족하지 않으므로 해당 이름으로 인쇄된 근거를 찾습니다.
+`conflicting_recipes`와 `existing_pdf_review`에서는 출력 조건과 다른 PDF 후보도 확인합니다.
+
+### 한컴 인쇄 전 원본 확인
+
+같은 `oracle-queue` 아티팩트의 `print-source-plan.json`에서 기존 근거 검토를 거쳐
+`check_local_print_preflight`로 분류된 경로를 확인할 수 있습니다. 목록의 `registered_print_sha256`은 함께 사용한 원장의 파일 해시입니다. 고정 원본 커밋에서
+경로와 Git blob을 찾고 실제 바이트의 SHA-256을 재검증합니다. 같은 바이트를 가진
+경로들은 한 묶음에 보존하며, 작은 파일부터 정렬합니다. 각 경로의 `saved_layout`은
+원본의 저장 버전에서 읽은 레이아웃 호환값입니다. 판독할 수 없는 값은 `null`입니다.
+
+`Verify oracle queue`는 선택한 upstream 커밋의 영수증 색인도 Track과 같은 조건으로
+검사합니다. 수동 실행에서 `reference_sha`에 검토할 PR의 40자리 커밋 SHA를 지정하면
+그 시점의 원본·PDF·쪽수와 인쇄 근거를 대조할 수 있습니다. `registered-print.json`의
+`indexed_candidates`에는 후보의 원본 경로, 두 파일의 해시, PDF 쪽수, 영수증 출처가
+있습니다. 아직 Track에 들어가지 않은 검증 쌍은 `indexed_pending_intake`에 남고,
+같은 바이트의 다른 경로는 별칭 검토 대상으로 남습니다. 이 경로들은 신규 인쇄 목록에서
+제외됩니다. 실행 이력과 공개 실측률은 기존 Track 수집 및 렌더링 절차가 갱신합니다.
+
+로컬 인쇄를 준비할 때 최신 원장의 새 정답지를 먼저 확인하고, 선택한 경로의 원본과
+작업 환경에서 지원하는 인쇄 프로필을 확인합니다. 같은 바이트여도 파일명이나 연결
+리소스에 따라 실제 출력이 달라질 수 있으므로 경로별 판정을 보존합니다. 인쇄가 끝난
+원본·PDF와 영수증은 기존 수집 절차로 검증합니다. 이 목록의 작성은 원본 점검이며,
+실측 커버리지는 해당 릴리즈에서 두 렌더러의 쪽별 측정이 완료된 뒤 증가합니다.
+
 ### 실행 중 보관하는 Track 체크포인트
 
 Track은 두 백엔드의 pilot이 끝나면 숫자 결과를 즉시 업로드합니다. 이어서 expanded 범위에서 문서당 최대 4쪽인 앞쪽 4개를 고정 순서로 먼저 측정합니다. 두 백엔드가 기준 PDF와 같은 쪽수를 모두 계산하면 이 묶음을 14일 보관하는 수치 전용 **expanded checkpoint**로 올립니다. 나머지 측정은 같은 job에서 이어집니다. 같은 runner의 원본·PDF·글꼴, 실행물, 런타임과 출력 기록이 다시 일치할 때 해당 문서의 결과를 이어받습니다.
 
 후속 측정이 끊기면 archive job은 같은 원래 run·attempt에서 업로드가 끝난 아티팩트를 확인해 보관합니다. 복구한 expanded 결과는 양쪽에서 관측한 문서만 포함한 **부분 측정**으로 기록합니다. job 전체가 멈춘 경우 GitHub가 중단 전에 수신한 아티팩트까지 남습니다. 이후 시도는 별도 작업 환경에서 측정하며, 남은 대형 문서는 전수 측정 단계의 일부입니다.
+
+### 서로 다른 runner에서 Track 측정하기
+
+`Track receipt cohort`의 수동 입력 `distributed=true`는 pilot과 expanded를 모두 새로 측정하는
+계획에서 샤드별 Linux worker를 선택합니다. 같은 방식을 주기 실행에 적용하려면 저장소 변수
+`TRACK_PARALLEL_WORKERS=true`를 설정합니다. 계획이 256개 샤드를 초과하거나 해당 upstream
+커밋의 배포 고지 도구를 확인할 수 없으면 기존 단일 runner에서 측정합니다.
+
+동일한 Ubuntu 이미지에서도 호스팅 공급자에 따라 Linux 커널이 다를 수 있습니다. 원장은
+pilot의 worker 환경을 기준으로 삼으며 pilot 결과가 없으면 계획에서 결과가 있는 첫 샤드의
+환경을 사용합니다. 다른 전체 환경 해시를 가진 worker의 원본 수치·실행·업로드 근거는
+`shard_execution.other_environments`에 보존합니다. 이 경우 해당 문서는 기본 환경 점수에서
+미측정으로 남고 비교 상세에 다른 환경의 실행이 표시됩니다. 같은 자료·엔진으로 다음
+측정이 선택되면 단일 runner로 다시 실행합니다.
+
+빌드 job이 고정 SHA에서 두 실행물을 만들고 pilot을 측정합니다. worker들은 같은 빌드의
+해시를 검증한 후 계획에 지정된 원본·Print PDF·글꼴로 측정합니다. 최대 세 worker가 동시에
+실행됩니다. 빌드와 샤드 입력, 완료된 worker의 숫자 산출물을 보존하는 7일 동안 Actions의
+**Re-run failed jobs**로 실패한 worker를 다시 시도할 수 있습니다. 각 worker는 원래 계획의 입력 명세와 빌드 영수증을 대조합니다.
+다른 입력이나 실행물에서 가져온 결과는 거부합니다.
+
+숫자 원장 판본 4의 `shard_execution.stages`에는 예정된 샤드별 실제 측정 attempt, 생산 job·artifact ID 및 업로드 ZIP 해시, 런타임
+해시, 입력 manifest 및 숫자 원문의 해시가 있습니다. 수치가 도착하지 않은 샤드는
+`missing_numeric_artifact`로 남고 해당 쪽의 충실도는 미측정입니다. 중간까지 측정한 worker도 실제로 관측한 문서·쪽만 보관합니다. 재시도 원장은 해당 worker의 최신 시도를 가리키며 이전 공개 원장도 보존됩니다. 각 worker의 수치는
+기존 쪽 표와 샤드 색인에서 읽을 수 있습니다. 공개 기록은 Track의 기존 보관·게시 job이
+담당합니다.
+
+실행 상세에는 각 worker에서 두 렌더러의 쪽수가 기준 PDF와 일치한 문서·쪽을 세어 전체 환경에서 실측한 범위도 표시합니다. 점수 분포와 쪽별 비교 표에는 기본 환경에서 실측한 값이 들어갑니다.
 
 ### Track 숫자 원장의 샤드 검증과 추출
 
@@ -143,7 +199,19 @@ python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_s
 같은 바이트의 파일도 경로·파일명에 따라 인쇄 결과가 달라질 수 있습니다. 측정에 편입할 때는
 원본별 인쇄 조건과 실제 PDF 쪽수를 별도로 검증합니다.
 
+PR 증적 JSON에서 원본과 PDF의 경로·해시, 같은 행의 작업 ID, 한컴 빌드와 전처리 없는
+one-up Print 기록이 연결되면 같은 검토 대기열에 표시합니다. 저장소 상대 경로나 증적
+파일 기준 상대 경로로 입력을 하나로 식별하고, 고정 tree에 있는 실제 PDF의 SHA-256을
+대조합니다. 이때 `table`은 JSON 경로이고 `evidence_sha256`은 그 파일의 해시입니다.
+쪽수가 기록된 경우에만 `recorded_pages`를 제공합니다. 실측 집계는 릴리즈 실행이 완료된 뒤 갱신합니다.
+
 상류 재현 가이드가 같은 행에 명시한 원본·PDF는 별도 무결성 TSV의 경로·PR·역할과 각 파일의 SHA-256을 대조합니다. 일치한 쌍은 `reproduction_leads`에 기록하며 새 인쇄 전에 기존 Print 출처를 검토합니다.
+
+PDF 옆의 `.provenance.json`에 원본·PDF 해시, 작업 ID, 빌드, 인쇄 방식, 출력 크기가 남아 있으면 실제 파일과 대조합니다. 전처리 기록이 빠진 쌍은 `review_paired_files`에서 확인할 수 있습니다. 상태 필드가 없는 보관본에는 `recorded_status: unrecorded`를 표시합니다.
+
+PR 검증 보고서(`*_validation.json`)의 `sha256` 목록에 HWP/HWPX 경로 한 개와 PDF 경로 한 개가 있으면, 고정 인벤토리 원본 해시와 실제 PDF 해시를 대조합니다. 일치한 자료는 기존 파일 쌍 검토 대상으로 표시합니다. Print 방식과 전처리는 영수증에서 별도로 확인합니다.
+
+검토 기록이나 표본 README가 다른 이름의 PDF를 명시하면 `corpus/documented-pdf-leads.json`에 원본과 PDF의 경로·SHA-256, 출처 문서와 SHA-256을 기록합니다. 실행 manifest를 함께 지정한 행은 그 안의 원본·PDF 경로와 두 SHA도 검사합니다. 이 경로는 기존 PDF를 찾아 검토하는 데 사용하며, Print 영수증이나 측정 점수를 생성하지 않습니다.
 
 `paired_file_leads`에는 upstream 쪽별 시험지 fixture와 보존된 전쪽 비교 TSV에서
 입력 경로·입력 SHA-256·보관 PDF 경로와 SHA-256이 일치한 쌍이 들어갑니다. 각 쌍은
@@ -151,5 +219,10 @@ python3 scripts/check_shard_replay.py --work-dir "$work" --engine-sha "$engine_s
 `relocated_execution_tables`에서 그 기록을 찾을 수 있습니다. 주간 검사는 실제 PDF의
 쪽수까지 대조합니다. 기존 원본에 독립 Print 작업과 출력 조건을 연결하는 데 이 목록을
 사용합니다. 릴리즈의 실측은 해당 엔진의 렌더러 원장에서 확인합니다.
+
+PR 증적의 `inputs.tsv`에서 양쪽 파일의 고정 경로와 실제 SHA-256이 일치하면
+`archived_input_leads`에 PDF와 출처 표를 남깁니다. 표에 바이트 수가 있으면 함께 대조하고,
+쪽수가 있는 경우에만 기록합니다. 같은 입력에 서로 다른 PDF가 지정되면 이 단서는 보류합니다.
+리뷰어는 인쇄 작업과 출력 조건을 확인한 뒤 해당 쌍의 측정 편입 여부를 결정합니다.
 
 한/글 2022 수동 인쇄 기록은 파일명과 별도로 구분합니다. 회귀 검사에 명시된 원본·PDF·쪽수와 한 쪽씩 인쇄한 기록, 같은 PR의 무결성 표에 보존된 두 파일의 해시, 실제 PDF의 작성 프로그램·드라이버·쪽수 및 문서 자체 조판 세대를 대조합니다. 이 검사를 통과한 입력도 해당 릴리즈를 두 렌더러로 실행한 뒤에 실측 범위에 반영합니다.

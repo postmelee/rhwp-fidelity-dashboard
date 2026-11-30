@@ -76,10 +76,12 @@ def reviewed_print_note(revision, registered, read):
     }
 
 
-def acquisition_plan(worklist, ready):
+def acquisition_plan(worklist, ready, indexed=()):
     """Queue every path once, retaining aliases for evaluation before new Print."""
     known = {d["input"]: d["source_sha256"] for d in ready}
+    indexed_paths = {doc["input"]: doc["source_sha256"] for doc in indexed}
     verified_hashes = set(known.values())
+    reference_hashes = verified_hashes | set(indexed_paths.values())
     states = {
         "verified": "review_verified_pair_for_admission",
         "review_candidate": "review_existing_pdf",
@@ -87,50 +89,63 @@ def acquisition_plan(worklist, ready):
         "outside_resolver_scope": "check_other_reference_sources",
         "deferred_oracle": "review_deferral",
     }
-    order = ("ready", "review_verified_pair_for_admission", "review_same_bytes_reference",
+    order = ("ready", "indexed_pending_intake", "review_verified_pair_for_admission", "review_same_bytes_reference",
              "review_existing_pdf", "review_print_table", "review_paired_files", "review_pdf_name_leads", "check_local_print_preflight", "check_other_reference_sources",
              "review_deferral", "review_other")
     queue = {state: [] for state in order}
     tasks = worklist["tasks"]
-    if len({t["path"] for t in tasks}) != worklist["paths"]:
+    if not len(tasks) == len({t["path"] for t in tasks}) == worklist["paths"]:
         raise ValueError("Acquisition denominator mismatch")
     for task in sorted(tasks, key=lambda t: t["path"]):
         path, sha = task["path"], task["source_sha256"]
+        held_pair = task.get("paired_file_leads") or task.get("reproduction_leads") or task.get("archived_input_leads")
         if path in known:
             if known[path] != sha:
                 raise ValueError("Ready Print no longer matches the source inventory")
             status = "ready"
+        elif path in indexed_paths:
+            if indexed_paths[path] != sha:
+                raise ValueError("Indexed Print no longer matches the source inventory")
+            status = "indexed_pending_intake"
         elif task["oracle_state"] == "verified":
             status = states["verified"]
-        elif sha in verified_hashes:
+        elif sha in reference_hashes:
             status = "review_same_bytes_reference"
         elif task["oracle_state"] == "review_candidate":
             # A resolver candidate can point at a different edition. Prefer records
             # bound to this exact source path and its bytes. Keep every candidate below.
             if any(lead.get("exact_path") is True for lead in task.get("print_table_leads", [])):
                 status = "review_print_table"
-            elif task.get("paired_file_leads") or task.get("reproduction_leads"):
+            elif held_pair:
                 status = "review_paired_files"
             else:
                 status = "review_existing_pdf"
         elif task.get("print_table_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_print_table"
-        elif ((task.get("paired_file_leads") or task.get("reproduction_leads"))
-              and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}):
+        elif held_pair and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_paired_files"
+        elif task.get("visual_ledger_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
+            status = "review_existing_pdf"
         elif task.get("pdf_review_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_pdf_name_leads"
         else:
             status = states.get(task["oracle_state"], "review_other")
         item = {"path": path, "source_sha256": sha,
                 "source_blob": task["source_blob"], "pdf_candidates": task["pdf_candidates"]}
+        item["oracle_state"] = task["oracle_state"]
+        if "visual_deferrals" in task:
+            item["visual_deferrals"] = task["visual_deferrals"]
         if task.get("reproduction_leads"):
             item["reproduction_leads"] = task["reproduction_leads"]
+        if task.get("archived_input_leads"):
+            item["archived_input_leads"] = task["archived_input_leads"]
         if task.get("paired_file_leads"):
             item["paired_file_leads"] = task["paired_file_leads"]
         if task.get("print_table_leads"):
             item["print_table_leads"] = task["print_table_leads"]
-        if status == "review_pdf_name_leads":
+        if task.get("visual_ledger_leads"):
+            item["visual_ledger_leads"] = task["visual_ledger_leads"]
+        if task.get("pdf_review_leads") and (status == "review_pdf_name_leads" or task.get("visual_ledger_leads")):
             item["pdf_review_leads"] = task["pdf_review_leads"]
         queue[status].append(item)
     return {"paths": len(tasks), "counts": {state: len(queue[state]) for state in order},
@@ -149,6 +164,7 @@ def alias_evidence(worklist, acquisition, ready):
                     original["source_blob"] != row["source_blob"]):
                 continue
             possible.append({"path": item["input"], "pdf": item["pdf"],
+                             "same_basename": PurePosixPath(item["input"]).name == PurePosixPath(row["path"]).name,
                              "pdf_sha256": item["pdf_sha256"], "pages": item["pages"],
                              "compat": item.get("compat", "2022"), "hancom": item["hancom"],
                              "reference_revision": item.get("reference_revision", REV)})
@@ -161,6 +177,8 @@ def alias_evidence(worklist, acquisition, ready):
             state = "conflicting_recipes"
         elif other:
             state = "existing_pdf_review"
+        elif not any(ref["same_basename"] for ref in possible):
+            state = "different_basename"
         pairs.append({"path": row["path"], "source_sha256": row["source_sha256"],
                       "source_blob": row["source_blob"], "status": state,
                       "references": possible, "other_pdf_candidates": other})
@@ -169,12 +187,14 @@ def alias_evidence(worklist, acquisition, ready):
 
 def audit(revision, worklist, intake=None):
     import pypdfium2
+    from indexed_print import admit
     from track_cohort import tracked_config
 
     if worklist["revision"] != REV:
         raise ValueError("Wrong source inventory revision")
     tasks = {r["path"]: r for r in worklist["tasks"]}
-    tracked = tracked_config(intake)["documents"]
+    config = tracked_config(intake)
+    tracked = config["documents"]
     known = {r["input"] for r in tracked}
     registry = json.loads(fetch(revision, REGISTRY))
     reports, admitted = [], []
@@ -234,11 +254,13 @@ def audit(revision, worklist, intake=None):
                          "reference_evidence_sha256": hashlib.sha256(evidence_raw).hexdigest(),
                          "hancom": conditions[0], "compat": conditions[1], **note_data})
     ready = tracked + admitted
-    acquisition = acquisition_plan(worklist, ready)
+    indexed, index_status = admit(config, revision, fetch, tasks.get, allow_missing_index=True)
+    acquisition = acquisition_plan(worklist, ready, indexed)
     return {"source_revision": REV, "reference_revision": revision, "registry": REGISTRY,
             "status_counts": dict(Counter(row["status"] for row in reports)),
             "rows": reports, "admitted": admitted,
-            "acquisition": acquisition, "alias_review": alias_evidence(worklist, acquisition, ready)}
+            "index_status_counts": dict(index_status), "indexed_candidates": indexed,
+            "acquisition": acquisition, "alias_review": alias_evidence(worklist, acquisition, ready + indexed)}
 
 
 if __name__ == "__main__":
@@ -255,6 +277,7 @@ if __name__ == "__main__":
     report = audit(args.reference_revision, read_json(args.worklist), intake)
     write_json(args.output, report)
     print("Print registration audit:", report["status_counts"], flush=True)
+    print("Indexed Print review:", report["index_status_counts"], flush=True)
     print("Acquisition queue:", report["acquisition"]["counts"], flush=True)
     for entry in report["admitted"][:20]:
         print("Verified reference:", json.dumps(entry, ensure_ascii=False, separators=(",", ":")), flush=True)

@@ -93,13 +93,16 @@ def print_fields(row, format):
         pages = result.get("pdf_page_count")
         mode = result.get("pdf_output_mode")
         # Hancom 2020 kept its output mode name when the service changed its receipt.
+        current_result = "input_preprocess" in result and ("job_id" in result or "bytes" in result)
         current_2020 = mode == MODES["2020"][1] and (
-            "preprocess" not in result or "request_options" in origin or "download_result" in origin)
-        if mode == DRIVER_2024 or current_2020:
+            "preprocess" not in result or current_result)
+        has_driver_record = "request_options" in origin or "download_result" in origin
+        if mode == DRIVER_2024 or current_2020 or has_driver_record:
             options, download = origin.get("request_options"), origin.get("download_result")
             size = result.get("bytes")
-            expected_engine = "2020" if current_2020 else "2024"
-            if (engine != expected_engine or result.get("job_id") != job or result.get("input_preprocess") != "none"
+            expected_mode = {"2020": MODES["2020"][1], "2024": DRIVER_2024}.get(engine)
+            if (expected_mode is None or mode != expected_mode or result.get("job_id") != job
+                    or result.get("input_preprocess") != "none"
                     or "preprocess" in result or not isinstance(options, dict) or not isinstance(download, dict)
                     or options.keys() - {"timeout_seconds", "clear_distribution", "table_patch_last_row_count"}
                     or any(options.get(k, False) is not False for k in ("clear_distribution", "table_patch_last_row_count"))
@@ -255,10 +258,24 @@ def receipt_identity(doc):
                  for k in ("source_sha256", "pdf_sha256", "pages", "hancom", "compat"))
 
 
-def admit(config, revision, read, lookup, pdf_pages):
+def count_pdf_pages(data):
+    import pypdfium2
+    try:
+        with pypdfium2.PdfDocument(data) as pdf:
+            return len(pdf)
+    except pypdfium2.PdfiumError as error:
+        raise ValueError("unsupported_receipt_or_asset") from error
+
+
+def admit(config, revision, read, lookup, pdf_pages=count_pdf_pages, *, allow_missing_index=False):
     """Return new cases only. Ambiguous supported recipes stay out of the snapshot."""
     known = {doc["input"] for doc in config["documents"]}
-    raw = read(revision, INDEX)
+    try:
+        raw = read(revision, INDEX)
+    except HTTPError as error:
+        if allow_missing_index and error.code == 404:
+            return [], Counter(index_not_found=1)
+        raise
     index_sha = digest(raw)
     candidates = defaultdict(list)
     statuses = Counter()

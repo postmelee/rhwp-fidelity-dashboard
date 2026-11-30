@@ -76,13 +76,18 @@ function reproduction(record, row, permalink) {
         throw new Error("Page missing from numeric record");
     }
     const stageName = doc === record.docs[0] ? "pilot" : "expanded";
-    const stage = record.stages[stageName];
+    const execution = record.shard_execution;
+    const source = execution?.stages[stageName]?.find(shard => shard.documents.includes(id));
+    const alternate = execution?.other_environments[source?.slot];
+    const stage = source?.state === "missing_numeric_artifact" ? null : (alternate?.worker.numeric ?? record.stages[stageName]);
+    const upload = alternate?.upload ?? source?.upload;
     const backendResults = {};
     for (const [backend, name] of [["native", "Native Skia"], ["wasm", "WASM Canvas2D"]]) {
         const observed = stage?.measurement.backends[backend].documents.find(item => item.id === id);
         const evidence = stage?.artifacts[backend + "/" + id];
         backendResults[name] = {
             status: observed?.status ?? "unavailable",
+            ...(observed?.failure_code ? {failure_code: observed.failure_code} : {}),
             rendered_pages: observed?.rendered_pages ?? null,
             silhouette_percent: observed?.scores.find(score => score.page === page)?.raw ?? null,
             ...evidence,
@@ -105,11 +110,18 @@ function reproduction(record, row, permalink) {
         profile: "print",
         dpi: 96,
         measurement: stage ? {
-            run: `https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/${stage.run_id}/attempts/${stage.attempt}`,
+            run: `https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/${stage.run_id}/attempts/${source?.attempt ?? stage.attempt}`,
             stage: stageName,
+            ...(upload ? {
+                shard: source.slot,
+                job_id: upload.job_id,
+                artifact_id: upload.artifact_id,
+                artifact_sha256: upload.artifact_sha256,
+                runner_environment_sha256: alternate?.worker.runner_environment_sha256 ?? execution.runner_environment_sha256,
+            } : {}),
             producer_sha: stage.producer_sha,
             build_sha256: stage.measurement.build_sha256,
-            environment_sha256: stage.measurement.environment_sha256,
+            environment_sha256: source?.environment_sha256 ?? stage.measurement.environment_sha256,
         } : null,
         backends: backendResults,
     };

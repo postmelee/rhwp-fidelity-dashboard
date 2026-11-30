@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
+const {verifyCorpusPrintRows, verifyCoverageLinks} = require("./corpus_rows.cjs");
 
 const base = "http://127.0.0.1:8001/";
 const failedRun = "44694231379-1";
@@ -181,7 +182,10 @@ async function test(browser) {
     await scope.getByRole("link", {name: "Browse corpus paths"}).click();
     await page.locator("#query").fill("registered-4382eabadb86cde5");
     await page.getByText("1–1 of 1", {exact: true}).waitFor();
-    assert.equal(await page.locator("tbody td").nth(7).innerText(), "Admitted run reference");
+    const develRows = await (await page.request.get(base + "measured-paths/44967062895-1.json")).json();
+    const registered = Object.values(develRows).find(row => row.id === "registered-4382eabadb86cde5");
+    const selectedPdf = page.locator('tbody td[data-label="Selected run PDF"]');
+    assert.match(await selectedPdf.getAttribute("title"), new RegExp(registered.run_print_pair.pdf_sha256));
 
     const cohortKey = "44766813207-1";
     const cohortUrl = base + "cohort-" + cohortKey + ".html";
@@ -231,9 +235,32 @@ async function test(browser) {
     assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
     const measured = page.locator("#overview .coverage-main:visible progress");
     assert.ok(Number(await measured.getAttribute("value")) > 0);
+    const surface = page.locator("#overview .surface[data-preferred]:visible").first();
+    const cardCounts = await readyCard.locator("small a").allTextContents();
+    const countAtEnd = label => Number(label.match(/[0-9,]+$/)[0].replaceAll(",", ""));
+    await verifyCoverageLinks(page, surface, {
+        outside: countAtEnd(cardCounts[0]), incomplete: countAtEnd(cardCounts[1]),
+        awaiting: currentReady.paths_without_admitted_print_pair,
+    });
+    await page.goto(base + "#overview");
     await picker.selectOption({label: "v0.9.0 · c9095c5f"});
     assert.equal(await readyCard.locator("strong").innerText(), currentReady.ready_paths.toLocaleString("en-US"));
     assert.equal(Number(await measured.getAttribute("value")), 0);
+
+    const index = await (await page.request.get(base + "corpus-index.json")).json();
+    await page.goto(base + "corpus-index.html");
+    await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
+    await verifyCorpusPrintRows(page, index);
+
+    // Simulate a run that already covers every admitted Print reference.
+    const covered = {...index, rows: index.rows.map(row => row.run_print_pair ? row :
+        {...row, current_print_pair: null, current_document_id: null})};
+    const inventoryRoute = route => route.fulfill({json: covered});
+    await page.route("**/corpus-index.json", inventoryRoute);
+    await page.goto(base + "corpus-index.html");
+    await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
+    await verifyCorpusPrintRows(page, covered);
+    await page.unroute("**/corpus-index.json", inventoryRoute);
 
     const noScript = await browser.newPage({javaScriptEnabled: false});
     await noScript.goto(base + "#methods");

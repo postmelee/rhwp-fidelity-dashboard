@@ -8,7 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_checkpoint_index import build_checkpoints, extract
 from cohort_site import build, summarize
-from corpus_index import print_readiness
+from corpus_index import print_readiness, scores_for_run
 from preview_presentation import corpus_measurement_panel
 from cohort_shards import receipt_inputs
 from indexed_print import snapshot, snapshot_sha
@@ -123,8 +123,49 @@ class CohortCheckpointTests(unittest.TestCase):
                                            [row], view="overview", print_readiness=readiness)
         self.assertIn("1 / 4 source paths", markup)
         self.assertIn("3 / 4 source paths · 131 reference pages", markup)
-        self.assertIn("3 ready paths lack a matching paired result in the selected run.", markup)
+        self.assertEqual(measured["current_ready_paths_targeted_here"], 2)
+        self.assertIn("Ready paths outside this run’s input set: 1", markup)
+        self.assertIn("Targeted paths without complete paired results: 2", markup)
         self.assertIn("Without an admitted Print pair</span><strong>1</strong>", markup)
+
+    def test_selected_run_pdf_and_scores_keep_the_archived_input_identity(self):
+        record = ledger()
+        pilot, large, small = record["docs"]
+        current = {
+            pilot["path_sha256"]: {**pilot, "pdf_sha256": "3" * 64},
+            large["path_sha256"]: {**large, "source_sha256": "4" * 64},
+            small["path_sha256"]: {**small, "id": "new-id"},
+        }
+        scores = scores_for_run(record, current)
+        pdf_changed = scores[pilot["path_sha256"]]
+        self.assertEqual(pdf_changed["run_print_pair"]["pdf_sha256"], pilot["pdf_sha256"])
+        self.assertEqual(pdf_changed["run_print_pair_difference"], "different_print_pair")
+        self.assertEqual(pdf_changed["page_median_percent"], {"native": 100, "wasm": 100})
+        source_changed = scores[large["path_sha256"]]
+        self.assertEqual(source_changed["run_print_pair"]["source_sha256"], large["source_sha256"])
+        self.assertEqual(source_changed["status"], "Different source in selected run")
+        self.assertEqual(source_changed["page_median_percent"], {"native": None, "wasm": None})
+        self.assertIsNone(scores[small["path_sha256"]]["run_print_pair_difference"])
+        self.assertEqual(scores[small["path_sha256"]]["id"], small["id"])
+
+    def test_observed_mismatch_survives_incomplete_renderer_status(self):
+        record = ledger()
+        backends = record["stages"]["expanded"]["measurement"]["backends"]
+        native = backends["native"]["documents"][0]
+        wasm = backends["wasm"]["documents"][0]
+        native.update(status="failed", rendered_pages=128)
+        del native["scores"][2]
+        wasm.update(status="failed", pdf_pages=None, rendered_pages=None, scores=[])
+        key = record["docs"][1]["path_sha256"]
+        def score():
+            return scores_for_run(record)[key]
+        self.assertEqual(score()["status"], "Page count mismatch")
+        self.assertEqual(score()["page_count_mismatches"],
+                         {"native": {"rendered": 128, "pdf": 129, "first_unscored": 3}})
+        self.assertEqual(score()["page_median_percent"], {"native": None, "wasm": None})
+        native.update(rendered_pages=None)
+        self.assertEqual(score()["status"], "Incomplete")
+        self.assertNotIn("page_count_mismatches", score())
 
     def test_readiness_counts_only_admitted_paths_in_the_fixed_inventory(self):
         revision = "a" * 40

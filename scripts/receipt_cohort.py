@@ -27,10 +27,12 @@ def contract(config=None):
                     "sha256": sha, "provenance": provenance}
         print_provenance = "Hancom Print " + row["hancom"]
         if "reference_archive" in row:
-            print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] == "reviewed-manual-print-v1"
+            print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] in {
+                "reviewed-manual-print-v1", "operator-confirmed-print-set-v1"}
                                  else " (archived record)")
         source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
-        if row.get("reference_archive") == "preserved-input-print-v1":
+        if (row.get("reference_archive") in {"preserved-input-print-v1", "linked-print-measured-cases-v1"} or
+                row.get("reference_archive") == "linked-print-keyed-hwpx-v1" and "render_basename" in row):
             name = row["render_basename"]
             if Path(name).name != name or not name.endswith(".hwpx") or "\\" in name:
                 raise ValueError("Invalid preserved HWPX execution basename")
@@ -169,12 +171,8 @@ def verify_mcp_hwpx_print(doc, archive):
             or row.get("pdf") != doc["pdf"] or row.get("pdf_sha256") != doc["pdf_sha256"]
             or type(row.get("pages")) is not int or row["pages"] != doc["pages"]):
         raise ValueError("Archived HWPX or PDF differs from the pinned measurement input")
-    if (row.get("engine") != doc["hancom"] or row.get("hancom_version") != build
-            or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", row.get("job_id") or "")
-            or type(row.get("pdf_print_method")) is not int or row["pdf_print_method"] != 0
-            or row.get("pdf_output_mode") != mode
-            or row.get("input_preprocess") != "none"):
-        raise ValueError("Archived HWPX Print job conditions differ")
+    from linked_print import verify_hwpx_job
+    verify_hwpx_job(row, row.get("job_id"), doc["hancom"], build, mode)
 
 
 def verify_manual_print(doc, archive):
@@ -193,6 +191,50 @@ def verify_manual_print(doc, archive):
             or ref.get("creator") != "Hwp 2024 13.0.0.3901" or ref.get("producer") != "Hancom PDF 1.3.0.550"
             or doc["hancom"] != "2024" or doc["compat"] != "2024"):
         raise ValueError("Manual Print conditions differ")
+
+
+
+def verify_operator_print_set(doc, raw, read):
+    """Verify the seven retained Windows prints covered by the operator's settings confirmation."""
+    import json
+    import pypdfium2
+    from indexed_print import checked_asset, layout_source, relative
+
+    archive = json.loads(raw)
+    confirmation = archive["printSettingsConfirmation"]
+    settings = {"horizontalPercent": 100, "verticalPercent": 100, "pagesPerSheet": 1,
+                "paper": "original paper", "pageRange": "all pages",
+                "evidence": "Explicit print-operator attestation in the user conversation",
+                "scope": "All seven files in files, including the preserved table HWP reprint"}
+    if (doc["hancom"] != "2020" or archive["product"] != "Hancom Office 2020"
+            or archive["version"] != "11.0.0.9166" or archive["producer"] != "Hancom PDF 1.3.0.550"
+            or archive["os"] != "Windows" or archive["outputRoute"] != "Print PDF"
+            or archive["explicit100PercentScale"] != "confirmed-by-print-operator"
+            or any(type(confirmation.get(k)) is not type(v) or confirmation[k] != v for k, v in settings.items())):
+        raise ValueError("Manual Print settings differ from the operator's confirmation")
+
+    rows = archive["files"]
+    if len(rows) != 7 or any(len({r[k] for r in rows}) != len(rows) for k in ("input", "pdf")):
+        raise ValueError("Manual Print list differs from the seven individually identified outputs")
+    matches = [r for r in rows if r["input"] == relative(doc["input"], {".hwp", ".hwpx"})]
+    if len(matches) != 1:
+        raise ValueError("Manual Print list does not identify this source")
+    row = matches[0]
+    if (row["pdf"] != relative(doc["pdf"], {".pdf"}) or row["inputSha256"] != doc["source_sha256"]
+            or row["pdfSha256"] != doc["pdf_sha256"] or doc["pages"] != 1
+            or row["inputPageCount"] != 1 or row["pdfPages"] != 1 or not row["printTimestampUtc"]):
+        raise ValueError("Manual Print pair differs from the retained output")
+    source = checked_asset(read, doc["reference_revision"], doc["input"], doc["source_sha256"])
+    reference = checked_asset(read, doc["reference_revision"], doc["pdf"], doc["pdf_sha256"])
+    if (len(source) != row["inputBytes"] or len(reference) != row["pdfBytes"]
+            or layout_source(source, doc) != doc["compat"]):
+        raise ValueError("Manual Print source layout or retained byte count differs")
+    with pypdfium2.PdfDocument(reference) as pdf:
+        meta = pdf.get_metadata_dict()
+        if (len(pdf) != doc["pages"] or list(pdf[0].get_size()) != archive["pageGeometryPoints"]
+                or archive["pageGeometryPoints"] != [595, 841]
+                or meta.get("Creator") != "Hwp 2020 11.0.0.9166" or meta.get("Producer") != archive["producer"]):
+            raise ValueError("Manual Print PDF producer, geometry or page count differs")
 
 
 def verify_manual_2022(doc, note, read):
@@ -266,6 +308,34 @@ def verify_documented_print_table(doc, table, read):
         raise ValueError("Missing matching Print job in the reviewed note")
 
 
+def verify_style_delete_print(doc, raw):
+    """Check the six edited originals against their documented one-up Print jobs."""
+    import posixpath
+    from pathlib import PurePosixPath
+
+    note = PurePosixPath(doc["reference_evidence"])
+    source, pdf = PurePosixPath(doc["input"]), PurePosixPath(doc["pdf"])
+    text = raw.decode("utf-8")
+    conditions = ("6개 입력의 같은 바이트를 실제 한컴2020 runtime11.0.0.9136에서 PrintMethod0/1-up/\n"
+                  "`hancom2020_pdf_driver_one_up`/input_preprocess none으로 출력했다.")
+    if (conditions not in text or doc["hancom"] != "2020" or source.parent != note.parent
+            or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", doc["job_id"])):
+        raise ValueError("Edited original does not match the documented Print conditions")
+    header = "| 편집 저장본 | 입력 SHA256 | 같은 입력의 독립 Print | PDF SHA256 | job |"
+    before, separator, after = text.partition(header + "\n")
+    if not separator or conditions not in before:
+        raise ValueError("Missing independent Print job table")
+    rows = after.split("\n\n", 1)[0].splitlines()[1:]
+    link = posixpath.relpath(str(pdf), str(note.parent))
+    expected = (f"| [{source.name}]({source.name}) | `{doc['source_sha256']}` | [{pdf.name}]({link}) "
+                f"| `{doc['pdf_sha256']}` | `{doc['job_id']}` |")
+    source_link = f"| [{source.name}]({source.name}) |"
+    job_cell = f"| `{doc['job_id']}` |"
+    if (len(rows) != 6 or [r for r in rows if r.startswith(source_link)] != [expected]
+            or sum(r.endswith(job_cell) for r in rows) != 1):
+        raise ValueError("No unique matching source, PDF and job in the Print table")
+
+
 def verify_later_registered(documents):
     import json
     from functools import lru_cache
@@ -290,20 +360,67 @@ def verify_later_registered(documents):
             raw = evidence(revision, doc["reference_evidence"])
             if digest(raw) != doc["reference_evidence_sha256"]:
                 raise ValueError("Archived Print evidence differs from the pinned evidence")
+            if doc["reference_archive"] == "linked-print-layout-rows-v1":
+                from archived_print_leads import verify_layout_row
+                verify_layout_row(doc, json.loads(raw))
+                continue
             if doc["reference_archive"] == "grouped-hwpx-print-v1":
                 from preserved_print import verify_grouped_hwpx_print
                 verify_grouped_hwpx_print(doc, raw, evidence)
             elif doc["reference_archive"] == "preserved-input-print-v1":
                 from preserved_print import verify_preserved_print
                 verify_preserved_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "original-hwp3-mixed-jobs-v1":
+                from archived_print_leads import verify_mixed_hwp3_print
+                verify_mixed_hwp3_print(doc, json.loads(raw), evidence)
+            elif doc["reference_archive"] == "pr7657-style-delete-print-v1":
+                verify_style_delete_print(doc, raw)
+            elif doc["reference_archive"] == "attested-original-print-jobs-v1":
+                from preserved_print import verify_original_print_jobs
+                verify_original_print_jobs(doc, json.loads(raw), evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-case-result-v1":
+                from linked_print import verify_terminal_case
+                verify_terminal_case(doc, raw)
+            elif doc["reference_archive"] == "linked-print-file-objects-v1":
+                from linked_print import verify_print_file_objects
+                verify_print_file_objects(doc, json.loads(raw))
+            elif doc["reference_archive"] == "linked-print-path-table-v1":
+                from linked_print import verify_path_print_table
+                verify_path_print_table(doc, raw)
+            elif doc["reference_archive"] == "documented-hwp3-print-v1":
+                from preserved_print import verify_archived_hwp3
+                verify_archived_hwp3(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-fixture-note-v1":
+                from preserved_print import verify_fixture_print_note
+                verify_fixture_print_note(doc, raw)
+            elif doc["reference_archive"] == "operator-confirmed-print-set-v1":
+                verify_operator_print_set(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-fixture-copy-v1":
+                from copied_api_print import verify_fixture_copy
+                verify_fixture_copy(doc, raw, evidence)
+            elif doc["reference_archive"] == "copied-api-print-v1":
+                from copied_api_print import verify_copied_api_print
+                verify_copied_api_print(doc, raw, evidence)
+            elif doc["reference_archive"] == "refreshed-frame-print-v1":
+                from preserved_print import verify_refreshed_frame_print
+                verify_refreshed_frame_print(doc, raw, evidence)
             elif doc["reference_archive"] == "reviewed-manual-print-v1":
                 verify_manual_print(doc, json.loads(raw))
             elif doc["reference_archive"] in ("mcp-print-references-v1", "visual-print-evidence-v1"):
                 verify_mcp_hwpx_print(doc, json.loads(raw))
+            elif doc["reference_archive"] == "linked-print-counter-table-v1":
+                from linked_print import verify_counter_print
+                verify_counter_print(doc, raw)
+            elif doc["reference_archive"] == "linked-print-output-digests-v1":
+                from linked_print import verify_output_digests
+                verify_output_digests(doc, json.loads(raw))
+            elif doc["reference_archive"].startswith("linked-print-"):
+                from linked_print import verify_linked_print
+                verify_linked_print(doc, raw, evidence)
             else:
                 verify_archived_print(doc, json.loads(raw))
             continue
@@ -377,8 +494,25 @@ def local_checkpoint(output, docs, config):
     return None
 
 
-def measure(upstream, output, stage, config=None, early_checkpoint=False):
+def materialize(config, docs, corpus):
+    """Verify held source bytes, layout and independent PDF page counts on each measurement runner."""
     import pypdfium2
+    write_json(corpus / "manifest.json", {"schema_version": 1, "documents": docs})
+    adapter.materialize(corpus, docs)
+    by_id = {row["id"]: row for row in config["documents"]}
+    for doc in docs:
+        archive = by_id[doc["id"]].get("reference_archive", "")
+        if (archive.startswith(("indexed-", "linked-print-"))
+                or archive in {"preserved-input-print-v1", "pr7657-style-delete-print-v1", "grouped-hwpx-print-v1"}):
+            from indexed_print import layout_source
+            if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
+                raise ValueError("Print layout lane differs from held input")
+        with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as pdf:
+            if len(pdf) != doc["pages"]:
+                raise ValueError("Independent PDF page count mismatch")
+
+
+def measure(upstream, output, stage, config=None, early_checkpoint=False):
     config, docs = contract(config)
     cached = local_checkpoint(output, docs, config) if stage == "expanded" and not early_checkpoint else None
     if early_checkpoint:
@@ -390,18 +524,7 @@ def measure(upstream, output, stage, config=None, early_checkpoint=False):
     verify_receipt(config)
     verify_registered(config)
     corpus = output / "corpus"
-    write_json(corpus / "manifest.json", {"schema_version": 1, "documents": docs})
-    adapter.materialize(corpus, docs)
-    by_id = {row["id"]: row for row in config["documents"]}
-    for doc in docs:
-        archive = by_id[doc["id"]].get("reference_archive", "")
-        if archive.startswith("indexed-") or archive == "preserved-input-print-v1":
-            from indexed_print import layout_source
-            if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
-                raise ValueError("Indexed Print layout lane differs from held input")
-        with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as pdf:
-            if len(pdf) != doc["pages"]:
-                raise ValueError("Independent PDF page count mismatch")
+    materialize(config, docs, corpus)
     pilot = output / "numeric" / "pilot.json"
     prepared = None
     if cached:

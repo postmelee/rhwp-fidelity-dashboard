@@ -8,7 +8,7 @@ on:
     - cron: '11 1 * * *'
     - cron: '47 1 * * *'
   pull_request:
-    paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/preserved_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
+    paths: ['scripts/track_checkpoint.py', 'scripts/adapter.py', 'scripts/track_cohort.py', 'scripts/indexed_print.py', 'scripts/copied_api_print.py', 'scripts/preserved_print.py', 'scripts/linked_print.py', 'scripts/stable_preflight.py', 'scripts/receipt_archive.py', 'scripts/pipeline.py', 'scripts/receipt_cohort.py', 'corpus/track-additions.json', '.github/workflows/track-cohort.yml']
   workflow_dispatch:
     inputs:
       track:
@@ -16,6 +16,10 @@ on:
         options: [devel, stable, intake]
         default: devel
         description: Upstream track
+      distributed:
+        type: boolean
+        default: false
+        description: Measure eligible full plans on independent shard workers
       retry_devel:
         type: boolean
         default: false
@@ -39,12 +43,14 @@ jobs:
       - name: Verify additional registered Print pairs with actual file hashes and page counts
         if: matrix.track == 'stable'
         run: |
-          python3 -m pip install pypdfium2==5.13.0 --target "$RUNNER_TEMP/pdfcheck"
+          python3 -m pip install pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/pdfcheck"
           PYTHONPATH="scripts:$RUNNER_TEMP/pdfcheck" python3 - <<'PY'
           import hashlib
           import urllib.request
           from urllib.parse import quote
           import pypdfium2
+          from core import read_public_asset
+          from indexed_print import layout_source
           from receipt_cohort import verify_registered
           from track_cohort import tracked_config
           config = tracked_config()
@@ -58,8 +64,10 @@ jobs:
                   if path == "pdf" and "reference_revision" in row:
                       origin = "https://raw.githubusercontent.com/edwardkim/rhwp/" + row["reference_revision"] + "/"
                   with urllib.request.urlopen(origin + quote(row[path]), timeout=60) as stream:
-                      data = stream.read(32 * 1024 * 1024 + 1)
-                  assert len(data) <= 32 * 1024 * 1024 and hashlib.sha256(data).hexdigest() == row[key]
+                      data = read_public_asset(stream, row[path])
+                  assert hashlib.sha256(data).hexdigest() == row[key]
+                  if path == "input" and row.get("reference_archive", "").startswith("linked-print-"):
+                      assert layout_source(data, row) == row["compat"]
                   if path == "pdf":
                       with pypdfium2.PdfDocument(data) as pdf:
                           assert len(pdf) == row["pages"]
@@ -84,6 +92,7 @@ jobs:
       compatibility_artifact: ${{ steps.upload-compatibility.outputs.artifact-id }}
       shard_plan_sha256: ${{ steps.shards.outputs.sha256 }}
       plan_attempt: ${{ steps.plan.outputs.attempt }}
+      distributed: ${{ steps.route.outputs.distributed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -108,6 +117,20 @@ jobs:
           MEASURE_EXPANDED: ${{ steps.plan.outputs.measure_expanded }}
           PLAN_ATTEMPT: ${{ steps.plan.outputs.attempt }}
         run: python3 scripts/track_shards.py plan track-intake.json track-shards.json
+      - id: route
+        if: >-
+          (inputs.distributed || vars.TRACK_PARALLEL_WORKERS == 'true') &&
+          steps.plan.outputs.single_runner_retry != 'true' &&
+          steps.plan.outputs.measure_pilot == 'true' && steps.plan.outputs.measure_expanded == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          # Hosts that cannot distribute the build still use the single-runner path.
+          if jq -e '(.shards | length) <= 256' track-shards.json >/dev/null &&
+             gh api "repos/edwardkim/rhwp/contents/scripts/prepare_release_notices.py?ref=$ENGINE_SHA" --silent; then
+            echo "distributed=true" >> "$GITHUB_OUTPUT"
+          fi
       - id: upload-intake
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.plan.outputs.intake_sha256 != ''
@@ -126,9 +149,22 @@ jobs:
           path: stable-compatibility.json
           if-no-files-found: error
           retention-days: 14
+  distributed:
+    needs: plan
+    if: needs.plan.outputs.distributed == 'true'
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/track-workers.yml
+    with:
+      sha: ${{ needs.plan.outputs.sha }}
+      tag: ${{ needs.plan.outputs.tag }}
+      plan_attempt: ${{ needs.plan.outputs.plan_attempt }}
+      input_artifact: ${{ needs.plan.outputs.intake_artifact }}
+      plan_sha256: ${{ needs.plan.outputs.shard_plan_sha256 }}
   measure:
     needs: plan
-    if: needs.plan.outputs.sha != '' && (needs.plan.outputs.pilot == 'true' || needs.plan.outputs.expanded == 'true')
+    if: needs.plan.outputs.distributed != 'true' && needs.plan.outputs.sha != '' && (needs.plan.outputs.pilot == 'true' || needs.plan.outputs.expanded == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
@@ -205,7 +241,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   archive:
-    needs: [plan, measure]
+    needs: [plan, measure, distributed]
     if: always() && needs.plan.result == 'success' && (needs.plan.outputs.sha != '' || needs.plan.outputs.compatibility == 'true' || needs.plan.outputs.intake_changed == 'true')
     runs-on: ubuntu-24.04
     concurrency: fidelity-ledger
@@ -221,6 +257,12 @@ jobs:
         continue-on-error: true
         with:
           name: track-cohort-numeric-${{ github.run_attempt }}
+          path: incoming
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.distributed == 'true'
+        continue-on-error: ${{ needs.distributed.result != 'success' }}
+        with:
+          name: track-cohort-distributed-${{ github.run_attempt }}
           path: incoming
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: needs.plan.outputs.compatibility_artifact != ''
@@ -239,7 +281,8 @@ jobs:
           COMPATIBILITY: ${{ needs.plan.outputs.compatibility }}
           ENGINE_SHA: ${{ needs.plan.outputs.sha }}
           TRACK_TAG: ${{ needs.plan.outputs.tag }}
-          MEASURE_RESULT: ${{ needs.measure.result }}
+          DISTRIBUTED_PLAN_SHA256: ${{ needs.plan.outputs.distributed == 'true' && needs.plan.outputs.shard_plan_sha256 || '' }}
+          MEASURE_RESULT: ${{ needs.plan.outputs.distributed == 'true' && needs.distributed.result || needs.measure.result }}
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/track_cohort.py archive
   publish:

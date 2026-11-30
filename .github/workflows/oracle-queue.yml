@@ -9,7 +9,7 @@ on:
         type: string
         required: false
   pull_request:
-    paths: ['scripts/oracle_queue.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'corpus/print-reference-notes.json', '.github/workflows/oracle-queue.yml']
+    paths: ['scripts/oracle_queue.py', 'scripts/archived_print_leads.py', 'scripts/archived_input_pairs.py', 'scripts/indexed_print.py', 'scripts/registered_print_queue.py', 'scripts/local_print_intake.py', 'scripts/print_source_plan.py', 'corpus/print-reference-notes.json', 'corpus/documented-pdf-leads.json', '.github/workflows/oracle-queue.yml']
 permissions:
   contents: read
 jobs:
@@ -67,14 +67,19 @@ jobs:
         env:
           REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
-          python3 -m pip install pypdfium2==5.13.0 --target "$RUNNER_TEMP/intake-deps"
+          python3 -m pip install pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/intake-deps"
           PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 dashboard/scripts/registered_print_queue.py \
             "$REFERENCE_SHA" worklist.json registered-print.json --receipt-intake ledger/receipt-intake
+      - name: Prepare local Print source worklist from pinned Git objects
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 dashboard/scripts/print_source_plan.py \
+            upstream registered-print.json print-source-plan.json
       - name: Check evidence for same-byte reference reuse
         env:
           REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
         run: |
           PYTHONPATH="$RUNNER_TEMP/intake-deps" python3 - <<'PY'
+          from collections import Counter
           import json
           from pathlib import Path
           import os
@@ -92,10 +97,31 @@ jobs:
                    for lead in item.get("paired_file_leads", [])]
           pdfs = {lead["pdf"]: lead["recorded_pages"] for lead in pairs}
           assert all(pdfs[lead["pdf"]] == lead["recorded_pages"] for lead in pairs)
-          assert (len(pairs), len(pdfs)) == (179, 178)
+          assert (len(pairs), len(pdfs)) == (362, 360)
+          table_counts = Counter(table for lead in pairs for table in lead["tables"])
+          assert table_counts["mydocs/pr/assets/s21_20261027/main-condition-index.tsv"] == 151
+          assert table_counts["mydocs/pr/assets/issue7375/final-20261108/incoming-inputs.tsv"] == 32
           for path, pages in pdfs.items():
               with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
                   assert len(document) == pages, path
+          archived = [lead for items in acquisition["queue"].values() for item in items
+                      for lead in item.get("archived_input_leads", [])]
+          final_table = "mydocs/pr/assets/issue_7998/final-p5/inputs.tsv"
+          assert sum(final_table in lead["tables"] for lead in archived) == 84
+          for path, pages in {(lead["pdf"], lead["recorded_pages"]) for lead in archived
+                              if "recorded_pages" in lead}:
+              with pypdfium2.PdfDocument(str(Path("upstream") / path)) as document:
+                  assert len(document) == pages, path
+          items = {item["path"]: item for group in acquisition["queue"].values() for item in group}
+          records = json.loads(Path("dashboard/corpus/documented-pdf-leads.json").read_bytes())
+          for record in records:
+              item = items[record["source"]]
+              assert item["source_sha256"] == record["source_sha256"]
+              assert any(lead["pdf"] == record["pdf"] and lead["pdf_sha256"] == record["pdf_sha256"]
+                         and lead["guide"] == record["guide"] for lead in item.get("reproduction_leads", [])), record
+          downloads = [lead for item in items.values() for lead in item.get("reproduction_leads", [])
+                       if lead.get("evidence_kind") == "archived_pdf_download"]
+          assert len(downloads) == len({lead["job_id"] for lead in downloads}) == 20
           aliases = report["alias_review"]
           assert len(aliases) == report["acquisition"]["counts"]["review_same_bytes_reference"]
           assert len({row["path"] for row in aliases}) == len(aliases)
@@ -148,4 +174,5 @@ jobs:
             queue.json
             worklist.json
             registered-print.json
+            print-source-plan.json
           retention-days: 14
