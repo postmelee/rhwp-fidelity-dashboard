@@ -61,6 +61,20 @@ class LinkedTerminalPairsTest(unittest.TestCase):
                     self.verify()
                 self.result[field] = original
 
+    def test_coordinate_controls_link_source_digest_to_one_print_per_edition(self):
+        self.doc["reference_archive"] = "linked-print-coordinate-controls-v1"
+        source = {"input": self.doc["input"], "sha256": self.doc["source_sha256"]}
+        other = dict(self.row, job_id="another-edition", result=dict(self.result, engine="2024"))
+        self.ledger = {"inputs": [source], "prints": [self.row, other]}
+        self.verify()
+        self.ledger["inputs"].append(dict(source, input="samples/other.hwpx"))
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.ledger["inputs"] = [source]
+        self.ledger["prints"].append(dict(self.row))
+        with self.assertRaises(ValueError):
+            self.verify()
+
     def test_conversion_uses_current_pdf_and_its_result(self):
         self.doc["reference_archive"] = "linked-print-conversion-v1"
         self.ledger = dict(source=self.doc["input"], source_sha256=self.doc["source_sha256"],

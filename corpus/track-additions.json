@@ -2428,6 +2428,70 @@
           "print_job": "d07de95a-db36-4a63-9c8e-3c5f574e5265"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue8856/stage7-soft-edge-transport/independent-coordinate-controls.json",
+        "reference_evidence_sha256": "35fe5b1393773a0705a4f298431ac6c15297a43bfb4b99476b3a3da8dedf2cf0",
+        "reference_archive": "linked-print-coordinate-controls-v1",
+        "hancom": "2024",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "archived-584e18604d114f4b",
+          "input": "pdf/issue8856/soft-edge-scale2x2.hwpx",
+          "source_sha256": "584e18604d114f4b86e568af8c3bdab36439b710b7cd69a54a8b4f93e07a400a",
+          "pdf": "pdf/issue8856/soft-edge-scale2x2-2024.pdf",
+          "pdf_sha256": "13d6961781288aae6686257a12ba08d206ba7df5368f7cd3470ba639861115a0",
+          "pages": 1,
+          "pdf_bytes": 55878,
+          "print_job": "a495b834-4231-40a0-81bf-3c425e812347"
+        },
+        {
+          "id": "archived-9c64724a66424ae7",
+          "input": "pdf/issue8856/soft-edge-scale2x1.hwpx",
+          "source_sha256": "9c64724a66424ae7f7a62b391c7a1fcf834bedb78ef94c1b7d2005c3a54a1d85",
+          "pdf": "pdf/issue8856/soft-edge-scale2x1-2024.pdf",
+          "pdf_sha256": "22be5ef872b066d602f89d4bca544de22527d27e42fb3c6bb57f9014b47bd095",
+          "pages": 1,
+          "pdf_bytes": 55877,
+          "print_job": "d4e7365e-2a3f-4b75-91fb-67cb9d7c7317"
+        },
+        {
+          "id": "archived-c6e130df682e6118",
+          "input": "pdf/issue8856/soft-edge-crop.hwpx",
+          "source_sha256": "c6e130df682e6118c288560c403957c5622224fb9c3d4225c6f56c0eae43af98",
+          "pdf": "pdf/issue8856/soft-edge-crop-2024.pdf",
+          "pdf_sha256": "83173658fc0990d0f3277859a8dc359c7a96f380653537dbbe663d7cf482ccdc",
+          "pages": 1,
+          "pdf_bytes": 57126,
+          "print_job": "8a0d3de8-c32b-4a5b-9d6a-0370fd7aa729"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue8856/stage15-svg-note-locators/mcp-textbox-print.json",
+        "reference_evidence_sha256": "8e839d1ffab2dd3c290aabb69fece4f324d2367c757d3c97356702e554f40849",
+        "reference_archive": "linked-print-terminal-pairs-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "archived-e7e6d109beee222f",
+          "input": "samples/hwpx/footnote-tbox-01.hwpx",
+          "source_sha256": "e7e6d109beee222f01f089b014c42d8d0f540564b57c7dd47384c1b5ae19e2f7",
+          "pdf": "pdf/issue8856/issue8856-textbox-footnote-2020.pdf",
+          "pdf_sha256": "846fb17709e22ac66fbc91efb2e0919fddb7513da67b18a0b3882d24cf539dc5",
+          "pages": 1,
+          "pdf_bytes": 14529,
+          "print_job": "862bcc93-c2db-420e-a285-a8bb5e044965"
+        }
+      ]
     }
   ],
   "documents": [
