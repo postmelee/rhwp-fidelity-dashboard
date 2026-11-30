@@ -3784,6 +3784,22 @@
       "file_record_sha256": "bc8433242a340d4ea0d7ec7954e0ac8109cf0156b3d6e799540bd56bd30c925f",
       "pdf_bytes": 107490,
       "reference_archive": "linked-print-reviewed-job-v1"
+    },
+    {
+      "id": "pr8096-form-only-defaults-hwpx",
+      "input": "tests/fixtures/pr8096_form_defaults/form-only-defaults-hwpx.hwpx",
+      "pdf": "pdf/semanticist21_source_contracts_20261026/form-only-defaults-hwpx-2020.pdf",
+      "source_sha256": "2d49344b76f515dc3d325ce6eca9fb75cdc384743aa13e38966ae675eab515f4",
+      "pdf_sha256": "9a240e7026b5b7e5a3d30fca93746e017555f1679d790b092009d935cc6979b1",
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "reference_archive": "linked-print-source-contract-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/semanticist21_final_20261026/provenance.json",
+      "reference_evidence_sha256": "0ab37d23d211cd376f9479a00414f32528a2b92420d8523ac794e57f0cf57737",
+      "print_job": "9b3cc204-e473-4c08-a57c-9c5c696d773a",
+      "render_basename": "form-only-defaults.hwpx"
     }
   ]
 }

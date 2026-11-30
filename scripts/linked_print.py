@@ -683,7 +683,59 @@ def verify_single_print_result(doc, raw, read):
         raise ValueError("Source layout, downloaded PDF size or page scope differs from the Print result")
 
 
+def verify_source_contract(doc, archive):
+    """Join the preserved source/PDF row to its independent Print record."""
+    path = doc["input"]
+    records = archive["records"]
+    matches = [row for row in records if row["input"] == path]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived source path")
+    pair = matches[0]
+    key = pair["key"]
+    if (not key or sum(row["key"] == key for row in records) != 1
+            or not path.endswith(".hwpx")
+            or (pair["input_sha256"], pair["pdf"], pair["pdf_sha256"]) !=
+            (doc["source_sha256"], doc["pdf"], doc["pdf_sha256"])):
+        raise ValueError("Archived source contract identifies different input files")
+    job_id = doc["print_job"]
+    jobs = [row for row in archive["source_contract_print_provenance"]
+            if row["key"] == key or row["job_id"] == job_id]
+    if len(jobs) != 1:
+        raise ValueError("Expected one independent Print job for the source contract")
+    job = jobs[0]
+    if (job["job_id"], job["key"], job["input_sha256"], job["pdf_sha256"]) != (
+            job_id, key, pair["input_sha256"], pair["pdf_sha256"]):
+        raise ValueError("Archived Print job or file hashes differ")
+    result = job["print"]
+    pages = doc["pages"]
+    if (doc["hancom"] != "2020" or result.get("engine_profile") != "2020"
+            or result.get("format") != "pdf" or result.get("input_format") != "hwpx"
+            or result.get("backend") != "hwp-managed-direct-dll-host"
+            or result.get("preprocess") is not None or result.get("status", "success") != "success"
+            or type(pages) is not int or pages < 1 or type(result.get("pdf_page_count")) is not int
+            or type(pair["whole_pages"]) is not int or result["pdf_page_count"] != pages
+            or pair["whole_pages"] != pages):
+        raise ValueError("Archived Print profile, format or page count differs")
+    verify_hwpx_job(result, job_id, "2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up")
+
+    # The saved fixture can have a different basename from the historical captures.
+    captures = pair["captures"]
+    name = doc["render_basename"]
+    if len(captures) != 2 or {capture["backend"] for capture in captures} != {"native", "wasm"}:
+        raise ValueError("Expected both historical capture identities")
+    for capture in captures:
+        evidence = capture["provenance"]
+        if (PurePosixPath(evidence["hwp"]["path"]).name != name
+                or evidence["hwp"]["sha256"] != pair["input_sha256"]
+                or evidence["pdf"]["sha256"] != pair["pdf_sha256"]
+                or evidence["comparison_profile"] != "print"
+                or evidence["layout_generation"] != doc["compat"]):
+            raise ValueError("Historical Print capture does not identify the saved input and PDF")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-source-contract-v1":
+        return verify_source_contract(doc, json.loads(raw))
     if doc["reference_archive"] == "linked-print-single-result-v1":
         return verify_single_print_result(doc, raw, read)
     if doc["reference_archive"] == "linked-print-adjacent-note-v1":
