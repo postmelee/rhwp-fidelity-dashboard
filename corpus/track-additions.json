@@ -2410,6 +2410,23 @@
       "file_table_sha256": "38b6598095852ff2774db7e996c3806a144211b9bbdd285a8876e68629364ba5",
       "print_job": "6f50305d-58c4-4fc1-96a9-69202e457639",
       "hancom": "2024"
+    },
+    {
+      "id": "original-hwp3-sample16",
+      "input": "samples/hwp3-sample16.hwp",
+      "source_sha256": "559fd94860cf836d5800436d56055c23a73e59eedef3da273a5ba365e6ed9e16",
+      "pdf": "pdf/issue7642-hwp3-original-print/hwp3-sample16-2020.pdf",
+      "pdf_sha256": "f1f2e6dd265d098ea468bae14b44e98a1609dd7eba293f91d73ba16704be73c5",
+      "pages": 64,
+      "hancom": "2020",
+      "compat": "2022",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "pdf/issue7642-hwp3-original-print/print-provenance.json",
+      "reference_evidence_sha256": "2b877bf9fe1ee396eba9b995e51e8546d3688dea1467b1acd7da1e53285a7c7f",
+      "print_job": "4ed44e9a-5608-4727-8004-8e3e959c5c8d",
+      "layout_evidence": "mydocs/pr/assets/issue7642/final_sweep_20261019/summary.tsv",
+      "layout_evidence_sha256": "14b4b5b0b13ed1fa15d92d820d2f37010773beae7dbbc6fe1e6dadfcd6aae685",
+      "reference_archive": "documented-hwp3-print-v1"
     }
   ]
 }
