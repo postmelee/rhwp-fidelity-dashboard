@@ -1,5 +1,6 @@
 """Validate bounded numeric results from the pinned producer and append them to data."""
 import argparse
+from base64 import b64decode
 import io
 import json
 import os
@@ -10,7 +11,6 @@ import zipfile
 from core import (BACKENDS, HASH, KEY, PROTOCOL, SHA, canonical, digest, exact, integer,
                   match, read_json, validate_measurement, write_json)
 from pipeline import ROOT, git, ledger_path, ledger_repository
-from receipt_cohort import contract
 
 REPO = "postmelee/rhwp-fidelity-dashboard"
 STAGES = ("pilot", "expanded")
@@ -100,7 +100,6 @@ def api(path, raw=False):
 
 
 def collect(request):
-    config, _ = contract()
     run_id = integer(request["run_id"], 10**16)
     attempt = integer(request["attempt"], 10**6)
     run = api(f"actions/runs/{run_id}/attempts/{attempt}")
@@ -108,6 +107,11 @@ def collect(request):
             or run["path"] != ".github/workflows/receipt-cohort.yml"
             or run["head_sha"] != match(SHA, request["head_sha"])):
         raise ValueError("Incorrect producer run")
+    producer = match(SHA, request["producer_sha"])
+    config_blob = api(f"contents/corpus/receipt-cohort.json?ref={producer}")
+    if config_blob["encoding"] != "base64":
+        raise ValueError("Unexpected producer configuration encoding")
+    config = json.loads(b64decode(config_blob["content"]))
     docs = [{**{k: d[k] for k in ("id", "pages", "source_sha256", "pdf_sha256")},
              "path_sha256": digest(d["input"].encode())} for d in config["documents"]]
     value = {"schema_version": 1, "docs": docs, "run_id": run_id, "attempt": attempt,

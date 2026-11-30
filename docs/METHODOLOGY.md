@@ -7,7 +7,7 @@
 - WASM: upstream `scripts/wasm-pack-locked.sh --target web --release`; `npm ci --prefix rhwp-studio`.
 - Fontconfig/Freetype, Poppler, Pillow, PDFium, fonttools, Rust/WASM, Node/Chrome을 사용합니다. 실제 실행 환경·설치 및 공급 font inventory, native/WASM/lockfile fingerprint를 보존합니다. 측정 후 environment fingerprint에는 upstream의 실제 font_supply/native_webfont_fallback provenance와 export receipt hash도 포함합니다.
 - CLI flag static probe 및 runtime `--help`를 확인합니다. `--file-target KEY DOC PDF`, `--out`, `--rasterizer png`, `--silhouette-only`, `--dpi 96`, `--compat`를 명시합니다. WASM에는 `--wasm-pkg`를 전달합니다.
-- `--compat`는 원본의 저장 조판 버전에 맞춥니다. 한컴 Print를 실행한 프로그램의 빌드와 인쇄 경로는 PDF 영수증에서 별도로 확인합니다.
+- 영수증 측정의 `reference-print-v1` 계약은 한컴 2020·2022 Print에 `--compat 2022`, 한컴 2024 Print에 `--compat 2024`를 양쪽 렌더러에 전달합니다. 제품 이름이 “desktop Print”로 남은 등록 자료는 원본·PDF 해시에 연결된 upstream 감사 또는 측정 기록의 조판 세대를 확인합니다. 이전 계약의 원장은 당시 실행한 저장 세대 또는 기본값 2022를 유지합니다. [rhwp Visual Sweep 가이드](https://github.com/edwardkim/rhwp/blob/981ce66b4183b13c1a3b5907e04a8969c8c42034/mydocs/manual/verification/visual_sweep_guide.md#기준-print와-같은-조판-세대)
 - 현재 font environment는 upstream 기여자 검사와 동일하게 **명시적 substitution 없음**이며 공개 웹폰트를 공급합니다. `font_environment.path=null`이 이 계약을 나타냅니다. 검증된 별도 mapping을 등록하면 `--font-environment`를 전달할 수 있습니다.
 - 공개 WOFF는 upstream과 같은 fonttools 방식으로 실행기에서 결정적으로 TTF container로 변환합니다. 원본 SHA, 변환 도구 버전, 변환 후 font inventory를 구분합니다.
 - issue8957의 자간 표본과 연결 그림 표지 3종은 글꼴 공급 조건을 함께 확인해야 합니다. 한컴 대조 기록에는 별도 공급된 딸기 글꼴의 SHA-256이 있습니다. 대시보드는 공개 글꼴 구성으로 렌더링하므로, 같은 파일과 PDF를 사용해도 측정값에는 글꼴 공급 차이가 포함될 수 있습니다. [원본 글꼴·Print 기록](https://github.com/edwardkim/rhwp/blob/2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0/mydocs/pr/assets/issue8957/tracking/README.md)

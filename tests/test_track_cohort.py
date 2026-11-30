@@ -11,6 +11,34 @@ from track_cohort import PROTOCOL, archive_docs, release_sources, select, select
 
 
 class TrackTests(unittest.TestCase):
+    def test_print_generation_policy_changes_manifest_and_work_selection(self):
+        from receipt_cohort import contract
+        config, docs = contract()
+        legacy = dict(config)
+        legacy.pop("render_generation_policy")
+        old_docs = contract(legacy)[1]
+        found = [(source, old, new) for source, old, new in zip(config["documents"], old_docs, docs)
+                 if source["hancom"] == "2024" and source.get("compat", "2022") == "2022"]
+        self.assertTrue(found)
+        for _, old, new in found:
+            self.assertEqual((old["compat"], new["compat"]), ("2022", "2024"))
+            self.assertEqual(dict(old, compat="2024"), new)
+        stages = {s: {"measurement": {"backends": {"native": {"status": "complete"},
+                                                  "wasm": {"status": "complete"}}}} for s in ("pilot", "expanded")}
+        archived = dict(tag=config["tag"], engine_sha=config["engine_sha"], stages=stages,
+                        cohort_sha256=digest(canonical(legacy)))
+        self.assertEqual(select([archived], [(config["tag"], config["engine_sha"])], config),
+                         (config["tag"], config["engine_sha"]))
+
+    def test_legacy_desktop_print_requires_a_recorded_generation(self):
+        from receipt_cohort import render_generation
+        desktop = {"hancom": "desktop Print", "compat": "2024", "print_layout_generation": "2022"}
+        self.assertEqual(render_generation(desktop, "reference-print-v1"), "2022")
+        self.assertEqual(render_generation({"hancom": "2020", "compat": "2024"}, "reference-print-v1"), "2022")
+        for bad in ({"hancom": "desktop Print", "compat": "2022"}, {"hancom": "unknown"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                render_generation(bad, "reference-print-v1")
+
     def test_latest_devel_and_separate_tag(self):
         sha = "a" * 40
         config = {"documents": []}

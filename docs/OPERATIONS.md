@@ -82,7 +82,7 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 
 ### Upstream 색인으로 Print 대상 자동 수집
 
-정기 stable 및 devel 계획 작업은 upstream devel의 정확한 커밋에서 `tools/oracle_public/print_receipt_index.json`과 그 색인이 고정한 영수증 바이트를 읽습니다. 원본 경로는 현재 고정 인벤토리의 일반 Git 파일이어야 합니다. 공식 Windows 한컴 Print 작업의 원본 그대로·method 0·one-up 계약과 원본 및 PDF 해시, PDF 바이트 수와 쪽수를 대조합니다. HWP의 OLE 요약 정보 및 HWPX의 `version.xml`에 기록된 저장 제품으로 측정 호환 모드를 선택합니다. 2010·2018·2020·2022 저장 버전은 2022 호환 모드, 2024 저장 버전은 2024 호환 모드를 사용합니다. 저장 메타데이터 부족, 수동 Print, 전처리, 충돌 및 확인되지 않은 조건을 포함하는 사례는 자동 수집을 보류합니다.
+정기 stable 및 devel 계획 작업은 upstream devel의 정확한 커밋에서 `tools/oracle_public/print_receipt_index.json`과 그 색인이 고정한 영수증 바이트를 읽습니다. 원본 경로는 현재 고정 인벤토리의 일반 Git 파일이어야 합니다. 공식 Windows 한컴 Print 작업의 원본 그대로·method 0·one-up 계약과 원본 및 PDF 해시, PDF 바이트 수와 쪽수를 대조합니다. HWP의 OLE 요약 정보 및 HWPX의 `version.xml`에 기록된 저장 제품은 원본 식별과 수집 검증에 씁니다. 실측 실행 시에는 정답 PDF의 인쇄 제품에서 조판 세대를 선택합니다. 원장에는 2010·2018·2020·2022 저장 버전을 2022, 2024 저장 버전을 2024로 기록합니다. 저장 메타데이터 부족, 수동 Print, 전처리, 충돌 및 확인되지 않은 조건을 포함하는 사례는 자동 수집을 보류합니다.
 
 현재 한컴 2020·2024 PDF 드라이버의 `cases-v1` 기록은 요청에 전처리 옵션을 사용하지 않았고 성공 상태와 다운로드가 같은 작업·엔진·인쇄 방식·쪽수·원본 무가공 표식을 보고할 때 수용합니다. 내려받은 PDF의 크기·해시·쪽수도 대조합니다. 한컴 2020은 기존 출력 모드 이름을 그대로 쓰므로, 예전 `preprocess: null` 기록과 현재의 `input_preprocess: "none"` 기록을 구분합니다. 현재 형식에서 요청이나 다운로드 기록이 빠지면 수집을 보류합니다.
 

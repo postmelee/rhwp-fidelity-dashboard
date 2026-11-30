@@ -4,6 +4,7 @@
   "corpus_sha": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
   "receipt": "mydocs/pr/assets/hyunmyungjanelee_20261112/mcp-print-reference/receipts.json",
   "receipt_sha256": "d520d543931cbc4f6163761e379328d36dbe08dedb54b9cfba620d673ac8980b",
+  "render_generation_policy": "reference-print-v1",
   "documents": [
     {
       "id": "pr8897-empty-host-split-table",
