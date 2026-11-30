@@ -3322,6 +3322,23 @@
       "pdf_sha256": "ff468af32568ca4f15ac8ce21f47e18796cea43b8906c8cbcaef3ab34fa75a20",
       "reference_evidence_sha256": "d4ee2380dab847d38fec402e1e64e959741f9b0bf3d0487aa404edb75ffb953a",
       "original_evidence_sha256": "6abc2b3d136bbcace931a1683f9f3a522393753a8267f04101d42be57e6b22eb"
+    },
+    {
+      "id": "v366-9390ab54a8ac166d",
+      "input": "samples/hwpx/hancom-hwp/issue_157.hwp",
+      "pdf": "pdf/semanticist21-20261008/remaining-failures-independent-print-v366/issue157-64b06fc23ffb-2020.pdf",
+      "compat": "2022",
+      "hancom": "2020",
+      "print_job": "c684df60-4030-4f4c-8b96-42687f1886f5",
+      "pages": 2,
+      "source_sha256": "64b06fc23ffb76260a50ef7fb60384516f751833f0e3263c66aa3f97bf385b44",
+      "pdf_sha256": "41daa922d8437ea98cee6a12b347764337c14afae4b75af3f6818530ac9d9ab2",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "pdf/semanticist21-20261008/remaining-failures-independent-print-v366/provenance.json",
+      "reference_evidence_sha256": "38edb8c9ad7fd693e05491fbdbf0b02fea8c9b82d96eac55c78e037e307539a8",
+      "print_note": "pdf/semanticist21-20261008/remaining-failures-independent-print-v366/README.md",
+      "print_note_sha256": "efd7d9fed159792b33d75c8c87f9a55fe97486e4f33bbd7a47bd822392b9b073",
+      "reference_archive": "linked-print-attested-conversion-v1"
     }
   ]
 }

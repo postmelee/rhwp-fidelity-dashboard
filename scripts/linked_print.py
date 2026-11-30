@@ -342,7 +342,48 @@ def verify_exam_print_section(doc, raw):
         raise ValueError("File hashes, Print result or source metadata differ")
 
 
+def verify_attested_conversion(doc, raw, read):
+    """Match legacy conversion metadata to the archive author's original-input Print note."""
+    from indexed_print import JOB, checked_asset, relative
+
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    source = relative(doc["input"], {".hwp"})
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    if (pdf.parent != folder or doc["print_note"] != str(folder / "README.md")
+            or doc["hancom"] != "2020" or not JOB.fullmatch(doc["print_job"])):
+        raise ValueError("Invalid archived Print paths or engine")
+    archive = json.loads(raw)
+    matches = [row for row in archive if row["input"] == source or row["conversion"]["job_id"] == doc["print_job"]]
+    if len(matches) != 1:
+        raise ValueError("Expected one archived Print for the source and job")
+    row = matches[0]
+    if ((row["input"], row["input_sha256"], row["pdf"], row["pdf_sha256"])
+            != (source, doc["source_sha256"], pdf.name, doc["pdf_sha256"])):
+        raise ValueError("Print file identities differ")
+    pages = doc["pages"]
+    job = row["conversion"]
+    # This older producer records input handling in the accompanying note.
+    expected = dict(job_id=doc["print_job"], status="success", engine="2020", engine_profile="2020",
+                    hancom_version="11.0.0.9136", backend="hwp-managed-direct-dll-host", input_format="hwp",
+                    pdf_page_count=pages, logical_page_count=None, pdf_print_method=0,
+                    pdf_output_mode="hancom2020_pdf_driver_one_up")
+    if (type(pages) is not int or pages < 1 or type(job.get("pdf_page_count")) is not int
+            or type(job.get("pdf_print_method")) is not int or job != expected):
+        raise ValueError("Unexpected archived Print contract")
+    rev = doc["reference_revision"]
+    if type(row["bytes"]) is not int or row["bytes"] != len(checked_asset(read, rev, str(pdf), doc["pdf_sha256"])):
+        raise ValueError("Archived Print size differs from held PDF")
+    note = checked_asset(read, rev, doc["print_note"], doc["print_note_sha256"]).decode()
+    required = ("현재 원본을 바꾸지 않고 MCP client0.9.0의 실제 한컴2020 engine에서 출력했다.",
+                "두 job의 succeeded와 다운로드 exit0을 확인했다.", "[출처 원장](provenance.json)",
+                f"]({pdf.name}): 입력은\n  `{source}`")
+    if PurePosixPath(doc["reference_evidence"]).name != "provenance.json" or any(note.count(f) != 1 for f in required):
+        raise ValueError("Missing original-input Print attestation for this pair")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-attested-conversion-v1":
+        return verify_attested_conversion(doc, raw, read)
     if doc["reference_archive"] == "linked-print-exam-sections-v1":
         return verify_exam_print_section(doc, raw)
     if doc["reference_archive"] in {"linked-print-relative-cases-v1", "linked-print-measured-cases-v1"}:
