@@ -213,8 +213,14 @@ def add_case_job_leads(data, archive, evidence, tasks, pdf_paths, pdf_digest):
                 or not JOB.fullmatch(job) or counts[job] != 1
                 or tasks[source]["source_sha256"] != row.get("input_sha256") or pdf_digest(pdf) != row.get("pdf_sha256")):
             continue
+        validation = row.get("semantic_validation")
+        if not isinstance(validation, dict) or validation.get("input") != PurePosixPath(source).name:
+            continue
+        pages = validation.get("hancom_pdf_pages")
+        if type(pages) is not int or pages <= 0:
+            continue
         lead = {"pdf": pdf, "pdf_sha256": row["pdf_sha256"], "tables": [archive], "evidence_sha256": evidence,
-                "job_id": job, "evidence_kind": "archived_case_job"}
+                "job_id": job, "evidence_kind": "archived_case_job", "recorded_pages": pages}
         for key in ("engine", "hancom_version", "output_mode", "input_preprocessing", "pdf_print_method"):
             value = oracle.get(key)
             if key == "pdf_print_method":

@@ -21,7 +21,8 @@ class WorklistTests(unittest.TestCase):
             digest = hashlib.sha256(b"ref").hexdigest()
             source_sha = hashlib.sha256(b"source").hexdigest()
             job = "6209c614-1048-4ea3-9a0b-8777ceb34685"
-            case = dict(input="a.hwpx", input_sha256=source_sha, pdf="ref.pdf", pdf_sha256=digest, mcp_job=job)
+            case = dict(input="a.hwpx", input_sha256=source_sha, pdf="ref.pdf", pdf_sha256=digest, mcp_job=job,
+                        semantic_validation={"input": "a.hwpx", "hancom_pdf_pages": 1})
             header = dict(engine="2020", input_and_pdf_server_client_local_hashes_verified=True)
             archive = "print-provenance.json"
 
@@ -34,10 +35,13 @@ class WorklistTests(unittest.TestCase):
             good = scan([case])
             lead, = good["paired_file_leads"]
             self.assertEqual((lead["job_id"], lead["tables"], lead["pdf_sha256"]), (job, [archive], digest))
+            self.assertEqual(lead["recorded_pages"], 1)
             self.assertNotIn("pdf_print_method", lead)
             self.assertNotIn("print_table_leads", good)
             for rows in ([case, case], [dict(case, input="other.hwpx")], [dict(case, input_sha256=digest)],
-                         [dict(case, pdf_sha256=source_sha)], [dict(case, mcp_job="invalid")]):
+                         [dict(case, pdf_sha256=source_sha)], [dict(case, mcp_job="invalid")],
+                         [dict(case, semantic_validation={})],
+                         [dict(case, semantic_validation={"input": "other.hwpx", "hancom_pdf_pages": 1})]):
                 self.assertNotIn("paired_file_leads", scan(rows))
             self.assertNotIn("paired_file_leads", scan([case], {}))
 

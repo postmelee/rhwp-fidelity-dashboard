@@ -97,7 +97,11 @@ jobs:
                    for lead in item.get("paired_file_leads", [])]
           pdfs = {lead["pdf"]: lead["recorded_pages"] for lead in pairs}
           assert all(pdfs[lead["pdf"]] == lead["recorded_pages"] for lead in pairs)
-          assert (len(pairs), len(pdfs)) == (362, 360)
+          case_jobs = [lead for lead in pairs if lead.get("evidence_kind") == "archived_case_job"]
+          tsv_pairs = [lead for lead in pairs if lead.get("evidence_kind") != "archived_case_job"]
+          assert (len(tsv_pairs), len({lead["pdf"] for lead in tsv_pairs})) == (362, 360)
+          assert len(case_jobs) == len({lead["job_id"] for lead in case_jobs}) == 9
+          assert sum(lead["recorded_pages"] for lead in case_jobs) == 24
           table_counts = Counter(table for lead in pairs for table in lead["tables"])
           assert table_counts["mydocs/pr/assets/s21_20261027/main-condition-index.tsv"] == 151
           assert table_counts["mydocs/pr/assets/issue7375/final-20261108/incoming-inputs.tsv"] == 32
