@@ -7,6 +7,61 @@ from pathlib import PurePosixPath
 from uuid import UUID
 
 
+def verify_original_print_jobs(doc, rows, read):
+    """Check the pinned source-preservation statement for legacy rows missing a preprocess field."""
+    from indexed_print import JOB, checked_asset, relative
+
+    source = relative(doc["input"], {".hwp"})
+    pdf = relative(doc["pdf"], {".pdf"})
+    job = doc["print_job"]
+    whole_archive = isinstance(rows, dict) and set(rows) == {"records"}
+    if whole_archive:
+        records = rows["records"]
+        flat_fields = {"key", "input", "input_sha256", "pdf", "pdf_sha256", "engine", "hancom_version",
+                       "pdf_print_method", "pdf_output_mode", "pdf_page_count", "job_id", "completed_at"}
+        if not isinstance(records, list) or not all(isinstance(r, dict) and set(r) == flat_fields for r in records):
+            raise ValueError("Unexpected original Print record format")
+        rows = [{**{k: r[k] for k in ("input", "input_sha256", "pdf", "pdf_sha256", "job_id")},
+                 "pages": r["pdf_page_count"],
+                 "print": {k: r[k] for k in ("engine", "hancom_version", "pdf_print_method", "pdf_output_mode")}}
+                for r in records]
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError("Expected a list of original Print jobs")
+    matches = [r for r in rows if r.get("input") == source]
+    if (len(matches) != 1 or not isinstance(job, str) or not JOB.fullmatch(job)
+            or sum(r.get("job_id") == job for r in rows) != 1):
+        raise ValueError("Expected a unique original and Print job")
+    row = matches[0]
+    expected = {"input": source, "input_sha256": doc["source_sha256"], "pdf": pdf,
+                "pdf_sha256": doc["pdf_sha256"], "pages": doc["pages"], "job_id": job}
+    expected_print = {"engine": "2020", "hancom_version": "11.0.0.9136",
+                      "pdf_print_method": 0, "pdf_output_mode": "hancom2020_pdf_driver_one_up"}
+    if (set(row) != set(expected) | {"print"} or any(row[k] != v for k, v in expected.items())
+            or not isinstance(row["print"], dict) or row["print"] != expected_print
+            or type(row["print"]["pdf_print_method"]) is not int or type(row["pages"]) is not int
+            or type(doc["pages"]) is not int or doc["pages"] < 1
+            or doc["hancom"] != "2020" or doc["compat"] != "2022"):
+        raise ValueError("Archived pair, page count or one-up Print conditions differ")
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    note = relative(doc["print_note"], {".md"})
+    if PurePosixPath(note) != folder / "README.md" or PurePosixPath(pdf).parent != folder:
+        raise ValueError("Print record, output and explanation must belong to the same archive")
+    text = checked_asset(read, doc["reference_revision"], note, doc["print_note_sha256"]).decode()
+    if whole_archive:
+        whole_note = " ".join(text.split())
+        attestation = ("원본 입력을 변경하지 않고 공식 MCP의 한컴 2020 엔진 11.0.0.9136에서 "
+                       "Print method 0(1-up)으로 전체 출력했다.")
+        link = f"[provenance.json]({PurePosixPath(doc['reference_evidence']).name})"
+        if attestation not in whole_note or link not in text:
+            raise ValueError("Missing whole-archive original Print attestation")
+        return
+    named_inputs = [line for line in text.splitlines() if line.startswith("- 원본: ")]
+    if (len(named_inputs) != 1 or f"`{source}`" not in named_inputs[0]
+            or "원본 HWP를 변경하지 않고 MCP의 start → status → download로 출력했다." not in text
+            or "한컴 2020 11.0.0.9136, `pdf_print_method: 0`, `hancom2020_pdf_driver_one_up`" not in text):
+        raise ValueError("Missing explicit unchanged-input Print evidence for this source")
+
+
 def verify_refreshed_frame_print(doc, raw, read):
     """Link an archived HWPX Print job to the successful server download."""
     from indexed_print import layout_source, relative
