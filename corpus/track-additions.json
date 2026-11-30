@@ -3597,6 +3597,39 @@
       "compat": "2022",
       "hancom": "2020",
       "reference_archive": "linked-print-caption-table-v1"
+    },
+    {
+      "id": "archived-beab8620cdee0c83",
+      "input": "tests/fixtures/issue8957/strawberry-tracking.hwpx",
+      "pdf": "pdf/issue8957/strawberry-tracking-2024.pdf",
+      "source_sha256": "beab8620cdee0c839dd0f7904f70bb0aedb82e02f23ac996cfe09943f7e3257a",
+      "pdf_sha256": "4e8fb5e08aebf50830cb1fffcc5d118156d6a1f83403a395e6c25c12c17bb212",
+      "pages": 1,
+      "pdf_bytes": 20283,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue8957/tracking/provenance.json",
+      "reference_evidence_sha256": "978f0c4ec20c85a3a17345b364d6d10306ba4664951dc97ea5fad19e25c9d98c",
+      "print_job": "872c3bff-1360-4070-be64-299b46fe1882",
+      "compat": "2022",
+      "hancom": "2024",
+      "print_note_sha256": "dc780d721e5f7e28d34d14e2f882a1ecbb4ef6ebe81df25a1fabe8ed7c48232e",
+      "reference_archive": "linked-print-tracking-v1"
+    },
+    {
+      "id": "archived-dea591e15e91d9c2",
+      "input": "mydocs/pr/assets/issue_536_seo_rii_20261017/native-ime.hwpx",
+      "pdf": "pdf/seo-rii-20261017/native-ime-2020.pdf",
+      "source_sha256": "dea591e15e91d9c23557a1a7630da0f80391ff9ea051fe3600b14ec5cb42adf3",
+      "pdf_sha256": "b58896a37a4cfb6ba73ea0e741b5aad20abe6a932f034f10db2cbcd8ce1e9c37",
+      "pages": 1,
+      "pdf_bytes": 9150,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/working/task_m100_536_integration_review_stage6.md",
+      "reference_evidence_sha256": "48d535f2cb73d2a8fc6814c4c6c5b45c2ec9c5540244de2785f52e1a29681d94",
+      "print_job": "db0f694e-41fc-41eb-91c0-35d92a8bdf3e",
+      "compat": "2022",
+      "hancom": "2020",
+      "reference_archive": "linked-print-ime-note-v1"
     }
   ]
 }

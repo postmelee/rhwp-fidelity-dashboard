@@ -477,7 +477,52 @@ def verify_inline_host_print(doc, raw):
             raise ValueError("Inline edit file digest differs from the archived table")
 
 
+def verify_text_control(doc, raw, read):
+    """Verify a held one-page text control and the archive identifying its Print job."""
+    import posixpath
+    from indexed_print import JOB, checked_asset, count_pdf_pages, layout_source, relative
+
+    revision = doc["reference_revision"]
+    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    src_bytes = checked_asset(read, revision, str(source), doc["source_sha256"])
+    pdf_bytes = checked_asset(read, revision, str(pdf), doc["pdf_sha256"])
+    job = doc["print_job"]
+    if (not isinstance(job, str) or not JOB.fullmatch(job) or layout_source(src_bytes, doc) != doc["compat"]
+            or type(doc["pages"]) is not int or doc["pages"] != count_pdf_pages(pdf_bytes)
+            or doc["pages"] != 1 or len(pdf_bytes) != doc["pdf_bytes"]):
+        raise ValueError("Text control file, saved layout or Print page count differs")
+    base = PurePosixPath(doc["reference_evidence"]).parent
+    if doc["reference_archive"] == "linked-print-tracking-v1":
+        record = json.loads(raw)
+        note = checked_asset(read, revision, str(base / "README.md"), doc["print_note_sha256"]).decode()
+        conditions = {"version": "13.0.0.3901", "job": job, "inputPreprocess": "none",
+                      "pdfPrintMethod": 0, "pdfOutputMode": "frame_print_to_pdf_ex_one_up"}
+        if (record["hancom"] != conditions or type(record["hancom"]["pdfPrintMethod"]) is not int
+                or doc["hancom"] != "2024" or record["inputs"].get(source.name) != doc["source_sha256"]
+                or record["inputs"].get(pdf.name) != doc["pdf_sha256"]
+                or f"- 입력: `{source}`." not in note.splitlines()
+                or f"- 기준: `{pdf}`, 한글 2024 `13.0.0.3901`의 실제 Print 출력." not in note.splitlines()):
+            raise ValueError("Tracking control job or held input/PDF differs")
+        return
+
+    note = raw.decode()
+    def file_record(label, path, data, sha):
+        link = posixpath.relpath(str(path), str(base))
+        return f"- {label}: [`{path.name}`]({link}), {len(data):,} bytes,\n  SHA-256 `{sha}`."
+
+    first = file_record("입력", source, src_bytes, doc["source_sha256"])
+    second = file_record("독립 기준", pdf, pdf_bytes, doc["pdf_sha256"])
+    attestation = (f"{second}\n  job `{job}`, Hancom `11.0.0.9136`, 전처리 없음,\n"
+                   "  `pdf_print_method=0` / `hancom2020_pdf_driver_one_up`, 전체 1쪽이다.")
+    section = note.partition(first)[2].split("\n##", 1)[0].split("\n- 입력:", 1)[0]
+    if (doc["hancom"] != "2020" or note.count(first) != 1 or section.count(attestation) != 1 or note.count(job) != 1):
+        raise ValueError("Expected the original IME input and its one-up Print job in the same section")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] in {"linked-print-tracking-v1", "linked-print-ime-note-v1"}:
+        return verify_text_control(doc, raw, read)
     if doc["reference_archive"] == "linked-print-inline-host-v1":
         return verify_inline_host_print(doc, raw)
     if doc["reference_archive"] == "linked-print-caption-table-v1":

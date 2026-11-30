@@ -10,6 +10,7 @@
 - `--compat`는 원본의 저장 조판 버전에 맞춥니다. 한컴 Print를 실행한 프로그램의 빌드와 인쇄 경로는 PDF 영수증에서 별도로 확인합니다.
 - 현재 font environment는 upstream 기여자 검사와 동일하게 **명시적 substitution 없음**이며 공개 웹폰트를 공급합니다. `font_environment.path=null`이 이 계약을 나타냅니다. 검증된 별도 mapping을 등록하면 `--font-environment`를 전달할 수 있습니다.
 - 공개 WOFF는 upstream과 같은 fonttools 방식으로 실행기에서 결정적으로 TTF container로 변환합니다. 원본 SHA, 변환 도구 버전, 변환 후 font inventory를 구분합니다.
+- `strawberry-tracking.hwpx`의 한컴 대조 기록에는 별도 공급된 딸기 글꼴의 SHA-256이 있습니다. 대시보드는 공개 글꼴 구성으로 렌더링하므로, 같은 파일과 PDF를 사용해도 측정값에는 글꼴 공급 차이가 포함될 수 있습니다. [원본 글꼴·Print 기록](https://github.com/edwardkim/rhwp/blob/2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0/mydocs/pr/assets/issue8957/tracking/README.md)
 - 추적 워크플로는 검증된 실행물을 재사용할 수 있습니다. 안정 릴리즈의 기존 측정 단계를 연결하려면 입력·쪽 범위·빌드·환경·측정 계약과 원장 해시를 대조합니다. [단계별 재사용 조건](release-stage-reuse.md)
 
 
