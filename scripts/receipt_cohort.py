@@ -344,6 +344,9 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "documented-hwp3-print-v1":
                 from preserved_print import verify_archived_hwp3
                 verify_archived_hwp3(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-fixture-note-v1":
+                from preserved_print import verify_fixture_print_note
+                verify_fixture_print_note(doc, raw)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
             elif doc["reference_archive"] == "copied-api-print-v1":
