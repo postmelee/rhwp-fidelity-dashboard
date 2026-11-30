@@ -562,7 +562,34 @@ def verify_text_control(doc, raw, read):
         raise ValueError("Expected the original IME input and its one-up Print job in the same section")
 
 
+def verify_original_print_note(doc, raw, read):
+    """Check the archived original, its Print PDF and the single job attestation together."""
+    from indexed_print import JOB, checked_asset, count_pdf_pages, layout_source, relative
+
+    source = relative(doc["input"], {".hwpx"})
+    pdf = relative(doc["pdf"], {".pdf"})
+    job = doc["print_job"]
+    pages = doc["pages"]
+    if (doc["hancom"] != "2020" or not isinstance(job, str) or not JOB.fullmatch(job)
+            or type(pages) is not int or pages < 1):
+        raise ValueError("Invalid original Print job, engine or page count")
+    source_record = f"- 원본: `{source}`, SHA256 `{doc['source_sha256']}`. 고정 upstream base "
+    pdf_record = f"- 기준: `{pdf}`, SHA256 `{doc['pdf_sha256']}`,{pages}쪽."
+    print_record = (f"- 실제 출력: Hancom2020 `11.0.0.9136`, managed direct DLL, PrintMethod0, "
+                    f"한 쪽씩 인쇄, 원본 용지/방향 유지, 전처리 없음. job `{job}`.")
+    lines = [line for line in raw.decode().splitlines() if line.startswith(("- 원본:", "- 기준:", "- 실제 출력:"))]
+    if (len(lines) != 3 or not re.fullmatch(re.escape(source_record) + r"`[0-9a-f]{40}`에도 같은 바이트다\.", lines[0])
+            or lines[1:] != [pdf_record, print_record]):
+        raise ValueError("Original Print note does not identify one matching pair and Print job")
+    revision = doc["reference_revision"]
+    if (layout_source(checked_asset(read, revision, source, doc["source_sha256"]), doc) != doc["compat"]
+            or count_pdf_pages(checked_asset(read, revision, pdf, doc["pdf_sha256"])) != pages):
+        raise ValueError("Original layout or independent Print page count differs")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-original-note-v1":
+        return verify_original_print_note(doc, raw, read)
     if doc["reference_archive"] in {"linked-print-tracking-v1", "linked-print-ime-note-v1", "linked-print-covers-v1"}:
         return verify_text_control(doc, raw, read)
     if doc["reference_archive"] == "linked-print-inline-host-v1":
