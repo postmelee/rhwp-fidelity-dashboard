@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import PurePosixPath
 
+from core import read_json
 from indexed_print import BUILD, DRIVER_2024, JOB, MODES
 
 
@@ -152,6 +153,48 @@ def add_validation_pair(archive, data, evidence, tasks, pdf_paths, pdf_digest):
     leads = tasks[source].setdefault("reproduction_leads", [])
     if lead not in leads:
         leads.append(lead)
+
+
+def add_downloaded_pdf_leads(repo, report, evidence_files, pdf_paths):
+    """Recover legacy PDF exports from a sweep summary, terminal job and download receipt."""
+    tasks = {row["path"]: row for row in report["tasks"]}
+    for download in sorted(p for p in evidence_files if p.endswith(("_mcp2020_download.json", "_mcp2024_download.json"))):
+        prefix, engine = download.rsplit("_mcp", 1)
+        engine = engine.removesuffix("_download.json")
+        summary = prefix + "_visual_sweep_summary.json"
+        terminal = prefix + "_mcp" + engine + "_status.json"
+        if not {summary, terminal} <= evidence_files:
+            continue
+        runs, status, receipt = (read_json(repo / path) for path in (summary, terminal, download))
+        if not isinstance(runs, list) or len(runs) != 1 or not isinstance(runs[0], dict):
+            continue
+        source, pdf = runs[0].get("hwp"), runs[0].get("pdf")
+        if source not in tasks or pdf not in pdf_paths:
+            continue
+        result, server = status.get("result") or {}, receipt.get("server") or {}
+        job = status.get("job_id")
+        if (not isinstance(job, str) or not JOB.fullmatch(job)
+                or any(row.get("job_id") != job for row in (result, receipt, server))
+                or status.get("terminal") is not True or status.get("status") != "succeeded"
+                or any(row.get("status") != "success" for row in (result, receipt, server))
+                or any(row.get("engine") != engine for row in (status, result, server))
+                or status.get("target") != "pdf" or server.get("target") != "pdf" or result.get("format") != "pdf"
+                or server.get("input_filename") != PurePosixPath(source).name
+                or any(r.get("output_filename") != PurePosixPath(pdf).name for r in (server, receipt))):
+            continue
+        size = (repo / pdf).stat().st_size
+        sha = receipt.get("sha256")
+        if (any(type(n) is not int or n != size for n in
+                (receipt.get("size"), server.get("size"), result.get("bytes"), status.get("output_bytes")))
+                or size == 0 or server.get("sha256") != sha):
+            continue
+        with (repo / pdf).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != sha:
+                continue
+        tasks[source].setdefault("reproduction_leads", []).append({
+            "pdf": pdf, "pdf_sha256": sha, "guide": summary, "integrity": download,
+            "job_id": job, "terminal_record": terminal, "evidence_kind": "archived_pdf_download",
+        })
 
 
 def add_archive_leads(repo, report, archives, pdf_paths):
