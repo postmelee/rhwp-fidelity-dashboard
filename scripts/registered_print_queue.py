@@ -160,6 +160,7 @@ def alias_evidence(worklist, acquisition, ready):
                     original["source_blob"] != row["source_blob"]):
                 continue
             possible.append({"path": item["input"], "pdf": item["pdf"],
+                             "same_basename": PurePosixPath(item["input"]).name == PurePosixPath(row["path"]).name,
                              "pdf_sha256": item["pdf_sha256"], "pages": item["pages"],
                              "compat": item.get("compat", "2022"), "hancom": item["hancom"],
                              "reference_revision": item.get("reference_revision", REV)})
@@ -172,6 +173,8 @@ def alias_evidence(worklist, acquisition, ready):
             state = "conflicting_recipes"
         elif other:
             state = "existing_pdf_review"
+        elif not any(ref["same_basename"] for ref in possible):
+            state = "different_basename"
         pairs.append({"path": row["path"], "source_sha256": row["source_sha256"],
                       "source_blob": row["source_blob"], "status": state,
                       "references": possible, "other_pdf_candidates": other})
