@@ -2539,6 +2539,21 @@
       "layout_evidence": "mydocs/pr/assets/issue7642/final_sweep_20261019/summary.tsv",
       "layout_evidence_sha256": "14b4b5b0b13ed1fa15d92d820d2f37010773beae7dbbc6fe1e6dadfcd6aae685",
       "reference_archive": "documented-hwp3-print-v1"
+    },
+    {
+      "input": "tests/fixtures/issue_8153_cell_none_border/6311_synthetic_no_cellzone.hwpx",
+      "pdf": "pdf/issue8153/6311-synthetic-no-cellzone-2020.pdf",
+      "id": "6311-synthetic-no-cellzone",
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "tests/fixtures/issue_8153_cell_none_border/README.md",
+      "reference_evidence_sha256": "4c12b2daa7439300a9a6673359eebecc593cfaf2ddc64e9f7bfec62a6fd9c50a",
+      "source_sha256": "60ac8d56f51ce01310297c3d3559e69d4cc07add3a44ed28e5ed261a0c9e675a",
+      "pdf_sha256": "2814cb331b49356b1884d3eb70db85719cdae7b44ed8ca1b548e8565924b1ea5",
+      "print_job": "59b27acf-4ba7-4091-b857-dcb734d12597",
+      "reference_archive": "linked-print-fixture-note-v1"
     }
   ]
 }

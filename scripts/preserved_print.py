@@ -174,3 +174,30 @@ def verify_archived_hwp3(doc, raw, read):
             or row["pages"] != str(doc["pages"]) or row["compat"] != doc["compat"]
             or doc["compat"] not in {"2022", "2024"}):
         raise ValueError("HWP3 execution paths, layout lane or extent differ")
+
+
+def verify_fixture_print_note(doc, raw):
+    """Check a single original-input Print attestation next to its source fixture."""
+    import posixpath
+    from indexed_print import JOB, relative
+
+    note = PurePosixPath(relative(doc["reference_evidence"], {".md"}))
+    source = PurePosixPath(relative(doc["input"], {".hwpx", ".hwp"}))
+    pdf = relative(doc["pdf"], {".pdf"})
+    job = doc["print_job"]
+    if (source.parent != note.parent or doc["hancom"] != "2020" or doc["compat"] != "2022"
+            or not isinstance(job, str) or not JOB.fullmatch(job)
+            or type(doc["pages"]) is not int or doc["pages"] < 1):
+        raise ValueError("Unexpected fixture Print path, engine, compatibility or job")
+    body = raw.decode("utf-8")
+    pdf_link = posixpath.relpath(pdf, str(note.parent))
+    evidence = (
+        f'- 입력 SHA-256: `{doc["source_sha256"]}`.\n'
+        f'- [독립 Print PDF]({pdf_link}):\n  SHA-256 `{doc["pdf_sha256"]}`.\n'
+        f'- MCP job: `{job}`.\n'
+        '- 저장 메타데이터 11.x에 맞는 실제 한컴 2020 `11.0.0.9136`, PrintMethod 0,\n'
+        f'  `hancom2020_pdf_driver_one_up`, 입력 전처리 없음, {doc["pages"]}쪽.'
+    )
+    if (f'\n`{source.name}`는 ' not in body or body.count('\n- MCP job:') != 1
+            or '\n' + evidence + '\n' not in body):
+        raise ValueError("Expected one matching source, Print job and linked PDF in fixture note")
