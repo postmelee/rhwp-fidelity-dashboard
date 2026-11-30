@@ -176,6 +176,33 @@ def verify_control_print(doc, raw):
             raise ValueError("Archived capture source basename or PDF scope differs")
 
 
+def verify_row_receipt(doc, raw, read):
+    """Verify the Print receipt attached to this exact held source and PDF."""
+    from indexed_print import checked_asset, count_pdf_pages, layout_source
+
+    records = json.loads(raw)["rows"]
+    job = doc["print_job"]
+    matches = [r for r in records if r["input"] == doc["input"]
+               or (r.get("print_receipt") or {}).get("job_id") == job]
+    if len(matches) != 1:
+        raise ValueError("Expected one source and attached Print job")
+    row = matches[0]
+    receipt = row["print_receipt"]
+    if (row["input"] != doc["input"] or row["pdf"] != doc["pdf"]
+            or row["input_sha256"] != doc["source_sha256"] or row["pdf_sha256"] != doc["pdf_sha256"]
+            or receipt.get("job_id") != job or doc["hancom"] != "2020" or not doc["input"].endswith(".hwpx")
+            or receipt.get("backend") != "hwp-managed-direct-dll-host" or receipt.get("preprocess") is not None
+            or receipt.get("status", "success") != "success" or type(receipt.get("pdf_page_count")) is not int
+            or receipt["pdf_page_count"] != doc["pages"]):
+        raise ValueError("Print receipt differs from the selected source, PDF or page count")
+    verify_hwpx_job(receipt, job, "2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up")
+    revision = doc["reference_revision"]
+    source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    pdf = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    if layout_source(source, doc) != doc["compat"] or len(pdf) != doc["pdf_bytes"] or count_pdf_pages(pdf) != doc["pages"]:
+        raise ValueError("Held source layout, PDF size or actual page count differs")
+
+
 def verify_control_print_rows(doc, raw):
     """Match the chosen Hancom edition to one successful original-input HWPX job."""
     records = json.loads(raw)
@@ -388,6 +415,8 @@ def verify_linked_print(doc, raw, read):
         return verify_exam_print_section(doc, raw)
     if doc["reference_archive"] in {"linked-print-relative-cases-v1", "linked-print-measured-cases-v1"}:
         return verify_relative_cases(doc, json.loads(raw))
+    if doc["reference_archive"] == "linked-print-row-receipts-v1":
+        return verify_row_receipt(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-prints-v1":
         return verify_control_print_rows(doc, raw)
     if doc["reference_archive"] in {"linked-print-terminal-pairs-v1", "linked-print-committed-inputs-v1",
