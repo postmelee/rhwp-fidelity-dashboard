@@ -107,7 +107,9 @@ class DistributedStageTests(unittest.TestCase):
                                           view="overview", print_readiness={"ready_paths": 8,
                                           "ready_reference_pages": 12, "paths_without_admitted_print_pair": 2})
         self.assertIn("8 / 10 source paths", markup)
-        self.assertIn("1 ready paths lack", markup)
+        self.assertEqual(runs[0]["current_ready_paths_targeted_here"], 7)
+        self.assertIn("Ready paths outside this run’s input set: 1", markup)
+        self.assertIn("Targeted paths without complete paired results: 0", markup)
         primary = runs[0]["paired_docs"]
         self.assertIn(f"{primary}/{primary} (100.0%)", markup)
 

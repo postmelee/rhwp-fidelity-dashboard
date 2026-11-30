@@ -17,6 +17,7 @@ def summarize(record, current_inputs=None):
     by_id = {b: {r["id"]: r for r in rows[b]} for b in BACKENDS}
     counts = {b: coverage({"documents": rows[b]}, record["docs"]) for b in BACKENDS}
     paired_docs = 0
+    current_ready_targeted = 0
     current_ready_paired = 0
     all_pages_above_floor = 0
     lowest = None
@@ -30,10 +31,11 @@ def summarize(record, current_inputs=None):
         complete_pair = status == ["complete", "complete"] and matches
         paired_docs += int(complete_pair)
         scores = [{p["page"]: p["raw"] for p in r.get("scores", [])} for r in pair]
+        ready = current_inputs.get(doc["path_sha256"]) if current_inputs is not None else None
+        if ready and all(ready[k] == doc[k] for k in ("source_sha256", "pdf_sha256", "pages")):
+            current_ready_targeted += 1
+            current_ready_paired += int(complete_pair)
         if complete_pair:
-            ready = current_inputs.get(doc["path_sha256"]) if current_inputs is not None else None
-            if ready and all(ready[k] == doc[k] for k in ("source_sha256", "pdf_sha256", "pages")):
-                current_ready_paired += 1
             score, page_number, backend = min((score, page_number, backend)
                                               for backend, page_scores in zip(BACKENDS, scores)
                                               for page_number, score in page_scores.items())
@@ -52,6 +54,7 @@ def summarize(record, current_inputs=None):
     summary = {"by_backend": counts, "paired_docs": paired_docs, "paired_pages": paired_pages,
                "docs_at_or_above_90": all_pages_above_floor, "lowest_below_90": lowest, "pages": details}
     if current_inputs is not None:
+        summary["current_ready_paths_targeted_here"] = current_ready_targeted
         summary["current_ready_paths_paired_here"] = current_ready_paired
     return summary
 
