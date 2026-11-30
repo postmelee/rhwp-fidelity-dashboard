@@ -26,8 +26,18 @@ def scores_for_run(record, current_inputs=None):
         pair = measured.get(doc["id"], {})
         native, wasm = pair.get("native", {}), pair.get("wasm", {})
         states = [data.get("status", "unmeasured") for data in (native, wasm)]
+        mismatches = {}
+        for backend, result in pair.items():
+            rendered, pdf = result.get("rendered_pages"), result.get("pdf_pages")
+            if rendered is None or pdf is None or rendered == pdf:
+                continue
+            scored = {score["page"] for score in result["scores"]}
+            first_unscored = next((p for p in range(1, doc["pages"] + 1) if p not in scored), None)
+            mismatches[backend] = {"rendered": rendered, "pdf": pdf, "first_unscored": first_unscored}
         if not pair:
             status = "Unmeasured"
+        elif mismatches:
+            status = "Page count mismatch"
         elif states != ["complete", "complete"]:
             status = "Incomplete"
         elif any(data.get("pdf_pages") != doc["pages"] or data.get("rendered_pages") != doc["pages"]
@@ -54,6 +64,8 @@ def scores_for_run(record, current_inputs=None):
         scores[path_id] = {"id": doc["id"], "page_median_percent": values, "status": status,
                            "backend_status": states, "run_print_pair": run_pair,
                            "run_print_pair_difference": relation}
+        if mismatches and relation != "different_source":
+            scores[path_id]["page_count_mismatches"] = mismatches
     return scores
 
 
@@ -128,6 +140,8 @@ def build(out, inventory, archive, current_inputs=None):
                        "run_print_pair_difference": score.get("run_print_pair_difference"),
                        "general_regression_deferred": row["general_regression_deferred"],
                        "visual_deferrals": row["visual_deferrals"], "status": state, "backend_status": states})
+        if score.get("page_count_mismatches"):
+            output[-1]["page_count_mismatches"] = score["page_count_mismatches"]
     if len({r["path_sha256"] for r in output}) != len(rows) or len({r["blob"] for r in output}) != inventory["unique_blobs"]:
         raise ValueError("Corpus identity count mismatch")
     output.sort(key=lambda r: (r["run_print_pair"] is None, r["current_print_pair"] is None,

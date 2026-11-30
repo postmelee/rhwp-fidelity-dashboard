@@ -42,7 +42,7 @@ async function start() {
             scores = await result.json();
         }
         if (current !== generation) return;
-        activeRows = data.rows.map(row => ({...row, ...(scores[row.path_sha256] || {
+        activeRows = data.rows.map(row => ({...row, page_count_mismatches: {}, ...(scores[row.path_sha256] || {
             id: null, page_median_percent: {native: null, wasm: null},
             status: "Unmeasured", run_print_pair: null, run_print_pair_difference: null
         })}));
@@ -51,6 +51,14 @@ async function start() {
             (a.id || a.current_document_id || a.path_sha256).localeCompare(b.id || b.current_document_id || b.path_sha256));
         state.replaceChildren(new Option("All", ""));
         for (const value of [...new Set(activeRows.map(r => r.status))].sort()) state.add(new Option(value, value));
+        const selectedStatus = new URL(location.href).searchParams.get("state");
+        if (selectedStatus && [...state.options].some(option => option.value === selectedStatus)) {
+            state.value = selectedStatus;
+        } else if (selectedStatus) {
+            const currentUrl = new URL(location.href);
+            currentUrl.searchParams.delete("state");
+            history.replaceState(null, "", currentUrl);
+        }
         offset = 0;
         await render();
     }
@@ -102,6 +110,21 @@ async function start() {
                         cell.replaceChildren(link);
                     }
                 }
+                if (labels[i] === "Run status" && r.status === "Page count mismatch") {
+                    for (const [backend, label] of [["native", "Native Skia"], ["wasm", "Canvas2D"]]) {
+                        const counts = r.page_count_mismatches?.[backend];
+                        if (!counts) continue;
+                        const detail = document.createElement("div");
+                        detail.textContent = label + " " + counts.rendered + " / Hancom " + counts.pdf;
+                        if (counts.first_unscored != null && run.value && r.id) {
+                            const link = document.createElement("a");
+                            link.href = "cohort-" + run.value + ".html#page-" + r.id + "-" + counts.first_unscored;
+                            link.textContent = "First unscored page " + counts.first_unscored;
+                            detail.append(" · ", link);
+                        }
+                        cell.append(detail);
+                    }
+                }
                 const pair = i === 7 ? known : i === 8 ? measured : null;
                 if (pair) cell.title = "PDF SHA-256 " + pair.pdf_sha256 + " · Source SHA-256 " + pair.source_sha256 +
                     " · " + pair.pages + " reference pages";
@@ -120,7 +143,13 @@ async function start() {
         history.replaceState(null, "", url);
         reset();
     });
-    state.addEventListener("change", reset);
+    state.addEventListener("change", () => {
+        const url = new URL(location.href);
+        if (state.value) url.searchParams.set("state", state.value);
+        else url.searchParams.delete("state");
+        history.replaceState(null, "", url);
+        reset();
+    });
     prev.onclick = () => { offset -= 50; render(); };
     next.onclick = () => { offset += 50; render(); };
     run.addEventListener("change", () => selectRun().catch(() => { count.textContent = "Measurement unavailable"; }));

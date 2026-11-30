@@ -148,6 +148,25 @@ class CohortCheckpointTests(unittest.TestCase):
         self.assertIsNone(scores[small["path_sha256"]]["run_print_pair_difference"])
         self.assertEqual(scores[small["path_sha256"]]["id"], small["id"])
 
+    def test_observed_mismatch_survives_incomplete_renderer_status(self):
+        record = ledger()
+        backends = record["stages"]["expanded"]["measurement"]["backends"]
+        native = backends["native"]["documents"][0]
+        wasm = backends["wasm"]["documents"][0]
+        native.update(status="failed", rendered_pages=128)
+        del native["scores"][2]
+        wasm.update(status="failed", pdf_pages=None, rendered_pages=None, scores=[])
+        key = record["docs"][1]["path_sha256"]
+        def score():
+            return scores_for_run(record)[key]
+        self.assertEqual(score()["status"], "Page count mismatch")
+        self.assertEqual(score()["page_count_mismatches"],
+                         {"native": {"rendered": 128, "pdf": 129, "first_unscored": 3}})
+        self.assertEqual(score()["page_median_percent"], {"native": None, "wasm": None})
+        native.update(rendered_pages=None)
+        self.assertEqual(score()["status"], "Incomplete")
+        self.assertNotIn("page_count_mismatches", score())
+
     def test_readiness_counts_only_admitted_paths_in_the_fixed_inventory(self):
         revision = "a" * 40
         inventory = {"source_revision": revision, "source_paths": 2}

@@ -21,7 +21,17 @@ async function verifyCorpusPrintRows(page, index, scope = null) {
         await page.getByText("1–1 of 1", {exact: true}).waitFor();
         const row = page.locator("tbody tr");
         const cell = label => row.locator('td[data-label="' + label + '"]');
-        assert.equal(await cell("Run status").innerText(), status);
+        const statusCell = cell("Run status");
+        assert.equal((await statusCell.innerText()).split("\n")[0], status);
+        for (const [backend, counts] of Object.entries(observed?.page_count_mismatches ?? {})) {
+            const label = backend === "native" ? "Native Skia" : "Canvas2D";
+            const detail = statusCell.locator("div").filter({hasText: label});
+            assert.ok((await detail.innerText()).includes(label + " " + counts.rendered + " / Hancom " + counts.pdf));
+            if (counts.first_unscored != null) {
+                assert.equal(await detail.getByRole("link").getAttribute("href"),
+                    "cohort-" + (scope?.key ?? defaultKey) + ".html#page-" + observed.id + "-" + counts.first_unscored);
+            }
+        }
         const currentCell = cell("Current Print reference");
         if (current) {
             assert.equal(await currentCell.innerText(), "Ready · " + current.pdf_sha256.slice(0, 12));
