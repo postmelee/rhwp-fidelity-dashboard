@@ -49,7 +49,8 @@ def contract(config=None):
                 "reviewed-manual-print-v1", "operator-confirmed-print-set-v1"}
                                  else " (archived record)")
         source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
-        if (row.get("reference_archive") in {"preserved-input-print-v1", "linked-print-measured-cases-v1"} or
+        if (row.get("reference_archive") in {"preserved-input-print-v1", "linked-print-measured-cases-v1",
+                                             "linked-print-source-contract-v1"} or
                 row.get("reference_archive") == "linked-print-keyed-hwpx-v1" and "render_basename" in row):
             name = row["render_basename"]
             if Path(name).name != name or not name.endswith(".hwpx") or "\\" in name:
