@@ -604,7 +604,7 @@ def render_site(out, records, docs, inventory, cohort_panel="", pr_panel="", *, 
     documents = corpus_measurement_panel(inventory, groups, cohort_runs, view="documents")
     historical_pr_pages(out)
     panes = {
-        "overview": summary + whole + '<p id="receipt-run-state" aria-live="polite">Live execution status is available in the <a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/workflows/receipt-cohort.yml">measurement workflow</a>.</p>' + '<div class="surface inventory-summary">' + inventory_section(inventory) + '</div>' + overview(records, docs, snapshot["release"], groups),
+        "overview": summary + whole + '<div id="receipt-run-state" aria-live="polite">View the <a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/workflows/track-cohort.yml">corpus measurement workflow</a>.</div>' + '<div class="surface inventory-summary">' + inventory_section(inventory) + '</div>' + overview(records, docs, snapshot["release"], groups),
         "renderers": (comparison + '<h3>Smoke regression · four-document suite</h3>' + run_views(groups, docs, "compare", renderer_tables)
                       + studio_screen_evidence(out)),
         "documents": (documents + '<p>Default order · Absolute score gap ↓ &nbsp;|&nbsp; Gap scale · −100 to +100 pp</p>'

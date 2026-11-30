@@ -19,14 +19,29 @@ async function test(browser) {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.route("https://api.github.com/**/track-cohort.yml/runs?*", route => route.fulfill({
-        json: {workflow_runs: []}
+        json: {workflow_runs: [[126, "topic", "pull_request", "in_progress"], [125, "main", "push", "pending"],
+            [124, "main", "push", "queued"]].map(([id, head_branch, event, status]) => ({
+            id, head_branch, event, status, run_attempt: 1, head_repository: {full_name: "postmelee/rhwp-fidelity-dashboard"}
+        }))}
     }));
     await page.route("https://api.github.com/**/receipt-cohort.yml/runs?*", route => route.fulfill({
         json: {workflow_runs: [{id: 123, run_attempt: 2, status: "in_progress", conclusion: null,
             head_repository: {full_name: "postmelee/rhwp-fidelity-dashboard"}}]}
     }));
+    await page.route("https://api.github.com/**/runs/124/attempts/1/jobs?*", route => route.fulfill({
+        json: {total_count: 3, jobs: [
+            {name: "distributed / worker (expanded-0)", status: "in_progress", conclusion: null},
+            {name: "distributed / worker (pilot-0)", status: "completed", conclusion: "success"},
+            {name: "distributed / build", status: "completed", conclusion: "success"}
+        ]}
+    }));
     await page.goto(base);
-    await page.locator("#receipt-run-state").getByRole("link", {name: "Measurement in progress · 123"}).waitFor();
+    await page.locator("#receipt-run-state").getByRole("link", {name: "Receipt suite in progress · 123"}).waitFor();
+    const live = page.locator("#receipt-run-state");
+    assert.match(await live.innerText(), /Corpus workflow pending · 125/);
+    assert.match(await live.innerText(), /Corpus measurement · 124 · 1\/2 shard jobs succeeded · 1 running/);
+    assert.match(await live.getByRole("link").first().getAttribute("href"), /124\/attempts\/1$/);
+    assert.doesNotMatch(await live.innerText(), /126/);
     await expectTab(page, "overview");
     assert.match(await page.locator("#overview").innerText(), /4 approved documents · 4 target pages/);
     assert.match(await page.locator("#overview").innerText(), /v0\.9\.1 · Unmeasured/);
