@@ -2620,6 +2620,88 @@
           "pdf_sha256": "0e62872f561e16c0c040dd499dea427a204bdb2d985dcb350c7906d1bcb06ff6"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7998/inline-host-sources.md",
+        "reference_evidence_sha256": "4f2769900ce485e9e31351e5bb5bbc5313c8cc642211420e1e3bd85f9d424367",
+        "reference_archive": "linked-print-inline-host-v1",
+        "compat": "2022",
+        "hancom": "2020"
+      },
+      "documents": [
+        {
+          "id": "archived-57b6cff7b6bf2d29",
+          "input": "pdf/issue7998/inline-host-2020/explicit-break.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/explicit-break-2020.pdf",
+          "source_sha256": "57b6cff7b6bf2d2976f45c729f1ed572c1a51abe1af581f2a001c4ba8b8e6174",
+          "pdf_sha256": "0b447a7530f1dcca605a4b89480fab681563a266ecf7a1a4981b145e4c861628",
+          "pdf_bytes": 21199,
+          "print_job": "3ece955c-9fd5-4dd1-be15-455ada5134e9",
+          "pages": 1
+        },
+        {
+          "id": "archived-a30833689eeaaa78",
+          "input": "pdf/issue7998/inline-host-2020/long-prefix.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/long-prefix-2020.pdf",
+          "source_sha256": "a30833689eeaaa789f69383d6a51372eee310fc1691d18b2ebef3d82e1a8662d",
+          "pdf_sha256": "5316068e37dbd2d9218760eda60504597b708b0b878451ea815436e6f03e87d1",
+          "pdf_bytes": 21193,
+          "print_job": "6360e253-211d-4d0b-a82c-0d0ba7d2b7d5",
+          "pages": 1
+        },
+        {
+          "id": "archived-45c658301af03b2b",
+          "input": "pdf/issue7998/inline-host-2020/long-suffix.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/long-suffix-2020.pdf",
+          "source_sha256": "45c658301af03b2ba303d0f2dd7699df0d7ce5f54842c0a4819aa361eeb46220",
+          "pdf_sha256": "6c2add49c5e2b71f6035e4483909bfa0c02b28f66fc8580b423af771e6808d46",
+          "pdf_bytes": 21173,
+          "print_job": "aadcea6e-87ae-4ffc-9f77-0a46227b1b2b",
+          "pages": 1
+        },
+        {
+          "id": "archived-b06c1b04c6330a63",
+          "input": "pdf/issue7998/inline-host-2020/middle.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/middle-2020.pdf",
+          "source_sha256": "b06c1b04c6330a63e25583604decbca1cbea197732fdd8cd609bcf78943b3117",
+          "pdf_sha256": "aafe700defa4fb71578de9cb5c19bc439ce6f367284e44550efa30378783ec3a",
+          "pdf_bytes": 21196,
+          "print_job": "223d9ab9-e963-4f13-9403-27b50cdfd64c",
+          "pages": 1
+        },
+        {
+          "id": "archived-d20ebea62cf599d6",
+          "input": "pdf/issue7998/inline-host-2020/outer-margins.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/outer-margins-2020.pdf",
+          "source_sha256": "d20ebea62cf599d6b1f607a22cde295d266dac9f37c766489ad8d65f22b21eaf",
+          "pdf_sha256": "fc4e0c0448d22905f375fa8564b25eed94c77ecbf22a5bd15d34eb66fd267d23",
+          "pdf_bytes": 21131,
+          "print_job": "b0b13f7d-2968-4c01-9dac-8c24aae1338b",
+          "pages": 1
+        },
+        {
+          "id": "archived-b1641fa6a588e4f8",
+          "input": "pdf/issue7998/inline-host-2020/short-prefix.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/short-prefix-2020.pdf",
+          "source_sha256": "b1641fa6a588e4f8d520788e645208163c1fcc01975e1990b472cb2d97cc1466",
+          "pdf_sha256": "2104c6c185bd010c2b955c80b30380521fde6f996acc8384acc307374cdb5bbe",
+          "pdf_bytes": 21108,
+          "print_job": "a76db775-3187-4e8d-a931-968c9874adc7",
+          "pages": 1
+        },
+        {
+          "id": "archived-91a393322256ea28",
+          "input": "pdf/issue7998/inline-host-2020/two-pictures.hwpx",
+          "pdf": "pdf/issue7998/inline-host-2020/two-pictures-2020.pdf",
+          "source_sha256": "91a393322256ea288295364f39fa4cc73c50db52a104d3aff864f13c47451b8f",
+          "pdf_sha256": "dbf2afe8930321f9651f4265749c9fd174acc660db98bf5989709cfce5c76169",
+          "pdf_bytes": 20216,
+          "print_job": "b862b505-c46d-40b3-9dc0-6f6381987fb2",
+          "pages": 1
+        }
+      ]
     }
   ],
   "documents": [

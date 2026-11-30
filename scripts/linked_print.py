@@ -447,7 +447,39 @@ def verify_caption_print(doc, raw):
         raise ValueError("Caption Print row differs from the requested path, hashes or job")
 
 
+def verify_inline_host_print(doc, raw):
+    """Bind the Print job and both file hashes for the Arial inline editing controls."""
+    from indexed_print import JOB, relative
+
+    heading = "\n## 편집 입력과 독립 기준\n"
+    note = raw.decode()
+    if note.count(heading) != 1:
+        raise ValueError("Expected the inline edit Print evidence section")
+    section = note.split(heading)[1].split("\n## ", 1)[0]
+    conditions = ("MCP 성공 결과의 engine/profile은 2020, 한컴 버전은 `11.0.0.9136`, `input_preprocess=none`,\n"
+                  "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`이다. 모두 1쪽이다.")
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    pdf = source.with_name(source.stem + "-2020.pdf")
+    job = doc["print_job"]
+    if (conditions not in section or source.parent != folder / "inline-host-2020" or str(pdf) != doc["pdf"]
+            or doc["hancom"] != "2020" or type(doc["pages"]) is not int or doc["pages"] != 1
+            or not isinstance(job, str) or not JOB.fullmatch(job)):
+        raise ValueError("Unexpected inline edit Print conditions or paths")
+    rows = [[cell.strip() for cell in line.strip("|").split("|")]
+            for line in section.splitlines() if line.startswith("| ")]
+    jobs = [r for r in rows if len(r) == 4 and (r[0] == source.stem or r[3] == job)]
+    if len(jobs) != 1 or jobs[0][0] != source.stem or jobs[0][3] != job:
+        raise ValueError("Expected the unique Print job for this inline edit case")
+    for path, sha in ((source, doc["source_sha256"]), (pdf, doc["pdf_sha256"])):
+        name = str(path.relative_to(folder))
+        if [r for r in rows if r[0] == name] != [[name, f"`{sha}`"]]:
+            raise ValueError("Inline edit file digest differs from the archived table")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-inline-host-v1":
+        return verify_inline_host_print(doc, raw)
     if doc["reference_archive"] == "linked-print-caption-table-v1":
         return verify_caption_print(doc, raw)
     if doc["reference_archive"] == "linked-print-attested-conversion-v1":
