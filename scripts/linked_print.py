@@ -180,12 +180,23 @@ def verify_linked_terminal_pairs(doc, raw, read):
     """Check pinned held files against the terminal result on their archive row."""
     from indexed_print import TERMINAL_PAIRS, archive_rows, checked_asset, layout_source, print_fields
 
-    entries = archive_rows(raw, {"format": TERMINAL_PAIRS})
+    if doc["reference_archive"] == "linked-print-committed-inputs-v1":
+        archive = json.loads(raw)
+        if not isinstance(archive, list) or any(not isinstance(row, dict) for row in archive):
+            raise ValueError("Expected committed-input Print records")
+        entries = [dict(row, terminal=row["actual_print_result"], outer_job=row["job_id"])
+                   for row in archive]
+    else:
+        entries = archive_rows(raw, {"format": TERMINAL_PAIRS})
     matches = [row for row in entries
                if row["input"] == doc["input"] or row["outer_job"] == doc["print_job"]]
     if len(matches) != 1:
         raise ValueError("Expected one archived path and Print job")
     row = matches[0]
+    if doc["reference_archive"] == "linked-print-committed-inputs-v1":
+        if (row.get("input_matches_committed_blob") is not True or type(row.get("pageCount")) is not int
+                or row["pageCount"] != doc["pages"] or row.get("output_filename") != PurePosixPath(doc["pdf"]).name):
+            raise ValueError("Archived committed input, output filename or page count differs")
     fields = ("input", "pdf", "pdf_sha256")
     if (any(row[k] != doc[k] for k in fields) or row["input_sha256"] != doc["source_sha256"]
             or row["outer_job"] != doc["print_job"]):
@@ -304,7 +315,7 @@ def verify_linked_print(doc, raw, read):
         return verify_exam_print_section(doc, raw)
     if doc["reference_archive"] in {"linked-print-relative-cases-v1", "linked-print-measured-cases-v1"}:
         return verify_relative_cases(doc, json.loads(raw))
-    if doc["reference_archive"] == "linked-print-terminal-pairs-v1":
+    if doc["reference_archive"] in {"linked-print-terminal-pairs-v1", "linked-print-committed-inputs-v1"}:
         return verify_linked_terminal_pairs(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-results-v1":
         return verify_control_print(doc, raw)

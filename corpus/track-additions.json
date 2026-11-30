@@ -2250,6 +2250,60 @@
           "compat": "2022"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/working/assets/review_integration_20261026/validation/safety-reference-prints.json",
+        "reference_evidence_sha256": "0d5690dbb7b046d59bc2e3c374b15401e7c7681eb2d958a6009e0f8fa27a426e",
+        "reference_archive": "linked-print-committed-inputs-v1",
+        "hancom": "2024",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "archived-85071b419b346746",
+          "input": "samples/[2027] 온새미로 1 본교재.hwpx",
+          "source_sha256": "85071b419b3467466ec391ecde187ad25723ce564178c2ed37c53b09e731138c",
+          "pdf": "pdf/review-integration-20261026/onsemiro-hwpx-2024.pdf",
+          "pdf_sha256": "015ac8396395652ffce81167d017adea4b3284a660a59f46bbbf5e261443af5b",
+          "pages": 46,
+          "pdf_bytes": 718241,
+          "print_job": "ba5801c6-c543-46c7-81a1-3ac32f94a7a6"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/open_prs_20261117/reference-pdfs.json",
+        "reference_evidence_sha256": "0bad208d71e9e313b19041221bc918d716e04abf4e6760b68b1733ae2b8fad36",
+        "reference_archive": "linked-print-terminal-pairs-v1",
+        "hancom": "2024",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "archived-48f0330396fbfeb7",
+          "input": "samples/issue8582/hwp_band.hwpx",
+          "source_sha256": "48f0330396fbfeb7610515fc8cbcceeeab4b2d5f64af766fc59a4b72682865b2",
+          "pdf": "pdf/pr-review-open-prs-20261117/hwp_band-2024.pdf",
+          "pdf_sha256": "c4d1c9bb280032271a8acd48aeb5914b9f8d10751a5642cb7b2032c632cf9b98",
+          "pages": 1,
+          "pdf_bytes": 12041,
+          "print_job": "0b14d21c-1daf-4186-a47e-8edc82cf1596"
+        },
+        {
+          "id": "archived-cc61958e1fda95d7",
+          "input": "samples/tab_overflow/tab_stop_beyond_line.hwpx",
+          "source_sha256": "cc61958e1fda95d76417600fe640a1acf32c489ddc1b904ddb4e80d0c94471e8",
+          "pdf": "pdf/pr-review-open-prs-20261117/tab_stop_beyond_line-2024.pdf",
+          "pdf_sha256": "c4d2a09fea409b88f80eb3d95b90d5097098c4cdfced1e2c9d35339277c029cc",
+          "pages": 1,
+          "pdf_bytes": 12217,
+          "print_job": "db9217d4-d4af-4cea-8a94-00ab05315256"
+        }
+      ]
     }
   ],
   "documents": [
