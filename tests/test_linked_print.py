@@ -5,6 +5,34 @@ from linked_print import verify_linked_print
 
 
 class LinkedPrintTest(unittest.TestCase):
+    def test_operator_record_beside_pdf_binds_the_unchanged_original(self):
+        from unittest.mock import patch
+
+        assets = {"samples/one.hwp": b"source", "pdf/one-2020.pdf": b"pdf"}
+        doc = dict(input="samples/one.hwp", pdf="pdf/one-2020.pdf", hancom="2020", compat="2022", pages=1,
+                   print_job="00112233-4455-6677-8899-aabbccddeeff", source_sha256=digest(b"source"),
+                   pdf_sha256=digest(b"pdf"), reference_evidence="pdf/README.md", reference_revision="rev",
+                   reference_archive="linked-print-adjacent-note-v1")
+        note = (f"- 입력: `samples/one.hwp`\n- 입력 SHA-256: `{doc['source_sha256']}`\n"
+                f"- 기준: `one-2020.pdf`\n- PDF SHA-256: `{doc['pdf_sha256']}`\n"
+                "- 크기·쪽수: 3바이트, 1쪽\n- 출력: 2026-10-25, Hancom 2020 `11.0.0.9136`, MCP `engine=2020`,\n"
+                "  `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`\n"
+                f"- 작업 ID: `{doc['print_job']}`\n\n"
+                "원본 내용을 수정하지 않고 Print로 출력했다. HWPX로 변환한 저장본의 출력이 아니다.")
+        def verify(text):
+            verify_linked_print(doc, text.encode(), lambda rev, path: assets[path])
+        with patch("indexed_print.layout_source", return_value="2022"), patch("indexed_print.count_pdf_pages", return_value=1):
+            verify(note)
+            for old in ("samples/one.hwp", "one-2020.pdf", doc["source_sha256"], doc["pdf_sha256"], doc["print_job"],
+                        "3바이트", "1쪽", "11.0.0.9136", "method=0", "one_up", "수정하지 않고"):
+                with self.subTest(field=old), self.assertRaises(ValueError):
+                    verify(note.replace(old, "changed"))
+            with self.assertRaises(ValueError):
+                verify(note + "\n" + note)
+            assets["pdf/one-2020.pdf"] = b"new"
+            with self.assertRaises(ValueError):
+                verify(note)
+
     def test_original_print_note_rejects_changed_or_ambiguous_attestation(self):
         from unittest.mock import patch
 
