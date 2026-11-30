@@ -13,6 +13,24 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "corpus/receipt-cohort.json"
 
 
+def render_generation(row, policy):
+    if policy is None:
+        return row.get("compat", "2022")  # Historical contracts used the input's recorded generation.
+    if policy != "reference-print-v1":
+        raise ValueError("Unsupported render generation policy")
+    product = row["hancom"]
+    if product == "desktop Print":
+        generation = row.get("print_layout_generation")
+        if generation not in {"2022", "2024"}:
+            raise ValueError("Expected a verified desktop Print layout generation")
+        return generation
+    if product in {"2020", "2022", "2022 12.0.0.4426"}:
+        return "2022"
+    if product == "2024":
+        return "2024"
+    raise ValueError("Unknown Hancom Print product")
+
+
 def contract(config=None):
     if config is None:
         config = read_json(CONFIG)
@@ -38,7 +56,8 @@ def contract(config=None):
                 raise ValueError("Invalid preserved HWPX execution basename")
             source["path"] = str(Path(source["path"]).with_name(name))
         docs.append({
-            "id": row["id"], "compat": row.get("compat", "2022"), "pages": row["pages"],
+            "id": row["id"], "compat": render_generation(row, config.get("render_generation_policy")),
+            "pages": row["pages"],
             "document": source,
             "golden": asset(row["pdf"], row["pdf_sha256"], print_provenance, reference_base),
             "publication": {"approved": True, "metadata_approved": True, "raw_files": False,
@@ -86,10 +105,12 @@ def verify_registered(config):
         if (any(ref[k] != doc[k] for k in keys) or ref["provenance"] != "desktop_hancom_print"
                 or ref["evidence"] != doc["reference_evidence"]):
             raise ValueError("Registered Print reference differs from measured scope")
+        print_generation = doc.get("print_layout_generation")
         if "measurement_evidence" in doc:
             measured = [r for r in sources[doc["measurement_evidence"]]["results"]
                         if r["input"] == doc["input"] and r["reference_pdf"] == doc["pdf"]]
             if ({r["backend"] for r in measured} != {"native", "wasm"} or len(measured) != 2
+                    or any(print_generation is not None and r.get("compat") != print_generation for r in measured)
                     or any((r["input_sha256"], r["pdf_sha256"], r["pages"], r["profile"]) !=
                            (doc["source_sha256"], doc["pdf_sha256"], doc["pages"], "print") for r in measured)):
                 raise ValueError("Historical Print measurement disagrees with registered inputs")
@@ -97,7 +118,8 @@ def verify_registered(config):
         audit = [r for r in sources[ref["evidence"]] if r["hwp"] == doc["input"] and r["pdf"] == doc["pdf"]]
         if (len(audit) != 1 or audit[0]["input_sha256"] != doc["source_sha256"]
                 or audit[0]["pdf_sha256"] != doc["pdf_sha256"] or audit[0]["input_matches_issue"] is not True
-                or audit[0]["pdf_matches_issue"] is not True):
+                or audit[0]["pdf_matches_issue"] is not True
+                or (print_generation is not None and audit[0].get("compat") != print_generation)):
             raise ValueError("Historical input audit differs from registered Print reference")
 
 
@@ -505,8 +527,9 @@ def materialize(config, docs, corpus):
         if (archive.startswith(("indexed-", "linked-print-"))
                 or archive in {"preserved-input-print-v1", "pr7657-style-delete-print-v1", "grouped-hwpx-print-v1"}):
             from indexed_print import layout_source
-            if layout_source((corpus / doc["document"]["path"]).read_bytes(), by_id[doc["id"]]) != doc["compat"]:
-                raise ValueError("Print layout lane differs from held input")
+            registered = by_id[doc["id"]]
+            if layout_source((corpus / doc["document"]["path"]).read_bytes(), registered) != registered.get("compat", "2022"):
+                raise ValueError("Registered saved layout lane differs from held input")
         with pypdfium2.PdfDocument(str(corpus / doc["golden"]["path"])) as pdf:
             if len(pdf) != doc["pages"]:
                 raise ValueError("Independent PDF page count mismatch")
