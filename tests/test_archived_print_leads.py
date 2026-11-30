@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_print_leads import add_archive_leads
+from archived_print_leads import add_archive_leads, verify_mixed_hwp3_print
 from registered_print_queue import acquisition_plan
 
 
@@ -54,6 +54,44 @@ class ArchivedJobLeadsTests(unittest.TestCase):
                 self.assertFalse(self.scan([dict(self.row, **{field: value})])[0])
         (self.root / self.pdf).write_bytes(b"new PDF")
         self.assertFalse(self.scan([self.row])[0])
+
+    def test_mixed_output_archive_selects_only_matching_print_job(self):
+        meta = dict(self.row["print"], bytes=9, format="pdf", input_format="hwpx", pdf_page_count=1)
+        pdf = dict(input="doc.hwpx", input_sha256=self.source_hash, output="ref.pdf",
+                   output_sha256=self.row["pdf_sha256"], output_bytes=9, pages=1,
+                   target="pdf", engine="2020", metadata=meta, job_id=self.job_id)
+        saved = dict(pdf, target="hwpx", job_id="0f000000-0000-0000-0000-000000000008")
+        (lead,), counts = self.scan([saved, pdf])
+        self.assertEqual((lead["pdf"], lead["recorded_pages"], counts["ready"]), (self.pdf, "1", 0))
+        self.assertFalse(self.scan([dict(saved, job_id=self.job_id), pdf])[0])
+        for invalid in (saved, dict(pdf, pages=True), dict(pdf, output_bytes=8),
+                        dict(pdf, output_sha256="different"), dict(pdf, engine="2024"),
+                        dict(pdf, metadata=dict(meta, format="hwpx")),
+                        dict(pdf, metadata=dict(meta, input_preprocess="scripts_disabled"))):
+            with self.subTest(invalid=invalid):
+                self.assertFalse(self.scan([invalid])[0])
+
+    def test_hwp3_release_admission_checks_bytes_job_uniqueness_and_print_layout(self):
+        src, pdf = "samples/doc.hwp", "pdf/out.pdf"
+        data = {src: b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05test", pdf: b"%PDF-test"}
+        doc = dict(input=src, pdf=pdf, source_sha256=hashlib.sha256(data[src]).hexdigest(),
+                   pdf_sha256=hashlib.sha256(data[pdf]).hexdigest(), hancom="2020", compat="2022", pages=1,
+                   reference_revision="rev", print_job=self.job_id)
+        meta = dict(self.row["print"], input_format="hwp", format="pdf", bytes=len(data[pdf]), pdf_page_count=1)
+        row = dict(input=src, output=pdf, input_sha256=doc["source_sha256"], output_sha256=doc["pdf_sha256"],
+                   target="pdf", engine="2020", pages=1, job_id=self.job_id, metadata=meta, output_bytes=len(data[pdf]))
+        def read(revision, path):
+            self.assertEqual(revision, "rev")
+            return data[path]
+        verify_mixed_hwp3_print(doc, [row], read)
+        for rows, entry in (([row, dict(row, target="hwpx")], doc), ([row], dict(doc, compat="2024")),
+                            ([dict(row, metadata=dict(meta, input_preprocess="changed"))], doc),
+                            ([dict(row, status="failed")], doc), ([row], dict(doc, pages=2))):
+            with self.assertRaises(ValueError):
+                verify_mixed_hwp3_print(entry, rows, read)
+        data[src] = b"other"
+        with self.assertRaises(ValueError):
+            verify_mixed_hwp3_print(doc, [row], read)
 
     def test_incompatible_or_failed_output(self):
         for field, value in (("input_preprocess", "scripts_disabled"), ("pdf_print_method", False),

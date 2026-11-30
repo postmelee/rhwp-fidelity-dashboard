@@ -66,6 +66,45 @@
     },
     {
       "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-hwp3-realign-controls-20261012/provenance.json",
+        "reference_evidence_sha256": "a92178c59bf1fdb0904a3a98a7e8c1bf46ccae538ae539f72da3104e6d8f14bd",
+        "reference_archive": "original-hwp3-mixed-jobs-v1",
+        "hancom": "2020",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "hwp3-table-cell-order",
+          "input": "samples/hwp3-table-cell-order.hwp",
+          "source_sha256": "d9e30ed3a46e20b358c89eb1b26e14cf031f78e5192cea61752fed77f8dd939d",
+          "pdf": "pdf/issue7642-hwp3-realign-controls-20261012/hwp3-table-cell-order-hancom-2020.pdf",
+          "pdf_sha256": "eb56a4e7a7638e777919bec8082d187ef98a3b48c6e1fc7d06d258454a4cd2aa",
+          "print_job": "d55ad44a-07fa-47e8-bacf-f3f0919c4700",
+          "pages": 1
+        },
+        {
+          "id": "issue1892-hwp3-tab-roundtrip",
+          "input": "samples/issue1892_hwp3_tab_roundtrip.hwp",
+          "source_sha256": "7c7457de8fb74f23d2305bb4870e412138494fb0aef1af2258af181ac5aec8c0",
+          "pdf": "pdf/issue7642-hwp3-realign-controls-20261012/issue1892_hwp3_tab_roundtrip-hancom-2020.pdf",
+          "pdf_sha256": "1e7c42d93ea9f2e878ace63d044d20c1667198f860c9f53dd5986efc1519d934",
+          "print_job": "8f8e9876-16bb-4def-96c7-0929e03b2e2f",
+          "pages": 1
+        },
+        {
+          "id": "hwp3-table-grid-gap",
+          "input": "samples/hwp3-table-grid-gap.hwp",
+          "source_sha256": "3313829fceedf03883a4590757f58a459b8d9425cad0d64a88ff14b8f91fb49a",
+          "pdf": "pdf/issue7642-hwp3-realign-controls-20261012/hwp3-table-grid-gap-hancom-2020.pdf",
+          "pdf_sha256": "7a237226382ec2c24898e3cf01e3834e88bce2a0d95998de3f7c0728391f8e77",
+          "print_job": "7e19a762-6020-4e23-8bfd-ebacec2cd2f0",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "conditions": {
         "hancom": "2020",
         "compat": "2022",
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

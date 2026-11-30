@@ -41,6 +41,56 @@ def print_job(row):
     return job, result
 
 
+def mixed_pdf_metadata(row):
+    """Read the declared scope shared by mixed Print / SaveAs archives."""
+    meta = row.get("metadata")
+    if not isinstance(meta, dict) or row.get("target") != "pdf" or meta.get("format") != "pdf":
+        return None
+    source = row.get("input")
+    pages, size = row.get("pages"), row.get("output_bytes")
+    if (not isinstance(source, str) or PurePosixPath(source).suffix.lower() not in {".hwp", ".hwpx"}
+            or meta.get("input_format") != PurePosixPath(source).suffix.lower()[1:]
+            or row.get("engine") != meta.get("engine") or meta.get("preprocess") is not None
+            or type(pages) is not int or pages < 1 or type(meta.get("pdf_page_count")) is not int
+            or meta["pdf_page_count"] != pages or type(size) is not int or size < 1
+            or type(meta.get("bytes")) is not int or meta["bytes"] != size):
+        return None
+    return meta
+
+
+def verify_mixed_hwp3_print(doc, rows, read):
+    """Bind the legacy source to its untouched 2020 one-up Print (Visual Sweep compat 2022)."""
+    from indexed_print import checked_asset, relative
+
+    source = relative(doc["input"], {".hwp"})
+    pdf = relative(doc["pdf"], {".pdf"})
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError("Expected a mixed job archive")
+    matches = [r for r in rows if r.get("input") == source and r.get("target") == "pdf"]
+    if len(matches) != 1:
+        raise ValueError("Expected a unique PDF Print for the original input")
+    row = matches[0]
+    job = doc["print_job"]
+    meta = mixed_pdf_metadata(row)
+    if (not isinstance(job, str) or not JOB.fullmatch(job) or row.get("job_id") != job
+            or sum(r.get("job_id") == job for r in rows) != 1 or row.get("output") != pdf
+            or row.get("input_sha256") != doc["source_sha256"] or row.get("output_sha256") != doc["pdf_sha256"]
+            or type(doc["pages"]) is not int or row.get("pages") != doc["pages"] or meta is None
+            or doc["hancom"] != "2020" or doc["compat"] != "2022" or meta.get("engine") != "2020"
+            or meta.get("hancom_version") != "11.0.0.9136" or meta.get("input_preprocess") != "none"
+            or meta.get("job_id", job) != job or meta.get("pdf_output_mode") != MODES["2020"][1]
+            or type(meta.get("pdf_print_method")) is not int
+            or meta["pdf_print_method"] != 0 or row.get("status", "success") not in ("success", "succeeded", "downloaded")
+            or meta.get("status", "success") not in ("success", "succeeded", "downloaded")
+            or meta.get("terminal_status", "succeeded") != "succeeded" or meta.get("result_status", "success") != "success"):
+        raise ValueError("Original HWP3, one-up Print job or layout contract differs")
+    original = checked_asset(read, doc["reference_revision"], source, doc["source_sha256"])
+    output = checked_asset(read, doc["reference_revision"], pdf, doc["pdf_sha256"])
+    if (not original.startswith(b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05")
+            or not output.startswith(b"%PDF-") or len(output) != row["output_bytes"]):
+        raise ValueError("Held HWP3 or PDF bytes differ from the Print archive")
+
+
 def add_archive_leads(repo, report, archives, pdf_paths):
     tasks = {row["path"]: row for row in report["tasks"]}
 
@@ -63,6 +113,12 @@ def add_archive_leads(repo, report, archives, pdf_paths):
         counts = Counter(job for _, job, _ in jobs)
         evidence = hashlib.sha256(raw).hexdigest()
         for row, job, result in jobs:
+            if "target" in row and "output" in row:
+                result = mixed_pdf_metadata(row)
+                pdf = held_path(row.get("output"), folder, pdf_paths)
+                if result is None or pdf is None or (repo / pdf).stat().st_size != row["output_bytes"]:
+                    continue
+                row = dict(row, pdf=row["output"], pdf_sha256=row.get("output_sha256"))
             engine = result.get("engine")
             build, mode = result.get("hancom_version"), result.get("pdf_output_mode")
             if (counts[job] != 1 or not isinstance(engine, str) or engine not in MODES
