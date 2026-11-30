@@ -297,7 +297,7 @@ def add_pdf_review_leads(repo, report):
             continue
         if relative.endswith(".json"):
             name = PurePosixPath(relative).name.lower()
-            if relative.startswith("mydocs/pr/assets/") and any(k in name for k in ("print", "provenance", "receipt", "reference")):
+            if relative.startswith(("mydocs/pr/assets/", "pdf/")) and any(k in name for k in ("print", "provenance", "receipt", "reference")):
                 archives.append(relative)
             continue
         if relative.lower().endswith("/references.tsv"):

@@ -41,6 +41,26 @@ def print_job(row):
     return job, result
 
 
+def mixed_pdf_job(row, repo, folder, pdf_paths):
+    """Read a PDF output from the archive shared by Print and SaveAs jobs."""
+    meta = row.get("metadata")
+    if not isinstance(meta, dict) or row.get("target") != "pdf" or meta.get("format") != "pdf":
+        return None
+    pdf = held_path(row.get("output"), folder, pdf_paths)
+    source = row.get("input")
+    pages, size = row.get("pages"), row.get("output_bytes")
+    if (pdf is None or not isinstance(source, str)
+            or PurePosixPath(source).suffix.lower() not in {".hwp", ".hwpx"}
+            or meta.get("input_format") != PurePosixPath(source).suffix.lower()[1:]
+            or row.get("engine") != meta.get("engine") or meta.get("preprocess") is not None
+            or type(pages) is not int or pages < 1 or type(meta.get("pdf_page_count")) is not int
+            or meta["pdf_page_count"] != pages or type(size) is not int or size < 1
+            or type(meta.get("bytes")) is not int or meta["bytes"] != size
+            or (repo / pdf).stat().st_size != size):
+        return None
+    return dict(row, pdf=row["output"], pdf_sha256=row.get("output_sha256")), meta
+
+
 def add_archive_leads(repo, report, archives, pdf_paths):
     tasks = {row["path"]: row for row in report["tasks"]}
 
@@ -63,6 +83,11 @@ def add_archive_leads(repo, report, archives, pdf_paths):
         counts = Counter(job for _, job, _ in jobs)
         evidence = hashlib.sha256(raw).hexdigest()
         for row, job, result in jobs:
+            if "target" in row and "output" in row:
+                mixed = mixed_pdf_job(row, repo, folder, pdf_paths)
+                if mixed is None:
+                    continue
+                row, result = mixed
             engine = result.get("engine")
             build, mode = result.get("hancom_version"), result.get("pdf_output_mode")
             if (counts[job] != 1 or not isinstance(engine, str) or engine not in MODES
