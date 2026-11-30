@@ -241,6 +241,15 @@ def verify_linked_terminal_pairs(doc, raw, read):
         entries = [dict(row, input=inputs[0]["input"], terminal=row["result"], outer_job=row["job_id"])
                    for row in archive["prints"] if row["input_sha256"] == inputs[0]["sha256"]
                    and row["result"].get("engine") == doc["hancom"]]
+    elif doc["reference_archive"] == "linked-print-job-status-v1":
+        record = json.loads(raw)
+        job = record["status"]
+        if (job["job_id"] != record["job_id"] or job["terminal"] is not True
+                or job["phase"] != "completed" or job["status"] != "succeeded"
+                or job["error"] is not None or job["target"] != "pdf"):
+            raise ValueError("Expected a completed PDF job for the archived source")
+        entries = [dict(record, outer_job=job["job_id"], terminal=job["result"], status=job["status"],
+                        engine=job["engine"], bytes=job["output_bytes"])]
     elif doc["reference_archive"] == "linked-print-conversion-v1":
         record = json.loads(raw)
         entries = [dict(record, input=record["source"], input_sha256=record["source_sha256"],
@@ -420,7 +429,8 @@ def verify_linked_print(doc, raw, read):
     if doc["reference_archive"] == "linked-print-control-prints-v1":
         return verify_control_print_rows(doc, raw)
     if doc["reference_archive"] in {"linked-print-terminal-pairs-v1", "linked-print-committed-inputs-v1",
-                                    "linked-print-conversion-v1", "linked-print-coordinate-controls-v1"}:
+                                    "linked-print-conversion-v1", "linked-print-coordinate-controls-v1",
+                                    "linked-print-job-status-v1"}:
         return verify_linked_terminal_pairs(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-results-v1":
         return verify_control_print(doc, raw)

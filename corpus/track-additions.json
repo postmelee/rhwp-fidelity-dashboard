@@ -3419,6 +3419,22 @@
       "reference_evidence_sha256": "5094f032cb6a4cb6a57a343eff94a494be9c173ef4bfab23a198728c9772c29e",
       "reference_archive": "linked-print-row-receipts-v1",
       "print_job": "f59c3df6-5a54-4521-9764-9cbe6707597a"
+    },
+    {
+      "id": "archived-410a0a7c28e3fce0",
+      "input": "tests/fixtures/issue7735/bullet-width-control.hwpx",
+      "pdf": "pdf/issues7733_7738/bullet-width-control-2024.pdf",
+      "source_sha256": "410a0a7c28e3fce05729502b2ba29c76983a16f4db544cfff1440c3bc9bc956f",
+      "pdf_sha256": "952b5190c3c2f960aae3272f1ad42dc0a12cf342042f2e708fabe5a6ec689f03",
+      "pages": 1,
+      "pdf_bytes": 10746,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issues7733_7738_20261117/bullet-marker-cell/independent-control.json",
+      "reference_evidence_sha256": "53e93ff35012d30e047379e68ec10c7e1d8d37a8bcfb289706cf94f94ec624f7",
+      "print_job": "95a4353e-1b39-48be-ac7c-8be7afeb9902",
+      "compat": "2022",
+      "hancom": "2024",
+      "reference_archive": "linked-print-job-status-v1"
     }
   ]
 }
