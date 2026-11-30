@@ -475,7 +475,8 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
     sections = []
     for sha, tag, _ in groups:
         run = next((r for r in reversed(runs) if r["engine_sha"] == sha and r["tag"] == tag), None)
-        paired = run["paired_docs"] if run else 0
+        paired = run.get("all_worker_environments_paired_docs", run["paired_docs"]) if run else 0
+        primary_label = " · primary worker environment" if run and run.get("multiple_worker_environments") else ""
         run_key = f'{run["run_id"]}-{run["attempt"]}' if run else None
         inventory_url = f"corpus-index.html?run={run_key}" if run_key else "corpus-index.html"
         target = (f'{run["documents"]:,} paths · {run["target_pages"]:,} reference pages'
@@ -490,7 +491,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             rows.extend([[title, 0, 0, "Unmeasured", "Unmeasured", "Unmeasured"]
                          for title in ("WASM CanvasKit", "Render IR output")])
         score_link = f'<a class="action primary" href="cohort-{run_key}.html">Document and page scores</a>' if run_key else ""
-        paired_pages = (f'<small>{run["paired_pages"]:,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
+        paired_pages = (f'<small>{run.get("all_worker_environments_paired_pages", run["paired_pages"]):,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
                         if run else "")
         measurement_card = (f'<div class="coverage-card coverage-main"><span>Measured by both renderers</span>'
                             f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
@@ -498,7 +499,8 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                             f'<small>{paired:,} / {total:,} source paths</small>')
         if view == "overview" and print_readiness is not None:
             ready = print_readiness["ready_paths"]
-            paired_ready = run["current_ready_paths_paired_here"] if run else 0
+            paired_ready = run.get("all_worker_environments_current_ready_paths_paired_here",
+                                   run["current_ready_paths_paired_here"]) if run else 0
             pending = ready - paired_ready
             absent = print_readiness["paths_without_admitted_print_pair"]
             coverage = ('<div class="coverage-grid">' + measurement_card + paired_pages + '</div>'
@@ -516,18 +518,19 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                         + paired_pages + '</div></div>')
         if view == "overview":
             print_check = "No fully paired documents to evaluate."
-            if paired:
+            scored = run["paired_docs"] if run else 0
+            if scored:
                 passed = run["docs_at_or_above_90"]
-                print_check = (f'<strong>{passed:,}/{paired:,} ({100 * passed / paired:.1f}%)</strong> '
+                print_check = (f'<strong>{passed:,}/{scored:,} ({100 * passed / scored:.1f}%)</strong> '
                                'fully measured documents scored at least 90% silhouette on every page '
                                'in both renderers. ')
                 if (low := run["lowest_below_90"]) is not None:
                     minimum = f'{low["score"]:.5f}%'
                     renderer = {"native": "Native Skia", "wasm": "WASM Canvas2D"}[low["backend"]]
                     href = f'cohort-{run_key}.html#page-{esc(low["document"])}-{low["page"]}'
-                    print_check += (f'{paired - passed:,} had a page below 90%. '
+                    print_check += (f'{scored - passed:,} had a page below 90%. '
                                     f'<a href="{href}">Lowest page ({renderer}, {minimum})</a>')
-            coverage += f'<h4>Whole-document Print check</h4><p>{print_check}</p>'
+            coverage += f'<h4>Whole-document Print check{primary_label}</h4><p>{print_check}</p>'
         actions = f'<div class="actions">{score_link}<a class="action" href="{inventory_url}">Browse corpus paths</a></div>'
         if view == "documents":
             sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true">'
@@ -537,7 +540,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             continue
         sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true"><div class="surface-heading">'
                         f'<h3>Hancom Print fidelity</h3><span class="revision-label">{esc(tag)} · {esc(sha[:8])}</span></div>'
-                        + coverage + actions + table("Fidelity among scored pages · 96 DPI silhouette",
+                        + coverage + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
                                           ["Output path", "Completed paths", "Scored pages", "Median (%)",
                                            "P10 (%)", "Minimum (%)"], rows, cards=True)
                         + '</section>')
@@ -552,7 +555,8 @@ def revision_summary(release, runs, total):
     for label, run in (("Current stable release", latest_stable), ("Latest archived devel", latest_devel)):
         if not run:
             continue
-        sha, tag, paired = run["engine_sha"], run["tag"], run["paired_docs"]
+        sha, tag = run["engine_sha"], run["tag"]
+        paired = run.get("all_worker_environments_paired_docs", run["paired_docs"])
         key = f'{run["run_id"]}-{run["attempt"]}'
         cards.append(f'<a class="revision-card" data-revision-overview href="cohort-{key}.html" '
                      f'data-revision="{esc(sha)}"><span>{label}</span><b>{esc(tag)} · {esc(sha[:8])}</b>'

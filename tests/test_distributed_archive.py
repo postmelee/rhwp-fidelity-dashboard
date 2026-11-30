@@ -8,7 +8,11 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_checkpoint_index import build_checkpoints
-from cohort_site import other_worker_coverage, summarize
+from cohort_site import build, other_worker_coverage, summarize
+from core import write_json
+from corpus_index import scores_for_run
+from indexed_print import snapshot, snapshot_sha
+from preview_presentation import corpus_measurement_panel, revision_summary
 from receipt_archive import validate_archive
 from track_cohort import archive_docs, tracked_config
 from track_workers import BACKENDS, assemble, canonical, digest, identity, prepare, scheduled
@@ -22,7 +26,8 @@ class DistributedStageTests(unittest.TestCase):
         self.config = tracked_config()
         self.config["documents"] = self.config["documents"][:8]
         self.build, self.receipt = "b"*64, "c"*64
-        self.plan, self.manifests = prepare(self.config, "d"*64, ["pilot", "expanded"], 1, budget=3)
+        self.intake = snapshot(self.config["corpus_sha"], [])
+        self.plan, self.manifests = prepare(self.config, snapshot_sha(self.intake), ["pilot", "expanded"], 1, budget=3)
         self.workers = []
         for slot, part in scheduled(self.plan, full=True).items():
             docs = self.manifests[part["stage"], part["index"]]["documents"]
@@ -74,6 +79,37 @@ class DistributedStageTests(unittest.TestCase):
         record["stages"]["expanded"]["measurement"]["backends"]["native"]["documents"][0]["scores"][0]["raw"] = 98
         with self.assertRaisesRegex(ValueError, "original numeric receipt"):
             validate_archive(record)
+
+    def test_site_counts_disjoint_environments_and_preserves_each_page_source(self):
+        self.workers[-1]["runner_environment_sha256"] = "2"*64
+        archive = self.archive(self.workers)
+        current = {d["path_sha256"]: dict(d) for d in archive["docs"]}
+        current[archive["docs"][-1]["path_sha256"]]["pdf_sha256"] = "f"*64
+        paths = scores_for_run(archive, current)
+        self.assertEqual(sum(r["status"] == "Paired" for r in paths.values()), 8)
+        self.assertEqual(paths[archive["docs"][-1]["path_sha256"]]["run_print_pair_difference"], "different_print_pair")
+        inventory = {"source_revision": archive["corpus_sha"], "source_paths": 10}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_json(root / "cohorts/101-2.json", archive)
+            write_json(root / "receipt-intake" / (snapshot_sha(self.intake) + ".json"), self.intake)
+            with patch("corpus_index.inventory_rows", return_value=None):
+                runs, _ = build(root / "cohorts", root / "site", inventory, current)
+            detail = (root / "site/cohort-101-2.html").read_text()
+        self.assertEqual(runs[0]["all_worker_environments_paired_docs"], 8)
+        self.assertEqual(runs[0]["all_worker_environments_current_ready_paths_paired_here"], 7)
+        self.assertLess(runs[0]["paired_docs"], 8)
+        self.assertIn("2"*12, detail)
+        self.assertIn("primary worker environment", detail)
+        revision = {"sha": archive["engine_sha"], "tag": archive["tag"]}
+        self.assertIn("8/10", revision_summary(revision, runs, 10))
+        markup = corpus_measurement_panel(inventory, [(revision["sha"], revision["tag"], [])], runs,
+                                          view="overview", print_readiness={"ready_paths": 8,
+                                          "ready_reference_pages": 12, "paths_without_admitted_print_pair": 2})
+        self.assertIn("8 / 10 source paths", markup)
+        self.assertIn("1 ready paths lack", markup)
+        primary = runs[0]["paired_docs"]
+        self.assertIn(f"{primary}/{primary} (100.0%)", markup)
 
     def test_other_runtime_is_preserved_outside_the_primary_counts(self):
         self.workers[-1]["runner_environment_sha256"] = "2"*64
