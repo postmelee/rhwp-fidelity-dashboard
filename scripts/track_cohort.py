@@ -13,6 +13,33 @@ from track_checkpoint import recover
 from stable_preflight import CONTRACT, READ_ERRORS, StablePreflight, error_status, reports, validate as validate_preflight
 
 
+def measurement_complete(record):
+    stages = record["stages"]
+    if stages.keys() != set(STAGES):
+        return False
+
+    execution = record.get("shard_execution")
+    for name, stage in stages.items():
+        if execution is None or name not in execution["stages"]:
+            if any(row["status"] != "complete" for row in stage["measurement"]["backends"].values()):
+                return False
+            continue
+
+        # validate_archive has already checked the planned membership and each worker receipt.
+        for source in execution["stages"][name]:
+            state = source["state"]
+            if state == "observed":
+                backends = source["backends"]
+            elif state == "observed_other_environment":
+                worker = execution["other_environments"][source["slot"]]["worker"]
+                backends = worker["numeric"]["measurement"]["backends"]
+            else:
+                return False
+            if any(row["status"] != "complete" for row in backends.values()):
+                return False
+    return True
+
+
 def select(previous, candidates, config, retry_devel=False, preflight=None):
     attempts = {}
     for record in previous:
@@ -23,14 +50,8 @@ def select(previous, candidates, config, retry_devel=False, preflight=None):
         match(KEY, name.replace(".", "-"))
         target = dict(config, tag=name, engine_sha=match(SHA, sha))
         records = attempts.get((name, sha, digest(canonical(target))), [])
-        complete = any(
-            set(record["stages"]) == set(STAGES)
-            and all(backend["status"] == "complete"
-                    for stage in record["stages"].values()
-                    for backend in stage["measurement"]["backends"].values())
-            for record in records
-        )
-        if complete or (name == "devel" and records and not retry_devel):
+        if any(measurement_complete(record) for record in records) or (
+                name == "devel" and records and not retry_devel):
             continue
         if preflight is not None and not preflight.allows(name, sha):
             continue

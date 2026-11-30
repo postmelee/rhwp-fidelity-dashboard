@@ -56,6 +56,32 @@ class TrackTests(unittest.TestCase):
         self.assertEqual(select([stable], [("v1", sha), ("v2", newest)], config), ("v2", newest))
         self.assertEqual(select([partial] * 3, [("devel", sha)], config), ("", ""))
 
+    def test_mixed_worker_completion_does_not_schedule_the_same_stable_cohort(self):
+        sha = "a" * 40
+        config = {"documents": []}
+        complete = {"native": {"status": "complete"}, "wasm": {"status": "complete"}}
+        partial = {"native": {"status": "partial"}, "wasm": {"status": "partial"}}
+        pilot = {"measurement": {"backends": complete}}
+        expanded = {"measurement": {"backends": partial}}
+        other_source = {"slot": "expanded-1", "state": "observed_other_environment"}
+        other_result = {"measurement": {"backends": complete}}
+        record = {
+            "tag": "v1", "engine_sha": sha, "stages": {"pilot": pilot, "expanded": expanded},
+            "cohort_sha256": digest(canonical(dict(config, tag="v1", engine_sha=sha))),
+            "shard_execution": {
+                "stages": {
+                    "pilot": [{"state": "observed", "backends": complete}],
+                    "expanded": [{"state": "observed", "backends": complete}, other_source],
+                },
+                "other_environments": {"expanded-1": {"worker": {"numeric": other_result}}},
+            },
+        }
+        self.assertEqual(select([record], [("v1", sha)], config), ("", ""))
+        other_result["measurement"]["backends"] = partial
+        self.assertEqual(select([record], [("v1", sha)], config), ("v1", sha))
+        other_source["state"] = "missing_numeric_artifact"
+        self.assertEqual(select([record], [("v1", sha)], config), ("v1", sha))
+
     def test_current_stable_precedes_old_unmeasured_tags(self):
         tags = ["v0.5.0", "v0.9.1"]
         sha = "a" * 40
