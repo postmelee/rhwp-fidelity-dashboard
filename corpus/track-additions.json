@@ -2720,6 +2720,51 @@
           "pages": 1
         }
       ]
+    },
+    {
+      "conditions": {
+        "pages": 1,
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue8957/linked-print/provenance.json",
+        "reference_evidence_sha256": "ea8a24444376ed6706993a0e35ad90b700aab1182d78cb0475c6a1ed2170f70f",
+        "print_note_sha256": "fb4b6d023438469188aabf50ce9bc3372eeccd82f9426f96e250a0acabb05d22",
+        "compat": "2024",
+        "hancom": "2024",
+        "reference_archive": "linked-print-covers-v1"
+      },
+      "documents": [
+        {
+          "id": "archived-625a311578ced7a9",
+          "input": "tests/fixtures/issue8957/cover-linked.hwpx",
+          "pdf": "pdf/issue8957/cover-linked-2024.pdf",
+          "source_sha256": "625a311578ced7a91725998d004590159e0886c5000346279060d7e649b21ab8",
+          "pdf_sha256": "2088fcfb7498e125306cdcc073bba2307f900087e71f9874d18a91d3aabd6911",
+          "pdf_bytes": 16803,
+          "print_job": "40e8173c-bb55-4aef-8625-dd8749dcf0a0",
+          "print_job_note": "mydocs/working/task_m100_8957_stage1.md",
+          "print_job_note_sha256": "e269aa3dc39f486c55b6791f0d798268d6baa780266597272f2040795aa9f765"
+        },
+        {
+          "id": "archived-79e868eefdec6387",
+          "input": "tests/fixtures/issue8957/cover-regular.hwpx",
+          "pdf": "pdf/issue8957/cover-regular-2024.pdf",
+          "source_sha256": "79e868eefdec63873ab08cb918e85dd7e802f51c828d68fb45eebac3c5ace056",
+          "pdf_sha256": "701636d1f4d297c47e41a0bd8a2b336cd2c797f58c74137764a35e6587599b34",
+          "pdf_bytes": 16715,
+          "print_job": "9a0f46f4-1546-4ba6-b65b-f53dd87f93ad",
+          "print_job_note": "mydocs/working/task_m100_8957_stage1.md",
+          "print_job_note_sha256": "e269aa3dc39f486c55b6791f0d798268d6baa780266597272f2040795aa9f765"
+        },
+        {
+          "id": "archived-f15acbf3e2b956a4",
+          "input": "tests/fixtures/issue8957/cover-mixed-images.hwpx",
+          "pdf": "pdf/issue8957/cover-mixed-images-2024.pdf",
+          "source_sha256": "f15acbf3e2b956a4356c447e0778c32afaad061775a89dfdde7ded7bca864091",
+          "pdf_sha256": "6b3b79c54060c8a960f69e3a505a44a014f79179e72de38fa6b5f7821e63d9d6",
+          "pdf_bytes": 19186,
+          "print_job": "8663c286-3140-4b3a-a11a-9396b0b3d36a"
+        }
+      ]
     }
   ],
   "documents": [

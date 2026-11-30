@@ -477,6 +477,46 @@ def verify_inline_host_print(doc, raw):
             raise ValueError("Inline edit file digest differs from the archived table")
 
 
+def verify_cover_record(doc, raw, read):
+    """Join the cover source and PDF hashes to the archived Hancom Print jobs."""
+    from indexed_print import checked_asset
+
+    source, pdf = (PurePosixPath(doc[key]) for key in ("input", "pdf"))
+    inputs = json.loads(raw)["inputs"]
+    if (source.parent != PurePosixPath("tests/fixtures/issue8957")
+            or pdf != PurePosixPath("pdf/issue8957") / (source.stem + "-2024.pdf")
+            or inputs.get(str(source)) != doc["source_sha256"] or inputs.get(str(pdf)) != doc["pdf_sha256"]
+            or doc["hancom"] != "2024"):
+        raise ValueError("Cover source and PDF must match the archived pair")
+
+    revision = doc["reference_revision"]
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    note = checked_asset(read, revision, str(folder / "README.md"), doc["print_note_sha256"]).decode()
+    section = note.partition("\n## 입력과 독립 기준\n")[2].split("\n## ", 1)[0]
+    if ("한글 2024 `13.0.0.3901`의 독립 Print" not in note
+            or "기준 PDF는 `pdf/issue8957/cover-{linked,regular,mixed-images}-2024.pdf`다." not in section):
+        raise ValueError("Missing cover Print reference paths or version")
+    job = doc["print_job"]
+    if source.stem == "cover-mixed-images":
+        conditions = (f"혼재본의 Print job은\n  `{job}`, method 0, "
+                      "`frame_print_to_pdf_ex_one_up`, preprocess none이다.")
+        if section.count(conditions) != 1:
+            raise ValueError("Mixed cover Print job or conditions differ")
+        return
+
+    if source.stem not in {"cover-linked", "cover-regular"}:
+        raise ValueError("Unknown cover Print input")
+    stage = checked_asset(read, revision, doc["print_job_note"], doc["print_job_note_sha256"]).decode()
+    recorded = stage.partition("\n### 독립 대조 입력과 Print 출처\n")[2].split("\n### ", 1)[0]
+    conditions = ("한컴 제품은 `13.0.0.3901`, 실행은 `pdf_print_method=0`,\n"
+                  "`pdf_output_mode=frame_print_to_pdf_ex_one_up`, 전처리 `none`이다. 각각 1쪽이다.")
+    fields = [line.split("|") for line in recorded.splitlines() if line.startswith("| ")]
+    matches = [(row[2].strip(), row[3].strip()) for row in fields if len(row) == 5
+               and (row[2].strip() == f"`{doc['source_sha256']}`" or row[3].strip() == f"`{job}`")]
+    if conditions not in recorded or matches != [(f"`{doc['source_sha256']}`", f"`{job}`")]:
+        raise ValueError("Expected a unique one-up Print job for the exact cover source")
+
+
 def verify_text_control(doc, raw, read):
     """Verify a held one-page text control and the archive identifying its Print job."""
     import posixpath
@@ -492,6 +532,8 @@ def verify_text_control(doc, raw, read):
             or type(doc["pages"]) is not int or doc["pages"] != count_pdf_pages(pdf_bytes)
             or doc["pages"] != 1 or len(pdf_bytes) != doc["pdf_bytes"]):
         raise ValueError("Text control file, saved layout or Print page count differs")
+    if doc["reference_archive"] == "linked-print-covers-v1":
+        return verify_cover_record(doc, raw, read)
     base = PurePosixPath(doc["reference_evidence"]).parent
     if doc["reference_archive"] == "linked-print-tracking-v1":
         record = json.loads(raw)
@@ -521,7 +563,7 @@ def verify_text_control(doc, raw, read):
 
 
 def verify_linked_print(doc, raw, read):
-    if doc["reference_archive"] in {"linked-print-tracking-v1", "linked-print-ime-note-v1"}:
+    if doc["reference_archive"] in {"linked-print-tracking-v1", "linked-print-ime-note-v1", "linked-print-covers-v1"}:
         return verify_text_control(doc, raw, read)
     if doc["reference_archive"] == "linked-print-inline-host-v1":
         return verify_inline_host_print(doc, raw)
