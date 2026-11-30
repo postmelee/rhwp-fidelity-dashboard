@@ -334,3 +334,53 @@ def verify_print_file_objects(doc, archive):
     if (engine != doc["hancom"] or type(case["pages"]) is not int or type(doc["pages"]) is not int
             or pages != case["pages"] or pages != doc["pages"]):
         raise ValueError("Print page count differs from the archived reference")
+
+def verify_path_print_table(doc, raw):
+    """Read a path-keyed Markdown job table and its shared original-input Print contract."""
+    from indexed_print import JOB, relative
+
+    source = relative(doc["input"], {".hwp", ".hwpx"})
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    note = PurePosixPath(doc["reference_evidence"])
+    lines = raw.decode("utf-8").splitlines()
+    header = "| 원본 | 원본 SHA-256 | PDF | PDF SHA-256 | 쪽수 |"
+    headers = [i for i, line in enumerate(lines) if line.startswith(header)]
+    if len(headers) != 1 or pdf.parent != note.parent:
+        raise ValueError("Expected one table with sibling PDF references")
+    idx = headers[0]
+    has_build = lines[idx] == header + " 실제 한컴 버전 | MCP job |"
+    if not has_build and lines[idx] != header + " MCP job |":
+        raise ValueError("Unexpected Print table columns")
+
+    columns = 7 if has_build else 6
+    if idx + 1 >= len(lines) or not re.fullmatch(r"\|(?:-+:?\|){" + str(columns) + "}", lines[idx + 1]):
+        raise ValueError("Expected a Print table separator")
+    preamble = "\n".join(lines[:idx])
+    if has_build:
+        conditions = (
+            "실제 backend: `hwp-managed-direct-dll-host`, `pdf_print_method: 0`, `input_preprocess: none`.",
+            "2020 출력 경로: `hancom2020_pdf_driver_one_up`; 2024: `frame_print_to_pdf_ex_one_up`.",
+        )
+    else:
+        conditions = ("실제 출력: 한컴 `11.0.0.9136`, Windows `hwp-managed-direct-dll-host`, "
+                      "`pdf_print_method: 0`, `pdf_output_mode: hancom2020_pdf_driver_one_up`, "
+                      "`input_preprocess: none`.",)
+    if not all(field in preamble for field in conditions):
+        raise ValueError("Missing original-input Print conditions")
+    versions = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
+    job = doc["print_job"]
+    if (doc["hancom"] not in versions or not has_build and doc["hancom"] != "2020"
+            or not isinstance(job, str) or not JOB.fullmatch(job) or type(doc["pages"]) is not int or doc["pages"] < 1):
+        raise ValueError("Unexpected Print job, engine or page count")
+    expected = [source, doc["source_sha256"], pdf.name, doc["pdf_sha256"], str(doc["pages"])]
+    if has_build:
+        expected.append(versions[doc["hancom"]])
+    expected.append(job)
+    rows = []
+    for line in lines[idx + 2:]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip().strip("`") for cell in line.strip("|").split("|")])
+    if ([r for r in rows if r[0] == source] != [expected]
+            or sum(r[-1] == job for r in rows) != 1):
+        raise ValueError("Source, PDF and unique Print job must match the same table row")

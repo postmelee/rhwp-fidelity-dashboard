@@ -338,6 +338,9 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "linked-print-file-objects-v1":
                 from linked_print import verify_print_file_objects
                 verify_print_file_objects(doc, json.loads(raw))
+            elif doc["reference_archive"] == "linked-print-path-table-v1":
+                from linked_print import verify_path_print_table
+                verify_path_print_table(doc, raw)
             elif doc["reference_archive"] == "documented-hwp3-print-v1":
                 from preserved_print import verify_archived_hwp3
                 verify_archived_hwp3(doc, raw, evidence)

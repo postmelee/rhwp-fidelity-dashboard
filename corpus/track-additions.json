@@ -4,6 +4,92 @@
   "document_groups": [
     {
       "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-roundtrip-contract-print-20261014/README.md",
+        "reference_evidence_sha256": "93231ad124962fa560795ac55406f1941809c529098543866594dc36b15a5298",
+        "reference_archive": "linked-print-path-table-v1"
+      },
+      "documents": [
+        {
+          "id": "print7642-issue1880-anchor-stack-sb-convert",
+          "input": "samples/issue1880_anchor_stack_sb_convert.hwpx",
+          "source_sha256": "0725f1b5c3424ad094b1241d0b49c7f40ceb04fcfb732da80b12cf67d6b4fdaf",
+          "pdf": "pdf/issue7642-roundtrip-contract-print-20261014/issue1880_anchor_stack_sb_convert-2020.pdf",
+          "pdf_sha256": "7a1e127e65e6f6dc8600d2fcf597b188ad9fc9639e62b5d2bfdc6f1aa1e565c6",
+          "pages": 13,
+          "print_job": "7922b61b-dac1-40cf-9c4a-88e412e76776",
+          "hancom": "2020",
+          "compat": "2022"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-anomaly-contract-print-20261014/README.md",
+        "reference_evidence_sha256": "ee91197404609f9cc22d1d7165289644d639a68cc7838b54eeb14393bf0f044c",
+        "reference_archive": "linked-print-path-table-v1"
+      },
+      "documents": [
+        {
+          "id": "print7642-156086935-none-image-fill",
+          "input": "samples/issue7235/156086935_none_image_fill.hwp",
+          "source_sha256": "b12aa445776bef38a003e8679865a9a0ed2f729ecef18099625c976efe64d6ae",
+          "pdf": "pdf/issue7642-anomaly-contract-print-20261014/156086935_none_image_fill-2020.pdf",
+          "pdf_sha256": "0944517d51c831be14e6d5de2827718409f47d912a3ffaa8178b20eb6851ef72",
+          "pages": 14,
+          "print_job": "35b05b2d-8a42-4176-b5c4-2bce8f834911",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "print7642-hwp3-sample5-hwp5-v2018",
+          "input": "samples/hwp3-sample5-hwp5-v2018.hwp",
+          "source_sha256": "2a958c6559d704726aa2a1d8b4b97755ce0e6882cb683fc234a8d02dff183a9a",
+          "pdf": "pdf/issue7642-anomaly-contract-print-20261014/hwp3-sample5-hwp5-v2018-2020.pdf",
+          "pdf_sha256": "f45e6028a65857977a892f0eb1b333b4c14c71dbb99dd936852f248b450254a8",
+          "pages": 64,
+          "print_job": "81765134-c46b-4f69-b2c2-834e05f91178",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "print7642-hwp3-sample5-hwp5",
+          "input": "samples/hwp3-sample5-hwp5.hwp",
+          "source_sha256": "2a958c6559d704726aa2a1d8b4b97755ce0e6882cb683fc234a8d02dff183a9a",
+          "pdf": "pdf/issue7642-anomaly-contract-print-20261014/hwp3-sample5-hwp5-2020.pdf",
+          "pdf_sha256": "7f83b636a81a2abd6cf24c34631d0298d04d69f73fe0480a7b2c44fb2e5ba458",
+          "pages": 64,
+          "print_job": "7e1ee79c-3ba6-482b-bf92-e555dec81274",
+          "hancom": "2020",
+          "compat": "2022"
+        },
+        {
+          "id": "print7642-hwp3-sample5-hwp5-v2024",
+          "input": "samples/hwp3-sample5-hwp5-v2024.hwp",
+          "source_sha256": "510b5ee95a29c6e2c9e3d760c382c300c34035b401e42661adb7996afdd072e3",
+          "pdf": "pdf/issue7642-anomaly-contract-print-20261014/hwp3-sample5-hwp5-v2024-2024.pdf",
+          "pdf_sha256": "85239cd60e24d1a19b7ea18dd1d7f66e6508c3e06b612c9bb915b3576c0f2462",
+          "pages": 64,
+          "print_job": "ee8f35a4-600b-4ab6-9423-98bc2a2afb6c",
+          "hancom": "2024",
+          "compat": "2024"
+        },
+        {
+          "id": "print7642-148776468-search-ad-terms-press-release",
+          "input": "samples/issue6929/148776468_search_ad_terms_press_release.hwp",
+          "source_sha256": "a05d313f34852e07305d8bf16223303d9cc00c3d9bdc0b5258f96dfcb347a43d",
+          "pdf": "pdf/issue7642-anomaly-contract-print-20261014/148776468_search_ad_terms_press_release-2020.pdf",
+          "pdf_sha256": "bb760a6d0060927d48c00b4e9842c3c0c5c2d52a0a91c7d4e4c6f8b59df0c936",
+          "pages": 17,
+          "print_job": "9707bc56-ef6e-4125-9a8b-71c81ab941a2",
+          "hancom": "2020",
+          "compat": "2022"
+        }
+      ]
+    },
+    {
+      "conditions": {
         "hancom": "2020",
         "compat": "2022",
         "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
