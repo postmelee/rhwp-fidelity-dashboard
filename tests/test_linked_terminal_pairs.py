@@ -39,6 +39,18 @@ class LinkedTerminalPairsTest(unittest.TestCase):
     def test_linked_terminal_pair_matches(self):
         self.verify()
 
+    def test_committed_input_receipt(self):
+        self.doc["reference_archive"] = "linked-print-committed-inputs-v1"
+        row = dict(self.row, input_matches_committed_blob=True, pageCount=1, output_filename="reference-2020.pdf")
+        row["actual_print_result"] = row.pop("result")
+        self.ledger = [row]
+        self.verify()
+        for key, value in (("input_matches_committed_blob", False), ("pageCount", 2),
+                           ("output_filename", "other.pdf"), ("job_id", "another-job")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.ledger = [dict(row, **{key: value})]
+                self.verify()
+
     def test_terminal_status_job_and_original_input(self):
         for field, value in (("status", "failed"), ("input_preprocess", "scripts_disabled"),
                              ("pdf_print_method", False), ("job_id", "different"), ("pdf_page_count", 2)):
