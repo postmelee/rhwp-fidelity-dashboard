@@ -254,7 +254,54 @@ def verify_relative_cases(doc, archive):
         raise ValueError("Archived Print page count or driver differs")
 
 
+def verify_exam_print_section(doc, raw):
+    """Tie both linked files to the same original-input Print job and page count."""
+    import posixpath
+    from indexed_print import JOB, relative
+
+    text = raw.decode("utf-8")
+    table, separator, notes = text.partition("## 개별 입력과 Print 출처\n")
+    attestation = "사용자가 지정한 HWP 11개·HWPX 5개를 변경하지 않고 개별 MCP Print로 출력했다."
+    key, job, pages = doc["id"], doc["print_job"], doc["pages"]
+    if (not separator or attestation not in table.splitlines()
+            or not re.fullmatch(r"exam-\d{2}", key) or not JOB.fullmatch(job)
+            or doc["hancom"] != "2020" or doc["compat"] != "2022" or type(pages) is not int or pages < 1):
+        raise ValueError("Invalid original-input exam Print conditions")
+
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    source = PurePosixPath(relative(doc["input"], {".hwp", ".hwpx"}, ("samples",)))
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    source_link = posixpath.relpath(source, folder)
+    prefix = f"| {key} | [`{source.name}`]({source_link}) | [{pdf.name}]({pdf.name}) | {pages} |"
+    links = [line for line in table.splitlines() if line.startswith(f"| {key} |")]
+    if pdf.parent != folder or len(links) != 1 or not links[0].startswith(prefix):
+        raise ValueError("Print file links or page count differ")
+
+    sections = [block for block in notes.split("### ") if block.startswith(key + " — ")]
+    job_prefix = f"- MCP job: `{job}`"
+    expected = [
+        f"{key} — {source.name}",
+        f"- 원본: `{source}`; SHA-256 `{doc['source_sha256']}`.",
+        f"- Print PDF SHA-256: `{doc['pdf_sha256']}`.",
+        f"{job_prefix}; engine `2020`, 한컴 `11.0.0.9136`.",
+        f"- `pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`, {pages}쪽.",
+    ]
+    if len(sections) != 1 or notes.count(job_prefix) != 1:
+        raise ValueError("Expected a unique exam Print section and job")
+    lines = [line for line in sections[0].splitlines() if line]
+    if len(lines) != 6 or lines[:5] != expected:
+        raise ValueError("Print hashes or job conditions differ")
+    metadata = re.fullmatch(
+        r"- 원본 저장 메타데이터: `hancom-office-(2010|2020|2022)` / `(\d+)\.\d+\.\d+\.\d+`\.", lines[5]
+    )
+    build_major = {"2010": "8", "2020": "11", "2022": "12"}
+    if not metadata or metadata[2] != build_major[metadata[1]]:
+        raise ValueError("File hashes, Print result or source metadata differ")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-exam-sections-v1":
+        return verify_exam_print_section(doc, raw)
     if doc["reference_archive"] in {"linked-print-relative-cases-v1", "linked-print-measured-cases-v1"}:
         return verify_relative_cases(doc, json.loads(raw))
     if doc["reference_archive"] == "linked-print-terminal-pairs-v1":
