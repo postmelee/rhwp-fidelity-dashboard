@@ -221,6 +221,32 @@ def verify_control_print_rows(doc, raw):
     verify_hwpx_job(row, job, "2024", "13.0.0.3901", "frame_print_to_pdf_ex_one_up")
 
 
+def reviewed_job_record(doc, note, read):
+    """Join a reviewed Print job and the two input digests linked in the same note."""
+    from posixpath import relpath
+    from indexed_print import checked_asset, legal_pair, relative
+
+    source, pdf = legal_pair(doc)
+    revision = doc["reference_revision"]
+    paths = [relative(doc[key], {".json"}) for key in ("job_record", "file_record")]
+    job_path, file_path = paths
+    job = json.loads(checked_asset(read, revision, job_path, doc["job_record_sha256"]))
+    files = json.loads(checked_asset(read, revision, file_path, doc["file_record_sha256"]))["input_sha256"]
+    if files != {source: doc["source_sha256"], pdf: doc["pdf_sha256"]}:
+        raise ValueError("Expected exactly the reviewed source and PDF digests")
+
+    directory = PurePosixPath(doc["reference_evidence"]).parent
+    links = [f"]({relpath(path, directory)})" for path in (pdf, job_path, file_path)]
+    fields = [*links, f"job `{doc['print_job']}`", f"PDF SHA-256 `{files[pdf]}`"]
+    lines = note.decode("utf-8").splitlines()
+    bindings = [i for i, line in enumerate(lines) if all(field in line for field in fields)]
+    if len(bindings) != 1 or not bindings[0] or f"`{source}`" not in lines[bindings[0] - 1]:
+        raise ValueError("No unique review linking this input, PDF, digest record and Print job")
+
+    return dict(input=source, pdf=pdf, input_sha256=files[source], pdf_sha256=files[pdf],
+                job_id=doc["print_job"], status=job)
+
+
 def verify_linked_terminal_pairs(doc, raw, read):
     """Check pinned held files against the terminal result on their archive row."""
     from indexed_print import TERMINAL_PAIRS, archive_rows, checked_asset, layout_source, print_fields
@@ -241,8 +267,11 @@ def verify_linked_terminal_pairs(doc, raw, read):
         entries = [dict(row, input=inputs[0]["input"], terminal=row["result"], outer_job=row["job_id"])
                    for row in archive["prints"] if row["input_sha256"] == inputs[0]["sha256"]
                    and row["result"].get("engine") == doc["hancom"]]
-    elif doc["reference_archive"] == "linked-print-job-status-v1":
-        record = json.loads(raw)
+    elif doc["reference_archive"] in {"linked-print-job-status-v1", "linked-print-reviewed-job-v1"}:
+        if doc["reference_archive"] == "linked-print-reviewed-job-v1":
+            record = reviewed_job_record(doc, raw, read)
+        else:
+            record = json.loads(raw)
         job = record["status"]
         if (job["job_id"] != record["job_id"] or job["terminal"] is not True
                 or job["phase"] != "completed" or job["status"] != "succeeded"
@@ -278,6 +307,11 @@ def verify_linked_terminal_pairs(doc, raw, read):
     pdf = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     if layout_source(source, doc) != doc["compat"] or len(pdf) != size:
         raise ValueError("Held file layout or PDF byte count differs from the Print record")
+
+    if doc["reference_archive"] == "linked-print-reviewed-job-v1":
+        from indexed_print import count_pdf_pages
+        if count_pdf_pages(pdf) != pages:
+            raise ValueError("Reviewed Print PDF and terminal page count differ")
 
 
 def verify_measured_case(doc, case, archive):
@@ -674,7 +708,7 @@ def verify_linked_print(doc, raw, read):
         return verify_control_print_rows(doc, raw)
     if doc["reference_archive"] in {"linked-print-terminal-pairs-v1", "linked-print-committed-inputs-v1",
                                     "linked-print-conversion-v1", "linked-print-coordinate-controls-v1",
-                                    "linked-print-job-status-v1"}:
+                                    "linked-print-job-status-v1", "linked-print-reviewed-job-v1"}:
         return verify_linked_terminal_pairs(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-results-v1":
         return verify_control_print(doc, raw)

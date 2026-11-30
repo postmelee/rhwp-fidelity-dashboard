@@ -3764,6 +3764,26 @@
       "reference_evidence": "pdf/issue7642-failed-regression-print-20261015/superscript-print-provenance.json",
       "reference_evidence_sha256": "1fbedfbad322951c24a14127a7e4c0745f153e61be2a1de8fe703e2aee168ae2",
       "reference_archive": "linked-print-single-result-v1"
+    },
+    {
+      "id": "wrap-tail-7543",
+      "input": "samples/issue4599/156714641_wrap_tail_min.hwpx",
+      "pdf": "pdf/issue4599/156714641_wrap_tail_min-2020.pdf",
+      "source_sha256": "5140fff9f15078ead1cde8b341dba07822542b0ed980254f6e09fc3c73d03df5",
+      "pdf_sha256": "d6fff0fcf4c1aa2d72b71f10f5996781e8fda077e3c608f4d4f52b3a647bd0b1",
+      "pages": 1,
+      "hancom": "2020",
+      "compat": "2022",
+      "print_job": "7d093cec-89d7-4483-8bd0-1114cfe468af",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7543_review.md",
+      "reference_evidence_sha256": "b8cd9d81fa7165f2590b101c2c498068208b6235ff6e8f9db516b5ff6c68e1ef",
+      "job_record": "mydocs/pr/assets/planet6897_20261004/7543-stage6/hancom_conversion.json",
+      "job_record_sha256": "95b21640944d697e4f386a79ccf84e76fbd50d7de0d15c469e6a6933f3cd3969",
+      "file_record": "mydocs/pr/assets/planet6897_20261004/7543-stage6/results.json",
+      "file_record_sha256": "bc8433242a340d4ea0d7ec7954e0ac8109cf0156b3d6e799540bd56bd30c925f",
+      "pdf_bytes": 107490,
+      "reference_archive": "linked-print-reviewed-job-v1"
     }
   ]
 }

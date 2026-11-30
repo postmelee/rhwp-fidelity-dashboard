@@ -108,6 +108,46 @@ class LinkedTerminalPairsTest(unittest.TestCase):
                 self.ledger["status"] = dict(job, **{field: wrong})
                 self.verify()
 
+    def test_review_binds_terminal_job_to_the_exact_digest_pair(self):
+        self.doc.update(reference_archive="linked-print-reviewed-job-v1", reference_evidence="review/note.md",
+                        job_record="review/job.json", file_record="review/files.json")
+        job = dict(job_id=self.doc["print_job"], terminal=True, phase="completed", status="succeeded",
+                   error=None, target="pdf", engine="2020", output_bytes=self.doc["pdf_bytes"], result=self.result)
+        files = {self.doc["input"]: self.doc["source_sha256"], self.doc["pdf"]: self.doc["pdf_sha256"]}
+        def put(field, value):
+            raw = json.dumps(value).encode()
+            self.assets[self.doc[field]] = raw
+            self.doc[field + "_sha256"] = digest(raw)
+
+        put("job_record", job)
+        put("file_record", {"input_sha256": files})
+        note = (f"Input `{self.doc['input']}`\n[PDF](../pdf/reference-2020.pdf) [job](job.json) "
+                f"[files](files.json) job `{job['job_id']}` PDF SHA-256 `{self.doc['pdf_sha256']}`\n").encode()
+        def verify(text=note):
+            verify_linked_print(self.doc, text, lambda rev, path: self.assets[path])
+
+        with patch("indexed_print.count_pdf_pages", return_value=1):
+            verify()
+            for token in (b"samples/original.hwpx", b"../pdf/reference-2020.pdf", b"files.json",
+                          b"job.json", job["job_id"].encode(), self.doc["pdf_sha256"].encode()):
+                with self.subTest(token=token), self.assertRaises(ValueError):
+                    verify(note.replace(token, b"other"))
+            with self.assertRaises(ValueError):
+                verify(note + note)
+            with patch.dict(self.result, {"input_preprocess": "scripts_disabled"}):
+                put("job_record", job)
+                with self.assertRaises(ValueError):
+                    verify()
+            put("job_record", job)
+            with patch.dict(self.assets, {self.doc["job_record"]: b"changed archive"}), self.assertRaises(ValueError):
+                verify()
+            put("file_record", {"input_sha256": dict(files, unrelated="f" * 64)})
+            with self.assertRaises(ValueError):
+                verify()
+            put("file_record", {"input_sha256": files})
+        with patch("indexed_print.count_pdf_pages", return_value=2), self.assertRaises(ValueError):
+            verify()
+
     def test_conversion_uses_current_pdf_and_its_result(self):
         self.doc["reference_archive"] = "linked-print-conversion-v1"
         self.ledger = dict(source=self.doc["input"], source_sha256=self.doc["source_sha256"],
