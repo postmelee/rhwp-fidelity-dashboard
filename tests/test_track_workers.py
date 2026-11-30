@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from track_workers import assemble_trial, logged_runtime, BACKENDS, assemble, canonical, digest, identity, prepare, sample, tracked_config
+from track_workers import dispatch_order, assemble_trial, logged_runtime, BACKENDS, assemble, canonical, digest, identity, prepare, sample, tracked_config
 
 
 class TrackWorkerTrial(unittest.TestCase):
@@ -39,6 +39,16 @@ class TrackWorkerTrial(unittest.TestCase):
 
     def combine(self, rows):
         return assemble(self.config, self.plan, self.manifests, rows, self.build, self.receipt)
+
+    def test_full_matrix_prioritizes_cost_without_reordering_the_plan(self):
+        slots = {
+            "pilot-0": {"stage": "pilot", "reference_pages": 1, "documents": ["pilot"]},
+            "expanded-0": {"stage": "expanded", "reference_pages": 7, "documents": ["a"]},
+            "expanded-1": {"stage": "expanded", "reference_pages": 5, "documents": ["b", "c", "d"]},
+            "expanded-2": {"stage": "expanded", "reference_pages": 9, "documents": ["e"]},
+        }
+        self.assertEqual(dispatch_order(slots), ["pilot-0", "expanded-1", "expanded-2", "expanded-0"])
+        self.assertEqual(list(slots), ["pilot-0", "expanded-0", "expanded-1", "expanded-2"])
 
     def test_runtime_diagnostic_retains_host_and_full_font_inventory(self):
         components = {"platform": "linux-aws", "installed_font_hashes": ["a"*64, "b"*64]}

@@ -41,6 +41,16 @@ def scheduled(plan, full=False):
     return sample(plan)
 
 
+def dispatch_order(slots):
+    # Starting a document incurs work even when it contains only one page.
+    def priority(slot):
+        shard = slots[slot]
+        cost = shard["reference_pages"] + 2 * len(shard["documents"])
+        return (shard["stage"] != "pilot", -cost)
+
+    return sorted(slots, key=priority)
+
+
 def complete(numeric):
     return all(backend["status"] == "complete" for backend in numeric["measurement"]["backends"].values())
 
@@ -197,11 +207,11 @@ def main():
     if args.action == "plan":
         if not full:
             write_json(inputs / "plan.json", plan)
-        slots = list(scheduled(plan, full))
+        slots = scheduled(plan, full)
         if not slots or len(slots) > 256:
             raise ValueError("Selected shards exceed the Actions matrix capacity")
-        output("matrix", json.dumps(slots))
-        output("last_slot", slots[-1])
+        output("matrix", json.dumps(dispatch_order(slots) if full else list(slots)))
+        output("last_slot", next(reversed(slots)))
         output("sha256", digest(canonical(plan)))
         return
     if not full:
