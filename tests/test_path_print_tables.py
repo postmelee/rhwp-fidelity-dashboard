@@ -34,3 +34,19 @@ class PathPrintTableTests(unittest.TestCase):
                             table.replace("hancom2020_pdf_driver_one_up", "export")):
                 with self.subTest(mixed=mixed), self.assertRaises(ValueError):
                     verify_path_print_table(doc, invalid.encode())
+
+    def test_hwp3_markdown_job_can_be_measured_without_a_saved_product(self):
+        from hashlib import sha256
+        from preserved_print import verify_archived_hwp3
+
+        source = b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05" + b"test"
+        doc = dict(self.doc, source_sha256=sha256(source).hexdigest(), reference_revision="b" * 40)
+        scope = ("- 원본은 저장소의 기존 `samples/` 입력이다. RHWP 재저장 파일을 원본으로 바꾸지 않았다.\n"
+                 "- 기본 원본 용지·방향, 한 쪽씩 Print 출력을 사용했다.\n")
+        data = (scope + self.table(False).replace("1" * 64, doc["source_sha256"])).encode()
+        read = lambda rev, path: source
+        verify_archived_hwp3(doc, data, read)
+        with self.assertRaises(ValueError):
+            verify_archived_hwp3(doc, data.replace(scope.encode(), b""), read)
+        with self.assertRaises(ValueError):
+            verify_archived_hwp3(dict(doc, compat="2022"), data, read)
