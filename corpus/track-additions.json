@@ -3734,6 +3734,36 @@
       "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/cgmp-original-v97/README.md",
       "reference_evidence_sha256": "1b51045d674fec5dcc41bbcad3c5a66944b7d5323157d2a0fa6b04b1b2cee667",
       "reference_archive": "linked-print-original-note-v1"
+    },
+    {
+      "id": "coanchored-1510-hwp",
+      "input": "samples/issue1510_coanchored_float_tables.hwp",
+      "pdf": "pdf/issue1510/issue1510_coanchored_float_tables-hwp-2020.pdf",
+      "source_sha256": "66399b3ff7fbe8410a1996788702208be3b732b8ec96aff6b0ec8160a66e2d55",
+      "pdf_sha256": "106b80dee1437144245206c3bc69ebcaca1e883f7cc5031504bddab338bd6aa0",
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "print_job": "3fb866a3-045b-4370-a573-b5c3ada8249f",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "pdf/issue1510/README.md",
+      "reference_evidence_sha256": "998b951420fd7f7d82d061379823247e4d1d174475070a410d218a4f7ee7f5df",
+      "reference_archive": "linked-print-adjacent-note-v1"
+    },
+    {
+      "id": "superscript-advance-5756",
+      "input": "samples/issue5756/156732409_superscript_advance.hwp",
+      "pdf": "pdf/issue7642-failed-regression-print-20261015/156732409_superscript_advance-2020.pdf",
+      "source_sha256": "f354fdc246a0b334c34af1bd1916185a23eb7cc729c74e57407a7ea35f65b422",
+      "pdf_sha256": "4eeaa80029b57fbcd1cbea83236d84d8099a4c98c435096dbf0ddee0eb09f0ee",
+      "pages": 3,
+      "hancom": "2020",
+      "compat": "2022",
+      "print_job": "c91b784c-b283-4e94-a5a8-6e13f5a48ceb",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "pdf/issue7642-failed-regression-print-20261015/superscript-print-provenance.json",
+      "reference_evidence_sha256": "1fbedfbad322951c24a14127a7e4c0745f153e61be2a1de8fe703e2aee168ae2",
+      "reference_archive": "linked-print-single-result-v1"
     }
   ]
 }

@@ -587,7 +587,73 @@ def verify_original_print_note(doc, raw, read):
         raise ValueError("Original layout or independent Print page count differs")
 
 
+def verify_adjacent_print_note(doc, raw, read):
+    """Check a Print operator's single-pair record stored beside the PDF."""
+    from indexed_print import JOB, checked_asset, count_pdf_pages, layout_source, relative
+
+    source = relative(doc["input"], {".hwp", ".hwpx"})
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    job = doc["print_job"]
+    if (doc["reference_evidence"] != str(pdf.parent / "README.md")
+            or doc["hancom"] != "2020" or not isinstance(job, str) or not JOB.fullmatch(job)):
+        raise ValueError("Unexpected Print record location, product or job")
+    revision = doc["reference_revision"]
+    source_bytes = checked_asset(read, revision, source, doc["source_sha256"])
+    pdf_bytes = checked_asset(read, revision, str(pdf), doc["pdf_sha256"])
+    pages = count_pdf_pages(pdf_bytes)
+    if (type(doc["pages"]) is not int or pages < 1 or pages != doc["pages"]
+            or layout_source(source_bytes, doc) != doc["compat"]):
+        raise ValueError("Print note page count or source layout mismatch")
+
+    fields = [
+        f"- 입력: `{source}`",
+        f"- 입력 SHA-256: `{doc['source_sha256']}`",
+        f"- 기준: `{pdf.name}`",
+        f"- PDF SHA-256: `{doc['pdf_sha256']}`",
+        f"- 크기·쪽수: {len(pdf_bytes):,}바이트, {pages}쪽",
+        r"- 출력: \d{4}-\d{2}-\d{2}, Hancom 2020 `11\.0\.0\.9136`, MCP `engine=2020`,",
+        "  `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`",
+        f"- 작업 ID: `{job}`",
+    ]
+    note = raw.decode().splitlines()
+    record = [line for line in note if line.startswith(("- ", "  "))]
+    if (len(record) != len(fields) or record[:5] != fields[:5] or not re.fullmatch(fields[5], record[5])
+            or record[6:] != fields[6:]
+            or "원본 내용을 수정하지 않고 Print로 출력했다. HWPX로 변환한 저장본의 출력이 아니다." not in note):
+        raise ValueError("Missing matching unchanged-original Print attestation")
+
+
+def verify_single_print_result(doc, raw, read):
+    """Read a saved job result whose paths, digests, engine and job ID are in its parent record."""
+    from indexed_print import checked_asset, count_pdf_pages, layout_source, legal_pair, print_fields
+
+    record = json.loads(raw)
+    source, pdf = legal_pair(record)
+    result = record["result"]
+    if (source != doc["input"] or pdf != doc["pdf"] or record["input_sha256"] != doc["source_sha256"]
+            or record["pdf_sha256"] != doc["pdf_sha256"] or record["job_id"] != doc["print_job"]
+            or record["engine"] != doc["hancom"] or result.get("format") != "pdf"
+            or result.get("input_format") != PurePosixPath(source).suffix[1:]
+            or set(result) != {"format", "input_format", "bytes", "pdf_page_count", "backend", "hancom_version",
+                               "input_preprocess", "pdf_print_method", "pdf_output_mode"}
+            or record.get("status", "succeeded") not in {"succeeded", "downloaded", "success"}
+            or "transport_alias" in record or record.get("input_preprocess", "none") != "none"):
+        raise ValueError("Single Print result differs from the original pair or job")
+    product, pages, size = print_fields(dict(result, engine=record["engine"], job_id=record["job_id"],
+                                              pages=result["pdf_page_count"]), "mcp-print-references-v1")
+    revision = doc["reference_revision"]
+    original = checked_asset(read, revision, source, record["input_sha256"])
+    reference = checked_asset(read, revision, pdf, record["pdf_sha256"])
+    if (product != doc["hancom"] or layout_source(original, doc) != doc["compat"] or size != len(reference)
+            or type(doc["pages"]) is not int or pages != doc["pages"] or count_pdf_pages(reference) != pages):
+        raise ValueError("Source layout, downloaded PDF size or page scope differs from the Print result")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-single-result-v1":
+        return verify_single_print_result(doc, raw, read)
+    if doc["reference_archive"] == "linked-print-adjacent-note-v1":
+        return verify_adjacent_print_note(doc, raw, read)
     if doc["reference_archive"] == "linked-print-original-note-v1":
         return verify_original_print_note(doc, raw, read)
     if doc["reference_archive"] in {"linked-print-tracking-v1", "linked-print-ime-note-v1", "linked-print-covers-v1"}:
