@@ -10,6 +10,27 @@ from receipt_cohort import verify_registered
 
 
 class ArchivedPrintTests(unittest.TestCase):
+    def test_counter_table_reuses_a_job_only_for_identical_before_and_after_inputs(self):
+        from linked_print import verify_counter_print
+
+        job = "12345678-abcd-abcd-abcd-0123456789ab"
+        doc = {"input": "samples/after/a.hwpx", "pdf": "pdf/a.pdf", "reference_evidence": "samples/README.md",
+               "source_sha256": "a"*64, "pdf_sha256": "b"*64, "hancom": "2020", "compat": "2022", "job_id": job}
+        text = ("\n## 입력과 독립 Print의 연결\n"
+                "한컴2020 runtime11.0.0.9136·PrintMethod0·1-up·input_preprocess none이다.\n"
+                "동일 whole-input SHA일 때만 기존 Print를 재사용했다.\n\n"
+                "| 단계 | 입력 | 입력 SHA256 | 독립 Print | PDF SHA256 | job | 현재 Native |\n| --- |\n")
+        after = (f"| after | [a.hwpx](after/a.hwpx) | `{doc['source_sha256']}` | [a.pdf](../pdf/a.pdf) "
+                 f"| `{doc['pdf_sha256']}` | `{job}` | 미측정 |")
+        before = after.replace("after", "before")
+        verify_counter_print(doc, (text + before + "\n" + after).encode())
+        for bad in (text + before, text + after + "\n" + after,
+                    text + before.replace("a"*64, "c"*64) + "\n" + after,
+                    text.replace("preprocess none", "preprocess unknown") + after,
+                    text + after.replace("../pdf/a.pdf", "../other/a.pdf")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_counter_print(doc, bad.encode())
+
     def test_style_delete_table_binds_one_row_to_print_conditions(self):
         from receipt_cohort import verify_style_delete_print
 

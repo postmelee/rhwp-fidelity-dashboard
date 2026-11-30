@@ -12,6 +12,41 @@ def rows(raw):
     return csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), delimiter="\t")
 
 
+def verify_counter_print(doc, raw):
+    """Check a before/after input against its pinned, separately printed reference."""
+    import posixpath
+    from indexed_print import JOB, relative
+
+    note = PurePosixPath(doc["reference_evidence"])
+    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    phase = source.parent.name
+    if (source.parent.parent != note.parent or phase not in {"before", "after"}
+            or doc["hancom"] != "2020" or doc["compat"] != "2022" or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unexpected before/after Print identity")
+
+    section = raw.decode("utf-8").partition("\n## 입력과 독립 Print의 연결\n")[2].split("\n## ", 1)[0]
+    header = "| 단계 | 입력 | 입력 SHA256 | 독립 Print | PDF SHA256 | job | 현재 Native |"
+    conditions, separator, table = section.partition(header + "\n")
+    if (not separator or "한컴2020 runtime11.0.0.9136·PrintMethod0·1-up·input_preprocess none이다." not in conditions
+            or "동일 whole-input SHA일 때만 기존 Print를 재사용했다." not in conditions):
+        raise ValueError("Missing counter Print conditions")
+    records = [[field.strip() for field in line.strip("|").split("|")]
+               for line in table.split("\n\n", 1)[0].splitlines()[1:]]
+    link = posixpath.relpath(str(pdf), str(note.parent))
+    evidence = [f"`{doc['source_sha256']}`", f"[{pdf.name}]({link})", f"`{doc['pdf_sha256']}`", f"`{doc['job_id']}`"]
+    name = f"[{source.name}]({phase}/{source.name})"
+    selected = [r for r in records if len(r) == 7 and r[1] == name]
+    if len(selected) != 1 or selected[0][:6] != [phase, name, *evidence]:
+        raise ValueError("No unique Print record for the requested counter path")
+    for r in records:
+        if len(r) != 7:
+            raise ValueError("Malformed counter Print table")
+        if r[5] == evidence[-1] and (r[2:6] != evidence or r[0] not in {"before", "after"}
+                                     or r[1] != f"[{source.name}]({r[0]}/{source.name})"):
+            raise ValueError("Counter Print job reused for different input or PDF")
+
+
 def verify_output_digests(doc, archive):
     """Match the PDF-producing job in an archive of SaveAs and Print results."""
     from indexed_print import TERMINAL_PAIRS, print_fields
