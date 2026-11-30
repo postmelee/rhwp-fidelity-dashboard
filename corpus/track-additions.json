@@ -3403,6 +3403,22 @@
       "reference_evidence": "tests/fixtures/issue1949/legacy-character-plane.print.json",
       "reference_evidence_sha256": "fe9dc1c685fa88d7c8e1a5109c6d0df4a45467d73a58df47f772da37d9eda672",
       "print_job": "8d0992d1-ea91-4413-82ba-1f77d8e676ea"
+    },
+    {
+      "id": "archived-859024af08422f08",
+      "input": "mydocs/pr/assets/jeong_sik_integration_20261114/input/img_cmp_01.hwpx",
+      "pdf": "pdf/jeong-sik-picture-integration-20261114/owner-hwpx-2020.pdf",
+      "source_sha256": "859024af08422f08a29bef7cd3ebccbb8edb648ac2cb5042df66cb03144e2a08",
+      "pdf_sha256": "3cd9d4c058768541bdbf4e1cc181038fe50270590053596097af413042356077",
+      "pdf_bytes": 8912,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/jeong_sik_integration_20261114/input-reference-pairs.json",
+      "reference_evidence_sha256": "5094f032cb6a4cb6a57a343eff94a494be9c173ef4bfab23a198728c9772c29e",
+      "reference_archive": "linked-print-row-receipts-v1",
+      "print_job": "f59c3df6-5a54-4521-9764-9cbe6707597a"
     }
   ]
 }

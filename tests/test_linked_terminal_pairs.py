@@ -2,6 +2,7 @@ from copy import deepcopy
 import io
 import json
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from core import digest
@@ -38,6 +39,24 @@ class LinkedTerminalPairsTest(unittest.TestCase):
 
     def test_linked_terminal_pair_matches(self):
         self.verify()
+
+    def test_receipt_on_held_pair_checks_job_preprocessing_and_actual_pages(self):
+        self.doc["reference_archive"] = "linked-print-row-receipts-v1"
+        pair = dict(input=self.row["input"], input_sha256=self.row["input_sha256"],
+                    pdf=self.row["pdf"], pdf_sha256=self.row["pdf_sha256"], print_receipt=self.result)
+        self.ledger = {"rows": [pair]}
+        with patch("indexed_print.count_pdf_pages", return_value=1):
+            self.verify()
+            self.ledger["rows"].append(dict(pair, input="samples/another.hwpx"))
+            with self.assertRaises(ValueError):
+                self.verify()
+            self.ledger["rows"].pop()
+            for name, value in (("input_preprocess", "scripts_disabled"), ("pdf_print_method", False),
+                                ("job_id", "different"), ("pdf_page_count", 2)):
+                with self.subTest(name=name), patch.dict(self.result, {name: value}), self.assertRaises(ValueError):
+                    self.verify()
+        with patch("indexed_print.count_pdf_pages", return_value=2), self.assertRaises(ValueError):
+            self.verify()
 
     def test_committed_input_receipt(self):
         self.doc["reference_archive"] = "linked-print-committed-inputs-v1"
