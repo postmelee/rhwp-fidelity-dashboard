@@ -197,6 +197,40 @@ def add_downloaded_pdf_leads(repo, report, evidence_files, pdf_paths):
         })
 
 
+def add_case_job_leads(data, archive, evidence, tasks, pdf_paths, pdf_digest):
+    """Retain held pairs from a shared oracle header and per-case Print job IDs."""
+    if not isinstance(data, dict) or not isinstance(data.get("oracle"), dict):
+        return
+    oracle = data["oracle"]
+    if (not isinstance(data.get("cases"), list)
+            or oracle.get("input_and_pdf_server_client_local_hashes_verified") is not True):
+        return
+    rows = [row for row in data["cases"] if isinstance(row, dict) and isinstance(row.get("mcp_job"), str)]
+    counts = Counter(row["mcp_job"] for row in rows)
+    for row in rows:
+        source, pdf, job = row.get("input"), row.get("pdf"), row["mcp_job"]
+        if (not isinstance(source, str) or source not in tasks or not isinstance(pdf, str) or pdf not in pdf_paths
+                or not JOB.fullmatch(job) or counts[job] != 1
+                or tasks[source]["source_sha256"] != row.get("input_sha256") or pdf_digest(pdf) != row.get("pdf_sha256")):
+            continue
+        validation = row.get("semantic_validation")
+        if not isinstance(validation, dict) or validation.get("input") != PurePosixPath(source).name:
+            continue
+        pages = validation.get("hancom_pdf_pages")
+        if type(pages) is not int or pages <= 0:
+            continue
+        lead = {"pdf": pdf, "pdf_sha256": row["pdf_sha256"], "tables": [archive], "evidence_sha256": evidence,
+                "job_id": job, "evidence_kind": "archived_case_job", "recorded_pages": pages}
+        for key in ("engine", "hancom_version", "output_mode", "input_preprocessing", "pdf_print_method"):
+            value = oracle.get(key)
+            if key == "pdf_print_method":
+                if type(value) is int:
+                    lead[key] = value
+            elif isinstance(value, str) and 0 < len(value) <= 128:
+                lead[key] = value
+        tasks[source].setdefault("paired_file_leads", []).append(lead)
+
+
 def add_archive_leads(repo, report, archives, pdf_paths):
     tasks = {row["path"]: row for row in report["tasks"]}
 
@@ -215,6 +249,7 @@ def add_archive_leads(repo, report, archives, pdf_paths):
         except (ValueError, UnicodeError):
             continue
         evidence = hashlib.sha256(raw).hexdigest()
+        add_case_job_leads(data, archive, evidence, tasks, pdf_paths, pdf_digest)
         if archive.endswith("_validation.json"):
             add_validation_pair(archive, data, evidence, tasks, pdf_paths, pdf_digest)
         rows = archive_rows(data)
