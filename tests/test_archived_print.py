@@ -220,6 +220,41 @@ class ArchivedPrintTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "producer"):
                 verify(doc)
 
+    def test_manual_set_binds_the_operator_settings_and_preserved_pdf(self):
+        from receipt_cohort import verify_operator_print_set
+
+        raw_source, raw_pdf = b"source", b"reference"
+        doc = dict(input="source.hwp", pdf="held.pdf", source_sha256=digest(raw_source),
+                   pdf_sha256=digest(raw_pdf), reference_revision="a" * 40, hancom="2020",
+                   compat="2022", pages=1)
+        row = dict(input=doc["input"], pdf=doc["pdf"], inputSha256=doc["source_sha256"],
+                   pdfSha256=doc["pdf_sha256"], inputPageCount=1, pdfPages=1, inputBytes=len(raw_source),
+                   pdfBytes=len(raw_pdf), printTimestampUtc="2026-11-07T07:34:16Z")
+        rows = [row] + [dict(row, input=f"{i}.hwpx", pdf=f"{i}.pdf") for i in range(6)]
+        settings = dict(horizontalPercent=100, verticalPercent=100, pagesPerSheet=1, paper="original paper",
+                        pageRange="all pages", evidence="Explicit print-operator attestation in the user conversation",
+                        scope="All seven files in files, including the preserved table HWP reprint")
+        record = dict(product="Hancom Office 2020", version="11.0.0.9166", producer="Hancom PDF 1.3.0.550",
+                      os="Windows", outputRoute="Print PDF", explicit100PercentScale="confirmed-by-print-operator",
+                      pageGeometryPoints=[595, 841], printSettingsConfirmation=settings, files=rows)
+        assets = {doc["input"]: raw_source, doc["pdf"]: raw_pdf}
+        def verify():
+            verify_operator_print_set(doc, json.dumps(record).encode(), lambda rev, path: assets[path])
+        with patch("indexed_print.layout_source", return_value="2022"), patch.dict(sys.modules, pypdfium2=MagicMock()):
+            pdf = sys.modules["pypdfium2"].PdfDocument.return_value.__enter__.return_value
+            pdf.__len__.return_value = 1
+            pdf[0].get_size.return_value = (595, 841)
+            pdf.get_metadata_dict.return_value = {"Creator": "Hwp 2020 11.0.0.9166", "Producer": record["producer"]}
+            verify()
+            for target, changes in ((settings, {"pageRange": "first page"}), (settings, {"pagesPerSheet": True}),
+                                    (row, {"pdf": "overwritten.pdf"}), (assets, {doc["pdf"]: b"changed"}),
+                                    (rows[1], {"input": doc["input"]})):
+                with self.subTest(changes=changes), patch.dict(target, changes), self.assertRaises(ValueError):
+                    verify()
+            pdf[0].get_size.return_value = (420, 595)
+            with self.assertRaises(ValueError):
+                verify()
+
     def test_manual_print_requires_exact_attestation_and_pair(self):
         self.document["reference_archive"] = "reviewed-manual-print-v1"
         row = {

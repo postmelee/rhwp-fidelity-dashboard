@@ -2492,6 +2492,74 @@
           "print_job": "862bcc93-c2db-420e-a285-a8bb5e044965"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "compat": "2022",
+        "hancom": "2020",
+        "reference_archive": "operator-confirmed-print-set-v1",
+        "reference_evidence": "mydocs/pr/assets/issue_8733/hancom-print-manifest.json",
+        "reference_evidence_sha256": "07470cacdc08335cbe8eedfb40e535a0a9266cc1c849e740bb5ace0b01a5d0fc"
+      },
+      "documents": [
+        {
+          "id": "fill8733-cell-new-solid-hwp",
+          "input": "mydocs/pr/assets/issue_8733/cell-new-solid.hwp",
+          "pdf": "pdf/issue_8733/observed_prints/cell-new-solid-hwp-2020.pdf",
+          "pages": 1,
+          "source_sha256": "6974b10e5bcc8eb826f14868c7f0f16825c80399d704cbbf431394b0ad2cd689",
+          "pdf_sha256": "378ed748a0b21040d8768ead59ab5d0ee31884eed67ec99501dc1a467be343b5"
+        },
+        {
+          "id": "fill8733-cell-new-solid-hwpx",
+          "input": "mydocs/pr/assets/issue_8733/cell-new-solid.hwpx",
+          "pdf": "pdf/issue_8733/observed_prints/cell-new-solid-hwpx-2020.pdf",
+          "pages": 1,
+          "source_sha256": "972f0ccb7cf56c574c1b26604f5b4cc152e41d2fb15039953e9ac0e86f6ed923",
+          "pdf_sha256": "0e423ebe45b6e40698ef95a19fcbb9ed1db658ae149b877f5b1bd9eed67d9c22"
+        },
+        {
+          "id": "fill8733-table-new-solid-hwpx",
+          "input": "mydocs/pr/assets/issue_8733/table-new-solid.hwpx",
+          "pdf": "pdf/issue_8733/observed_prints/table-new-solid-hwpx-2020.pdf",
+          "pages": 1,
+          "source_sha256": "5fd43b84bb239b16edc5e7f8146942100c28b537f65900495ea7fcbfca26fa21",
+          "pdf_sha256": "fc8ccda77ffeb8845931d8bb6f846b2a6b385882f16f96fa0316a7f14d63efc3"
+        },
+        {
+          "id": "fill8733-imported-raw-zero-hwp",
+          "input": "mydocs/pr/assets/issue_8733/imported-raw-zero.hwp",
+          "pdf": "pdf/issue_8733/observed_prints/imported-raw-zero-hwp-2020.pdf",
+          "pages": 1,
+          "source_sha256": "d1bba89e9274ec51ded465c55491bfe977e2d461aefacf01420984b91a67c88e",
+          "pdf_sha256": "5f2ea1246522b1fed1e9ececcf76c8c433e19d55db917396c9baa5a83a60c893"
+        },
+        {
+          "id": "fill8733-cell-cleared-zero-hwp",
+          "input": "mydocs/pr/assets/issue_8733/cell-cleared-zero.hwp",
+          "pdf": "pdf/issue_8733/observed_prints/cell-cleared-zero-hwp-2020.pdf",
+          "pages": 1,
+          "source_sha256": "7014e6beffb57daa9c403bc6c8c4600612fd32940f6efc37d41dd85c445c8766",
+          "pdf_sha256": "7480a9aa785e2f41ba952ec1d75e917a0f325d6fb001dc58178442c8dea0f9ec"
+        },
+        {
+          "id": "fill8733-table-cleared-zero-hwp",
+          "input": "mydocs/pr/assets/issue_8733/table-cleared-zero.hwp",
+          "pdf": "pdf/issue_8733/observed_prints/table-cleared-zero-hwp-2020.pdf",
+          "pages": 1,
+          "source_sha256": "2fbd98b940dd0a40f58c5beb16438b762d1948b48fa1b4b68d76d05f387aecc8",
+          "pdf_sha256": "e75164fa9c257027ffb91dd358d94ea4fa79cef385df0af6ca4887bcbd811c76"
+        },
+        {
+          "id": "fill8733-table-new-solid-hwp",
+          "input": "mydocs/pr/assets/issue_8733/table-new-solid.hwp",
+          "pdf": "pdf/issue_8733/observed_prints/table-new-solid-hwp-2020.pdf",
+          "pages": 1,
+          "source_sha256": "44a1b433fc3386a7b1c19534c09baae52087b1023dd24e0992cf373e82ccaf9e",
+          "pdf_sha256": "0e62872f561e16c0c040dd499dea427a204bdb2d985dcb350c7906d1bcb06ff6"
+        }
+      ]
     }
   ],
   "documents": [
