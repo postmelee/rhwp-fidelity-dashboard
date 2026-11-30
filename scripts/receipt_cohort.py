@@ -27,7 +27,8 @@ def contract(config=None):
                     "sha256": sha, "provenance": provenance}
         print_provenance = "Hancom Print " + row["hancom"]
         if "reference_archive" in row:
-            print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] == "reviewed-manual-print-v1"
+            print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] in {
+                "reviewed-manual-print-v1", "operator-confirmed-print-set-v1"}
                                  else " (archived record)")
         source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
         if (row.get("reference_archive") in {"preserved-input-print-v1", "linked-print-measured-cases-v1"} or
@@ -192,6 +193,50 @@ def verify_manual_print(doc, archive):
         raise ValueError("Manual Print conditions differ")
 
 
+
+def verify_operator_print_set(doc, raw, read):
+    """Verify the seven retained Windows prints covered by the operator's settings confirmation."""
+    import json
+    import pypdfium2
+    from indexed_print import checked_asset, layout_source, relative
+
+    archive = json.loads(raw)
+    confirmation = archive["printSettingsConfirmation"]
+    settings = {"horizontalPercent": 100, "verticalPercent": 100, "pagesPerSheet": 1,
+                "paper": "original paper", "pageRange": "all pages",
+                "evidence": "Explicit print-operator attestation in the user conversation",
+                "scope": "All seven files in files, including the preserved table HWP reprint"}
+    if (doc["hancom"] != "2020" or archive["product"] != "Hancom Office 2020"
+            or archive["version"] != "11.0.0.9166" or archive["producer"] != "Hancom PDF 1.3.0.550"
+            or archive["os"] != "Windows" or archive["outputRoute"] != "Print PDF"
+            or archive["explicit100PercentScale"] != "confirmed-by-print-operator"
+            or any(type(confirmation.get(k)) is not type(v) or confirmation[k] != v for k, v in settings.items())):
+        raise ValueError("Manual Print settings differ from the operator's confirmation")
+
+    rows = archive["files"]
+    if len(rows) != 7 or any(len({r[k] for r in rows}) != len(rows) for k in ("input", "pdf")):
+        raise ValueError("Manual Print list differs from the seven individually identified outputs")
+    matches = [r for r in rows if r["input"] == relative(doc["input"], {".hwp", ".hwpx"})]
+    if len(matches) != 1:
+        raise ValueError("Manual Print list does not identify this source")
+    row = matches[0]
+    if (row["pdf"] != relative(doc["pdf"], {".pdf"}) or row["inputSha256"] != doc["source_sha256"]
+            or row["pdfSha256"] != doc["pdf_sha256"] or doc["pages"] != 1
+            or row["inputPageCount"] != 1 or row["pdfPages"] != 1 or not row["printTimestampUtc"]):
+        raise ValueError("Manual Print pair differs from the retained output")
+    source = checked_asset(read, doc["reference_revision"], doc["input"], doc["source_sha256"])
+    reference = checked_asset(read, doc["reference_revision"], doc["pdf"], doc["pdf_sha256"])
+    if (len(source) != row["inputBytes"] or len(reference) != row["pdfBytes"]
+            or layout_source(source, doc) != doc["compat"]):
+        raise ValueError("Manual Print source layout or retained byte count differs")
+    with pypdfium2.PdfDocument(reference) as pdf:
+        meta = pdf.get_metadata_dict()
+        if (len(pdf) != doc["pages"] or list(pdf[0].get_size()) != archive["pageGeometryPoints"]
+                or archive["pageGeometryPoints"] != [595, 841]
+                or meta.get("Creator") != "Hwp 2020 11.0.0.9166" or meta.get("Producer") != archive["producer"]):
+            raise ValueError("Manual Print PDF producer, geometry or page count differs")
+
+
 def verify_manual_2022(doc, note, read):
     """Verify the manual Print statement, both held files and the product recorded inside the PDF."""
     import csv
@@ -347,6 +392,8 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "linked-print-fixture-note-v1":
                 from preserved_print import verify_fixture_print_note
                 verify_fixture_print_note(doc, raw)
+            elif doc["reference_archive"] == "operator-confirmed-print-set-v1":
+                verify_operator_print_set(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
             elif doc["reference_archive"] == "copied-api-print-v1":
