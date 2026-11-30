@@ -3707,6 +3707,21 @@
       "print_job": "e91005c0-d814-436a-bbba-c5ba0b6e706a",
       "reference_evidence_sha256": "93231ad124962fa560795ac55406f1941809c529098543866594dc36b15a5298",
       "reference_archive": "documented-hwp3-print-v1"
+    },
+    {
+      "id": "cgmp-original-6035",
+      "input": "samples/issue6035/cgmp_evaluation_table.hwpx",
+      "pdf": "pdf/semanticist21-20261008/cgmp-original-v97/cgmp_evaluation_table-0f03119d6ac3-2020.pdf",
+      "source_sha256": "0f03119d6ac3e19f74fc9fcec5315ac6ed436bab5abffd0804e9cf3350dd747a",
+      "pdf_sha256": "08ae67334ed2cb690dc25f5447d9c7204044a5b313e026fb20f4147de0182d4a",
+      "pages": 48,
+      "compat": "2022",
+      "hancom": "2020",
+      "print_job": "7d4c4ecb-a9c6-409e-b21b-a59a0c0313ae",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/cgmp-original-v97/README.md",
+      "reference_evidence_sha256": "1b51045d674fec5dcc41bbcad3c5a66944b7d5323157d2a0fa6b04b1b2cee667",
+      "reference_archive": "linked-print-original-note-v1"
     }
   ]
 }
