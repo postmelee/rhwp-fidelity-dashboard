@@ -176,6 +176,24 @@ def verify_control_print(doc, raw):
             raise ValueError("Archived capture source basename or PDF scope differs")
 
 
+def verify_control_print_rows(doc, raw):
+    """Match the chosen Hancom edition to one successful original-input HWPX job."""
+    records = json.loads(raw)
+    matches = [row for row in records if row["input"] == doc["input"] and row["engine"] == doc["hancom"]]
+    if len(matches) != 1:
+        raise ValueError("Expected a unique Print for the source and Hancom edition")
+    row = matches[0]
+    job = doc["print_job"]
+    if (doc["hancom"] != "2024" or not doc["input"].endswith(".hwpx")
+            or row["job_id"] != job or sum(item["job_id"] == job for item in records) != 1
+            or row["status"] != "success" or row["backend"] != "hwp-managed-direct-dll-host"
+            or row["input_sha256"] != doc["source_sha256"] or row["pdf"] != doc["pdf"]
+            or row["pdf_sha256"] != doc["pdf_sha256"] or type(row["page_count"]) is not int
+            or row["page_count"] != doc["pages"] or row.get("preprocess") is not None):
+        raise ValueError("Archived control Print differs from the requested pair")
+    verify_hwpx_job(row, job, "2024", "13.0.0.3901", "frame_print_to_pdf_ex_one_up")
+
+
 def verify_linked_terminal_pairs(doc, raw, read):
     """Check pinned held files against the terminal result on their archive row."""
     from indexed_print import TERMINAL_PAIRS, archive_rows, checked_asset, layout_source, print_fields
@@ -186,6 +204,20 @@ def verify_linked_terminal_pairs(doc, raw, read):
             raise ValueError("Expected committed-input Print records")
         entries = [dict(row, terminal=row["actual_print_result"], outer_job=row["job_id"])
                    for row in archive]
+    elif doc["reference_archive"] == "linked-print-coordinate-controls-v1":
+        archive = json.loads(raw)
+        inputs = [item for item in archive["inputs"] if item["input"] == doc["input"]
+                  or item["sha256"] == doc["source_sha256"]]
+        if (len(inputs) != 1 or inputs[0]["input"] != doc["input"] or inputs[0]["sha256"] != doc["source_sha256"]
+                or sum(row["job_id"] == doc["print_job"] for row in archive["prints"]) != 1):
+            raise ValueError("Expected one held coordinate control and one Print job")
+        entries = [dict(row, input=inputs[0]["input"], terminal=row["result"], outer_job=row["job_id"])
+                   for row in archive["prints"] if row["input_sha256"] == inputs[0]["sha256"]
+                   and row["result"].get("engine") == doc["hancom"]]
+    elif doc["reference_archive"] == "linked-print-conversion-v1":
+        record = json.loads(raw)
+        entries = [dict(record, input=record["source"], input_sha256=record["source_sha256"],
+                        outer_job=record["job_id"], terminal=record["conversion"], page_count=record["pages"])]
     else:
         entries = archive_rows(raw, {"format": TERMINAL_PAIRS})
     matches = [row for row in entries
@@ -315,7 +347,10 @@ def verify_linked_print(doc, raw, read):
         return verify_exam_print_section(doc, raw)
     if doc["reference_archive"] in {"linked-print-relative-cases-v1", "linked-print-measured-cases-v1"}:
         return verify_relative_cases(doc, json.loads(raw))
-    if doc["reference_archive"] in {"linked-print-terminal-pairs-v1", "linked-print-committed-inputs-v1"}:
+    if doc["reference_archive"] == "linked-print-control-prints-v1":
+        return verify_control_print_rows(doc, raw)
+    if doc["reference_archive"] in {"linked-print-terminal-pairs-v1", "linked-print-committed-inputs-v1",
+                                    "linked-print-conversion-v1", "linked-print-coordinate-controls-v1"}:
         return verify_linked_terminal_pairs(doc, raw, read)
     if doc["reference_archive"] == "linked-print-control-results-v1":
         return verify_control_print(doc, raw)
