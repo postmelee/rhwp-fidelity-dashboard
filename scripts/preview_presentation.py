@@ -501,12 +501,20 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             ready = print_readiness["ready_paths"]
             paired_ready = run.get("all_worker_environments_current_ready_paths_paired_here",
                                    run["current_ready_paths_paired_here"]) if run else 0
-            pending = ready - paired_ready
+            if run:
+                targeted = run.get("current_ready_paths_targeted_here")
+                if targeted is None:
+                    gaps = f'<small>Ready paths without paired results: {ready - paired_ready:,}</small>'
+                else:
+                    gaps = (f'<small>Ready paths outside this run’s input set: {ready - targeted:,}</small>'
+                            f'<small>Targeted paths without complete paired results: {targeted - paired_ready:,}</small>')
+            else:
+                gaps = '<small>No archived measurement for this selection.</small>'
             absent = print_readiness["paths_without_admitted_print_pair"]
             coverage = ('<div class="coverage-grid">' + measurement_card + paired_pages + '</div>'
                         f'<div class="coverage-card"><span>Print references ready now</span><strong>{ready:,}</strong>'
                         f'<small>{ready:,} / {total:,} source paths · {print_readiness["ready_reference_pages"]:,} reference pages</small>'
-                        f'<small>{pending:,} ready paths lack a matching paired result in the selected run.</small></div>'
+                        f'{gaps}</div>'
                         f'<div class="coverage-card"><span>Without an admitted Print pair</span><strong>{absent:,}</strong>'
                         '<small>Current fixed corpus</small></div></div>'
                         f'<p>Archived run target · {target}</p>')

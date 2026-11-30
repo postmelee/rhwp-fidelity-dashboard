@@ -123,7 +123,9 @@ class CohortCheckpointTests(unittest.TestCase):
                                            [row], view="overview", print_readiness=readiness)
         self.assertIn("1 / 4 source paths", markup)
         self.assertIn("3 / 4 source paths · 131 reference pages", markup)
-        self.assertIn("3 ready paths lack a matching paired result in the selected run.", markup)
+        self.assertEqual(measured["current_ready_paths_targeted_here"], 2)
+        self.assertIn("Ready paths outside this run’s input set: 1", markup)
+        self.assertIn("Targeted paths without complete paired results: 2", markup)
         self.assertIn("Without an admitted Print pair</span><strong>1</strong>", markup)
 
     def test_selected_run_pdf_and_scores_keep_the_archived_input_identity(self):
