@@ -124,6 +124,8 @@ def acquisition_plan(worklist, ready, indexed=()):
             status = "review_print_table"
         elif held_pair and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_paired_files"
+        elif task.get("visual_ledger_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
+            status = "review_existing_pdf"
         elif task.get("pdf_review_leads") and task["oracle_state"] in {"needs_print_review", "outside_resolver_scope"}:
             status = "review_pdf_name_leads"
         else:
@@ -141,7 +143,9 @@ def acquisition_plan(worklist, ready, indexed=()):
             item["paired_file_leads"] = task["paired_file_leads"]
         if task.get("print_table_leads"):
             item["print_table_leads"] = task["print_table_leads"]
-        if status == "review_pdf_name_leads":
+        if task.get("visual_ledger_leads"):
+            item["visual_ledger_leads"] = task["visual_ledger_leads"]
+        if task.get("pdf_review_leads") and (status == "review_pdf_name_leads" or task.get("visual_ledger_leads")):
             item["pdf_review_leads"] = task["pdf_review_leads"]
         queue[status].append(item)
     return {"paths": len(tasks), "counts": {state: len(queue[state]) for state in order},
