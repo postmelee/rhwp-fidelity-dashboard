@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
-const {verifyCorpusPrintRows} = require("./corpus_rows.cjs");
+const {verifyCorpusPrintRows, verifyCoverageLinks} = require("./corpus_rows.cjs");
 const base = "https://postmelee.github.io/rhwp-fidelity-dashboard/";
 async function run() {
     const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, args: ["--no-sandbox"]});
@@ -35,6 +35,11 @@ async function run() {
             const counts = await readyCard.locator("small").allTextContents();
             assert.ok(counts.includes("Ready paths outside this run’s input set: " + integer.format(ready.ready_paths - targeted)));
             assert.ok(counts.includes("Targeted paths without complete paired results: " + integer.format(targeted - paired)));
+            await verifyCoverageLinks(page, selected, {
+                outside: ready.ready_paths - targeted,
+                incomplete: targeted - paired,
+                awaiting: ready.paths_without_admitted_print_pair,
+            });
         } else {
             assert.equal(observedPathCount, 0);
         }
