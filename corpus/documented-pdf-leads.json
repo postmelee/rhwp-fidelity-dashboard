@@ -27,5 +27,59 @@
     "guide": "samples/task2105/README.md",
     "guide_sha256": "24175abcc19eb074f32f14edf55017c88f03c777777ad28e87c2e6b4c0d339ae",
     "manifest": "mydocs/pr/assets/pr7382_20260926/stage38_after_original_run_manifest.json"
+  },
+  {
+    "pr": 8319,
+    "source": "samples/issue1880_takeplace_oracle_p13.hwpx",
+    "source_sha256": "0725f1b5c3424ad094b1241d0b49c7f40ceb04fcfb732da80b12cf67d6b4fdaf",
+    "pdf": "pdf/issue5790_charoverlap/issue1880_takeplace_oracle_p13-2020.pdf",
+    "pdf_sha256": "4b965d824b976e5c40ebd93a78772bb62a212f1e038edee75d9ddc2f4605a3d2",
+    "guide": "mydocs/pr/assets/issue_5790_charoverlap/README.md",
+    "guide_sha256": "c08d94d7a763df11443d7c31c810a1e1e1f71ba00950c74d1d5e817039c23627"
+  },
+  {
+    "pr": 8976,
+    "source": "samples/issue8969/36400485-owned-tac-lines.hwpx",
+    "source_sha256": "6c74234bd60208a64d04e4b00cb6b6f09aac0fe323734c05e00f6d0b1526d399",
+    "pdf": "pdf/issue8969/36400485-2020.pdf",
+    "pdf_sha256": "d52da3db4784ea987ee61ea42df8ecd414befbece3a8bdcb9c86e54ecd05ad32",
+    "guide": "mydocs/pr/archives/pr_8976_review.md",
+    "guide_sha256": "cf23692e88ad0c74b70ec98c740c1f64671a980dad754f5109ffd72b59ce2c6a"
+  },
+  {
+    "pr": 8999,
+    "source": "samples/issue8986/36325899-nested-table-top-border.hwpx",
+    "source_sha256": "ac7d16633d39eed788c65b305613471c709622f698a228bd7bc1008d605fee86",
+    "pdf": "pdf/issue8986/36325899-2020.pdf",
+    "pdf_sha256": "11187f270723648d0693e249877f3fea3bd983ce73f7667519e7f4f6e594b26b",
+    "guide": "mydocs/pr/archives/pr_8999_review.md",
+    "guide_sha256": "b82ddcfd48377326ef645e51cf77667f68e71ba2921e95c0f20ba2f2e8612cc0"
+  },
+  {
+    "pr": 9030,
+    "source": "samples/issue9029/seal_registration_docinfo_tail.hwp",
+    "source_sha256": "36fb81b86cc8240b2f4f332934b53ee9b560940ad8fcba201336f6a4e5f29a71",
+    "pdf": "pdf/issue9029/seal_registration_docinfo_tail-print-2022.pdf",
+    "pdf_sha256": "59dc43ac37507bff738b16d775ce7f8bc9c3bf32c2f83c92a2923bb129735244",
+    "guide": "mydocs/pr/archives/pr_9030_review.md",
+    "guide_sha256": "09a01a92fb4842427ec0a65cffdefd94ada7436c810140a05ddade2c02f99c33"
+  },
+  {
+    "pr": 9034,
+    "source": "samples/issue9032/tax_relief_form_date_code.hwp",
+    "source_sha256": "7c24931d2889c35b23531fe15e465d9181321d68ce84e110417ef187a505bdb2",
+    "pdf": "pdf/issue9032/tax_relief_form_date_code-print-2022.pdf",
+    "pdf_sha256": "b338f7e5a0b0df65b65d509ee743fe9ded3a2ae2ade681302c65e2f7f03241ff",
+    "guide": "mydocs/pr/archives/pr_9034_review.md",
+    "guide_sha256": "b37bb52947fe66072299d7d44b1b88551b9f4d510a75afee5f68614e58431281"
+  },
+  {
+    "pr": 9036,
+    "source": "samples/issue9035/field_practice_confirmation_signature.hwp",
+    "source_sha256": "fd66b8b7f4976f6633cdb4cec3d7b3876271a74882951d02dc7cbebd41f060d8",
+    "pdf": "pdf/issue9035/field_practice_confirmation_signature-print-2022.pdf",
+    "pdf_sha256": "09bd4b14ec6ff032d7c6cd8c5ba310349c07b24e40823e9f4fc7a0c43eb89e63",
+    "guide": "mydocs/pr/archives/pr_9036_review.md",
+    "guide_sha256": "ea324490ee160050392398c029a12db4cb5dc8c715b9edeeee69fec28ee1ba51"
   }
 ]
