@@ -417,7 +417,39 @@ def verify_attested_conversion(doc, raw, read):
         raise ValueError("Missing original-input Print attestation for this pair")
 
 
+def verify_caption_print(doc, raw):
+    """Read the per-input Print and preprocessing tables for the authored caption fixtures."""
+    import posixpath
+    from indexed_print import JOB, relative
+
+    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    folder = PurePosixPath(doc["reference_evidence"]).parent
+    pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    job = doc["print_job"]
+    note = raw.decode()
+    contract = ("독립 기준은 Hancom2020 11.0.0.9136 / managed direct DLL host / 32bit,\n"
+                "Print method0 / hancom2020_pdf_driver_one_up이다. 입력 전처리는\n"
+                "HWPX는none, HWP는scripts_disabled이며")
+    table, heading, modes = note.partition("\n## 실제 전처리 모드\n")
+    if (source.parent != folder or contract not in table or not heading
+            or doc["hancom"] != "2020" or type(doc["pages"]) is not int or doc["pages"] != 1
+            or "모두1쪽이다." not in table or not JOB.fullmatch(job)):
+        raise ValueError("Missing caption Print contract for the held HWPX")
+    key = f"- `{source.stem}-hwpx`: "
+    if [line for line in modes.splitlines() if line.startswith(key)] != [key + "`none`"]:
+        raise ValueError("Caption Print must attest unchanged input for this HWPX")
+    name = f"`{source.name}`"
+    link = f"[{pdf.name}]({posixpath.relpath(str(pdf), str(folder))})"
+    expected = [name, f"`{doc['source_sha256']}`", link, f"`{doc['pdf_sha256']}`", f"`{job}`"]
+    rows = [[v.strip() for v in line.strip("|").split("|")] for line in table.splitlines()
+            if line.startswith("| `")]
+    if [r for r in rows if r[0] == name or r[-1] == expected[-1]] != [expected]:
+        raise ValueError("Caption Print row differs from the requested path, hashes or job")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-caption-table-v1":
+        return verify_caption_print(doc, raw)
     if doc["reference_archive"] == "linked-print-attested-conversion-v1":
         return verify_attested_conversion(doc, raw, read)
     if doc["reference_archive"] == "linked-print-exam-sections-v1":
