@@ -232,6 +232,8 @@ jobs:
           path: work/worker.json
           if-no-files-found: error
           retention-days: 7
+      - name: Summarize paired page inputs
+        run: python3 dashboard/scripts/shard_page_summary.py work >> "$GITHUB_STEP_SUMMARY"
       - name: Check completed shard coverage
         if: steps.measure.outputs.complete != 'true'
         run: exit 1
