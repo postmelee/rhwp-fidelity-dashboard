@@ -24,6 +24,10 @@ class ArchivedPrintTests(unittest.TestCase):
                  f"| `{doc['pdf_sha256']}` | `{job}` | 미측정 |")
         before = after.replace("after", "before")
         verify_counter_print(doc, (text + before + "\n" + after).encode())
+        hwp = dict(doc, input="samples/after/a.hwp")
+        verify_counter_print(hwp, (text + after.replace("a.hwpx", "a.hwp")).encode())
+        with self.assertRaises(ValueError):
+            verify_counter_print(hwp, (text + after).encode())
         for bad in (text + before, text + after + "\n" + after,
                     text + before.replace("a"*64, "c"*64) + "\n" + after,
                     text.replace("preprocess none", "preprocess unknown") + after,

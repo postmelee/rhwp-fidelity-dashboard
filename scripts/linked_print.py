@@ -18,7 +18,7 @@ def verify_counter_print(doc, raw):
     from indexed_print import JOB, relative
 
     note = PurePosixPath(doc["reference_evidence"])
-    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    source = PurePosixPath(relative(doc["input"], {".hwp", ".hwpx"}))
     pdf = PurePosixPath(relative(doc["pdf"], {".pdf"}))
     phase = source.parent.name
     if (source.parent.parent != note.parent or phase not in {"before", "after"}
