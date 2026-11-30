@@ -58,7 +58,8 @@ class ArchivedJobLeadsTests(unittest.TestCase):
                         {"elsewhere/other.pdf": "x"}, {"../elsewhere/other.hwpx": "x"}):
             with self.subTest(changed=changed):
                 self.assertNotIn("reproduction_leads", inspect(hashes | changed)[0])
-        self.assertNotIn("reproduction_leads", inspect(hashes, pdf="other.pdf")[0])
+        for field in ("pdf", "reference_pdf"):
+            self.assertNotIn("reproduction_leads", inspect(hashes, **{field: "other.pdf"})[0])
         (self.root / self.pdf).write_bytes(b"replacement")
         self.assertNotIn("reproduction_leads", inspect(hashes)[0])
 

@@ -143,7 +143,7 @@ def add_validation_pair(archive, data, evidence, tasks, pdf_paths, pdf_digest):
     if len(sources) != 1 or len(pdfs) != 1:
         return
     source, pdf = sources[0], pdfs[0]
-    if (data.get("input", source) != source or data.get("pdf", pdf) != pdf
+    if (data.get("input", source) != source or data.get("pdf", pdf) != pdf or data.get("reference_pdf", pdf) != pdf
             or source not in tasks or pdf not in pdf_paths or hashes[source] != tasks[source]["source_sha256"]
             or hashes[pdf] != pdf_digest(pdf)):
         return
