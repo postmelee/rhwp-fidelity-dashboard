@@ -3224,6 +3224,24 @@
       "pdf_sha256": "2814cb331b49356b1884d3eb70db85719cdae7b44ed8ca1b548e8565924b1ea5",
       "print_job": "59b27acf-4ba7-4091-b857-dcb734d12597",
       "reference_archive": "linked-print-fixture-note-v1"
+    },
+    {
+      "id": "computed-host-unsplit-two-rows-hwpx",
+      "input": "mydocs/pr/assets/computed_empty_host_line_20261020/inputs/unsplit-rows-2-body-true-flow-false-hwpx.hwpx",
+      "pdf": "mydocs/pr/assets/computed_empty_host_line_20261020/reference/unsplit-rows-2-body-true-flow-false-hwpx.pdf",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "reference_archive": "linked-print-fixture-copy-v1",
+      "reference_evidence": "mydocs/pr/assets/computed_empty_host_line_20261020/provenance.json",
+      "original_evidence": "mydocs/pr/assets/float_fragment_frames_20261020/provenance.json",
+      "expected_sha256": "7860a37c4d3bc248f0751c77e117c3d00cb539fda03c2ea46d9e1ad98e89aa1c",
+      "print_job": "87d64f2a-220c-421d-ac3d-37ae533e0168",
+      "source_sha256": "de4b2c644110fb10ad45abc76a4e9e78b5bab2f25db89f506334c2a6bb2abb6b",
+      "pdf_sha256": "ff468af32568ca4f15ac8ce21f47e18796cea43b8906c8cbcaef3ab34fa75a20",
+      "reference_evidence_sha256": "d4ee2380dab847d38fec402e1e64e959741f9b0bf3d0487aa404edb75ffb953a",
+      "original_evidence_sha256": "6abc2b3d136bbcace931a1683f9f3a522393753a8267f04101d42be57e6b22eb"
     }
   ]
 }

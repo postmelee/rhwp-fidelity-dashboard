@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -94,3 +95,36 @@ class CopiedApiPrintTests(unittest.TestCase):
         self.row["input"]["bytes"] += 1
         with self.assertRaisesRegex(ValueError, "byte count"):
             self.verify()
+
+    def test_separately_named_copy_requires_both_archives_and_both_files(self):
+        from copied_api_print import verify_fixture_copy
+
+        doc = dict(self.doc, input="copy/inputs/held.hwpx", pdf="copy/reference/held.pdf",
+                   reference_evidence="copy/provenance.json", original_evidence="original/provenance.json")
+        settings = dict(self.receipt, engine_profile="2020", input_format="hwpx", format="pdf")
+        case = dict(label="held", pages=1, print=settings,
+                    input=dict(path="inputs/earlier.hwpx", sha256=doc["source_sha256"], bytes=len(self.source)),
+                    pdf=dict(path="pdf/earlier.pdf", sha256=doc["pdf_sha256"], bytes=len(self.reference)))
+        fixture = dict(label="held", input_sha256=doc["source_sha256"], pdf_sha256=doc["pdf_sha256"],
+                       print=dict(settings))
+        original = json.dumps({"cases": [case]}).encode()
+        expected = json.dumps({"held": {"input": "held.hwpx", "pdf_sha256": doc["pdf_sha256"]}}).encode()
+        doc.update(original_evidence_sha256=sha256(original).hexdigest(), expected_sha256=sha256(expected).hexdigest())
+        files = {doc["original_evidence"]: original, "copy/expected.json": expected,
+                 doc["input"]: self.source, doc["pdf"]: self.reference,
+                 "original/inputs/earlier.hwpx": self.source, "original/pdf/earlier.pdf": self.reference}
+
+        def check(row):
+            verify_fixture_copy(doc, json.dumps({"fixtures": [row]}).encode(), lambda rev, p: files[p])
+
+        check(fixture)
+        for field, value in (("input_preprocess", "scripts_disabled"), ("pdf_print_method", False),
+                             ("job_id", "another"), ("preprocess", "scripts_disabled")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check(dict(fixture, print=dict(settings, **{field: value})))
+        with self.assertRaises(ValueError):
+            check(dict(fixture, label="other"))
+        for path in (doc["input"], doc["pdf"], "original/inputs/earlier.hwpx", "original/pdf/earlier.pdf"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                with patch.dict(files, {path: b"replaced"}):
+                    check(fixture)

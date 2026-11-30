@@ -349,6 +349,9 @@ def verify_later_registered(documents):
                 verify_fixture_print_note(doc, raw)
             elif doc["reference_archive"] == "documented-manual-2022-v1":
                 verify_manual_2022(doc, raw, evidence)
+            elif doc["reference_archive"] == "linked-print-fixture-copy-v1":
+                from copied_api_print import verify_fixture_copy
+                verify_fixture_copy(doc, raw, evidence)
             elif doc["reference_archive"] == "copied-api-print-v1":
                 from copied_api_print import verify_copied_api_print
                 verify_copied_api_print(doc, raw, evidence)
