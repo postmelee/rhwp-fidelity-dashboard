@@ -12,6 +12,33 @@ from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
+    def test_visual_ledger_checks_paths_and_pdf_digest_before_routing(self):
+        from oracle_queue import add_visual_ledger_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = "kept.pdf"
+            raw = b"archived PDF"
+            (root / pdf).write_bytes(raw)
+            sha = hashlib.sha256(raw).hexdigest()
+            good = f"s/a.hwp\t{pdf}\t{sha}\tok\n"
+            (root / "archive.tsv").write_text(
+                "sample\tpdf\tpdf_sha256\tconvert_status\n" + good * 2
+                + f"s/b.hwp\t{pdf}\twrong\tok\n"
+                + f"s/c.hwp\t{pdf}\t{sha}\tfailed\n"
+                + f"s/d.hwp\t../other.pdf\t{sha}\tok\n"
+                + f"other/a.hwp\t{pdf}\t{sha}\tok\n")
+            tasks = [dict(path=f"s/{name}.hwp", source_blob=name, source_sha256=name,
+                          pdf_candidates=[], oracle_state="needs_print_review") for name in "abcd"]
+            report = {"paths": len(tasks), "tasks": tasks}
+            add_visual_ledger_leads(root, report, ["archive.tsv"], {pdf})
+            plan = acquisition_plan(report, [])
+            item, = plan["queue"]["review_existing_pdf"]
+            lead, = item["visual_ledger_leads"]
+            self.assertEqual((item["path"], lead["pdf_sha256"]), ("s/a.hwp", sha))
+            self.assertEqual(plan["counts"]["check_local_print_preflight"], 3)
+            self.assertEqual(plan["counts"]["ready"], 0)
+
     def test_documented_reference_requires_held_pair_and_reviewed_link(self):
         from oracle_queue import add_documented_pdf_leads
 

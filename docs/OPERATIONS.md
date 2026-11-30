@@ -97,6 +97,7 @@ Run history의 **Stable release compatibility**에서 고정된 커밋과 판정
 resolver가 이름으로 PDF 후보를 찾은 원본에도 기존 원장을 대조합니다. 원본 경로와 해시가 맞는
 Print 작업은 `review_print_table`, 두 파일의 경로와 해시가 맞는 기록은 `review_paired_files`에서
 먼저 검토합니다. 바이트만 같은 다른 경로에 Print 작업이 기록된 경우에는 이름 후보도 계속 검토합니다.
+upstream 시각 검증 원장에 정확한 원본 경로와 보존된 PDF의 SHA-256이 있으면 작업 행의 `visual_ledger_leads`에 PDF와 근거 표를 남깁니다. 새 인쇄를 검토하던 경로는 기존 PDF 검토 대상으로 옮깁니다. 당시 인쇄한 원본의 해시와 출력 조건은 별도로 확인해야 합니다.
 각 경로에는 기존 PDF 후보와 감사 상태, 고정 인벤토리의 `oracle_state`가 있습니다. 원본 원장에 `visual_deferrals`가 있으면 해당 검사 축과 추적 이슈를 함께 제공합니다. 예를 들어 `ready` 경로에도 upstream의 `oracle` 축 이관 이력이 있을 수 있습니다. 실제 측정 편입에는 개별 Print 조건 검증이 필요합니다.
 
 `Verify oracle queue`의 `registered-print.json`에서

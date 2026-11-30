@@ -273,6 +273,31 @@ def add_documented_pdf_leads(repo, report, records, pdf_paths, evidence_files):
             leads.append(lead)
 
 
+def add_visual_ledger_leads(repo, report, tables, pdf_paths):
+    """Keep archived PDF links for review. The ledger omits the Print input digest."""
+    tasks = {row["path"]: row for row in report["tasks"]}
+
+    @lru_cache(maxsize=None)
+    def pdf_digest(path):
+        with (repo / path).open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    matches = defaultdict(set)
+    for table in sorted(tables):
+        with (repo / table).open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                sample, pdf = row.get("sample"), row.get("pdf")
+                status = row.get("convert_status")
+                if (sample in tasks and pdf in pdf_paths and status in {"ok", "mcp2020-ok"}
+                        and pdf_digest(pdf) == row.get("pdf_sha256")):
+                    matches[sample].add((pdf, row["pdf_sha256"], table, status))
+    for sample, leads in matches.items():
+        tasks[sample]["visual_ledger_leads"] = [
+            {"pdf": pdf, "pdf_sha256": sha, "table": table, "convert_status": status}
+            for pdf, sha, table, status in sorted(leads)
+        ]
+
+
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from archived_input_pairs import add_input_pairs
@@ -283,6 +308,7 @@ def add_pdf_review_leads(repo, report):
     entries = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", REV]).split(b"\0")
     tables, pdfs, paired_tables, archives = [], set(), set(), []
     sources, input_tables, evidence_files = set(), [], set()
+    visual_ledgers = []
     for entry in entries:
         if not entry.lower().endswith((b".pdf", b".tsv", b".json", b".hwp", b".hwpx", b".md")):
             continue
@@ -308,6 +334,8 @@ def add_pdf_review_leads(repo, report):
         if relative.lower().endswith("/references.tsv"):
             tables.append(relative)
             continue
+        if relative.startswith("mydocs/pr/assets/") and relative.endswith("_visual_evidence_ledger.tsv"):
+            visual_ledgers.append(relative)
         if relative in PAIRED_TABLES:
             paired_tables.add(relative)
         if not relative.lower().endswith(".pdf"):
@@ -317,6 +345,7 @@ def add_pdf_review_leads(repo, report):
     add_print_table_leads(repo, report, tables, pdfs)
     add_archive_leads(repo, report, archives, pdfs)
     add_paired_file_leads(repo, report, paired_tables, pdfs)
+    add_visual_ledger_leads(repo, report, visual_ledgers, pdfs)
     add_reproduction_leads(repo, report, pdfs)
     add_pr7200_reference_leads(repo, report, pdfs)
     index = Path(__file__).resolve().parents[1] / "corpus" / "documented-pdf-leads.json"
