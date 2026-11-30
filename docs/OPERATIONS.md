@@ -208,6 +208,8 @@ one-up Print 기록이 연결되면 같은 검토 대기열에 표시합니다. 
 
 PDF 옆의 `.provenance.json`에 원본·PDF 해시, 작업 ID, 빌드, 인쇄 방식, 출력 크기가 남아 있으면 실제 파일과 대조합니다. 전처리 기록이 빠진 쌍은 `review_paired_files`에서 확인할 수 있습니다. 상태 필드가 없는 보관본에는 `recorded_status: unrecorded`를 표시합니다.
 
+PR 검증 보고서(`*_validation.json`)의 `sha256` 목록에 HWP/HWPX 경로 한 개와 PDF 경로 한 개가 있으면, 고정 인벤토리 원본 해시와 실제 PDF 해시를 대조합니다. 일치한 자료는 기존 파일 쌍 검토 대상으로 표시합니다. Print 방식과 전처리는 영수증에서 별도로 확인합니다.
+
 검토 기록이나 표본 README가 다른 이름의 PDF를 명시하면 `corpus/documented-pdf-leads.json`에 원본과 PDF의 경로·SHA-256, 출처 문서와 SHA-256을 기록합니다. 실행 manifest를 함께 지정한 행은 그 안의 원본·PDF 경로와 두 SHA도 검사합니다. 이 경로는 기존 PDF를 찾아 검토하는 데 사용하며, Print 영수증이나 측정 점수를 생성하지 않습니다.
 
 `paired_file_leads`에는 upstream 쪽별 시험지 fixture와 보존된 전쪽 비교 TSV에서
