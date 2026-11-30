@@ -133,6 +133,27 @@ def add_pdf_job_sidecar(repo, archive, data, evidence, tasks, pdf_paths, pdf_dig
         leads.append(lead)
 
 
+def add_validation_pair(archive, data, evidence, tasks, pdf_paths, pdf_digest):
+    """Attach the single source and PDF named in an archived validation hash map."""
+    hashes = data.get("sha256") if isinstance(data, dict) else None
+    if not isinstance(hashes, dict):
+        return
+    sources = [name for name in hashes if name.lower().endswith((".hwp", ".hwpx"))]
+    pdfs = [name for name in hashes if name.lower().endswith(".pdf")]
+    if len(sources) != 1 or len(pdfs) != 1:
+        return
+    source, pdf = sources[0], pdfs[0]
+    if (data.get("input", source) != source or data.get("pdf", pdf) != pdf or data.get("reference_pdf", pdf) != pdf
+            or source not in tasks or pdf not in pdf_paths or hashes[source] != tasks[source]["source_sha256"]
+            or hashes[pdf] != pdf_digest(pdf)):
+        return
+    lead = {"pdf": pdf, "pdf_sha256": hashes[pdf], "guide": archive, "integrity": archive,
+            "evidence_sha256": evidence, "evidence_kind": "validation_file_hashes"}
+    leads = tasks[source].setdefault("reproduction_leads", [])
+    if lead not in leads:
+        leads.append(lead)
+
+
 def add_archive_leads(repo, report, archives, pdf_paths):
     tasks = {row["path"]: row for row in report["tasks"]}
 
@@ -151,6 +172,8 @@ def add_archive_leads(repo, report, archives, pdf_paths):
         except (ValueError, UnicodeError):
             continue
         evidence = hashlib.sha256(raw).hexdigest()
+        if archive.endswith("_validation.json"):
+            add_validation_pair(archive, data, evidence, tasks, pdf_paths, pdf_digest)
         rows = archive_rows(data)
         if not rows and archive.endswith(".provenance.json"):
             add_pdf_job_sidecar(repo, archive, data, evidence, tasks, pdf_paths, pdf_digest)

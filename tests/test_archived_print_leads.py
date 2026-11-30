@@ -37,6 +37,32 @@ class ArchivedJobLeadsTests(unittest.TestCase):
         add_archive_leads(self.root, report, [self.archive], pdfs if pdfs is not None else {self.pdf})
         return task.get("print_table_leads", []), acquisition_plan(report, [])["counts"]
 
+    def test_archived_validation_pairs_only_the_named_files(self):
+        archive = str(self.folder / "layout_validation.json")
+        path = self.root / archive
+        hashes = {self.source: self.source_hash, self.pdf: self.row["pdf_sha256"], "src/layout.rs": "x"}
+        def inspect(digests, **fields):
+            path.write_text(json.dumps({"sha256": digests, **fields}))
+            task = dict(path=self.source, source_sha256=self.source_hash, source_blob="0" * 40,
+                        oracle_state="needs_print_review", pdf_candidates=[])
+            work = {"tasks": [task], "paths": 1}
+            add_archive_leads(self.root, work, [archive], {self.pdf})
+            return task, acquisition_plan(work, [])["counts"]
+
+        task, counts = inspect(hashes)
+        lead, = task["reproduction_leads"]
+        self.assertEqual((lead["pdf"], lead["pdf_sha256"], lead["evidence_sha256"]),
+                         (self.pdf, hashes[self.pdf], hashlib.sha256(path.read_bytes()).hexdigest()))
+        self.assertEqual((counts["review_paired_files"], counts["ready"]), (1, 0))
+        for changed in ({self.source: "wrong"}, {self.pdf: "wrong"},
+                        {"elsewhere/other.pdf": "x"}, {"../elsewhere/other.hwpx": "x"}):
+            with self.subTest(changed=changed):
+                self.assertNotIn("reproduction_leads", inspect(hashes | changed)[0])
+        for field in ("pdf", "reference_pdf"):
+            self.assertNotIn("reproduction_leads", inspect(hashes, **{field: "other.pdf"})[0])
+        (self.root / self.pdf).write_bytes(b"replacement")
+        self.assertNotIn("reproduction_leads", inspect(hashes)[0])
+
     def test_pdf_job_sidecar_retains_only_a_review_lead(self):
         archive = str(self.folder / "ref.provenance.json")
         identity = dict(input=self.source, input_sha256=self.source_hash,
