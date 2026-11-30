@@ -2110,6 +2110,24 @@
           "pdf_sha256": "e131778b5e2b92d68717166b2d8e82a5500ed58d110b4996355a43ec2ebe8e51",
           "job_id": "8243beb5-549e-4584-8743-2f15882ae651",
           "pages": 1
+        },
+        {
+          "id": "pr7657-after-original-cell-style-hwp",
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-batched-correction-v406/after/original-cell-style-after-delete.hwp",
+          "source_sha256": "e788c42c854c71b454563e554a0f95863bf5c56325d5bbb13e53920cb22d5fcc",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-after-v406/original-cell-style-after-delete-e788c42c854c-2020.pdf",
+          "pdf_sha256": "32344ee08712aac6d6e8e5cf6bd8999c9b2c835846fc0e445f943ba3be9c7bf5",
+          "job_id": "d74088c2-3f8c-4566-afba-0d64d1cbc0fa",
+          "pages": 1
+        },
+        {
+          "id": "pr7657-after-original-cell-style-hwpx",
+          "input": "mydocs/pr/assets/semanticist21-20261008/pr7657-batched-correction-v406/after/original-cell-style-after-delete.hwpx",
+          "source_sha256": "a1805d6c940915094d5a97397159f29ea6f4310151d379136cc1e768353d9f00",
+          "pdf": "pdf/semanticist21-20261008/original-pr7657-after-v406/original-cell-style-after-delete-a1805d6c9409-2020.pdf",
+          "pdf_sha256": "121668ce8d33b5e9e3169844d883fa4fc36eaa2421c3492c4df8f92b7c23e05e",
+          "job_id": "6c331e37-3520-4c5e-ba01-c3fd14fb727b",
+          "pages": 1
         }
       ]
     },
