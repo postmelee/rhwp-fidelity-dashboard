@@ -134,6 +134,54 @@ def add_pdf_job_sidecar(repo, archive, data, evidence, tasks, pdf_paths, pdf_dig
         leads.append(lead)
 
 
+def add_markdown_job_leads(repo, report, guides, pdf_paths):
+    """Recover review candidates from archived per-job Markdown tables."""
+    from collections import defaultdict
+    from core import HASH
+
+    tasks = {row["path"]: row for row in report["tasks"]}
+    by_name = defaultdict(list)
+    for path, task in tasks.items():
+        by_name[PurePosixPath(path).name, task["source_sha256"]].append(path)
+
+    headers = {("입력", "input SHA-256", job, "PDF", "PDF SHA-256", "bytes")
+               for job in ("job", "비동기 job")}
+    for guide in sorted(guides):
+        raw = (repo / guide).read_bytes()
+        archive_hash = hashlib.sha256(raw).hexdigest()
+        records = []
+        in_table = False
+        for line in raw.decode("utf-8-sig", errors="replace").splitlines():
+            if not (line.startswith("|") and line.endswith("|")):
+                in_table = False
+                continue
+            cells = tuple(cell.strip() for cell in line[1:-1].split("|"))
+            if cells in headers:
+                in_table = True
+            elif in_table and len(cells) == 6:
+                records.append(tuple(cell.removeprefix("`").removesuffix("`") for cell in cells))
+        jobs = Counter(row[2] for row in records)
+        for name, source_hash, job, pdf, pdf_hash, size in records:
+            if (not JOB.fullmatch(job) or jobs[job] != 1 or not HASH.fullmatch(source_hash)
+                    or not HASH.fullmatch(pdf_hash) or pdf not in pdf_paths or not size.isascii()
+                    or not size.isdecimal()):
+                continue
+            paths = [name] if "/" in name and name in tasks else by_name.get((name, source_hash), [])
+            if len(paths) != 1 or tasks[paths[0]]["source_sha256"] != source_hash:
+                continue
+            path = repo / pdf
+            if str(path.stat().st_size) != size:
+                continue
+            with path.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != pdf_hash:
+                    continue
+            lead = {"pdf": pdf, "pdf_sha256": pdf_hash, "guide": guide, "evidence_sha256": archive_hash,
+                    "job_id": job, "evidence_kind": "archived_markdown_print_job"}
+            leads = tasks[paths[0]].setdefault("reproduction_leads", [])
+            if lead not in leads:
+                leads.append(lead)
+
+
 def add_validation_pair(archive, data, evidence, tasks, pdf_paths, pdf_digest):
     """Attach the single source and PDF named in an archived validation hash map."""
     hashes = data.get("sha256") if isinstance(data, dict) else None
