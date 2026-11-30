@@ -37,6 +37,38 @@ class ArchivedJobLeadsTests(unittest.TestCase):
         add_archive_leads(self.root, report, [self.archive], pdfs if pdfs is not None else {self.pdf})
         return task.get("print_table_leads", []), acquisition_plan(report, [])["counts"]
 
+    def test_pdf_job_sidecar_retains_only_a_review_lead(self):
+        archive = str(self.folder / "ref.provenance.json")
+        identity = dict(input=self.source, input_sha256=self.source_hash,
+                        pdf_sha256=self.row["pdf_sha256"], engine="2020", job_id=self.job_id)
+        settings = dict(engine="2020", hancom_version="11.0.0.9136", bytes=len(b"pdf bytes"),
+                        pdf_print_method=0, pdf_output_mode="hancom2020_pdf_driver_one_up")
+        terminal = dict(identity, result=settings, status="succeeded")
+
+        def scan(record):
+            (self.root / archive).write_text(json.dumps(record))
+            task = dict(path=self.source, source_sha256=self.source_hash, source_blob="0" * 40,
+                        oracle_state="review_candidate", pdf_candidates=[])
+            work = {"tasks": [task], "paths": 1}
+            add_archive_leads(self.root, work, [archive], {self.pdf})
+            return task.get("reproduction_leads", []), acquisition_plan(work, [])["counts"]
+
+        for record, status in ((identity | settings, "unrecorded"), (terminal, "succeeded")):
+            lead, counts = scan(record)
+            self.assertEqual((lead[0]["pdf"], lead[0]["recorded_status"], lead[0]["input_preprocess"]),
+                             (self.pdf, status, "unrecorded"))
+            self.assertEqual((counts["review_paired_files"], counts["ready"]), (1, 0))
+
+        for wrong in (dict(terminal, input_sha256="1" * 64), dict(terminal, pdf_sha256="2" * 64),
+                      dict(terminal, input="../doc.hwpx"), dict(terminal, status="failed"),
+                      dict(terminal, result=dict(settings, bytes=1)),
+                      dict(terminal, result=dict(settings, engine="2024")),
+                      dict(terminal, result=dict(settings, pdf_print_method=False)),
+                      dict(terminal, result=dict(settings, pdf_output_mode="save_as")),
+                      dict(terminal, pdf="another.pdf")):
+            with self.subTest(record=wrong):
+                self.assertFalse(scan(wrong)[0])
+
     def test_held_files_and_named_print_job_produce_only_a_lead(self):
         (lead,), counts = self.scan({"case": self.row})
         self.assertEqual((lead["pdf"], lead["job_id"], lead["exact_path"]), (self.pdf, self.job_id, True))
