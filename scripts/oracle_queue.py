@@ -237,6 +237,46 @@ def add_pr7200_reference_leads(repo, report, pdf_paths):
                 leads.append(lead)
 
 
+def add_linked_print_tables(repo, report, guides, pdf_paths):
+    """Find source/PDF digests on a single row of the pinned sample guides."""
+    tasks = {task["path"]: task for task in report["tasks"]}
+    header = ["대상", "원문", "Print PDF", "원문 SHA-256", "PDF SHA-256"]
+    link = r"\[[^\]]+\]\(([^()]+)\)"
+    digest = r"`([a-f0-9]{64})`"
+    row_pattern = re.compile(r"\|[^|]+\|\s*" + r"\s*\|\s*".join([link, link, digest, digest]) + r"\s*\|")
+
+    for guide in sorted(guides):
+        in_table = False
+        for line in (repo / guide).read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            line = line.strip()
+            if not line.startswith("|"):
+                in_table = False
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if cells == header:
+                in_table = True
+                continue
+            if not in_table or all(re.fullmatch("[-:]+", cell) for cell in cells):
+                continue
+            row = row_pattern.fullmatch(line)
+            if not row:
+                continue
+            source, pdf, source_sha, pdf_sha = row.groups()
+            parent = posixpath.dirname(guide)
+            source = posixpath.normpath(posixpath.join(parent, source))
+            pdf = posixpath.normpath(posixpath.join(parent, pdf))
+            task = tasks.get(source)
+            if task is None or task["source_sha256"] != source_sha or pdf not in pdf_paths:
+                continue
+            with (repo / pdf).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != pdf_sha:
+                    continue
+            lead = {"pdf": pdf, "pdf_sha256": pdf_sha, "guide": guide, "integrity": guide}
+            leads = task.setdefault("reproduction_leads", [])
+            if lead not in leads:
+                leads.append(lead)
+
+
 def add_documented_pdf_leads(repo, report, records, pdf_paths, evidence_files):
     """Retain reviewed upstream source-to-PDF links without admitting a Print pair."""
     tasks = {task["path"]: task for task in report["tasks"]}
@@ -350,6 +390,8 @@ def add_pdf_review_leads(repo, report):
     add_pr7200_reference_leads(repo, report, pdfs)
     index = Path(__file__).resolve().parents[1] / "corpus" / "documented-pdf-leads.json"
     add_documented_pdf_leads(repo, report, json.loads(index.read_bytes()), pdfs, evidence_files)
+    guides = [p for p in evidence_files if p.startswith("samples/") and p.endswith("/README.md")]
+    add_linked_print_tables(repo, report, guides, pdfs)
     add_input_pairs(repo, report, input_tables, sources, pdfs)
     ordered = sorted(names)
     for task in report["tasks"]:

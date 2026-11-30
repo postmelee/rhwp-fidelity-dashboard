@@ -12,6 +12,35 @@ from registered_print_queue import acquisition_plan
 
 
 class WorklistTests(unittest.TestCase):
+    def test_linked_print_table_binds_both_digests_to_the_same_row(self):
+        from oracle_queue import add_linked_print_tables
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            guide = "samples/group/README.md"
+            (root / guide).parent.mkdir(parents=True)
+            (root / "kept.pdf").write_bytes(b"pdf")
+            sha = hashlib.sha256(b"pdf").hexdigest()
+            source_sha = hashlib.sha256(b"original").hexdigest()
+            task = dict(path="samples/doc.hwp", source_sha256=source_sha)
+            alias = dict(task, path="samples/other/doc.hwp")
+            header = "| 대상 | 원문 | Print PDF | 원문 SHA-256 | PDF SHA-256 |"
+            row = f"| A | [doc](../doc.hwp) | [PDF](../../kept.pdf) | `{source_sha}` | `{sha}` |"
+            def check(lines):
+                task.pop("reproduction_leads", None)
+                (root / guide).write_text("\n".join(lines))
+                add_linked_print_tables(root, {"tasks": [task, alias]}, [guide], {"kept.pdf"})
+                self.assertNotIn("reproduction_leads", alias)
+                return task.get("reproduction_leads", [])
+
+            kept, = check([header, row, row])
+            self.assertEqual((kept["pdf"], kept["pdf_sha256"]), ("kept.pdf", sha))
+            self.assertFalse(check([header, row.replace(source_sha, sha), row.replace(sha + "` |", source_sha + "` |")]))
+            self.assertFalse(check([header, "", row]))
+            self.assertFalse(check([header, row.replace("../../kept.pdf", "../../../kept.pdf")]))
+            (root / "kept.pdf").write_bytes(b"changed")
+            self.assertFalse(check([header, row]))
+
     def test_visual_ledger_checks_paths_and_pdf_digest_before_routing(self):
         from oracle_queue import add_visual_ledger_leads
 
