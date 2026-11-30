@@ -61,6 +61,36 @@ class LinkedTerminalPairsTest(unittest.TestCase):
                     self.verify()
                 self.result[field] = original
 
+    def test_conversion_uses_current_pdf_and_its_result(self):
+        self.doc["reference_archive"] = "linked-print-conversion-v1"
+        self.ledger = dict(source=self.doc["input"], source_sha256=self.doc["source_sha256"],
+                           pdf=self.doc["pdf"], pdf_sha256=self.doc["pdf_sha256"], job_id=self.doc["print_job"],
+                           pages=1, previous_pdf_sha256="7" * 64, conversion=self.result)
+        self.verify()
+        original = self.ledger
+        for key, value in (("pdf_sha256", "7" * 64), ("job_id", "another-job"), ("pages", 2)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.ledger = dict(original, **{key: value})
+                self.verify()
+
+    def test_control_selects_one_print_per_edition(self):
+        self.doc.update(reference_archive="linked-print-control-prints-v1", hancom="2024")
+        row = dict(self.row, engine="2024", hancom_version="13.0.0.3901", status="success",
+                   backend="hwp-managed-direct-dll-host", page_count=1, input_preprocess="none",
+                   pdf_print_method=0, pdf_output_mode="frame_print_to_pdf_ex_one_up")
+        del row["result"]
+        earlier = dict(row, engine="2020", job_id="6bad79be-e8bb-4df0-860e-edabc436f009")
+        self.ledger = [earlier, row]
+        self.verify()
+        for key, value in (("status", "failed"), ("input_preprocess", "scripts_disabled"),
+                           ("page_count", True), ("pdf_sha256", "0" * 64), ("job_id", earlier["job_id"])):
+            self.ledger = [earlier, dict(row, **{key: value})]
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.verify()
+        self.ledger = [earlier, row, dict(row)]
+        with self.assertRaises(ValueError):
+            self.verify()
+
     def test_duplicate_job_and_wrong_assets(self):
         extra = deepcopy(self.row)
         extra["input"] = "samples/different.hwpx"
