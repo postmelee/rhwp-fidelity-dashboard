@@ -29,9 +29,9 @@ async function run() {
         if (await link.count()) {
             const href = await link.getAttribute("href");
             const selectedRun = runs.find(run => href === "cohort-" + run.run_id + "-" + run.attempt + ".html");
-            assert.equal(observedPathCount, selectedRun.paired_docs);
+            assert.equal(observedPathCount, selectedRun.all_worker_environments_paired_docs ?? selectedRun.paired_docs);
             assert.match(await readyCard.innerText(), new RegExp(integer.format(
-                ready.ready_paths - selectedRun.current_ready_paths_paired_here) + " ready paths"));
+                ready.ready_paths - (selectedRun.all_worker_environments_current_ready_paths_paired_here ?? selectedRun.current_ready_paths_paired_here)) + " ready paths"));
         } else {
             assert.equal(observedPathCount, 0);
         }

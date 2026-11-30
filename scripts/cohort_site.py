@@ -56,7 +56,7 @@ def summarize(record, current_inputs=None):
     return summary
 
 
-def other_worker_coverage(record):
+def other_worker_coverage(record, current_inputs=None):
     execution = record["shard_execution"]
     docs = {doc["id"]: doc for doc in record["docs"]}
     coverage_by_slot = {}
@@ -66,8 +66,8 @@ def other_worker_coverage(record):
                 continue
             slot = source["slot"]
             numeric = execution["other_environments"][slot]["worker"]["numeric"]
-            summary = summarize({"docs": [docs[key] for key in source["documents"]], "stages": {slot: numeric}})
-            coverage_by_slot[slot] = {key: summary[key] for key in ("paired_docs", "paired_pages")}
+            coverage_by_slot[slot] = summarize(
+                {"docs": [docs[key] for key in source["documents"]], "stages": {slot: numeric}}, current_inputs)
     return coverage_by_slot
 
 
@@ -137,9 +137,13 @@ def build(folder, out, inventory, current_inputs=None):
         write_json(out / checkpoint_path, checkpoint_index)
         headline = {k: v for k, v in summary.items() if k != "pages"}
         other_workers = record.get("shard_execution", {}).get("other_environments", {})
+        observed = other_worker_coverage(record, ready_for_run) if other_workers else {}
         if "shard_execution" in record:
-            observed = other_worker_coverage(record)
-            for key in ("paired_docs", "paired_pages"):
+            headline["multiple_worker_environments"] = bool(other_workers)
+            keys = ["paired_docs", "paired_pages"]
+            if ready_for_run is not None:
+                keys.append("current_ready_paths_paired_here")
+            for key in keys:
                 headline["all_worker_environments_" + key] = summary[key] + sum(item[key] for item in observed.values())
         archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"],
                         "documents": len(record["docs"]), "target_pages": sum(d["pages"] for d in record["docs"]),
@@ -148,13 +152,28 @@ def build(folder, out, inventory, current_inputs=None):
         from preview_presentation import table
         def shown(score):
             return "Unmeasured" if score is None else f"{score:.5f}"
-        ordered = sorted(summary["pages"], key=lambda r: min((v for v in (r["native"], r["wasm"]) if v is not None), default=-1))
+        alternate_pages = {(r["document"], r["page"]): r for part in observed.values() for r in part["pages"]}
+        display_pages = [alternate_pages.get((r["document"], r["page"]), r) for r in summary["pages"]]
+        ordered = sorted(display_pages, key=lambda r: min((v for v in (r["native"], r["wasm"]) if v is not None), default=-1))
         rows = [[r["document"], r["page"], shown(r["native"]), shown(r["wasm"]), shown(r["delta"]),
                  " / ".join("?" if p is None else str(p) for p in r["page_counts"]), r["status"]] for r in ordered]
+        scope_header = []
+        if other_workers:
+            scope_header = ["Worker environment"]
+            planned = {doc: src for group in record["shard_execution"]["stages"].values() for src in group
+                       for doc in src["documents"]}
+            for row in rows:
+                source = planned[row[0]]
+                if source["state"] == "observed_other_environment":
+                    row.append(other_workers[source["slot"]]["worker"]["runner_environment_sha256"][:12])
+                elif source["state"] == "observed":
+                    row.append(record["shard_execution"]["runner_environment_sha256"][:12])
+                else:
+                    row.append("Unmeasured")
         caption = table("Reference pages · lowest score first", ["Document", "Page", "Native Skia (%)",
-            "WASM Canvas2D (%)", "Native minus WASM (pp)", "Native / WASM / PDF pages", "Native / WASM status"],
+            "WASM Canvas2D (%)", "Native minus WASM (pp)", "Native / WASM / PDF pages", "Native / WASM status", *scope_header],
             rows, cards=True, row_ids=[f"page-{r['document']}-{r['page']}" for r in ordered])
-        stats = table("Page-weighted silhouette (%)", ["Renderer", "Measured pages", "Median", "P10", "Minimum", "Below 90", "Page count mismatches"],
+        stats = table("Page-weighted silhouette (%)" + (" · primary worker environment" if other_workers else ""), ["Renderer", "Measured pages", "Median", "P10", "Minimum", "Below 90", "Page count mismatches"],
                       [[label, x["measured_pages"], shown(x["median"]), shown(x["p10"]), shown(x["min"]),
                         x["below90"], x["page_count_mismatch"]] for label, x in zip(("Native Skia", "WASM Canvas2D"), (summary["by_backend"][b] for b in BACKENDS))], cards=True)
         links = "".join(
@@ -166,7 +185,7 @@ def build(folder, out, inventory, current_inputs=None):
             all_docs = headline["all_worker_environments_paired_docs"]
             all_pages = headline["all_worker_environments_paired_pages"]
             links += (f'<p>Paired across all recorded worker environments · {all_docs}/{len(record["docs"])} documents · '
-                      f'{all_pages}/{len(rows)} reference pages. Score comparisons below use the primary environment.</p>')
+                      f'{all_pages}/{len(rows)} reference pages. Aggregate score statistics use the primary environment. Each page identifies its worker environment.</p>')
             links += table("Shards measured under a different worker environment",
                            ["Shard", "Paired documents", "Paired pages", "Worker runtime SHA-256", "Attempt", "Job"],
                            [[slot, observed[slot]["paired_docs"], observed[slot]["paired_pages"],
@@ -207,8 +226,10 @@ def build(folder, out, inventory, current_inputs=None):
                 f'<p>Original receipt bundle · {esc(config["tag"])} · {len(docs)} documents · {sum(d["pages"] for d in docs)} reference pages</p>')
     for r in reversed(archive):
         key = f'{r["run_id"]}-{r["attempt"]}'
-        overview += (f'<p><a href="cohort-{key}.html">{esc(r["tag"])} · {r["paired_docs"]}/{r["documents"]} paired documents · '
-                     f'{r["paired_pages"]}/{r["target_pages"]} paired pages</a> · Run {key}</p>')
+        paired_docs = r.get("all_worker_environments_paired_docs", r["paired_docs"])
+        paired_pages = r.get("all_worker_environments_paired_pages", r["paired_pages"])
+        overview += (f'<p><a href="cohort-{key}.html">{esc(r["tag"])} · {paired_docs}/{r["documents"]} paired documents · '
+                     f'{paired_pages}/{r["target_pages"]} paired pages</a> · Run {key}</p>')
     if not archive:
         overview += '<p>No archived receipt-backed release measurements.</p>'
     from corpus_index import build as build_index

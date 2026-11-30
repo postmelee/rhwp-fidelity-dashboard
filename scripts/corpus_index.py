@@ -14,7 +14,10 @@ def print_pair(doc):
 
 def scores_for_run(record, current_inputs=None):
     measured = {}
-    for stage in record["stages"].values():
+    stages = list(record["stages"].values())
+    for item in record.get("shard_execution", {}).get("other_environments", {}).values():
+        stages.append(item["worker"]["numeric"])
+    for stage in stages:
         for backend, result in stage["measurement"]["backends"].items():
             for item in result["documents"]:
                 measured.setdefault(item["id"], {})[backend] = item
