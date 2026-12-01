@@ -154,9 +154,12 @@ def build(out, inventory, archive, current_inputs=None):
                "current_print_available": current_inputs is not None,
                "status_counts": statuses, "runs": scopes, "rows": output})
     (out / "corpus-index.js").write_bytes((Path(__file__).with_name("site") / "corpus-index.js").read_bytes())
+    pair_ledger = ('<p><a href="historical-print-candidates.tsv" download>Download the historical Print candidate ledger</a>'
+                   ' · 2,228 source paths. Each row includes the candidate PDF and its verification status.</p>'
+                   if (out / "historical-print-candidates.tsv").is_file() else "")
     body = (f'<p>Inventory {revision[:12]} · {len(rows):,} paths · {inventory["unique_blobs"]:,} unique Git blobs</p>'
             '<p>Current Print readiness comes from the admitted corpus. Scores and PDF hashes come from the selected run.</p>'
-            '<div class="filters"><label>Measured revision and run <select id="run"></select></label> '
+            + pair_ledger + '<div class="filters"><label>Measured revision and run <select id="run"></select></label> '
             '<label>Find document ID, hash or upstream path <input type="search" id="query"></label> '
             '<label>Print coverage <select id="coverage"><option value="">All</option>'
             '<option value="outside">Ready · outside this run</option>'

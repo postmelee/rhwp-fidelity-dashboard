@@ -179,6 +179,8 @@ def build(folder, out, corpus):
         name = f'{record["run_id"]}-{record["attempt"]}.json'
         write_json(out / "records" / name, record)
     inventory = read_json(ROOT / "corpus/inventory-summary.json")
+    pair_ledger = ROOT / "corpus/historical-print-candidates.tsv"
+    (out / pair_ledger.name).write_bytes(pair_ledger.read_bytes())
     from cohort_site import build as build_cohort_site
     from corpus_index import print_readiness
     from pr_evidence_site import build as build_pr_site
