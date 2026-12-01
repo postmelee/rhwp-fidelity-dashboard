@@ -194,6 +194,7 @@ async function test(browser) {
     const rendererRows = scope.locator("tbody tr");
     assert.deepEqual((await rendererRows.nth(0).locator("td").allTextContents()).slice(0, 3), ["Native Skia", "36", "50"]);
     assert.deepEqual((await rendererRows.nth(1).locator("td").allTextContents()).slice(0, 3), ["WASM Canvas2D", "41", "763"]);
+    const develRevision = await picker.inputValue();
     await scope.getByRole("link", {name: "Browse corpus paths"}).click();
     await page.locator("#query").fill("registered-4382eabadb86cde5");
     await page.getByText("1–1 of 1", {exact: true}).waitFor();
@@ -201,6 +202,20 @@ async function test(browser) {
     const registered = Object.values(develRows).find(row => row.id === "registered-4382eabadb86cde5");
     const selectedPdf = page.locator('tbody td[data-label="Selected run PDF"]');
     assert.match(await selectedPdf.getAttribute("title"), new RegExp(registered.run_print_pair.pdf_sha256));
+
+    const revisionReturn = page.getByRole("link", {name: "Documents & pages", exact: true});
+    await revisionReturn.click();
+    await expectTab(page, "documents");
+    assert.equal(await picker.inputValue(), develRevision);
+
+    await page.goto(base + "cohort-44967062895-1.html");
+    await revisionReturn.focus();
+    await page.keyboard.press("Enter");
+    await expectTab(page, "documents");
+    assert.equal(await picker.inputValue(), develRevision);
+    await page.reload();
+    await expectTab(page, "documents");
+    assert.equal(await picker.inputValue(), develRevision);
 
     const cohortKey = "44766813207-1";
     const cohortUrl = base + "cohort-" + cohortKey + ".html";
