@@ -67,3 +67,5 @@ def build(repo, out, records, cohorts):
     revisions[head].add("Current devel")
     ordered = dict.fromkeys([REV, head, *revisions])
     publish(repo, Path(out), {revision: revisions[revision] for revision in ordered})
+    from devel_history import build as build_devel_history
+    build_devel_history(repo, out, head, records, cohorts)

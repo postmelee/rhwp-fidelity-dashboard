@@ -10,7 +10,7 @@ paths.extend(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "recor
 paths.extend(["cohort-runs.json", "cohort.js", "receipt-status.js", "corpus-index.json", "corpus-index.html", "corpus-index.js"])
 for pattern in ("cohort-*.html", "cohorts/*.json", "cohort-checkpoints/*.json",
                 "stable-compatibility.html", "stable-compatibility.json",
-                "source-inventories.html", "source-inventories.json", "source-inventories/*.json"):
+                "devel-history.html", "devel-history.json", "source-inventories.html", "source-inventories.json", "source-inventories/*.json"):
     paths.extend(p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob(pattern)))
 expected = {name: (ROOT / name).read_bytes() for name in paths}
 
