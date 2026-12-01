@@ -81,7 +81,7 @@ def page(title, body, script="", *, section="documents", section_label="Document
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
 <link rel="stylesheet" href="dashboard.css">{script}</head><body><main>
-<a href="index.html#{esc(section)}">{esc(section_label)}</a><h1>{esc(title)}</h1>{body}</main></body></html>"""
+<a id="dashboard-return" href="index.html#{esc(section)}">{esc(section_label)}</a><h1>{esc(title)}</h1>{body}</main></body></html>"""
 
 
 def family_table(record, config, details):
@@ -223,7 +223,7 @@ def build(folder, out, inventory, current_inputs=None):
                 ' <a id="page-permalink">Page permalink</a>'
                 '<p id="page-handoff-status" role="status"></p></article>' + caption)
         (out / ("cohort-" + run_key + ".html")).write_text(page("Print measurement · " + tag, body,
-            '<script src="cohort.js" defer></script>'))
+            '<script src="cohort.js" defer></script>', section=f'documents?release={record["engine_sha"]}'))
     archive.sort(key=lambda r: (r["run_id"], r["attempt"]))
     (out / "cohort.js").write_bytes((Path(__file__).with_name("site") / "cohort.js").read_bytes())
     (out / "receipt-status.js").write_bytes((Path(__file__).with_name("site") / "receipt-status.js").read_bytes())

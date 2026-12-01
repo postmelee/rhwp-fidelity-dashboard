@@ -29,6 +29,8 @@ async function start() {
     async function selectRun() {
         const current = ++generation;
         const key = run.value;
+        const revision = data.runs.find(entry => entry.key === key);
+        if (revision) document.getElementById("dashboard-return").hash = "documents?release=" + revision.sha;
         const url = new URL(location.href);
         if (key) url.searchParams.set("run", key);
         history.replaceState(null, "", url);
