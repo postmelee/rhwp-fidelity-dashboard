@@ -44,7 +44,8 @@ def contract(config=None, *, font_corpus=None):
             return {"path": "cache/" + row["id"] + "/" + Path(path).name, "source": origin + quote(path),
                     "sha256": sha, "provenance": provenance}
         print_provenance = "Hancom Print " + row["hancom"]
-        if row.get("reference_archive") == "same-input-review-print-v1":
+        if row.get("reference_archive") in {"same-input-review-print-v1", "reviewed-desktop-table-v1",
+                                            "reviewed-desktop-download-v1"}:
             method = "reviewed method 0, one-up" if "job_id" in row else "operator-confirmed Windows Print"
             print_provenance += f" {row['hancom_version']} ({method}, preprocessing not recorded)"
         elif "reference_archive" in row:
@@ -406,6 +407,9 @@ def verify_later_registered(documents):
                 verify_original_print_jobs(doc, json.loads(raw), evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] in {"reviewed-desktop-table-v1", "reviewed-desktop-download-v1"}:
+                from reviewed_print_jobs import verify_reviewed_job
+                verify_reviewed_job(doc, raw, evidence)
             elif doc["reference_archive"] == "same-input-review-print-v1":
                 from linked_print import verify_same_input_review
                 verify_same_input_review(doc, raw, evidence)

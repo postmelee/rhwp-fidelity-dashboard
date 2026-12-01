@@ -3027,6 +3027,353 @@
           "job_id": "4c0ede79-26d6-4ba3-920f-ef3161f1614a"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_archive": "reviewed-desktop-download-v1",
+        "reference_evidence": "mydocs/pr/assets/bongseop-kim-20261112/hancom-jobs.json",
+        "reference_evidence_sha256": "f0357cf3f04e75090c5506ebb578bf3ae95aaf7e6e444e175fd162667c72f015",
+        "print_note": "mydocs/pr/assets/bongseop-kim-20261112/README.md",
+        "print_note_sha256": "f85de99f8d1ea01a0f56ca98d710d5964db443e29746a7f7a431feab49cf5a66",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136"
+      },
+      "documents": [
+        {
+          "id": "retained-3b7a8a7febf4f09c",
+          "input": "samples/issue8942/border-hwp.hwp",
+          "source_sha256": "c0d99da9a776a61773b1bb82091f98611c65a3e14419bbb7efbb6d339c9029f5",
+          "pdf": "pdf/issue8942/border-hwp-2020.pdf",
+          "pdf_sha256": "9dd387a6e7abef917cbf65112ad5bb90177980619b646d7f9ed92c654cca0da4",
+          "pages": 1,
+          "pdf_bytes": 10638,
+          "compat": "2022",
+          "job_id": "85c9f1ec-8828-467f-822b-cc6f5288e600"
+        },
+        {
+          "id": "retained-ebcf039773aec360",
+          "input": "samples/issue8942/border-hwpx.hwpx",
+          "source_sha256": "f638d9cb9b7817326a2f373b38b1ed76f96b3d6e93469dcce3cbe186545a5e02",
+          "pdf": "pdf/issue8942/border-hwpx-2020.pdf",
+          "pdf_sha256": "26a33beb032caae8fcd2c533d5888fdc221cbe1ed85043b2a6b6f3d63f0a5301",
+          "pages": 1,
+          "pdf_bytes": 10638,
+          "compat": "2022",
+          "job_id": "12ae6bce-0730-4b75-80ec-d6c52c7be76f"
+        },
+        {
+          "id": "retained-9b9048ff90265f42",
+          "input": "samples/issue8943/leading-hwp.hwp",
+          "source_sha256": "16193daf6d3badc0c153b8fda545ca751a1491c80f6152e384c7baaa73ce8220",
+          "pdf": "pdf/issue8943/leading-hwp-2020.pdf",
+          "pdf_sha256": "b0e9246377eece8805f4156b2b42ece87ed47fef873814c1b66af9a10e511a5c",
+          "pages": 1,
+          "pdf_bytes": 14465,
+          "compat": "2022",
+          "job_id": "b6fe518a-e88d-4a74-8c27-169b3ee4de75"
+        },
+        {
+          "id": "retained-f62a8c338c2d5a68",
+          "input": "samples/issue8943/leading-hwpx.hwpx",
+          "source_sha256": "4cc772bac1b9b827f6d78356113f7fab737f07b2e6073c707668284738674471",
+          "pdf": "pdf/issue8943/leading-hwpx-2020.pdf",
+          "pdf_sha256": "6e006271ef288a0f731bf1fd69a8908173660fcb8b4a845c7f8da228128f869e",
+          "pages": 1,
+          "pdf_bytes": 14465,
+          "compat": "2022",
+          "job_id": "9f76bd20-1e04-43d2-bf02-e6c0d4b7ace8"
+        },
+        {
+          "id": "retained-6d62596eb458c80d",
+          "input": "samples/issue8942-8943/combined-hwp.hwp",
+          "source_sha256": "59b4fab33e7be4c556d0c01ea9cc2c1ed5390ba169b4fe0cc2520880d40d9bd9",
+          "pdf": "pdf/issue8942-8943/combined-hwp-2020.pdf",
+          "pdf_sha256": "aa44aaaaa7805bc878765b1bed06726943ac371a9ac9a466408739b664df0845",
+          "pages": 1,
+          "pdf_bytes": 15935,
+          "compat": "2022",
+          "job_id": "12d7e75e-245e-4932-a147-568042dca66d"
+        },
+        {
+          "id": "retained-2c345e6d2326d597",
+          "input": "samples/issue8942-8943/combined-hwpx.hwpx",
+          "source_sha256": "5f6e2bea11103d77af54eeae50693ae7e2cc921e18345b2773bdfab7023143fd",
+          "pdf": "pdf/issue8942-8943/combined-hwpx-2020.pdf",
+          "pdf_sha256": "f4989b967078bcc75648b3360c3a1ffcc137b90c851399f5dc50907328271f8c",
+          "pages": 1,
+          "pdf_bytes": 15935,
+          "compat": "2022",
+          "job_id": "f33b6466-995f-4f5c-a166-3a421ade4c5e"
+        },
+        {
+          "id": "retained-426e2ed265d4a2b5",
+          "input": "samples/issue8942/data-only-hwpx.hwpx",
+          "source_sha256": "b1746c00007b8ce41d01e6b8e93aadbc533c9b419005274d487e988eef3499d3",
+          "pdf": "pdf/issue8942/data-only-hwpx-2020.pdf",
+          "pdf_sha256": "f17fb2fd936d7a4554e72fd21d32f6a40791d9a9e389f4f97af9fd5df82cffa9",
+          "pages": 1,
+          "pdf_bytes": 9059,
+          "compat": "2022",
+          "job_id": "b26174d1-f05c-4b13-a59d-0cd3d863f38b"
+        },
+        {
+          "id": "retained-86b94beb889c4565",
+          "input": "samples/issue8942/data-before-zero-hwpx.hwpx",
+          "source_sha256": "b1746c00007b8ce41d01e6b8e93aadbc533c9b419005274d487e988eef3499d3",
+          "pdf": "pdf/issue8942/data-before-zero-hwpx-2020.pdf",
+          "pdf_sha256": "366735e7aaf49b47939441e913cbfb3a89f72db9b01dee2ba0387c007d070cb0",
+          "pages": 1,
+          "pdf_bytes": 9059,
+          "compat": "2022",
+          "job_id": "10c041a0-47d5-4719-904d-25ec94857539"
+        },
+        {
+          "id": "retained-24fd443dfadd08f0",
+          "input": "samples/issue8942/value-fake-before-zero-hwpx.hwpx",
+          "source_sha256": "b1746c00007b8ce41d01e6b8e93aadbc533c9b419005274d487e988eef3499d3",
+          "pdf": "pdf/issue8942/value-fake-before-zero-hwpx-2020.pdf",
+          "pdf_sha256": "b0b8dc8ed2cd8b9ddfe6f80a1e71d8e5286ddf70ad1936e310acb569686790a6",
+          "pages": 1,
+          "pdf_bytes": 9059,
+          "compat": "2022",
+          "job_id": "a540d6da-7035-4b9a-bd97-4a16018e4399"
+        },
+        {
+          "id": "retained-8b7e13e2f68f3207",
+          "input": "samples/issue8942/whitespace-case-hwpx.hwpx",
+          "source_sha256": "cce63e0af458c7e234817c6e88883a7636eac099243a51add6d8a4f2ee220e23",
+          "pdf": "pdf/issue8942/whitespace-case-hwpx-2020.pdf",
+          "pdf_sha256": "01e14dbad427d94197aaa720d21e0a2f28622ab596df13979291bc4e5a328dd7",
+          "pages": 1,
+          "pdf_bytes": 9142,
+          "compat": "2022",
+          "job_id": "548bc121-dbd8-4ea2-8813-64a6d5c4ce21"
+        },
+        {
+          "id": "retained-d17a69daaef2e7c7",
+          "input": "samples/issue8943/styled-caret-hwpx.hwpx",
+          "source_sha256": "c8587d18ca680bdfb01fcbd38a6e6a593cf35654615976d0e1740cab22e0226c",
+          "pdf": "pdf/issue8943/styled-caret-hwpx-2020.pdf",
+          "pdf_sha256": "1acc312a6a6b98358aa161e6cb2f952f9e0cc56301df8038fc8f73930f0c6446",
+          "pages": 1,
+          "pdf_bytes": 13388,
+          "compat": "2022",
+          "job_id": "cf4d3db8-d09d-4d13-90d6-11293c4f4868"
+        },
+        {
+          "id": "retained-97fd3c178332de92",
+          "input": "samples/issue8943/styled-cell-hwpx.hwpx",
+          "source_sha256": "02a3410f43ff99b4e6875edfb24b4180a3aa01c6831a102690b9cbccaa0a0100",
+          "pdf": "pdf/issue8943/styled-cell-hwpx-2020.pdf",
+          "pdf_sha256": "5faceceb834c93fd9fb64fe9ade4092cb475cfce631261ce0525884a9bc0312a",
+          "pages": 1,
+          "pdf_bytes": 13517,
+          "compat": "2022",
+          "job_id": "9993ce7c-1c8d-428e-96e9-e35876906952"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_archive": "reviewed-desktop-table-v1",
+        "reference_evidence": "mydocs/pr/assets/pr9063/evidence.md",
+        "reference_evidence_sha256": "4e1f98b760be87d5e99e6381cc6230d82c1371b6d80ddbf52dc20b5ee4e61b40",
+        "print_note": "mydocs/pr/assets/pr9063/correction/security-inputs.tsv",
+        "print_note_sha256": "ade70bda88d2e1e88dc6588c90f62a3419340fb18de4c472a504d6a768898ed8",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136"
+      },
+      "documents": [
+        {
+          "id": "retained-fe110768939fd010",
+          "input": "samples/tac_space_tail/after_1fit_n1.hwp",
+          "source_sha256": "d769fb93a9d691ba3896b48ee80da62f9d2bf57033358d518ce0efeb9c2fa603",
+          "pdf": "pdf/tac_space_tail/after_1fit_n1-hwp-2020.pdf",
+          "pdf_sha256": "1ada5ebc2041236e6740eee39408d0ecac57c045c35b4c5dd42ee5049b021d46",
+          "pages": 1,
+          "pdf_bytes": 13264,
+          "compat": "2022",
+          "job_id": "4c5aa585-c67c-42c8-b212-9c9ee8db90e0"
+        },
+        {
+          "id": "retained-7d89b2d5bf1f270f",
+          "input": "samples/tac_space_tail/after_1fit_n2.hwp",
+          "source_sha256": "f499ca0b9b8e7154e2532d0e4d1b55bf928fdc955198b927935d2506fe36e42e",
+          "pdf": "pdf/tac_space_tail/after_1fit_n2-hwp-2020.pdf",
+          "pdf_sha256": "3b64d5ce7f7ab78644c4b0d8fd8c8cb1ce2c1022da5857b2fc1bd583afd74dc1",
+          "pages": 1,
+          "pdf_bytes": 13262,
+          "compat": "2022",
+          "job_id": "ed5eb219-e5f2-4fe1-91fd-2a7d31080b01"
+        },
+        {
+          "id": "retained-e159836116af23bd",
+          "input": "samples/tac_space_tail/after_1fit_n3.hwp",
+          "source_sha256": "ab59b9f6b6a7e7d4c242048884782fdc7f097dd26cc8e78b4c43621ff1bba610",
+          "pdf": "pdf/tac_space_tail/after_1fit_n3-hwp-2020.pdf",
+          "pdf_sha256": "732eb19afed69dc25b6c83f55ebd3abb752b9dd5204ffa00766bd48784dac3ca",
+          "pages": 1,
+          "pdf_bytes": 13273,
+          "compat": "2022",
+          "job_id": "01b7f6c3-6c85-4a73-af2c-93546c14c39a"
+        },
+        {
+          "id": "retained-eead01df7366a08a",
+          "input": "samples/tac_space_tail/after_3fit_n3.hwp",
+          "source_sha256": "b6785c41acb59338f5d8264fc32cc1b74f94d7e6a73a5594d07e2cb026f88348",
+          "pdf": "pdf/tac_space_tail/after_3fit_n3-hwp-2020.pdf",
+          "pdf_sha256": "8fa0552bc5eb924d5d88c4b7b7f1b0eec5119afd4166587d1b0bd2bb3beda322",
+          "pages": 1,
+          "pdf_bytes": 13273,
+          "compat": "2022",
+          "job_id": "9da2bb48-32f6-497b-807e-ffa536d823f3"
+        },
+        {
+          "id": "retained-b72454a17fb3084e",
+          "input": "samples/tac_space_tail/after_3fit_n4.hwp",
+          "source_sha256": "310d4bee61ccbf44a54f1b79801d2268df34b8a82779df3a11ffd64e82e83f49",
+          "pdf": "pdf/tac_space_tail/after_3fit_n4-hwp-2020.pdf",
+          "pdf_sha256": "6addea861db6d42047477d89994b4ead7c2e423e37bb99d39efe0c2d809481dc",
+          "pages": 1,
+          "pdf_bytes": 13269,
+          "compat": "2022",
+          "job_id": "2ee18f55-bc6c-4d8d-b759-8e2b4de70d79"
+        },
+        {
+          "id": "retained-7ac6166e57e351fb",
+          "input": "samples/tac_space_tail/after_3fit_n5.hwp",
+          "source_sha256": "225861c384227f3bde4edcecefc1fb63ba0f987040cba12a652af3771bfd33a1",
+          "pdf": "pdf/tac_space_tail/after_3fit_n5-hwp-2020.pdf",
+          "pdf_sha256": "f912856f0d29a1971fce30ed7af43028b0bf31a0b93c2975def589f0dc7054f9",
+          "pages": 1,
+          "pdf_bytes": 13278,
+          "compat": "2022",
+          "job_id": "54e28f1f-e91e-4dbb-ad72-4d867dc17fa8"
+        },
+        {
+          "id": "retained-937f466150493660",
+          "input": "samples/tac_space_tail/at_table_n0.hwp",
+          "source_sha256": "7172135f74a6786a2fc507e7cf7d6354eb8398ff7cf957b55efad3a91ddb36d4",
+          "pdf": "pdf/tac_space_tail/at_table_n0-hwp-2020.pdf",
+          "pdf_sha256": "20c288ab035e4bc787030a9423fbd4948e70a4bb36a62430db8308aaf9839623",
+          "pages": 1,
+          "pdf_bytes": 10388,
+          "compat": "2022",
+          "job_id": "e8f50015-ce1c-4301-9c65-5554cfcd851b"
+        },
+        {
+          "id": "retained-a352b983db08bb23",
+          "input": "samples/tac_space_tail/at_table_n2.hwp",
+          "source_sha256": "7674482ec23bd2ec5988979cd5cd3eb910414ab4da3399430572623873f957eb",
+          "pdf": "pdf/tac_space_tail/at_table_n2-hwp-2020.pdf",
+          "pdf_sha256": "d641d7a24b3cc0511d85b0d229bcc69b3d9f217d17dbe9fdbd604181ef91797e",
+          "pages": 1,
+          "pdf_bytes": 13265,
+          "compat": "2022",
+          "job_id": "8f320f60-108d-415e-ab78-2707b143d367"
+        },
+        {
+          "id": "retained-3780558fbc907c59",
+          "input": "samples/tac_space_tail/at_table_n3.hwp",
+          "source_sha256": "1077b4edf44a37b417c1f8f806ed57944bd2faa5100dc4c795653aac0c874585",
+          "pdf": "pdf/tac_space_tail/at_table_n3-hwp-2020.pdf",
+          "pdf_sha256": "c23eae0027eb489dbaa4d2b576cd68321bd5b2ef81573baa4c101930b5697a7f",
+          "pages": 1,
+          "pdf_bytes": 13275,
+          "compat": "2022",
+          "job_id": "439ee1ab-2eb3-4958-b7a7-c79d2a05abbd"
+        },
+        {
+          "id": "retained-8b8307e2b25e5b91",
+          "input": "mydocs/pr/assets/pr9063/edit-boundary/picture_in_front_over_1px/edited.hwp",
+          "source_sha256": "57cffa887aaa2840b376dd174724c6e7782b92da0f755ed70f25011b21445fd3",
+          "pdf": "pdf/pr9063/edited-picture_in_front_over_1px-2020.pdf",
+          "pdf_sha256": "5613022dc29a59a5211db4ef32b7e54b9676f88301cfb81cc554adcf1a762be8",
+          "pages": 2,
+          "pdf_bytes": 14965,
+          "compat": "2022",
+          "job_id": "27d9839a-f48b-4e02-a8b3-90309ff9a248"
+        },
+        {
+          "id": "retained-36936c6c618e2482",
+          "input": "mydocs/pr/assets/pr9063/edit-boundary/rect_top_and_bottom_over_12px/edited.hwp",
+          "source_sha256": "3bb79f3655633b7b93e4542582cc050d1a0c2d7ae5eb6a6c9933b67a59b1bf26",
+          "pdf": "pdf/pr9063/edited-rect_top_and_bottom_over_12px-2020.pdf",
+          "pdf_sha256": "fa4ba3974f951d788abfb91ed9c34e5103544c72eca30e2bc13fa0b96fc25ce9",
+          "pages": 2,
+          "pdf_bytes": 12502,
+          "compat": "2022",
+          "job_id": "7af7a72e-89d2-401e-b486-cf1ba81bd099"
+        },
+        {
+          "id": "retained-dc41b90acfb5b27e",
+          "input": "samples/issue8660/picture_in_front_after_table_over_6px.hwp",
+          "source_sha256": "f0981a22db4b36f8211a819b452569f7d7763464f054f06912438a6443455d90",
+          "pdf": "pdf/issue8660/picture_in_front_after_table_over_6px-hwp-2020.pdf",
+          "pdf_sha256": "3654ca51740a4804d95c896d4983ef9ef8053afc6b3d115e218b976c337d18ab",
+          "pages": 2,
+          "pdf_bytes": 15285,
+          "compat": "2022",
+          "job_id": "61519b25-6632-4d0a-8b04-f005799883e7"
+        },
+        {
+          "id": "retained-f5e439369a6f5db8",
+          "input": "samples/issue8660/picture_in_front_fits.hwp",
+          "source_sha256": "265cad4671b3b88fc50fe5733dec624bb8b9a479033bf56bc5b759351b8f9861",
+          "pdf": "pdf/issue8660/picture_in_front_fits-hwp-2020.pdf",
+          "pdf_sha256": "751ce76bad21d278af42d0ac288145b4c899e69fa7d21d5cb4959ff51b04829f",
+          "pages": 1,
+          "pdf_bytes": 14299,
+          "compat": "2022",
+          "job_id": "53ef524a-a861-4176-9751-fb7de3c3793a"
+        },
+        {
+          "id": "retained-e583e041a4eb1c7f",
+          "input": "samples/issue8660/picture_in_front_over_1px.hwp",
+          "source_sha256": "db3478155966d97b7d2fc72d5cc17e5a889dafbf7e79789c66ab5e8601485403",
+          "pdf": "pdf/issue8660/picture_in_front_over_1px-hwp-2020.pdf",
+          "pdf_sha256": "0613e0214b96afe6aab0acf7e71f21d8ea9ab4dd0e6851e4623a97ac58a3022f",
+          "pages": 2,
+          "pdf_bytes": 14732,
+          "compat": "2022",
+          "job_id": "9dfc69a3-949a-407c-a909-84bfb8f2694f"
+        },
+        {
+          "id": "retained-ccd5440de2011209",
+          "input": "samples/issue8660/picture_in_front_with_table_host_over_12px.hwp",
+          "source_sha256": "5c7ae93c910705f9987cb1bced9b757add800cc6d6fffbb8e994bf8799c5959e",
+          "pdf": "pdf/issue8660/picture_in_front_with_table_host_over_12px-hwp-2020.pdf",
+          "pdf_sha256": "48b978576c5354f7759fb09d60b2d42732e3353f02df75af88f30a545a3a10da",
+          "pages": 2,
+          "pdf_bytes": 14595,
+          "compat": "2022",
+          "job_id": "34ce0cab-4612-4ff9-8b62-62673510b691"
+        },
+        {
+          "id": "retained-6ad805f53daccca2",
+          "input": "samples/issue8660/picture_top_and_bottom_over_12px_text_follows.hwp",
+          "source_sha256": "7d74aa34f7b86ffa5565fd0472bd5cc24e25a23fa17dc5650bf4aa83b61725ca",
+          "pdf": "pdf/issue8660/picture_top_and_bottom_over_12px_text_follows-hwp-2020.pdf",
+          "pdf_sha256": "276dfe90575d7ea201952423a105d197ac417c58feae26cec5e863daceebb77f",
+          "pages": 2,
+          "pdf_bytes": 15620,
+          "compat": "2022",
+          "job_id": "52fac800-f6ff-447d-b701-ba4d63815ba7"
+        },
+        {
+          "id": "retained-3f20d23e17dfa6d1",
+          "input": "samples/issue8660/picture_unrestricted_over_12px.hwp",
+          "source_sha256": "1b93ae668a83bbb7e772325628c3f2fcb1463d0071ac00f906ebc68d5bd8d4a5",
+          "pdf": "pdf/issue8660/picture_unrestricted_over_12px-hwp-2020.pdf",
+          "pdf_sha256": "9fa09352faad09f0f65a327dda08df00ea1c75aa5dbe776d55fd8140a8530bb9",
+          "pages": 1,
+          "pdf_bytes": 14298,
+          "compat": "2022",
+          "job_id": "f6a70db5-3814-4cc1-b33b-e2e4e2d32999"
+        }
+      ]
     }
   ],
   "documents": [
