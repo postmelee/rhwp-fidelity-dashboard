@@ -3800,6 +3800,39 @@
       "reference_evidence_sha256": "0ab37d23d211cd376f9479a00414f32528a2b92420d8523ac794e57f0cf57737",
       "print_job": "9b3cc204-e473-4c08-a57c-9c5c696d773a",
       "render_basename": "form-only-defaults.hwpx"
+    },
+    {
+      "id": "issue7744-jinan-apt-form",
+      "input": "samples/task2319/20544835_jinan_apt_form.hwp",
+      "source_sha256": "515fb049d24c0f3a26b7a35d7ff99244af3837f32254f30077d9557f8c2d6b25",
+      "pdf": "pdf/issue7744-7748/20544835_jinan_apt_form-hwp-2020.pdf",
+      "pdf_sha256": "5a17b41439a1318618725af679c0ed8cc4a1247d9290c543c8ac5fdaa71f849a",
+      "pages": 2,
+      "hancom": "2020",
+      "compat": "2022",
+      "reference_revision": "ea16e1eed872bae75a0706fb28f45d52e0bf7a94",
+      "reference_archive": "reviewed-independent-reprint-v1",
+      "reference_evidence": "mydocs/pr/assets/issues7744_7748_20261120/print-references.json",
+      "reference_evidence_sha256": "887892aad2f5e831b5fa1f66403a802d7c1bf0d08231beb93fdb10b9b169a7b5",
+      "hancom_version": "11.0.0.9136",
+      "job_id": "3ccbb549-8d5b-4e8c-8124-c1b236267fbb"
+    },
+    {
+      "id": "issue8715-myeonjeok-ten-pages",
+      "input": "samples/task1700/myeonjeok_wrap_10page.hwp",
+      "source_sha256": "3680b10c97c5ff26740b1842ff636d79c5e18290af55da5f92dccb1ac9cc8234",
+      "pdf": "pdf/myeonjeok_wrap_10page-2020.pdf",
+      "pdf_sha256": "db374069f56aa3bf1146ac55aa2b8fdc0eaa58afed74a1193a63ceed06797de9",
+      "pages": 10,
+      "hancom": "2020",
+      "compat": "2022",
+      "reference_revision": "ea16e1eed872bae75a0706fb28f45d52e0bf7a94",
+      "reference_archive": "reviewed-one-up-record-v1",
+      "reference_evidence": "mydocs/pr/assets/issue_8715/maintainer-repeated-header/print.json",
+      "reference_evidence_sha256": "ff67f96361d2fc226e6fabe6d6a8a81e51cd7f96333c6b561fbc1533e8428daa",
+      "hancom_version": "11.0.0.9172",
+      "print_note": "mydocs/pr/assets/issue_8715/maintainer-repeated-header/README.md",
+      "print_note_sha256": "f0b92c44c6b1f58bb68751b8efee0c5f66a54ee060965c4a3accdef82917ef5f"
     }
   ]
 }

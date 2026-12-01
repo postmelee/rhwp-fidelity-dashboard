@@ -922,3 +922,51 @@ def verify_path_print_table(doc, raw):
     if ([r for r in rows if r[0] == source] != [expected]
             or sum(r[-1] == job for r in rows) != 1):
         raise ValueError("Source, PDF and unique Print job must match the same table row")
+
+
+def verify_reviewed_one_up(doc, raw, read):
+    """Verify a retained 2020 one-up PDF from an independent reprint or maintainer's record."""
+    import posixpath
+    import pypdfium2
+    from indexed_print import JOB, checked_asset, layout_source
+
+    revision = doc["reference_revision"]
+    archive = json.loads(raw)
+    source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    reference = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    if doc["hancom"] != "2020" or layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Print product or source generation differs")
+
+    mode = "hancom2020_pdf_driver_one_up"
+    if doc["reference_archive"] == "reviewed-independent-reprint-v1":
+        matches = [row for row in archive.values() if row["sample"] == doc["input"]]
+        if len(matches) != 1:
+            raise ValueError("Expected exactly one reprint for this input")
+        row = matches[0]
+        job = row["independent_reprint"]
+        if (row["sample_sha256"] != doc["source_sha256"] or row["pdf"] != doc["pdf"]
+                or row["engine"] != doc["hancom"] or row["pdf_sha256"] != doc["pdf_sha256"]
+                or job["sha256"] != doc["pdf_sha256"] or job["engine"] != doc["hancom"]
+                or job["output_mode"] != mode or type(job["print_method"]) is not int
+                or job["print_method"] != 0 or job["version"] != doc["hancom_version"]
+                or job["job"] != doc["job_id"] or not JOB.fullmatch(doc["job_id"])
+                or sum(r["independent_reprint"]["job"] == doc["job_id"] for r in archive.values()) != 1):
+            raise ValueError("Retained PDF does not match its independent one-up job")
+    else:
+        note = checked_asset(read, revision, doc["print_note"], doc["print_note_sha256"]).decode()
+        root = str(PurePosixPath(doc["print_note"]).parent)
+        required = [f"({posixpath.relpath(path, root)})" for path in
+                    (doc["input"], doc["pdf"], doc["reference_evidence"])]
+        if (not all(link in note for link in required)
+                or archive["input"]["filename"] != PurePosixPath(doc["input"]).name
+                or archive["input"]["sha256"] != doc["source_sha256"] or archive["input"]["bytes"] != len(source)
+                or archive["reference_print_pdf"]["sha256"] != doc["pdf_sha256"]
+                or archive["reference_print_pdf"]["bytes"] != len(reference)
+                or archive["pages"] != doc["pages"] or archive["mode"] != mode
+                or archive["engine"] != doc["hancom"] or archive["hancom_version"] != doc["hancom_version"]):
+            raise ValueError("Maintainer's one-up record does not match the linked originals")
+
+    with pypdfium2.PdfDocument(reference) as pdf:
+        if (len(pdf) != doc["pages"] or pdf.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550"
+                or pdf.get_metadata_value("Creator") not in {"Hwp 2020 0.0.0.0", "Hwp 2020 " + doc["hancom_version"]}):
+            raise ValueError("Retained Print page count or PDF product metadata differs")
