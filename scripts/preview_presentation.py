@@ -605,13 +605,15 @@ def render_site(out, records, docs, inventory, cohort_panel="", pr_panel="", *, 
     historical_pr_pages(out)
     history_link = ('<p><a href="source-inventories.html">Compare upstream source inventories</a></p>'
                     if (out / "source-inventories.html").is_file() else "")
+    devel_history = ('<p><a href="devel-history.html">Devel commits and unmeasured revisions</a></p>'
+                     if (out / "devel-history.html").is_file() else "")
     panes = {
         "overview": summary + whole + '<div id="receipt-run-state" aria-live="polite">View the <a href="https://github.com/postmelee/rhwp-fidelity-dashboard/actions/workflows/track-cohort.yml">corpus measurement workflow</a>.</div>' + '<div class="surface inventory-summary">' + inventory_section(inventory) + history_link + '</div>' + overview(records, docs, snapshot["release"], groups),
         "renderers": (comparison + '<h3>Smoke regression · four-document suite</h3>' + run_views(groups, docs, "compare", renderer_tables)
                       + studio_screen_evidence(out)),
         "documents": (documents + '<p>Default order · Absolute score gap ↓ &nbsp;|&nbsp; Gap scale · −100 to +100 pp</p>'
                       + run_views(groups, docs, "document", document_table)),
-        "history": cohort_panel + history_view(records, observations) + pr_panel + '<p><a href="pr-9024.html">Historical PR #9024 · 763 paired HWPX pages</a></p>',
+        "history": devel_history + cohort_panel + history_view(records, observations) + pr_panel + '<p><a href="pr-9024.html">Historical PR #9024 · 763 paired HWPX pages</a></p>',
         "methods": methods() + "".join(
             f'<p data-release="{sha}" data-preferred="true">Selected revision · {esc(tag)} · '
             + (run_link(next((r for r in reversed(attempts) if r["status"] == "complete"), attempts[-1]))
