@@ -970,3 +970,51 @@ def verify_reviewed_one_up(doc, raw, read):
         if (len(pdf) != doc["pages"] or pdf.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550"
                 or pdf.get_metadata_value("Creator") not in {"Hwp 2020 0.0.0.0", "Hwp 2020 " + doc["hancom_version"]}):
             raise ValueError("Retained Print page count or PDF product metadata differs")
+
+
+def verify_original_desktop_print(doc, raw, read):
+    """Verify retained Desktop Print bytes for a generated control or stored-guide review."""
+    import pypdfium2
+    from indexed_print import JOB, checked_asset, layout_source
+
+    revision = doc["reference_revision"]
+    source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    pdf_bytes = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    archive = json.loads(raw)
+    expected_source = {"path": doc["input"], "sha256": doc["source_sha256"]}
+    expected_pdf = {"path": doc["pdf"], "sha256": doc["pdf_sha256"]}
+    if doc["hancom"] != "2020" or layout_source(source, doc) != doc["compat"] or not JOB.fullmatch(doc["job_id"]):
+        raise ValueError("Unsupported Print product, source layout or job identity")
+
+    if doc["reference_archive"] == "original-desktop-control-pairs-v1":
+        rows = [r for r in archive if r["job_id"] == doc["job_id"]]
+        if len(rows) != 1:
+            raise ValueError("Expected a unique retained control job")
+        row = rows[0]
+        if ((row["hwp"], row["input_sha256"], row["pdf"], row["pdf_sha256"]) !=
+                (doc["input"], doc["source_sha256"], doc["pdf"], doc["pdf_sha256"])
+                or row["result"] != "succeeded" or row["engine"] != 2020):
+            raise ValueError("Retained control input or Print PDF differs")
+        pages, size, method = row["pages"], row["pdf_bytes"], row["print_method"]
+        job = row
+    else:
+        record = archive["hancomEogu"]
+        job = record["result"]
+        runs = [r for r in archive["reviewRuns"] if r["input"] == "eogu"]
+        if (record["jobId"] != doc["job_id"] or job["job_id"] != doc["job_id"]
+                or job["status"] != "success" or job["engine"] != doc["hancom"]
+                or job["pdf_output_mode"] != "hancom2020_pdf_driver_one_up"
+                or record["pdfMetadata"]["oneUp"] is not True or not runs
+                or any(r["provenance"]["hwp"] != expected_source or r["provenance"]["pdf"] != expected_pdf
+                       for r in runs)):
+            raise ValueError("Stored-guide Print job or its reviewed file identities differ")
+        pages, size, method = job["pdf_page_count"], job["bytes"], job["pdf_print_method"]
+
+    if (job["backend"] != "hwp-managed-direct-dll-host" or job["hancom_version"] != doc["hancom_version"]
+            or job["input_preprocess"] != "none" or type(method) is not int or method != 0
+            or type(pages) is not int or pages != doc["pages"] or size != len(pdf_bytes)):
+        raise ValueError("Desktop Print conditions, bytes or pages differ")
+    with pypdfium2.PdfDocument(pdf_bytes) as pdf:
+        if (len(pdf) != pages or pdf.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550"
+                or pdf.get_metadata_value("Creator") not in {"Hwp 2020 0.0.0.0", "Hwp 2020 " + doc["hancom_version"]}):
+            raise ValueError("Retained desktop PDF metadata differs")

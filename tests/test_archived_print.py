@@ -219,6 +219,31 @@ class ArchivedPrintTests(unittest.TestCase):
                 with self.subTest(changes=changes), patch.dict(job, changes), self.assertRaises(ValueError):
                     verify()
 
+    def test_desktop_control_rejects_same_input_with_a_different_job_or_preprocessing(self):
+        from linked_print import verify_original_desktop_print
+
+        assets = {"pdf/original.hwpx": b"source", "pdf/one-up.pdf": b"PDF"}
+        job = "e4a6529b-12da-4cf1-90cd-66717219f3e8"
+        doc = dict(input="pdf/original.hwpx", pdf="pdf/one-up.pdf", source_sha256=digest(b"source"),
+                   pdf_sha256=digest(b"PDF"), reference_revision="a"*40, hancom="2020", compat="2022",
+                   pages=1, hancom_version="11.0.0.9136", job_id=job, reference_archive="original-desktop-control-pairs-v1")
+        row = dict(hwp=doc["input"], input_sha256=doc["source_sha256"], pdf=doc["pdf"], pdf_sha256=doc["pdf_sha256"],
+                   result="succeeded", engine=2020, pages=1, pdf_bytes=3, print_method=0, job_id=job,
+                   backend="hwp-managed-direct-dll-host", hancom_version="11.0.0.9136", input_preprocess="none")
+        with patch("indexed_print.layout_source", return_value="2022"), patch.dict(sys.modules, pypdfium2=MagicMock()):
+            pdf = sys.modules["pypdfium2"].PdfDocument.return_value.__enter__.return_value
+            pdf.__len__.return_value = 1
+            pdf.get_metadata_value.side_effect = {"Creator": "Hwp 2020 0.0.0.0", "Producer": "Hancom PDF 1.3.0.550"}.__getitem__
+
+            def verify():
+                verify_original_desktop_print(doc, json.dumps([row]).encode(), lambda revision, path: assets[path])
+
+            verify()
+            for fields in ({"job_id": "other"}, {"input_preprocess": "scripts_disabled"},
+                           {"pdf_sha256": "0"*64}, {"pages": True}, {"print_method": False}):
+                with self.subTest(fields=fields), patch.dict(row, fields), self.assertRaises(ValueError):
+                    verify()
+
     def test_manual_2022_requires_print_attestation_and_integrity(self):
         from receipt_cohort import verify_manual_2022
 

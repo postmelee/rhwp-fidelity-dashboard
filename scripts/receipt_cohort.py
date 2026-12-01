@@ -403,6 +403,9 @@ def verify_later_registered(documents):
                 verify_original_print_jobs(doc, json.loads(raw), evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] in {"original-desktop-control-pairs-v1", "original-desktop-stored-guide-v1"}:
+                from linked_print import verify_original_desktop_print
+                verify_original_desktop_print(doc, raw, evidence)
             elif doc["reference_archive"] in {"reviewed-independent-reprint-v1", "reviewed-one-up-record-v1"}:
                 from linked_print import verify_reviewed_one_up
                 verify_reviewed_one_up(doc, raw, evidence)

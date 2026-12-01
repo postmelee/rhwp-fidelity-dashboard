@@ -2765,6 +2765,77 @@
           "print_job": "8663c286-3140-4b3a-a11a-9396b0b3d36a"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue8856/stage5-soft-edge-source/independent-controls.json",
+        "reference_evidence_sha256": "6214e690f00742287f3300f0a95cdf03751f53a8bd43b3ba5dbd40eb8ec7af3e",
+        "reference_archive": "original-desktop-control-pairs-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "original-eec319cfb69882cf",
+          "input": "pdf/issue8856/flat-soft-edge-r0.hwpx",
+          "source_sha256": "eec319cfb69882cff3c5a2a92a83f8dd3e84ff9a5bba6015cd6deb0f50d0fb1f",
+          "pdf": "pdf/issue8856/flat-soft-edge-r0-2020.pdf",
+          "pdf_sha256": "fa5b2134cdda08a1a48ea84ee9dd2b1c9a15999bbaa1bb746b9fdef5092dbfa8",
+          "pages": 1,
+          "job_id": "e4a6529b-12da-4cf1-90cd-66717219f3e8"
+        },
+        {
+          "id": "original-efd31441477b630a",
+          "input": "pdf/issue8856/flat-soft-edge-r300.hwpx",
+          "source_sha256": "efd31441477b630aadaa638bd1f6c32d72283ee1968fa2c62e5c9f08d7e34c41",
+          "pdf": "pdf/issue8856/flat-soft-edge-r300-2020.pdf",
+          "pdf_sha256": "bfe913f0b5bed379ffc4deac5b3db361a7c37344076cc63fde029dc72212e611",
+          "pages": 1,
+          "job_id": "4ade945f-0944-4f48-b751-056361b12c6a"
+        },
+        {
+          "id": "original-143fd533a98a0086",
+          "input": "pdf/issue8856/flat-soft-edge-r1000.hwpx",
+          "source_sha256": "143fd533a98a00864baf730e24f20ca42843d2f57b9ff4a9b1640097fd3914ba",
+          "pdf": "pdf/issue8856/flat-soft-edge-r1000-2020.pdf",
+          "pdf_sha256": "573172f3ea62c72cd06b9b0c4c99ee3706e82ddc9cb68d069c99f3e3968f6278",
+          "pages": 1,
+          "job_id": "9225c878-4739-4b61-9bca-9d2b0ac949b4"
+        },
+        {
+          "id": "original-13d2ee9ebb101d0f",
+          "input": "pdf/issue8856/flat-soft-edge-r2000.hwpx",
+          "source_sha256": "13d2ee9ebb101d0f4ea871d57e65a22b79e24dee8d853239d76bcf2da9c2745e",
+          "pdf": "pdf/issue8856/flat-soft-edge-r2000-2020.pdf",
+          "pdf_sha256": "def6129b529e598a7be1cb3bfd50b51fec5addbe8f658daa6d8a442949d31530",
+          "pages": 1,
+          "job_id": "df54f38e-1d42-4af7-b604-fdf01092fc41"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/working/assets/issue7486-table-enter/stored-guide-recheck.json",
+        "reference_evidence_sha256": "ea8d515c0b1b6186f8dac4cd5ba19fad56b8c9807dab1bd836eddd3ae6d1f9c7",
+        "reference_archive": "original-desktop-stored-guide-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "original-956ad319f493aa8e",
+          "input": "samples/task2097/18095317_eogu_geumji.hwp",
+          "source_sha256": "956ad319f493aa8edfd26bb318c97b82a187a5860fc6ce3c19e55a4ae8429ed9",
+          "pdf": "pdf/18095317_eogu_geumji-2020.pdf",
+          "pdf_sha256": "98a9378f5b3440cc8c56c03dd483e2af95a194b9340ebc916c08474ceea65eab",
+          "pages": 21,
+          "job_id": "6023e41e-d10c-4ef4-b6ef-49c08d8a100b"
+        }
+      ]
     }
   ],
   "documents": [
