@@ -12,6 +12,27 @@ def print_pair(doc):
     return {"source_sha256": doc["source_sha256"], "pdf_sha256": doc["pdf_sha256"], "pages": doc["pages"]}
 
 
+def ordinal_page_matches(rendered, pdf, scores):
+    """Summarize same-number comparisons without assigning an absent page or aligning content."""
+    common = min(rendered, pdf)
+    compared = []
+    unscored = []
+    cursor = 1
+    for page in sorted({row["page"] for row in scores if 1 <= row["page"] <= common}):
+        if cursor < page:
+            unscored.append([cursor, page - 1])
+        if compared and compared[-1][1] == page - 1:
+            compared[-1][1] = page
+        else:
+            compared.append([page, page])
+        cursor = page + 1
+    if cursor <= common:
+        unscored.append([cursor, common])
+    return {"compared": compared, "unscored_common": unscored,
+            "missing_rendered": [[common + 1, pdf]] if pdf > rendered else [],
+            "extra_rendered": [[common + 1, rendered]] if rendered > pdf else []}
+
+
 def scores_for_run(record, current_inputs=None):
     measured = {}
     stages = list(record["stages"].values())
@@ -31,9 +52,11 @@ def scores_for_run(record, current_inputs=None):
             rendered, pdf = result.get("rendered_pages"), result.get("pdf_pages")
             if rendered is None or pdf is None or rendered == pdf:
                 continue
-            scored = {score["page"] for score in result["scores"]}
-            first_unscored = next((p for p in range(1, doc["pages"] + 1) if p not in scored), None)
-            mismatches[backend] = {"rendered": rendered, "pdf": pdf, "first_unscored": first_unscored}
+            matches = ordinal_page_matches(rendered, pdf, result["scores"])
+            unscored = matches["unscored_common"] + matches["missing_rendered"]
+            first = next((start for start, _ in unscored if start <= doc["pages"]), None)
+            mismatches[backend] = {"rendered": rendered, "pdf": pdf, "first_unscored": first,
+                                   "ordinal_page_ranges": matches}
         if not pair:
             status = "Unmeasured"
         elif mismatches:
