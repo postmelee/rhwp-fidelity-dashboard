@@ -1,0 +1,90 @@
+"""Authenticate original paths and desktop Print conditions in three preserved job tables."""
+import posixpath
+import re
+from pathlib import PurePosixPath
+
+from indexed_print import JOB, checked_asset, relative
+
+
+CAPTIONS = "tests/fixtures/issue1470_authored_caption_numbering/README.md"
+CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
+SAVED = "mydocs/pr/assets/issue_8373/followup8438/print-sources.md"
+
+# The mode and preprocessing strings below are limited to the corresponding table's evidence.
+TABLES = {
+    CAPTIONS: ("| 입력 | 입력 SHA256 | 독립 Print PDF | PDF SHA256 | 변환 job |",
+               "2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up",
+               ("Hancom2020 11.0.0.9136 / managed direct DLL host / 32bit",
+                "Print method0 / hancom2020_pdf_driver_one_up", "HWPX는none, HWP는scripts_disabled")),
+    CELL_CONTROLS: ("| 입력 / Print PDF | 입력 SHA-256 | PDF SHA-256 | Print job |",
+                    "2020", "11.0.0.9136", "not recorded",
+                    ("다섯 크기 대조군은 flat 원본의 TAC 개체 선언 크기만 바꾸었으며",
+                     "모두 한컴2020 `11.0.0.9136`·PrintMethod0·preprocess none의 한 쪽 출력이다.")),
+    SAVED: ("| 입력 | 입력 SHA-256 | Print PDF | PDF SHA-256 | 작업 ID |",
+            "2024", "13.0.0.3901", "frame_print_to_pdf_ex_one_up",
+            ("두 PDF는 같은 실제 입력을 HWP 2024 MCP 비동기", "한컴 버전은 13.0.0.3901",
+             "`pdf_print_method`는 0", "`pdf_output_mode`는 `frame_print_to_pdf_ex_one_up`")),
+}
+
+
+def verify_archived_table_row(doc, raw):
+    note = doc["reference_evidence"]
+    if note not in TABLES:
+        raise ValueError("Unrecognized desktop Print table")
+    header, product, version, mode, conditions = TABLES[note]
+    text = raw.decode()
+    sections = text.split("\n" + header + "\n")
+    if len(sections) != 2 or not all(s in " ".join(sections[0].split()) for s in conditions):
+        raise ValueError("Reviewed Print table or its desktop conditions are missing")
+    if type(doc["pages"]) is not int or doc["pages"] < 1:
+        raise ValueError("Invalid Print page count")
+    if (doc["hancom"], doc["hancom_version"], doc["print_mode"]) != (product, version, mode):
+        raise ValueError("Print product, build or mode conflicts with its review")
+    job = doc["job_id"]
+    if not isinstance(job, str) or not JOB.fullmatch(job):
+        raise ValueError("Invalid Print job identifier")
+    table = sections[1].split("\n\n", 1)[0].splitlines()
+    if not table or not re.fullmatch(r"\|(?:\s*-{3,}\s*\|)+", table[0]):
+        raise ValueError("Missing Markdown table separator")
+    rows = table[1:]
+    matches = [line for line in rows if job in line]
+    if len(matches) != 1:
+        raise ValueError("Expected one Print job within the cited table")
+    columns = [v.strip() for v in matches[0].strip("|").split("|")]
+    path = PurePosixPath(relative(doc["input"], {".hwp", ".hwpx"}))
+    pdf = relative(doc["pdf"], {".pdf"})
+    directory = str(PurePosixPath(note).parent)
+    local_src = posixpath.relpath(str(path), directory)
+    local_pdf = posixpath.relpath(pdf, directory)
+    h, p, j = (f"`{doc[field]}`" for field in ("source_sha256", "pdf_sha256", "job_id"))
+    if note == CAPTIONS:
+        prep = "scripts_disabled" if path.suffix == ".hwp" else "none"
+        expected = [f"`{path.name}`", h, f"[{PurePosixPath(pdf).name}]({local_pdf})", p, j]
+        valid_source = str(path.parent) == directory and doc["pages"] == 1
+    elif note == CELL_CONTROLS:
+        prep = "none"
+        link = f"[{path.name}]({local_src}) / [PDF]({local_pdf})"
+        expected = [link, h, p, j]
+        # The note attests the build and preprocessing for five resized controls.
+        valid_source = posixpath.dirname(local_src) == "inputs/controls" and doc["pages"] == 1
+    else:
+        prep = "not recorded"
+        valid_source = len(columns) == 5 and re.fullmatch(r"\[[^\]]+\]\(" + re.escape(local_src) + r"\)", columns[0])
+        expected = [columns[0], h, f"[{doc['pages']}쪽]({local_pdf})", p, j]
+    if not valid_source or columns != expected or doc["input_preprocess"] != prep:
+        raise ValueError("Archived job differs from its input, PDF, digest, pages or preprocessing")
+
+
+def verify_archived_table_job(doc, raw, read):
+    import pypdfium2
+
+    verify_archived_table_row(doc, raw)
+    revision = doc["reference_revision"]
+    checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
+    with pypdfium2.PdfDocument(data) as pdf:
+        meta = pdf.get_metadata_dict()
+        if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or
+                meta.get("Creator") != creator or meta.get("Producer") != "Hancom PDF 1.3.0.550"):
+            raise ValueError("Held PDF differs from the reviewed desktop output")

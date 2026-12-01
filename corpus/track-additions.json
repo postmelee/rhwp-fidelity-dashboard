@@ -3619,6 +3619,168 @@
           "job_id": "977907fd-53bc-480d-ad19-264baed2570e"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8373/followup8438/print-sources.md",
+        "reference_evidence_sha256": "6617da7b0a10b59c3a4195dc24643d16d0e934a88f871ac813a8a3b41c040683",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "input_preprocess": "not recorded"
+      },
+      "documents": [
+        {
+          "id": "archive-8f93865658a126a3",
+          "input": "mydocs/pr/assets/issue_8381/followup8438/editable-saved.hwp",
+          "job_id": "c803d472-4513-49f6-ba12-329481840c5b",
+          "pages": 16,
+          "pdf": "pdf/issue8361/batch-editable-saved-2024.pdf",
+          "pdf_sha256": "7ec4f3611e480160dfd1cf697671dd966e126b3ef7a6c4ac96cbf62bce758e65",
+          "source_sha256": "edaf8172427572450503f3265fca95b1c1d2c9673c1e5b25528f5b55294a043f",
+          "pdf_bytes": 509842
+        },
+        {
+          "id": "archive-ccad54403e0704bc",
+          "input": "mydocs/pr/assets/issue_8373/followup8438/sample2-saved.hwpx",
+          "job_id": "c7eb2334-d7fa-403b-b6bf-2680622e0b08",
+          "pages": 29,
+          "pdf": "pdf/issue8373/batch-8378-sample2-2024.pdf",
+          "pdf_sha256": "0b017e9624ac4ac7fea1809ec27ec947a4497035785cd79620563bfd0dee7fc3",
+          "source_sha256": "c5149ebea0e34d78103e8b81def04e4a3cdc72aa9f9bb97dab222cad84dba9ca",
+          "pdf_bytes": 561886
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md",
+        "reference_evidence_sha256": "a80f956b2f66c1c5acde31bf97124603dd8cefbd4a1a6cc00e83fefca3abe081",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "print_mode": "not recorded",
+        "input_preprocess": "none"
+      },
+      "documents": [
+        {
+          "id": "archive-330cd059f8cd85a9",
+          "input": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/inputs/controls/width-1200-height-1282.hwpx",
+          "job_id": "c86e79d9-fc62-49b7-b0dc-57566e0b8d1a",
+          "pages": 1,
+          "pdf": "pdf/pr7833-cell-axis-diagnostic/width-1200-height-1282-2020.pdf",
+          "pdf_sha256": "e9932d18beedbcf22f0699133e4feb70c0d524fafd41e295f3eb13616d269491",
+          "source_sha256": "9cfea4b753406ff6af981b4da7afdcd8dfae4f973d28bf30bbc94be2610180a6",
+          "pdf_bytes": 20431
+        },
+        {
+          "id": "archive-24c93b2222a8fa53",
+          "input": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/inputs/controls/width-1200-height-2800.hwpx",
+          "job_id": "9404a581-2d53-48c4-8379-57683303c440",
+          "pages": 1,
+          "pdf": "pdf/pr7833-cell-axis-diagnostic/width-1200-height-2800-2020.pdf",
+          "pdf_sha256": "732177619d41297539acef208a0915fec20b6948dec394ec643662e18bfed980",
+          "source_sha256": "ad23feb2b16c503b875b34defd66febb491a22a25f239bad41bd6fa31e73443a",
+          "pdf_bytes": 20431
+        },
+        {
+          "id": "archive-86326d88b2f7bcae",
+          "input": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/inputs/controls/width-41954-height-1400.hwpx",
+          "job_id": "d3068ba3-f868-4d73-808b-511d57f25441",
+          "pages": 1,
+          "pdf": "pdf/pr7833-cell-axis-diagnostic/width-41954-height-1400-2020.pdf",
+          "pdf_sha256": "b8b9e0e641cebd5e2185fd4dd8b4c5de1d8bb2c8ce908364ea60b72e0544874f",
+          "source_sha256": "2a65d46014d4fcf7266b5b9d3ef9ca24fc53ba5c0b9cd226eb1d8940a666b8d4",
+          "pdf_bytes": 20431
+        },
+        {
+          "id": "archive-e92ced6cc9592af5",
+          "input": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/inputs/controls/width-41954-height-2800.hwpx",
+          "job_id": "c4c241a8-522b-4ec8-9388-ca47850b7151",
+          "pages": 1,
+          "pdf": "pdf/pr7833-cell-axis-diagnostic/width-41954-height-2800-2020.pdf",
+          "pdf_sha256": "66dc77e03781175cd3b5da6af102157ac657e18a0ad6e0398d7f44d7d93fccd5",
+          "source_sha256": "bcea2638c89afffa2aeb40adca80645c391504e5961c9e67c55609f461872fde",
+          "pdf_bytes": 20431
+        },
+        {
+          "id": "archive-469dc322b6e5aee4",
+          "input": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/inputs/controls/width-83908-height-2800.hwpx",
+          "job_id": "60db78ce-da6f-4a04-8f95-53e5fd1e16f5",
+          "pages": 1,
+          "pdf": "pdf/pr7833-cell-axis-diagnostic/width-83908-height-2800-2020.pdf",
+          "pdf_sha256": "c873564f2677b291ed9643e3aab966027b195caf258a9b82554599499706e69f",
+          "source_sha256": "d4fba658d72e72cd12f84306f686476c958eb93d38824c46b0bb2f0de3c31319",
+          "pdf_bytes": 20431
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/fixtures/issue1470_authored_caption_numbering/README.md",
+        "reference_evidence_sha256": "d71a60bc2c8a47c86b55cac238ab684ab1cb0113a56e75f4837557fb0b4c3577",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "input_preprocess": "scripts_disabled"
+      },
+      "documents": [
+        {
+          "id": "archive-16711c4de4e189e2",
+          "input": "tests/fixtures/issue1470_authored_caption_numbering/tables-all.hwp",
+          "job_id": "b8f27df2-b3d0-455d-b85c-83a4ff7ddb24",
+          "pages": 1,
+          "pdf": "pdf/issue1470_authored_caption_numbering/tables-all-hwp-2020.pdf",
+          "pdf_sha256": "857797a18e209992c6e17e2d17c27cdbdfebe4833f6968cad40c25cca76bdb78",
+          "source_sha256": "eeaded2d82304d37e8094caf49d6774a3700782ca576c05c0c9c8e0d44237f16",
+          "pdf_bytes": 10019
+        },
+        {
+          "id": "archive-772899146687fd43",
+          "input": "tests/fixtures/issue1470_authored_caption_numbering/tables-caption-removed.hwp",
+          "job_id": "f7f58c01-780d-440e-b32a-783a6ff18b16",
+          "pages": 1,
+          "pdf": "pdf/issue1470_authored_caption_numbering/tables-caption-removed-hwp-2020.pdf",
+          "pdf_sha256": "2abe3989c480a1b0340e1f55fb8a75dec532894d6e620ae0f5090edf5ee40612",
+          "source_sha256": "c5bb25260921eb288f843b1d55b0bd69bbd9abf6ed332876bccdec328cd11fdf",
+          "pdf_bytes": 9802
+        },
+        {
+          "id": "archive-8c03c3f31e2606ae",
+          "input": "tests/fixtures/issue1470_authored_caption_numbering/pictures-all.hwp",
+          "job_id": "f2060fe7-5c66-42b7-9f94-7ff27053c936",
+          "pages": 1,
+          "pdf": "pdf/issue1470_authored_caption_numbering/pictures-all-hwp-2020.pdf",
+          "pdf_sha256": "57ded8283ffce04022a4e106eb0afc2e7e34ff3c89df69e80d67b97253466b90",
+          "source_sha256": "4c326ea66de00a03be8b773281519f9495c7e3c4ec1513a468420562de52b592",
+          "pdf_bytes": 10095
+        },
+        {
+          "id": "archive-ca0a8b7710280ca9",
+          "input": "tests/fixtures/issue1470_authored_caption_numbering/pictures-caption-removed.hwp",
+          "job_id": "f5fb9e57-771b-41fc-8a06-43d464649eaa",
+          "pages": 1,
+          "pdf": "pdf/issue1470_authored_caption_numbering/pictures-caption-removed-hwp-2020.pdf",
+          "pdf_sha256": "d9d8be451d8de8ecebd0cd9066e95f8e8ddc0b88bba0392cbea640a756f61704",
+          "source_sha256": "e7c00a42726c4d577ed0d82db7ec526a876223d2f3f6a58c4d87e59293d63173",
+          "pdf_bytes": 9885
+        },
+        {
+          "id": "archive-86faa2e81eeda440",
+          "input": "tests/fixtures/issue1470_authored_caption_numbering/tables-caption-left.hwp",
+          "job_id": "0bdd1db6-e191-4363-a6de-bbbc57aabc71",
+          "pages": 1,
+          "pdf": "pdf/issue1470_authored_caption_numbering/tables-caption-left-hwp-2020.pdf",
+          "pdf_sha256": "7d23ffe745c24939a0661901a61470343ec03494b74fa5cb458df5fa4c58774b",
+          "source_sha256": "fe7c84a6e5f7664acdf5b52a2d07b936a86b9089f1a820724a09651f2c9088b9",
+          "pdf_bytes": 9820
+        }
+      ]
     }
   ],
   "documents": [
