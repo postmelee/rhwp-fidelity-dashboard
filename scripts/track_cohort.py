@@ -132,9 +132,10 @@ def target_locks():
     return read_json(path) if path.is_file() else {}
 
 
-def tracked_config(intake=None):
-    config = read_json(CONFIG)
-    extra = read_json(CONFIG.with_name("track-additions.json"))
+def tracked_config(intake=None, *, config_path=None):
+    path = config_path or CONFIG
+    config = read_json(path)
+    extra = read_json(path.with_name("track-additions.json"))
     if extra["corpus_sha"] != config["corpus_sha"]:
         raise ValueError("Registered Print inputs belong to a different corpus tree")
     config["registry"] = extra["registry"]

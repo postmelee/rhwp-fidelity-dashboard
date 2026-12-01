@@ -61,7 +61,7 @@ def inventory(extra_font_root=None):
 def runtime_environment_digest(font_root, receipts):
     return digest(canonical({"inventory_sha256":inventory(font_root), "runtime_receipts":receipts}))
 
-def consume(base, document, selected=False, backend=None):
+def consume(base, document, selected=False, backend=None, *, page=None):
     raw = read_json(base / "silhouette_manifest.json")
     if backend is not None:
         p = raw.get("provenance", {})
@@ -80,7 +80,8 @@ def consume(base, document, selected=False, backend=None):
     # Never publish diagnostic strings, image paths, HTML, render trees or source text.
     for item in metrics:
         row["scores"].append({"page": item["page"], "raw": item["silhouette_raw_match_percent"]})
-    expected = {1} if selected else set(range(1, document["pages"]+1))
+    selected = selected or page is not None
+    expected = {page if page is not None else 1} if selected else set(range(1, document["pages"]+1))
     if raw.get("radius_px") != 2 or raw.get("silhouette_method") != "threshold_boundary_color_support_v1":
         raise ValueError("unsupported metric protocol")
     if (raw.get("run_state") == "complete" and set(raw.get("completed_pages", [])) == expected
@@ -90,8 +91,9 @@ def consume(base, document, selected=False, backend=None):
     return row
 
 
-def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=3600):
-    out = work / backend / ("smoke" if smoke else "full") / document["id"]
+def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=3600, *, page=None):
+    stage = f"page-{page}" if page is not None else ("smoke" if smoke else "full")
+    out = work / backend / stage / document["id"]
     args = [sys.executable, "scripts/visual_sweep.py", "--silhouette-only", "--rasterizer", "png",
             "--dpi", "96", "--compat", document["compat"], "--rhwp-bin", str(upstream / "target/release/rhwp"),
             "--out", str(out), "--file-target", document["id"],
@@ -104,9 +106,8 @@ def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=360
         args += ["--font-path", directory]
     if backend == "wasm":
         args += ["--wasm-pkg", str(upstream / "pkg")]
-    if smoke:
-        args += ["--page", "1"]
-    stage = "smoke" if smoke else "full"
+    if page is not None or smoke:
+        args += ["--page", str(page if page is not None else 1)]
     log = work / f'{backend}-{document["id"]}-{stage}.log'
     return command(args, upstream, log, timeout=timeout), out / document["id"], log
 

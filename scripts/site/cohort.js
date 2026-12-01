@@ -93,8 +93,20 @@ function reproduction(record, row, permalink) {
             ...evidence,
         };
     }
+    const replay = {};
+    if (stage) {
+        const run = record.run_id + "-" + record.attempt;
+        for (const backend of ["native", "wasm"]) {
+            replay[backend] = `python3 scripts/replay_page.py --run ${run} --document ${id} --page ${page} --backend ${backend} --engine "$RHWP_ENGINE" --work "$REPLAY_WORK"`;
+        }
+    }
     return {
         page_permalink: permalink,
+        replay: stage ? {
+            commands: replay,
+            setup: "https://github.com/postmelee/rhwp-fidelity-dashboard/blob/main/docs/OPERATIONS.md#replay-one-reference-page",
+            environment: "Local replay records its executable hashes. Runner and system font conditions can differ.",
+        } : {unavailable: "No archived numeric measurement for this stage or shard."},
         numeric_record: recordLink.href,
         release: record.tag,
         engine_sha: record.engine_sha,
