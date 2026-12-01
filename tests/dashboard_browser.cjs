@@ -3,14 +3,12 @@ const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
 const {verifyCorpusPrintRows, verifyCoverageLinks} = require("./corpus_rows.cjs");
 
-const base = "http://127.0.0.1:8001/";
+const base = process.env.DASHBOARD_PREVIEW_URL || "http://127.0.0.1:8001/";
 const failedRun = "44694231379-1";
 const completeRun = "43756652815-1";
 
 async function expectTab(page, id) {
-    await page.locator('#tab-' + id + '[aria-selected="true"]').waitFor();
-    const tab = page.locator("#tab-" + id);
-    assert.equal(await tab.getAttribute("aria-selected"), "true");
+    await page.locator("#tab-" + id + '[aria-selected="true"]').waitFor();
     assert.equal(await page.locator("main > section:visible").count(), 1);
     assert.ok(await page.locator("#" + id).isVisible());
 }
@@ -21,7 +19,8 @@ async function test(browser) {
     page.on("pageerror", error => errors.push(error.message));
     await page.route("https://api.github.com/**/track-cohort.yml/runs?*", route => route.fulfill({
         json: {workflow_runs: [[126, "topic", "pull_request", "in_progress"], [125, "main", "push", "pending"],
-            [124, "main", "push", "queued"]].map(([id, head_branch, event, status]) => ({
+            [124, "main", "push", "queued"], [127, "main", "workflow_dispatch", "in_progress"],
+            [128, "main", "schedule", "in_progress"]].map(([id, head_branch, event, status]) => ({
             id, head_branch, event, status, run_attempt: 1, head_repository: {full_name: "postmelee/rhwp-fidelity-dashboard"}
         }))}
     }));
@@ -36,12 +35,33 @@ async function test(browser) {
             {name: "distributed / build", status: "completed", conclusion: "success"}
         ]}
     }));
+    const engine = "a".repeat(40);
+    await page.route("https://api.github.com/**/runs/127/attempts/1/jobs?*", route => route.fulfill({
+        json: {total_count: 2, jobs: [
+            {id: 1007, name: "plan", status: "completed", steps: [
+                {name: "Plan shards for devel at " + engine, conclusion: "success"}
+            ]},
+            {name: "distributed / build", status: "in_progress"}
+        ]}
+    }));
+    await page.route("https://api.github.com/**/runs/128/attempts/1/jobs?*", route => route.fulfill({
+        json: {total_count: 2, jobs: [
+            {id: 1008, name: "plan", status: "completed", steps: []},
+            {name: "measure", status: "in_progress"}
+        ]}
+    }));
     await page.goto(base);
     await page.locator("#receipt-run-state").getByRole("link", {name: "Receipt suite in progress · 123"}).waitFor();
     const live = page.locator("#receipt-run-state");
     assert.match(await live.innerText(), /Corpus workflow pending · 125/);
     assert.match(await live.innerText(), /Corpus measurement · 124 · 1\/2 shard jobs succeeded · 1 running/);
     assert.match(await live.getByRole("link").first().getAttribute("href"), /124\/attempts\/1$/);
+    assert.match(await live.innerText(), /Building Native and WASM renderers · 127/);
+    assert.equal(await live.getByRole("link", {name: "devel · aaaaaaaa"}).getAttribute("href"),
+        "https://github.com/edwardkim/rhwp/commit/" + engine);
+    assert.match(await live.innerText(), /Measuring receipt pairs · 128/);
+    assert.equal(await live.getByRole("link", {name: "Measurement plan"}).getAttribute("href"),
+        "https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/128/job/1008");
     assert.doesNotMatch(await live.innerText(), /126/);
     await expectTab(page, "overview");
     assert.match(await page.locator("#overview").innerText(), /4 approved documents · 4 target pages/);
@@ -160,6 +180,7 @@ async function test(browser) {
     await page.getByRole("link", {name: /Historical PR #9024/}).click();
     await page.waitForURL(base + "pr-9024.html", {waitUntil: "domcontentloaded"});
     const pageRows = page.locator("tbody tr");
+    await pageRows.nth(762).waitFor({state: "attached"});
     assert.equal(await pageRows.count(), 763);
     assert.deepEqual(await pageRows.filter({has: page.getByRole("cell", {name: "18", exact: true})}).locator("td").allTextContents(),
         ["18", "96.35", "100.00", "-3.65"]);
