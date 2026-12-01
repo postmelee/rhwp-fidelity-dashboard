@@ -1,0 +1,56 @@
+"""A job ID and matching file names cannot transfer a Print run to a different original."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from archived_job_tables import CAPTIONS, CELL_CONTROLS, SAVED, TABLES, verify_archived_table_row
+
+
+class ArchivedJobTables(unittest.TestCase):
+    job = "7406833f-6967-4017-8f61-704919008318"
+
+    def example(self, note, source, page_count=1):
+        header, product, version, mode, conditions = TABLES[note]
+        row = dict(reference_evidence=note, hancom=product, hancom_version=version, print_mode=mode,
+                   input=source, pdf="pdf/doc.pdf", source_sha256="a"*64, pdf_sha256="b"*64,
+                   pages=page_count, job_id=self.job)
+        body = ("\n".join(conditions) + "\n\n" + header + "\n|---|---|---|---|---|\n")
+        return row, body
+
+    def test_caption_uses_the_table_directory_and_scripts_disabled(self):
+        path = str(Path(CAPTIONS).parent / "doc.hwp")
+        row, body = self.example(CAPTIONS, path)
+        row["input_preprocess"] = "scripts_disabled"
+        line = f"| `doc.hwp` | `{'a'*64}` | [doc.pdf](../../../pdf/doc.pdf) | `{'b'*64}` | `{self.job}` |\n"
+        verify_archived_table_row(row, (body + line).encode())
+        for fields in ({"input": "samples/doc.hwp"}, {"input_preprocess": "none"}, {"pages": 2}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                verify_archived_table_row(dict(row, **fields), (body + line).encode())
+        with self.assertRaises(ValueError):
+            verify_archived_table_row(row, (body + line + line).encode())
+
+    def test_only_resized_controls_inherit_the_shared_build(self):
+        root = Path(CELL_CONTROLS).parent
+        for subdir, accepted in (("inputs/controls", True), ("samples", False)):
+            path = str(root / subdir / "width.hwpx")
+            row, body = self.example(CELL_CONTROLS, path)
+            row["input_preprocess"] = "none"
+            line = (f"| [width.hwpx]({subdir}/width.hwpx) / [PDF](../../../../pdf/doc.pdf) "
+                    f"| `{'a'*64}` | `{'b'*64}` | `{self.job}` |")
+            if accepted:
+                verify_archived_table_row(row, (body + line).encode())
+            else:
+                with self.assertRaises(ValueError):
+                    verify_archived_table_row(row, (body + line).encode())
+
+    def test_saved_document_has_its_own_path_and_print_page_count(self):
+        path = str(Path(SAVED).parent / "saved.hwpx")
+        row, body = self.example(SAVED, path, 29)
+        row["input_preprocess"] = "not recorded"
+        line = (f"| [저장 HWPX](saved.hwpx) | `{'a'*64}` | [29쪽](../../../../../pdf/doc.pdf) "
+                f"| `{'b'*64}` | `{self.job}` |")
+        verify_archived_table_row(row, (body + line).encode())
+        for old, new in (("saved.hwpx", "original.hwp"), ("29쪽", "28쪽"), ("13.0.0.3901", "13.0.0.4000")):
+            with self.subTest(field=old), self.assertRaises(ValueError):
+                verify_archived_table_row(row, (body + line).replace(old, new).encode())

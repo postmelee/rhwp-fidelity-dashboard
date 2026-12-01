@@ -48,6 +48,9 @@ def contract(config=None, *, font_corpus=None):
                                             "reviewed-desktop-download-v1", "reviewed-desktop-saved-table-v1"}:
             method = "reviewed method 0, one-up" if "job_id" in row else "operator-confirmed Windows Print"
             print_provenance += f" {row['hancom_version']} ({method}, preprocessing not recorded)"
+        elif row.get("reference_archive") == "archived-desktop-job-table-v1":
+            print_provenance += (f" {row['hancom_version']} (method 0, mode {row['print_mode']}, "
+                                 f"preprocessing {row['input_preprocess']})")
         elif "reference_archive" in row:
             print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] in {
                 "reviewed-manual-print-v1", "operator-confirmed-print-set-v1"}
@@ -405,6 +408,9 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "attested-original-print-jobs-v1":
                 from preserved_print import verify_original_print_jobs
                 verify_original_print_jobs(doc, json.loads(raw), evidence)
+            elif doc["reference_archive"] == "archived-desktop-job-table-v1":
+                from archived_job_tables import verify_archived_table_job
+                verify_archived_table_job(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
             elif doc["reference_archive"] in {"reviewed-desktop-table-v1", "reviewed-desktop-download-v1", "reviewed-desktop-saved-table-v1"}:
