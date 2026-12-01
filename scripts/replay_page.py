@@ -121,4 +121,3 @@ if __name__ == "__main__":
         run(parser.parse_args())
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Page replay failed: {error}\n")
-
