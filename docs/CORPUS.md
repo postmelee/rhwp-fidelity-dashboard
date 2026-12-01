@@ -58,3 +58,9 @@ To regenerate, download `candidate-print-review.json` from the [original queue](
 ```sh
 python3 scripts/corpus_inventory.py /path/to/rhwp --source-snapshot FULL_COMMIT_SHA --rows inventory.json
 ```
+
+## Full acquisition worklist
+
+The [4,275-path worklist](../corpus/print-acquisition.tsv) records one Print acquisition status per source in rhwp `ea16e1ee`. It joins the [baseline worklist](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46600871122) and the [475-path delta](https://github.com/edwardkim/rhwp/pull/9710) by exact path, Git blob and input SHA-256. The [snapshot counts](../corpus/print-acquisition.json) identify the audited source and reference revisions. Each status describes acquisition at those revisions. Published score coverage continues to use the selected measurement cohort.
+
+To reproduce the worklist, export the source snapshot with `scripts/corpus_inventory.py --source-snapshot`, use `registered-print.json` from the baseline worklist, and run `tools/oracle_public/plan_print_sources.py` on rhwp for the baseline and expanded commits. Pass those three JSON files and an output directory to `scripts/print_acquisition_snapshot.py`.

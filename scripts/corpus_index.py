@@ -157,6 +157,13 @@ def build(out, inventory, archive, current_inputs=None):
     pair_ledger = ('<p><a href="historical-print-candidates.tsv" download>Download the historical Print candidate ledger</a>'
                    ' · 2,228 source paths. Each row includes the candidate PDF and its verification status.</p>'
                    if (out / "historical-print-candidates.tsv").is_file() else "")
+    report = out / "print-acquisition.json"
+    if report.is_file():
+        scope = read_json(report)
+        count = f'{scope["paths"]:,}'
+        revision_label = scope["source_revision"][:12]
+        pair_ledger += (f'<p><a href="print-acquisition.tsv" download>Print acquisition status for all {count} paths</a>'
+                        f' · rhwp {revision_label} · <a href="print-acquisition.json">Snapshot counts</a></p>')
     body = (f'<p>Inventory {revision[:12]} · {len(rows):,} paths · {inventory["unique_blobs"]:,} unique Git blobs</p>'
             '<p>Current Print readiness comes from the admitted corpus. Scores and PDF hashes come from the selected run.</p>'
             + pair_ledger + '<div class="filters"><label>Measured revision and run <select id="run"></select></label> '
