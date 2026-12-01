@@ -1018,3 +1018,59 @@ def verify_original_desktop_print(doc, raw, read):
         if (len(pdf) != pages or pdf.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550"
                 or pdf.get_metadata_value("Creator") not in {"Hwp 2020 0.0.0.0", "Hwp 2020 " + doc["hancom_version"]}):
             raise ValueError("Retained desktop PDF metadata differs")
+
+
+def verify_same_input_review(doc, raw, read):
+    """Bind the review's own input to its Print, including the separately attested manual job."""
+    import posixpath
+    import pypdfium2
+    from indexed_print import JOB, checked_asset, layout_source
+
+    rev = doc["reference_revision"]
+    source = checked_asset(read, rev, doc["input"], doc["source_sha256"])
+    data = checked_asset(read, rev, doc["pdf"], doc["pdf_sha256"])
+    note = checked_asset(read, rev, doc["print_note"], doc["print_note_sha256"]).decode()
+    rows = json.loads(raw)["records"]
+    matches = [row for row in rows if row["input"] == doc["input"]]
+    if len(matches) != 1 or layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The review must identify one original with the selected layout generation")
+    row = matches[0]
+    if ((row["input_sha256"], row["pdf"], row["pdf_sha256"], row["engine"]) !=
+            (doc["source_sha256"], doc["pdf"], doc["pdf_sha256"], doc["hancom"])
+            or row["print_contract_verified"] is not True or row["used_as_visual_sweep_baseline"] is not True):
+        raise ValueError("Original input or accepted Print differs from the reviewed pair")
+    root = str(PurePosixPath(doc["print_note"]).parent)
+    links = [f"]({posixpath.relpath(doc[k], root)})" for k in ("input", "pdf")]
+    lines = [line for line in note.splitlines() if line.startswith("|") and all(link in line for link in links)]
+    manual = "manual_print_receipt" in row
+    role = f"같은 입력의 한컴 {doc['hancom']} 수동 Print PDF" if manual else f"같은 입력의 MCP {doc['hancom']} Print PDF"
+    if row["pdf_role"] != role or len(lines) != 1 or role not in lines[0]:
+        raise ValueError("Expected a reviewer link identifying the Print from that same input")
+
+    if manual:
+        receipt = row["manual_print_receipt"]
+        if ("job_id" in doc or doc["hancom"] != "2020" or doc["hancom_version"] != "11.0.0.9136"
+                or receipt["method"] != "한컴 2020 파일 → 인쇄 → PDF 수동 출력 요청에 대한 사용자 완료 응답"
+                or receipt["input_sha256"] != doc["source_sha256"] or receipt["sha256"] != doc["pdf_sha256"]
+                or receipt["pages"] != doc["pages"] or receipt["bytes"] != len(data)):
+            raise ValueError("The manual Print receipt does not certify these original bytes")
+    else:
+        receipt = row["print_result"]
+        builds = {"2020": ("11.0.0.9136", "hancom2020_pdf_driver_one_up"),
+                  "2024": ("13.0.0.3901", "frame_print_to_pdf_ex_one_up")}
+        if (not JOB.fullmatch(doc["job_id"]) or doc["job_id"] != row["job_id"]
+                or sum(r.get("job_id") == doc["job_id"] for r in rows) != 1
+                or receipt["engine"] != doc["hancom"] or receipt["hancom_version"] != doc["hancom_version"]
+                or builds.get(doc["hancom"]) != (receipt["hancom_version"], receipt["pdf_output_mode"])
+                or type(receipt["pdf_print_method"]) is not int or receipt["pdf_print_method"] != 0
+                or receipt.get("input_preprocess") not in (None, "none") or row.get("page_count", doc["pages"]) != doc["pages"]):
+            raise ValueError("Review records a different Print job or input treatment")
+
+    with pypdfium2.PdfDocument(data) as pdf:
+        creator = pdf.get_metadata_value("Creator")
+        producer = pdf.get_metadata_value("Producer")
+        creators = ({"Hwp 2020 0.0.0.0", "Hwp 2020 " + doc["hancom_version"]} if doc["hancom"] == "2020"
+                    else {"Hancom PDF 1.3.0.550", "Hwp 2024 " + doc["hancom_version"]})
+        if (len(pdf) != doc["pages"] or producer != "Hancom PDF 1.3.0.550" or creator not in creators
+                or manual and (receipt["metadata"]["Creator"], receipt["metadata"]["Producer"]) != (creator, producer)):
+            raise ValueError("PDF metadata differs from the certified product or page count")

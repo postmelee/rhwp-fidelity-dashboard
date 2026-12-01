@@ -244,6 +244,34 @@ class ArchivedPrintTests(unittest.TestCase):
                 with self.subTest(fields=fields), patch.dict(row, fields), self.assertRaises(ValueError):
                     verify()
 
+    def test_same_input_review_keeps_distributor_pdfs_and_changed_jobs_out(self):
+        from linked_print import verify_same_input_review
+
+        note = "| [original](original.hwpx) | [Print](actual.pdf) | 같은 입력의 MCP 2020 Print PDF |"
+        blobs = {"records/original.hwpx": b"source", "records/actual.pdf": b"%PDF", "records/pairs.md": note.encode()}
+        job = "1204007e-effe-4420-b18f-8dd0b7a38cbe"
+        doc = dict(input="records/original.hwpx", pdf="records/actual.pdf", source_sha256=digest(b"source"),
+                   pdf_sha256=digest(b"%PDF"), reference_revision="a"*40, print_note="records/pairs.md",
+                   print_note_sha256=digest(note.encode()), hancom="2020", hancom_version="11.0.0.9136",
+                   compat="2022", pages=1, job_id=job)
+        receipt = dict(hancom_version=doc["hancom_version"], engine="2020", pdf_print_method=0,
+                       pdf_output_mode="hancom2020_pdf_driver_one_up")
+        row = dict(input=doc["input"], input_sha256=doc["source_sha256"], pdf=doc["pdf"], pdf_sha256=doc["pdf_sha256"],
+                   engine="2020", job_id=job, print_result=receipt, used_as_visual_sweep_baseline=True,
+                   print_contract_verified=True, pdf_role="같은 입력의 MCP 2020 Print PDF")
+        with patch("indexed_print.layout_source", return_value="2022"), patch.dict(sys.modules, pypdfium2=MagicMock()):
+            pdf = sys.modules["pypdfium2"].PdfDocument.return_value.__enter__.return_value
+            pdf.__len__.return_value = 1
+            pdf.get_metadata_value.side_effect = {"Creator": "Hwp 2020 0.0.0.0", "Producer": "Hancom PDF 1.3.0.550"}.__getitem__
+            def verify():
+                verify_same_input_review(doc, json.dumps({"records":[row]}).encode(), lambda rev, path: blobs[path])
+            verify()
+            for fields in ({"pdf_role":"배포 PDF"}, {"job_id":"other"}, {"pdf_sha256":"0"*64}):
+                with self.subTest(fields=fields), patch.dict(row, fields), self.assertRaises(ValueError):
+                    verify()
+            with patch.dict(receipt, input_preprocess="scripts_disabled"), self.assertRaises(ValueError):
+                verify()
+
     def test_manual_2022_requires_print_attestation_and_integrity(self):
         from receipt_cohort import verify_manual_2022
 
