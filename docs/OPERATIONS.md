@@ -114,6 +114,12 @@ upstream 시각 검증 원장에 정확한 원본 경로와 보존된 PDF의 SHA
 이 경로는 현재 별칭 등록 조건을 충족하지 않으므로 해당 이름으로 인쇄된 근거를 찾습니다.
 `conflicting_recipes`와 `existing_pdf_review`에서는 출력 조건과 다른 PDF 후보도 확인합니다.
 
+### 기존 기준 PDF 후보 일괄 대조
+
+`Verify oracle queue`의 `candidate-print-review.json`은 고정 인벤토리에서 기존 PDF를 검토 중인 경로를 한 번씩 기록한다. Git tree의 일반 PDF blob을 확인해 SHA-256과 실제 쪽수를 읽고, 이미 확보한 파일 해시·쪽수·Print 작업 기록을 연결한다. 같은 PDF blob을 여러 경로에서 참조하면 한 번만 읽는다. 후보마다 실제 값과 기록의 일치 여부를 보존한다.
+
+`review_print_job`은 해당 원본과 기준 PDF를 연결할 작업 기록이 있어 영수증 확인을 우선할 수 있다는 뜻이다. `verified_pair_needs_intake`는 기존 resolver 감사의 검증 쌍에 대한 편입이 남았다는 뜻이다. 충돌·원본 별칭·이름만 맞는 후보·읽을 수 없는 PDF도 사유를 남긴다. 측정은 기존 영수증 검증과 편입 절차를 통과한 쌍에서 이어진다.
+
 ### 한컴 인쇄 전 원본 확인
 
 같은 `oracle-queue` 아티팩트의 `print-source-plan.json`에서 기존 근거 검토를 거쳐
