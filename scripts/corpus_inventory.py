@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 import sys
 import tempfile
@@ -31,9 +32,9 @@ def blob(repo, path):
     return git(repo, "show", REV + ":" + path)
 
 
-def sources(repo):
+def sources(repo, revision=REV):
     files = {}
-    entries = git(repo, "ls-tree", "-rz", REV, "--", *ROOTS)
+    entries = git(repo, "ls-tree", "-rz", revision, "--", *ROOTS)
     for entry in entries.split(b"\0"):
         if not entry:
             continue
@@ -43,6 +44,21 @@ def sources(repo):
         if kind == "blob" and PurePosixPath(path).suffix.lower() in {".hwp", ".hwpx"}:
             files[path] = (oid, mode)
     return files
+
+
+def source_snapshot(repo, revision):
+    """Pin a source tree before attaching Print receipts or measurements."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Source inventory requires a full Git commit SHA")
+    if git(repo, "cat-file", "-t", revision).strip() != b"commit":
+        raise ValueError("Source inventory requires a Git commit")
+    tree = git(repo, "rev-parse", revision + "^{tree}").decode().strip()
+    files = sources(repo, revision)
+    counts = Counter(blob for blob, _ in files.values())
+    rows = [{"path": path, "blob": blob, "git_mode": mode, "paths_with_same_blob": counts[blob]}
+            for path, (blob, mode) in sorted(files.items())]
+    return {"schema_version": 1, "source_revision": revision, "source_tree": tree,
+            "source_paths": len(rows), "unique_blobs": len(counts), "rows": rows}
 
 
 def classify(row, pairs, unmatched):
@@ -151,7 +167,18 @@ def main():
     parser.add_argument("repo", type=Path)
     parser.add_argument("--rows", type=Path, help="Private per-path JSON destination")
     parser.add_argument("--check", action="store_true", help="Compare to the public snapshot")
+    parser.add_argument("--source-snapshot", metavar="COMMIT_SHA",
+                        help="Enumerate a versioned source tree before receipt intake")
     args = parser.parse_args()
+    if args.source_snapshot:
+        if args.check:
+            parser.error("--check validates the published baseline inventory")
+        snapshot = source_snapshot(args.repo, args.source_snapshot)
+        if args.rows:
+            args.rows.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+        counts = {key: value for key, value in snapshot.items() if key != "rows"}
+        print(json.dumps(counts, indent=2))
+        return
     with tempfile.TemporaryDirectory() as folder:
         rows, summary = inventory(args.repo, Path(folder))
     if args.rows:

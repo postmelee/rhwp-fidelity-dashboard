@@ -80,6 +80,10 @@ Stable Track은 측정 job을 시작하기 전에 태그를 Git 커밋으로 해
 Run history의 **Stable release compatibility**에서 고정된 커밋과 판정 근거를 확인할 수 있습니다. 기존 측정 및 실패 기록은 `cohorts/`에서 계속 조회할 수 있습니다. 스크립트나 옵션 요구가 달라지면 생산기 계약 식별값도 바뀌어 이전 판정은 새 계약에 적용되지 않습니다.
 
 
+### 새 원본 인벤토리 고정
+
+`python3 scripts/corpus_inventory.py UPSTREAM --source-snapshot COMMIT_SHA --rows FILE`은 선택한 upstream 커밋의 HWP/HWPX 경로·Git blob·파일 모드를 출력한다. 같은 내용의 여러 경로는 각각 남긴다. 이 원장은 새 원본을 수집할 인벤토리의 분모를 고정하는 데 사용하며, 각 PDF 영수증과 실측을 이어서 검증한다. `--check`는 기존 공개 기준 인벤토리를 검증한다.
+
 ### Upstream 색인으로 Print 대상 자동 수집
 
 정기 stable 및 devel 계획 작업은 upstream devel의 정확한 커밋에서 `tools/oracle_public/print_receipt_index.json`과 그 색인이 고정한 영수증 바이트를 읽습니다. 원본 경로는 현재 고정 인벤토리의 일반 Git 파일이어야 합니다. 공식 Windows 한컴 Print 작업의 원본 그대로·method 0·one-up 계약과 원본 및 PDF 해시, PDF 바이트 수와 쪽수를 대조합니다. HWP의 OLE 요약 정보 및 HWPX의 `version.xml`에 기록된 저장 제품은 원본 식별과 수집 검증에 씁니다. 실측 실행 시에는 정답 PDF의 인쇄 제품에서 조판 세대를 선택합니다. 원장에는 2010·2018·2020·2022 저장 버전을 2022, 2024 저장 버전을 2024로 기록합니다. 저장 메타데이터 부족, 수동 Print, 전처리, 충돌 및 확인되지 않은 조건을 포함하는 사례는 자동 수집을 보류합니다.
