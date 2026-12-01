@@ -30,3 +30,21 @@ python3 scripts/corpus_inventory.py /path/to/rhwp --rows /tmp/rhwp-inventory.jso
 ```
 
 각 행에는 원본 경로, blob, 동일 blob을 가리키는 경로 수, 일반 회귀 보류, 검사 축별 이관과 추적 이슈, 쪽수 기준표 등록, resolver 수집 범위와 지정한 영수증의 감사 결과가 있습니다. 빈 이관 목록은 해당 원장의 이관 기록이 없다는 뜻입니다. 빈 영수증 목록은 해당 묶음에 증거가 없다는 뜻입니다. Pages에는 루트별 합계와 검증 건수를 공개합니다.
+
+## Historical PDF candidates
+
+The [historical candidate ledger](../corpus/historical-print-candidates.tsv) preserves the 2,228 source paths from the original review on corpus `2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0`. It lists each candidate PDF, the hashes and page count observed in that tree, a source-level status, a pair-level status, and available evidence paths. The corpus inventory page also links to the TSV. One source has multiple rows when several PDFs remain possible.
+
+One source is `admitted` with the matching PDF from the existing measurement corpus. The remaining statuses describe the evidence still needed.
+
+| Source status | Paths | Evidence required |
+| --- | ---: | --- |
+| `admitted` | 1 | Registered source and PDF hashes with the same page count |
+| `need_pair_evidence` | 1,529 | An independent record linking the exact original bytes to the PDF |
+| `review_print_origin` | 681 | A qualifying independent Hancom Print record |
+| `review_print_job` | 15 | Fields missing from the archived Print job evidence |
+| `review_alias` | 2 | Proof that the reference applies to each source path |
+
+The 15 job records account for 241 PDF pages. In the nine PR #7487 pairs, the recorded one-up mode, build and file hashes agree, while the preserved record omits the explicit print method. The six reference-table rows name method 0. One has a separately preserved account of its Hancom build and mode. Runtime and download evidence is still incomplete for admission.
+
+To regenerate, download `candidate-print-review.json` from the [original queue](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46456048391) and the [follow-up queue](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46600871122). Call `python3 scripts/candidate_pair_ledger.py BASELINE CURRENT corpus/track-additions.json corpus/historical-print-candidates.tsv` with those two reports. The committed TSV preserves the results after the workflow artifacts expire. The measurement cohort continues to use the verified receipt intake.
