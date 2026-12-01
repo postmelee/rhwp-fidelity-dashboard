@@ -35,6 +35,7 @@ jobs:
           git -C "$repo" remote add origin https://github.com/edwardkim/rhwp.git
           git -C "$repo" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$rev"
           python3 scripts/corpus_inventory.py "$repo" --check --rows "$RUNNER_TEMP/corpus-rows.json"
+          echo "DASHBOARD_INVENTORY_REPO=$repo" >> "$GITHUB_ENV"
           echo "DASHBOARD_INVENTORY_ROWS=$RUNNER_TEMP/corpus-rows.json" >> "$GITHUB_ENV"
       - name: Build from validated durable ledger
         env:

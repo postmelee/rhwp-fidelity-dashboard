@@ -48,3 +48,13 @@ One source is `admitted` with the matching PDF from the existing measurement cor
 The 15 job records account for 241 PDF pages. In the nine PR #7487 pairs, the recorded one-up mode, build and file hashes agree, while the preserved record omits the explicit print method. The six reference-table rows name method 0. One has a separately preserved account of its Hancom build and mode. Runtime and download evidence is still incomplete for admission.
 
 To regenerate, download `candidate-print-review.json` from the [original queue](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46456048391) and the [follow-up queue](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46600871122). Call `python3 scripts/candidate_pair_ledger.py BASELINE CURRENT corpus/track-additions.json corpus/historical-print-candidates.tsv` with those two reports. The committed TSV preserves the results after the workflow artifacts expire. The measurement cohort continues to use the verified receipt intake.
+
+## 인벤토리 버전 비교
+
+[원본 인벤토리 이력](https://postmelee.github.io/rhwp-fidelity-dashboard/source-inventories.html)은 게시 시점의 upstream devel과 공개 실행 원장에 등장하는 엔진 커밋을 최초 표본과 비교합니다. 추가·삭제는 경로를 기준으로, 변경은 같은 경로의 Git blob 또는 파일 모드를 기준으로 집계합니다. 해당 엔진으로 실행한 고정 표본의 실측률은 각 실행 페이지에서 확인할 수 있습니다.
+
+각 커밋에는 Git tree와 인벤토리 파일의 링크가 있습니다. 파일명은 JSON 원문 전체의 SHA-256입니다. 각 행의 키는 UTF-8 저장소 상대 경로의 SHA-256이고 값은 Git blob ID와 모드입니다. 같은 경로와 바이트를 가진 인벤토리는 같은 JSON 파일을 가리킵니다. 경로 이름은 해당 커밋을 보유한 upstream 저장소에서 다음 명령으로 대조할 수 있습니다.
+
+```sh
+python3 scripts/corpus_inventory.py /path/to/rhwp --source-snapshot FULL_COMMIT_SHA --rows inventory.json
+```

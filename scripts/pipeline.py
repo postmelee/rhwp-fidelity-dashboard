@@ -187,6 +187,9 @@ def build(folder, out, corpus):
     ledger = Path(folder).parent
     readiness, current_inputs = print_readiness(ledger / "receipt-intake", inventory)
     cohort_runs, cohort_panel = build_cohort_site(ledger / "cohorts", out, inventory, current_inputs)
+    if repo := os.environ.get("DASHBOARD_INVENTORY_REPO"):
+        from inventory_history import build as build_inventory_history
+        build_inventory_history(repo, out, records, cohort_runs)
     from stable_preflight import build as build_compatibility
     compatibility_link = build_compatibility(Path(folder).parent / "compatibility", out)
     cohort_panel += compatibility_link
