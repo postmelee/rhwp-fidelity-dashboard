@@ -124,6 +124,22 @@ async function start() {
                             link.textContent = "First unscored page " + counts.first_unscored;
                             detail.append(" · ", link);
                         }
+                        if (counts.ordinal_page_ranges) {
+                            const breakdown = document.createElement("details");
+                            const summary = document.createElement("summary");
+                            summary.textContent = "Page matches by page number";
+                            breakdown.append(summary);
+                            for (const [key, title] of [["compared", "Compared"], ["unscored_common", "Present in both, unscored"],
+                                ["missing_rendered", "Only in Hancom"], ["extra_rendered", "Only in rhwp"]]) {
+                                const ranges = counts.ordinal_page_ranges[key];
+                                if (!ranges.length && key !== "compared") continue;
+                                const line = document.createElement("div");
+                                const numbers = ranges.map(([start, end]) => start === end ? start : start + "–" + end);
+                                line.textContent = title + " · " + (numbers.join(", ") || "None");
+                                breakdown.append(line);
+                            }
+                            detail.append(breakdown);
+                        }
                         cell.append(detail);
                     }
                 }

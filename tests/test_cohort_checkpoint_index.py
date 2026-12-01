@@ -161,8 +161,15 @@ class CohortCheckpointTests(unittest.TestCase):
             return scores_for_run(record)[key]
         self.assertEqual(score()["status"], "Page count mismatch")
         self.assertEqual(score()["page_count_mismatches"],
-                         {"native": {"rendered": 128, "pdf": 129, "first_unscored": 3}})
+                         {"native": {"rendered": 128, "pdf": 129, "first_unscored": 3,
+                                     "ordinal_page_ranges": {"compared": [[1, 2], [4, 128]],
+                                                             "unscored_common": [[3, 3]],
+                                                             "missing_rendered": [[129, 129]], "extra_rendered": []}}})
         self.assertEqual(score()["page_median_percent"], {"native": None, "wasm": None})
+        native.update(rendered_pages=131)
+        self.assertEqual(score()["page_count_mismatches"]["native"]["ordinal_page_ranges"],
+                         {"compared": [[1, 2], [4, 129]], "unscored_common": [[3, 3]],
+                          "missing_rendered": [], "extra_rendered": [[130, 131]]})
         native.update(rendered_pages=None)
         self.assertEqual(score()["status"], "Incomplete")
         self.assertNotIn("page_count_mismatches", score())
