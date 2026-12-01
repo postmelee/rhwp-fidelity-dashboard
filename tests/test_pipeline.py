@@ -138,6 +138,38 @@ class BoundaryTests(unittest.TestCase):
                 "metrics":[{"page":1,"silhouette_raw_match_percent":89},
                            {"page":2,"silhouette_raw_match_percent":95}]})
             self.assertEqual(adapter.consume(root, self.docs[0])["status"], "complete")
+    def test_mismatched_sweep_keeps_exact_common_page_scores_and_counts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for rendered, common in ((3, [1, 2]), (1, [1])):
+                with self.subTest(rendered=rendered):
+                    report = {
+                        "run_state": "complete", "completed_pages": common,
+                        "radius_px": 2, "silhouette_method": "threshold_boundary_color_support_v1",
+                        "pr_review_gate": {"document_page_counts": {"pdf": 2, "rhwp": rendered}},
+                        "metrics": [{"page": p, "silhouette_raw_match_percent": 85} for p in common],
+                    }
+                    core.write_json(root / "silhouette_manifest.json", report)
+                    row = adapter.consume(root, self.docs[0])
+                    self.assertEqual((row["status"], row["pdf_pages"], row["rendered_pages"]),
+                                     ("partial", 2, rendered))
+                    self.assertEqual(row["scores"], [{"page": p, "raw": 85} for p in common])
+                    report["metrics"] = report["metrics"][:-1]
+                    core.write_json(root / "silhouette_manifest.json", report)
+                    self.assertEqual(adapter.consume(root, self.docs[0])["status"], "failed")
+
+    def test_sweep_rejects_a_score_after_the_last_rendered_page(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            core.write_json(root / "silhouette_manifest.json", {
+                "run_state": "complete", "completed_pages": [2], "radius_px": 2,
+                "silhouette_method": "threshold_boundary_color_support_v1",
+                "pr_review_gate": {"document_page_counts": {"pdf": 2, "rhwp": 1}},
+                "metrics": [{"page": 2, "silhouette_raw_match_percent": 95}],
+            })
+            with self.assertRaisesRegex(ValueError, "outside common page range"):
+                adapter.consume(root, self.docs[0], page=2)
+
     def test_single_page_replay_requires_the_requested_page(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
