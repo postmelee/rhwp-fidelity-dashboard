@@ -196,6 +196,29 @@ class ArchivedPrintTests(unittest.TestCase):
             with self.subTest(lines=lines, body=body), self.assertRaises(ValueError):
                 check(lines, body)
 
+    def test_reprint_must_be_the_same_pdf_even_when_both_versions_are_from_hancom(self):
+        from linked_print import verify_reviewed_one_up
+
+        assets = {"samples/a.hwp": b"source", "pdf/a.pdf": b"retained"}
+        job = {"job": "3ccbb549-8d5b-4e8c-8124-c1b236267fbb", "version": "11.0.0.9136",
+               "engine": "2020", "print_method": 0, "output_mode": "hancom2020_pdf_driver_one_up",
+               "sha256": digest(assets["pdf/a.pdf"])}
+        doc = dict(input="samples/a.hwp", source_sha256=digest(assets["samples/a.hwp"]), pdf="pdf/a.pdf",
+                   pdf_sha256=job["sha256"], hancom="2020", compat="2022", hancom_version=job["version"],
+                   pages=2, job_id=job["job"], reference_revision="c"*40, reference_archive="reviewed-independent-reprint-v1")
+        row = dict(sample=doc["input"], sample_sha256=doc["source_sha256"], pdf=doc["pdf"],
+                   pdf_sha256=doc["pdf_sha256"], engine="2020", independent_reprint=job)
+        with patch("indexed_print.layout_source", return_value="2022"), patch.dict(sys.modules, pypdfium2=MagicMock()):
+            pdf = sys.modules["pypdfium2"].PdfDocument.return_value.__enter__.return_value
+            pdf.__len__.return_value = 2
+            pdf.get_metadata_value.side_effect = {"Producer": "Hancom PDF 1.3.0.550", "Creator": "Hwp 2020 0.0.0.0"}.__getitem__
+            def verify():
+                verify_reviewed_one_up(doc, json.dumps({"case": row}).encode(), lambda rev, path: assets[path])
+            verify()
+            for changes in ({"sha256": "b"*64}, {"print_method": False}, {"job": "other"}):
+                with self.subTest(changes=changes), patch.dict(job, changes), self.assertRaises(ValueError):
+                    verify()
+
     def test_manual_2022_requires_print_attestation_and_integrity(self):
         from receipt_cohort import verify_manual_2022
 
