@@ -1,0 +1,19 @@
+{
+  "base_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+  "paths": 4275,
+  "reference_revision": "da166daca6031c7ee6f3f939cdb61bcbd504d7fd",
+  "source_revision": "ea16e1eed872bae75a0706fb28f45d52e0bf7a94",
+  "state_counts": {
+    "check_local_print_preflight": 379,
+    "check_other_reference_sources": 690,
+    "new_hold": 31,
+    "new_needs_print": 444,
+    "ready": 453,
+    "review_deferral": 51,
+    "review_existing_pdf": 777,
+    "review_paired_files": 638,
+    "review_pdf_name_leads": 767,
+    "review_print_table": 43,
+    "review_same_bytes_reference": 2
+  }
+}
