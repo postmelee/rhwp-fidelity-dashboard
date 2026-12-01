@@ -44,7 +44,10 @@ def contract(config=None, *, font_corpus=None):
             return {"path": "cache/" + row["id"] + "/" + Path(path).name, "source": origin + quote(path),
                     "sha256": sha, "provenance": provenance}
         print_provenance = "Hancom Print " + row["hancom"]
-        if "reference_archive" in row:
+        if row.get("reference_archive") == "same-input-review-print-v1":
+            method = "reviewed method 0, one-up" if "job_id" in row else "operator-confirmed Windows Print"
+            print_provenance += f" {row['hancom_version']} ({method}, preprocessing not recorded)"
+        elif "reference_archive" in row:
             print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] in {
                 "reviewed-manual-print-v1", "operator-confirmed-print-set-v1"}
                                  else " (archived record)")
@@ -403,6 +406,12 @@ def verify_later_registered(documents):
                 verify_original_print_jobs(doc, json.loads(raw), evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
+            elif doc["reference_archive"] == "same-input-review-print-v1":
+                from linked_print import verify_same_input_review
+                verify_same_input_review(doc, raw, evidence)
+            elif doc["reference_archive"] in {"original-desktop-control-pairs-v1", "original-desktop-stored-guide-v1"}:
+                from linked_print import verify_original_desktop_print
+                verify_original_desktop_print(doc, raw, evidence)
             elif doc["reference_archive"] in {"reviewed-independent-reprint-v1", "reviewed-one-up-record-v1"}:
                 from linked_print import verify_reviewed_one_up
                 verify_reviewed_one_up(doc, raw, evidence)

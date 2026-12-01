@@ -2765,6 +2765,268 @@
           "print_job": "8663c286-3140-4b3a-a11a-9396b0b3d36a"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue8856/stage5-soft-edge-source/independent-controls.json",
+        "reference_evidence_sha256": "6214e690f00742287f3300f0a95cdf03751f53a8bd43b3ba5dbd40eb8ec7af3e",
+        "reference_archive": "original-desktop-control-pairs-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "original-eec319cfb69882cf",
+          "input": "pdf/issue8856/flat-soft-edge-r0.hwpx",
+          "source_sha256": "eec319cfb69882cff3c5a2a92a83f8dd3e84ff9a5bba6015cd6deb0f50d0fb1f",
+          "pdf": "pdf/issue8856/flat-soft-edge-r0-2020.pdf",
+          "pdf_sha256": "fa5b2134cdda08a1a48ea84ee9dd2b1c9a15999bbaa1bb746b9fdef5092dbfa8",
+          "pages": 1,
+          "job_id": "e4a6529b-12da-4cf1-90cd-66717219f3e8"
+        },
+        {
+          "id": "original-efd31441477b630a",
+          "input": "pdf/issue8856/flat-soft-edge-r300.hwpx",
+          "source_sha256": "efd31441477b630aadaa638bd1f6c32d72283ee1968fa2c62e5c9f08d7e34c41",
+          "pdf": "pdf/issue8856/flat-soft-edge-r300-2020.pdf",
+          "pdf_sha256": "bfe913f0b5bed379ffc4deac5b3db361a7c37344076cc63fde029dc72212e611",
+          "pages": 1,
+          "job_id": "4ade945f-0944-4f48-b751-056361b12c6a"
+        },
+        {
+          "id": "original-143fd533a98a0086",
+          "input": "pdf/issue8856/flat-soft-edge-r1000.hwpx",
+          "source_sha256": "143fd533a98a00864baf730e24f20ca42843d2f57b9ff4a9b1640097fd3914ba",
+          "pdf": "pdf/issue8856/flat-soft-edge-r1000-2020.pdf",
+          "pdf_sha256": "573172f3ea62c72cd06b9b0c4c99ee3706e82ddc9cb68d069c99f3e3968f6278",
+          "pages": 1,
+          "job_id": "9225c878-4739-4b61-9bca-9d2b0ac949b4"
+        },
+        {
+          "id": "original-13d2ee9ebb101d0f",
+          "input": "pdf/issue8856/flat-soft-edge-r2000.hwpx",
+          "source_sha256": "13d2ee9ebb101d0f4ea871d57e65a22b79e24dee8d853239d76bcf2da9c2745e",
+          "pdf": "pdf/issue8856/flat-soft-edge-r2000-2020.pdf",
+          "pdf_sha256": "def6129b529e598a7be1cb3bfd50b51fec5addbe8f658daa6d8a442949d31530",
+          "pages": 1,
+          "job_id": "df54f38e-1d42-4af7-b604-fdf01092fc41"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/working/assets/issue7486-table-enter/stored-guide-recheck.json",
+        "reference_evidence_sha256": "ea8d515c0b1b6186f8dac4cd5ba19fad56b8c9807dab1bd836eddd3ae6d1f9c7",
+        "reference_archive": "original-desktop-stored-guide-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "original-956ad319f493aa8e",
+          "input": "samples/task2097/18095317_eogu_geumji.hwp",
+          "source_sha256": "956ad319f493aa8edfd26bb318c97b82a187a5860fc6ce3c19e55a4ae8429ed9",
+          "pdf": "pdf/18095317_eogu_geumji-2020.pdf",
+          "pdf_sha256": "98a9378f5b3440cc8c56c03dd483e2af95a194b9340ebc916c08474ceea65eab",
+          "pages": 21,
+          "job_id": "6023e41e-d10c-4ef4-b6ef-49c08d8a100b"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_archive": "same-input-review-print-v1",
+        "reference_evidence": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/source-input-pdf-pairs.json",
+        "reference_evidence_sha256": "bf30dd23656ee27570d4b8e26f1c9f4396f336953527820b4c5d0d38f0a0d51a",
+        "print_note": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/source-input-pdf-pairs.md",
+        "print_note_sha256": "f22dfcd9e96ecbfd72e01d1055ef93d19b73d93a022cfb27eefcfe29612b8c81"
+      },
+      "documents": [
+        {
+          "id": "review-6f87a7a4de1e89ba",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/2026년+7월+인구동향.hwp",
+          "source_sha256": "6f87a7a4de1e89bab89be40cec8523d106300a259ee953481d3d288f91fd99ad",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/2026년+7월+인구동향-2020.pdf",
+          "pdf_sha256": "85fe0b2ba7792dcc23b6b3f671ffa59bf0a54cf2cf786b86180da3b21082d3e5",
+          "pages": 41,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "8132bcef-16b0-4126-b7ff-b5f027746b64"
+        },
+        {
+          "id": "review-e75eb152f9d2059c",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8027-official.hwpx",
+          "source_sha256": "e75eb152f9d2059c76c83c631acb64883d413da6d491371a667a5c3740ac6499",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8027-official-2020.pdf",
+          "pdf_sha256": "e2827da24d2230fc0d0129ab761bc2e4875ba16330c216ff5ecde1ff9386b346",
+          "pages": 6,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "1204007e-effe-4420-b18f-8dd0b7a38cbe"
+        },
+        {
+          "id": "review-8acbe67ba95fd534",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8030-new-official.hwp",
+          "source_sha256": "8acbe67ba95fd53432b80cbdbc82e9cb118534775ada58b832437eae2b4ea99c",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8030-new-official-2020.pdf",
+          "pdf_sha256": "b57c3f31d21624a72b7cb9e9182b1d6b6c4d91c70b52069483781af2d1358a2f",
+          "pages": 7,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "421668b9-3b31-47b3-9db2-1a9f44649ab5"
+        },
+        {
+          "id": "review-f66e6c1d782d3548",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8031-official.hwp",
+          "source_sha256": "f66e6c1d782d35489adb8a610ea88d4a336a014306d811c0521ddb509c757413",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8031-official-2020.pdf",
+          "pdf_sha256": "1bfbe9a38f71f379499fddaad247ba47c0c837188bf7757d6c4125e48dff693e",
+          "pages": 2,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "16b5789d-bc2b-4819-bc4d-9ff109eb55e2"
+        },
+        {
+          "id": "review-d4bfa888c37087e8",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8036-seoul-official.hwpx",
+          "source_sha256": "d4bfa888c37087e8632eaf2705a53c7c8d96423ea4a9aa7cd232b172963c3d6f",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8036-seoul-official-2020.pdf",
+          "pdf_sha256": "c75706f95b270d4a1d7b946277b682596024f28995c99ac3fbd4aeb6abd3bd7b",
+          "pages": 13,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "792016e8-499e-4125-b52b-612a14d56718"
+        },
+        {
+          "id": "review-abecaf23efa76ae7",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8039-official.hwpx",
+          "source_sha256": "abecaf23efa76ae77ef30979b20bad54470518adb6a2dd73f93ec4066ac16848",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8039-official-2020.pdf",
+          "pdf_sha256": "b0cf082bfdb19e1672e55b85cdc5707a785b4b84ded5de79d52e78e98fbe18d3",
+          "pages": 22,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "cb7bd1c0-9058-4b9f-818f-982b12f692bb"
+        },
+        {
+          "id": "review-4bf58b220d6a70e7",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8045-mofa.hwp",
+          "source_sha256": "4bf58b220d6a70e7efbc9ad5bf7d501e2f1291430a1fff9b9bb3afc9f25fba6c",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8045-mofa-2020.pdf",
+          "pdf_sha256": "6cac0eb2d182787be811ef0f6bd5d1dac56df9c4836c3995b0daaf7f0eeecde2",
+          "pages": 2,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "07f5c73f-3e04-4912-a76a-0a02be45c9d1"
+        },
+        {
+          "id": "review-29018def6969c60e",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8049-official.hwp",
+          "source_sha256": "29018def6969c60e6b0fb5c7cca06c8fd12a3b1239543c8f3eb1d1d03bc4294e",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8049-official-2020.pdf",
+          "pdf_sha256": "ddc7df829907d31b0befffc663ca0879efacaa0ceae34f92502fe0e99a9a9859",
+          "pages": 82,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022"
+        },
+        {
+          "id": "review-690e1cad747b643c",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8051-official.hwpx",
+          "source_sha256": "690e1cad747b643c331f563780271f1323690aded489f205a5a1eefb037b5b1e",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8051-official-2024.pdf",
+          "pdf_sha256": "ca0c2d437564ed39779e3c8b739b7176e2dd0d753893c32db48f7e6ac1d579da",
+          "pages": 9,
+          "hancom": "2024",
+          "hancom_version": "13.0.0.3901",
+          "compat": "2024",
+          "job_id": "bd541d67-a804-40c1-83f2-c5978456dcf6"
+        },
+        {
+          "id": "review-e720b3b38eb46286",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8053-official.hwpx",
+          "source_sha256": "e720b3b38eb46286c34a1ba6a002c2448c264ec1d13f8e9e3d5279c57f68bfa6",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8053-official-2020.pdf",
+          "pdf_sha256": "a19baf71541f3e2b19ef3e2cab09fad2f10e150f514e31c4300dd1186548629b",
+          "pages": 5,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "4a44c479-b437-4719-9564-72fc62abb533"
+        },
+        {
+          "id": "review-adb76fe70975d3f8",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8055-official.hwpx",
+          "source_sha256": "adb76fe70975d3f8dae20120d1ea27434f24aa69ebd7e04427b80e547bb78828",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8055-official-2020.pdf",
+          "pdf_sha256": "1bf8b519e921c4e8cb27e5c2dac609ea4e7435b4f925b3ae688ee351057a91ea",
+          "pages": 2,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "317bcf20-52d7-47f3-9feb-988077f6e165"
+        },
+        {
+          "id": "review-56b7a19affa96a58",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8056-official.hwp",
+          "source_sha256": "56b7a19affa96a586c1db2502f3a8f4d597cbafaf1250b7d4214417b94c31905",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8056-official-2024.pdf",
+          "pdf_sha256": "9767f31c631cfe09b4f102acf6ce5dda4e488079bf6fd2b994e357936c98c4eb",
+          "pages": 12,
+          "hancom": "2024",
+          "hancom_version": "13.0.0.3901",
+          "compat": "2024",
+          "job_id": "9a63ebc4-62d3-41d3-af48-9ad99a95e65d"
+        },
+        {
+          "id": "review-7180ce00f71bb9fc",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8057-official.hwpx",
+          "source_sha256": "7180ce00f71bb9fc4285d045b6a0fd8bfbdd1c60642176c95a0496c19463ff6e",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8057-official-2020.pdf",
+          "pdf_sha256": "ebdcb04f80fd12d8d577e131d0730153fe246c2efd60611648ecc1853286a5df",
+          "pages": 37,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "98488060-52ae-478d-876b-3725cf605c54"
+        },
+        {
+          "id": "review-1cbb4f77a3b190a9",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/pr8065-law-current.hwp",
+          "source_sha256": "1cbb4f77a3b190a9057081293f4a030055530369c986012327ac49511e82009f",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/pr8065-law-current-2020.pdf",
+          "pdf_sha256": "4c1921a5b44e59cb2bdc52c2be13c068600a1ff95233af1522834536f2625d86",
+          "pages": 6,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "adac163d-2947-48ad-9715-771f9bab225a"
+        },
+        {
+          "id": "review-28f84a2dd9ea81f8",
+          "input": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-inputs/ssec2609.hwpx",
+          "source_sha256": "28f84a2dd9ea81f87f892b8a61e4f72d54bb9fa128dee354bdd223b735c911ec",
+          "pdf": "mydocs/pr/assets/pr8319_evidence_alignment_20261027/official-pdf/hancom-print/ssec2609-2020.pdf",
+          "pdf_sha256": "7a064de57333d66e4ae90f7063c1687d096117a4112f3e91f5af902ededf9493",
+          "pages": 35,
+          "hancom": "2020",
+          "hancom_version": "11.0.0.9136",
+          "compat": "2022",
+          "job_id": "4c0ede79-26d6-4ba3-920f-ef3161f1614a"
+        }
+      ]
     }
   ],
   "documents": [
