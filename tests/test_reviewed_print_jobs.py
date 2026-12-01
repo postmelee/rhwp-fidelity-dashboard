@@ -28,6 +28,19 @@ class ReviewedPrintJobTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_print_table(dict(doc, input="aliases/input.hwp"), note.encode(), companion)
 
+    def test_saved_derivatives_have_their_own_full_path_jobs(self):
+        doc = dict(self.doc, input="assets/edited.hwp", reference_archive="reviewed-desktop-saved-table-v1")
+        companion = f"path\tsha256\n{doc['input']}\t{doc['source_sha256']}\n".encode()
+        note = ("\n## 보정 검증의 독립 Print 원장\n아래 입력은 공개 합성 원본의 실제 편집·저장 파생본이다. "
+                "succeeded/result success, engine 2020, 한컴 11.0.0.9136, Print method 0 및 one-up을 확인했다. "
+                "내려받은 파일의 크기·SHA는 서버 반환과 같다.\n\n"
+                "| 입력 | input SHA-256 | job | PDF | PDF SHA-256 | bytes |\n| --- |\n"
+                f"| `{doc['input']}` | `{doc['source_sha256']}` | `{doc['job_id']}` | `{doc['pdf']}` "
+                f"| `{doc['pdf_sha256']}` | 1245 |")
+        verify_print_table(doc, note.encode(), companion)
+        with self.assertRaises(ValueError):
+            verify_print_table(doc, note.replace("assets/edited.hwp", "edited.hwp").encode(), companion)
+
     def test_download_must_belong_to_same_job_source_and_directory(self):
         doc = self.doc
         note = ("각 입력 SHA-256·원 생성 source·job·다운로드 PDF SHA-256을 연결한다. "

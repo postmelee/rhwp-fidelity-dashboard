@@ -8,20 +8,29 @@ from indexed_print import JOB, checked_asset, layout_source, relative
 
 
 def verify_print_table(doc, raw, path_list):
-    section = raw.decode().partition("\n## 독립 Desktop Print\n")[2].split("\n## ", 1)[0]
-    conditions = "서비스 engine 2020, 실제 한컴 `11.0.0.9136`, Print method `0`, mode `hancom2020_pdf_driver_one_up`."
-    if conditions not in section or "내려받은 크기·SHA는 서버 반환값과 일치한다." not in section:
+    saved = doc.get("reference_archive") == "reviewed-desktop-saved-table-v1"
+    if saved:
+        heading = "보정 검증의 독립 Print 원장"
+        conditions = ("아래 입력은 공개 합성 원본의 실제 편집·저장 파생본이다.", "succeeded/result success, engine 2020, "
+                      "한컴 11.0.0.9136, Print method 0 및 one-up을 확인했다.", "내려받은 파일의 크기·SHA는 서버 반환과 같다.")
+    else:
+        heading = "독립 Desktop Print"
+        conditions = ("서비스 engine 2020, 실제 한컴 `11.0.0.9136`, Print method `0`, mode `hancom2020_pdf_driver_one_up`.",
+                      "내려받은 크기·SHA는 서버 반환값과 일치한다.")
+    section = raw.decode().partition("\n## " + heading + "\n")[2].split("\n## ", 1)[0]
+    if not all(condition in section for condition in conditions):
         raise ValueError("Desktop Print conditions missing from the job table")
     matches = [r for r in csv.DictReader(io.StringIO(path_list.decode()), delimiter="\t") if r["path"] == doc["input"]]
     if len(matches) != 1 or matches[0]["sha256"] != doc["source_sha256"]:
         raise ValueError("Input was not identified by its full path in this review")
     source = PurePosixPath(doc["input"])
-    name = source.name
-    if source.parent.parent.name == "edit-boundary" and name == "edited.hwp":
+    name = f"`{source}`" if saved else source.name
+    if not saved and source.parent.parent.name == "edit-boundary" and name == "edited.hwp":
         if "편집 파생본의 입력은 `edit-boundary/<문서>/edited.hwp`에 있다." not in section:
             raise ValueError("Missing edited input path mapping")
         name = "edited-" + source.parent.name + ".hwp"
-    header = "| 입력 | input SHA-256 | 비동기 job | PDF | PDF SHA-256 | bytes |"
+    job_column = "job" if saved else "비동기 job"
+    header = f"| 입력 | input SHA-256 | {job_column} | PDF | PDF SHA-256 | bytes |"
     if section.count(header) != 1:
         raise ValueError("Expected one source and Print job table")
     table = section.split(header + "\n", 1)[1].split("\n\n", 1)[0].splitlines()[1:]
@@ -72,7 +81,7 @@ def verify_reviewed_job(doc, raw, read):
     if (doc["hancom"] != "2020" or doc["hancom_version"] != "11.0.0.9136" or not JOB.fullmatch(doc["job_id"])
             or len(data) != doc["pdf_bytes"] or layout_source(original, doc) != doc["compat"]):
         raise ValueError("Reviewed Print identity or product differs")
-    if doc["reference_archive"] == "reviewed-desktop-table-v1":
+    if doc["reference_archive"] in {"reviewed-desktop-table-v1", "reviewed-desktop-saved-table-v1"}:
         verify_print_table(doc, raw, companion)
     else:
         verify_download(doc, raw, companion)

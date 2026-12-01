@@ -3374,6 +3374,251 @@
           "job_id": "f6a70db5-3814-4cc1-b33b-e2e4e2d32999"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_archive": "reviewed-desktop-saved-table-v1",
+        "reference_evidence": "mydocs/pr/assets/pr9063/evidence.md",
+        "reference_evidence_sha256": "4e1f98b760be87d5e99e6381cc6230d82c1371b6d80ddbf52dc20b5ee4e61b40",
+        "print_note": "mydocs/pr/assets/pr9063/correction/security-inputs.tsv",
+        "print_note_sha256": "ade70bda88d2e1e88dc6588c90f62a3419340fb18de4c472a504d6a768898ed8",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136"
+      },
+      "documents": [
+        {
+          "id": "retained-09ba9c3863785be5",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/host-edit.hwpx",
+          "source_sha256": "e8d5df9a4654d03339fcdc7af372a2cbe630b8962f3407f6317d6b03f536ccd2",
+          "pdf": "pdf/pr9063/correction-host-edit-hwpx-2020.pdf",
+          "pdf_sha256": "acb4c42f81c9eb577ec74d53f8a3a212369ec6a97169ac0f8195fbbdb51efe8b",
+          "pages": 2,
+          "pdf_bytes": 14954,
+          "compat": "2022",
+          "job_id": "4ac64079-018f-4ab4-9638-9f3dbbd322e2"
+        },
+        {
+          "id": "retained-a48df1be8609f694",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/host-edit.hwp",
+          "source_sha256": "48157dbbd03d7af410810d8e8f6cf9b4fbd3e7dcf4756cb056d023687f514eb9",
+          "pdf": "pdf/pr9063/correction-host-edit-2020.pdf",
+          "pdf_sha256": "31e66ecaa1252aee0ba73237c1c73bc03bbf02d2b342ef57bd75e3cae442f10a",
+          "pages": 2,
+          "pdf_bytes": 14954,
+          "compat": "2022",
+          "job_id": "49f09e7d-b18a-4ebd-8b89-f931e6b84fc5"
+        },
+        {
+          "id": "retained-826ac0eaa7b1cc87",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/host-spacing.hwpx",
+          "source_sha256": "3b89f492ea528ca7bab5120371ff8f624bef78bd345d106cbe46c766668c9828",
+          "pdf": "pdf/pr9063/correction-host-spacing-hwpx-2020.pdf",
+          "pdf_sha256": "9211b70ae91dfb1f0b88b25856c4d5277e79ae2886a76cb9ef0ec0084d4eacda",
+          "pages": 1,
+          "pdf_bytes": 14532,
+          "compat": "2022",
+          "job_id": "438cef78-87fe-411b-bcb1-d9f9e69319df"
+        },
+        {
+          "id": "retained-7bbffc10cc030972",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/host-spacing.hwp",
+          "source_sha256": "c7da4aa30466b2d39fda127a767231488abc2a7bbf695bbb1f7004942a9f75ed",
+          "pdf": "pdf/pr9063/correction-host-spacing-2020.pdf",
+          "pdf_sha256": "262d3940fb0807a89ed1d8dba89a5fda30a76f1ddd246223f003a9c063dac632",
+          "pages": 1,
+          "pdf_bytes": 14532,
+          "compat": "2022",
+          "job_id": "d316b59b-7337-44dd-b16c-ddd8c9bf56ca"
+        },
+        {
+          "id": "retained-076d359ca898bf9f",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/hwpx-edit.hwpx",
+          "source_sha256": "f952fe45712f70881dc91e1c74cb4daae5f321ca0a4207555932c4439b02d90a",
+          "pdf": "pdf/pr9063/correction-hwpx-edit-hwpx-2020.pdf",
+          "pdf_sha256": "56e0edacb6d908738535eca53bb054832aeec01c810bac26ab3e687af7fdb601",
+          "pages": 2,
+          "pdf_bytes": 15850,
+          "compat": "2022",
+          "job_id": "03e18feb-91df-416e-bc26-177f5cf04338"
+        },
+        {
+          "id": "retained-22a0d0943c0bc6b8",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/hwpx-edit.hwp",
+          "source_sha256": "72435f223369d805f84f628cb74e031eab0be6d9471a756e61556883b15b28c2",
+          "pdf": "pdf/pr9063/correction-hwpx-edit-2020.pdf",
+          "pdf_sha256": "80ef42b6d3d5070501b6cb7f5718b56476ce4d9f6640e1e5cfd9ae82ce0c65b4",
+          "pages": 2,
+          "pdf_bytes": 13309,
+          "compat": "2022",
+          "job_id": "7eecb8ad-b456-4cb0-b99f-baa70535e554"
+        },
+        {
+          "id": "retained-a56546b0f6da9711",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_after_table_fits_6px.hwpx",
+          "source_sha256": "7970bf751a1db02435a1b0b8ea6ec80efeb6d5aec8cb063d52aad136366cc01a",
+          "pdf": "pdf/pr9063/correction-picture_in_front_after_table_fits_6px-hwpx-2020.pdf",
+          "pdf_sha256": "6bf9d9643d5366d7031482f23a55d1fe3d4aaa2a92aca0a21c69fa0de6f67194",
+          "pages": 1,
+          "pdf_bytes": 15058,
+          "compat": "2022",
+          "job_id": "05871eea-6722-4402-a4d8-44dcebec515d"
+        },
+        {
+          "id": "retained-754460cbadfff604",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_after_table_fits_6px.hwp",
+          "source_sha256": "41e6207ff370046e2eab34794ebe93567b23ef8914764d12b384c594cb2aa87f",
+          "pdf": "pdf/pr9063/correction-picture_in_front_after_table_fits_6px-2020.pdf",
+          "pdf_sha256": "c176e94966d1bf704ee1ad6bb95871c611f6215ba6ada8d41a316ccbc04c825c",
+          "pages": 1,
+          "pdf_bytes": 15058,
+          "compat": "2022",
+          "job_id": "f0b6f58e-b947-4e43-8158-440c63ef894b"
+        },
+        {
+          "id": "retained-dfe84989cc441b87",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_after_table_over_6px.hwpx",
+          "source_sha256": "a1ef3c859a46d1aad64ab7202ff1a2c9f3f747afba500f9d61379d6e2e3a849b",
+          "pdf": "pdf/pr9063/correction-picture_in_front_after_table_over_6px-hwpx-2020.pdf",
+          "pdf_sha256": "68a5e614c3af410f97800f3970513be4ba88433d765900159325ff97cd7b42af",
+          "pages": 2,
+          "pdf_bytes": 15510,
+          "compat": "2022",
+          "job_id": "fff6d741-aa50-4d4e-b1c2-a3f1ba69d216"
+        },
+        {
+          "id": "retained-3a81495976de6da5",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_after_table_over_6px.hwp",
+          "source_sha256": "3b2e0069685c76cf3c1d3d502a5ba1a1735439b631ddc53f6ab467775c63f93e",
+          "pdf": "pdf/pr9063/correction-picture_in_front_after_table_over_6px-2020.pdf",
+          "pdf_sha256": "d6a8d931cb640f1986df1101e3bb39f94d19958fb2fc8f1e285c70c830e4fbc4",
+          "pages": 2,
+          "pdf_bytes": 15510,
+          "compat": "2022",
+          "job_id": "519d46b9-1c8d-4a01-b273-e4d6c6075ec9"
+        },
+        {
+          "id": "retained-66a89a6a3f08814d",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_fits.hwpx",
+          "source_sha256": "c16297227c27a8284818124fa5f55edfd2ec76e8553b87ca8679fd1c1f540df3",
+          "pdf": "pdf/pr9063/correction-picture_in_front_fits-hwpx-2020.pdf",
+          "pdf_sha256": "c8e9c6a35f0afbef9f53a84adf8048b9997f66a2446002b65afbf9e1d8d5f5ff",
+          "pages": 1,
+          "pdf_bytes": 14530,
+          "compat": "2022",
+          "job_id": "52f9b98f-cc55-42d6-9a2c-0b384bbfe77b"
+        },
+        {
+          "id": "retained-36baf9ac9d88763e",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_fits.hwp",
+          "source_sha256": "aca89f7ce1d60a7e8b6510840dfa14f42d8fa1a0bdb7c1553a02b909b92f7677",
+          "pdf": "pdf/pr9063/correction-picture_in_front_fits-2020.pdf",
+          "pdf_sha256": "faa62193a1b0bcd9943bd6db689194bfa01822f4ab6951a18f6e3bb78ffdd935",
+          "pages": 1,
+          "pdf_bytes": 14530,
+          "compat": "2022",
+          "job_id": "446310d0-ce7e-4535-b15c-bd3a25b9402b"
+        },
+        {
+          "id": "retained-33a2d517b313660e",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_with_table_host_over_12px.hwpx",
+          "source_sha256": "d95e15383be2ea12e7c3e237b94985a1b4efc940f7336be304696a2705f6d5db",
+          "pdf": "pdf/pr9063/correction-picture_in_front_with_table_host_over_12px-hwpx-2020.pdf",
+          "pdf_sha256": "02a5536852d012213ccdefdced47af7635e01b3744c623a424debdf301d43c17",
+          "pages": 2,
+          "pdf_bytes": 14834,
+          "compat": "2022",
+          "job_id": "8b821df2-cfe3-4108-8a02-c15d3d480d4a"
+        },
+        {
+          "id": "retained-aefa17e1ce1c76a9",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_in_front_with_table_host_over_12px.hwp",
+          "source_sha256": "6a53127e5e513b58e05d665406f6ca9aca1e0b7889ff5d239f44c40c6a84fe0b",
+          "pdf": "pdf/pr9063/correction-picture_in_front_with_table_host_over_12px-2020.pdf",
+          "pdf_sha256": "2a015031812a6c31230d992b1710b4c56de5c790723321a52e09f64010b67752",
+          "pages": 2,
+          "pdf_bytes": 14834,
+          "compat": "2022",
+          "job_id": "cc8a85aa-a9ce-4843-8e86-de6c6c0ca38c"
+        },
+        {
+          "id": "retained-99da5dc55e43ba11",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_top_and_bottom_over_12px_text_follows.hwpx",
+          "source_sha256": "f952fe45712f70881dc91e1c74cb4daae5f321ca0a4207555932c4439b02d90a",
+          "pdf": "pdf/pr9063/correction-picture_top_and_bottom_over_12px_text_follows-hwpx-2020.pdf",
+          "pdf_sha256": "94d229e00c0cdf38c036c76e0bd35d0e8aa021e110e188394ce6d3d04a2460a1",
+          "pages": 2,
+          "pdf_bytes": 15850,
+          "compat": "2022",
+          "job_id": "6ba90b52-27de-473c-b0b8-2cb884d479dc"
+        },
+        {
+          "id": "retained-4583ee56b68d58ba",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_top_and_bottom_over_12px_text_follows.hwp",
+          "source_sha256": "a5a9c827207fec54a25874036ac49e12385e50fa5c74704791943f470f82fd71",
+          "pdf": "pdf/pr9063/correction-picture_top_and_bottom_over_12px_text_follows-2020.pdf",
+          "pdf_sha256": "861d263d22dc61c2513e7368e51e4d3b2e31827e372f5bb95da0caf175cbcf41",
+          "pages": 2,
+          "pdf_bytes": 15850,
+          "compat": "2022",
+          "job_id": "e3962b6a-84bf-4ff5-ad03-18697feed486"
+        },
+        {
+          "id": "retained-a286cad8e50e1557",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_unrestricted_over_12px.hwpx",
+          "source_sha256": "215a03516d5ef57d646c4a05712113999796a926b04fcb58af15307d2ea0f2ce",
+          "pdf": "pdf/pr9063/correction-picture_unrestricted_over_12px-hwpx-2020.pdf",
+          "pdf_sha256": "23684390d982fce0d1dba4f67b088a4df298ef441f36aa3c14e3502f5d0ac198",
+          "pages": 1,
+          "pdf_bytes": 14532,
+          "compat": "2022",
+          "job_id": "ecdc0791-4314-4ddc-8962-cefd9a722a23"
+        },
+        {
+          "id": "retained-c2a73bc6bc3dcedc",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/picture_unrestricted_over_12px.hwp",
+          "source_sha256": "ab11e02127a20b0fef119dc9eaf101460959bab8837c82bfd52115fa3d3a5bb2",
+          "pdf": "pdf/pr9063/correction-picture_unrestricted_over_12px-2020.pdf",
+          "pdf_sha256": "4df413f90cd6da869807cba48c2ad4058729e746c182666b6f62b87ba1215170",
+          "pages": 1,
+          "pdf_bytes": 14532,
+          "compat": "2022",
+          "job_id": "51b99448-f103-4de7-965d-a135f0a8eea9"
+        },
+        {
+          "id": "retained-1d7d1157531561c8",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/split-edit.hwpx",
+          "source_sha256": "3ae033487bce06803f4605ed60ed6c95993076ad47bc43909a686468d938dff9",
+          "pdf": "pdf/pr9063/correction-split-edit-hwpx-2020.pdf",
+          "pdf_sha256": "b23b3dc3bf981a31ee9751079a09db6882ef4be52cdec61f70ff752ac5c20268",
+          "pages": 2,
+          "pdf_bytes": 14733,
+          "compat": "2022",
+          "job_id": "d9b78f24-7cc2-4f4a-8803-0e6885b801d6"
+        },
+        {
+          "id": "retained-f429a47ceb72ee31",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/split-edit.hwp",
+          "source_sha256": "98f309e7a26aae7985ba45cf6f75d54e11532296e79a36d2e44e2f136786ea7d",
+          "pdf": "pdf/pr9063/correction-split-edit-2020.pdf",
+          "pdf_sha256": "f805872c5f184e247395131e78b0b61e9014fc30d0d630573b2354e44fcb0504",
+          "pages": 2,
+          "pdf_bytes": 14733,
+          "compat": "2022",
+          "job_id": "9dc93f2b-f7bd-4473-9ce6-cb14296c5b0a"
+        },
+        {
+          "id": "retained-b52e96739b5557f5",
+          "input": "mydocs/pr/assets/pr9063/correction-inputs/wasm-hwpx-edit.hwpx",
+          "source_sha256": "f952fe45712f70881dc91e1c74cb4daae5f321ca0a4207555932c4439b02d90a",
+          "pdf": "pdf/pr9063/correction-wasm-hwpx-edit-hwpx-2020.pdf",
+          "pdf_sha256": "09934e6a8363888c5e7a7bbd340b49b8104f1cade483d781e76f347998fb48cb",
+          "pages": 2,
+          "pdf_bytes": 15850,
+          "compat": "2022",
+          "job_id": "977907fd-53bc-480d-ad19-264baed2570e"
+        }
+      ]
     }
   ],
   "documents": [
