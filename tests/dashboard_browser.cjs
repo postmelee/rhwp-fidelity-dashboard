@@ -178,6 +178,7 @@ async function test(browser) {
     assert.match(await printEvidence.getAttribute("href"), /\/blob\/2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0\/.*empty-header-print-p001\.png$/);
     await page.goBack();
     await page.getByRole("link", {name: /Historical PR #9024/}).click();
+    await page.waitForURL(base + "pr-9024.html", {waitUntil: "domcontentloaded"});
     const pageRows = page.locator("tbody tr");
     await pageRows.nth(762).waitFor({state: "attached"});
     assert.equal(await pageRows.count(), 763);
@@ -255,6 +256,10 @@ async function test(browser) {
     const selectedPage = JSON.parse(await input.inputValue());
     const pilot = receiptRecord.stages.pilot;
     assert.equal(selectedPage.page_permalink, cohortUrl + fragment);
+    for (const backend of ["native", "wasm"]) {
+        const command = selectedPage.replay.commands[backend];
+        assert.ok(command.includes(`--run ${receiptRecord.run_id}-${receiptRecord.attempt} --document ${doc.id} --page 1 --backend ${backend}`));
+    }
     assert.equal(selectedPage.hancom_reference_page, 1);
     assert.equal(selectedPage.source_path_sha256, doc.path_sha256);
     assert.equal(selectedPage.hancom_pdf_sha256, doc.pdf_sha256);

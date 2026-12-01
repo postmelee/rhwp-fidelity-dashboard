@@ -240,3 +240,17 @@ PR 증적의 `inputs.tsv`에서 양쪽 파일의 고정 경로와 실제 SHA-256
 리뷰어는 인쇄 작업과 출력 조건을 확인한 뒤 해당 쌍의 측정 편입 여부를 결정합니다.
 
 한/글 2022 수동 인쇄 기록은 파일명과 별도로 구분합니다. 회귀 검사에 명시된 원본·PDF·쪽수와 한 쪽씩 인쇄한 기록, 같은 PR의 무결성 표에 보존된 두 파일의 해시, 실제 PDF의 작성 프로그램·드라이버·쪽수 및 문서 자체 조판 세대를 대조합니다. 이 검사를 통과한 입력도 해당 릴리즈를 두 렌더러로 실행한 뒤에 실측 범위에 반영합니다.
+
+## Replay one reference page
+
+문서·쪽 표에서 재현 정보를 열면 선택한 실행 ID·시도·문서·쪽에 해당하는 Native와 WASM 명령이 나옵니다. 대시보드 저장소의 현재 체크아웃에서 실행합니다. `RHWP_ENGINE`은 재현 정보의 `engine_sha`로 체크아웃한 rhwp 경로이고, `REPLAY_WORK`는 로컬 결과를 저장할 경로입니다.
+
+공개 실행과 같은 환경을 구성할 때는 해당 실행의 producer SHA에서 추적 워크플로가 설치한 컴파일러·브라우저·글꼴·PDF 도구 버전을 확인하세요. [추적 워크플로](../.github/workflows/track-cohort.yml) 엔진 체크아웃에서 다음 명령으로 실행물을 준비합니다.
+
+```sh
+cargo build --locked --release --bin rhwp --features native-skia
+sh scripts/wasm-pack-locked.sh --target web --release
+npm ci --prefix rhwp-studio
+```
+
+대시보드에서 복사한 명령은 해당 실행의 원본과 한컴 Print PDF 및 글꼴을 회수하고 입력 해시와 PDF 쪽수를 확인한 뒤, 96 DPI·2px 조건에서 지정한 한 쪽을 다시 렌더링합니다. 결과 디렉터리의 `replay.json`에는 공개 점수와 로컬 점수, 실행물 해시와 결과 파일 경로가 담깁니다. 운영체제·시스템 글꼴·빌드 환경이 다르면 같은 엔진 SHA에서도 출력이 달라질 수 있습니다. 공개 결과에 점수가 없는 쪽은 `archived_score`가 `null`입니다.

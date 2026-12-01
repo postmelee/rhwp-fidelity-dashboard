@@ -138,6 +138,21 @@ class BoundaryTests(unittest.TestCase):
                 "metrics":[{"page":1,"silhouette_raw_match_percent":89},
                            {"page":2,"silhouette_raw_match_percent":95}]})
             self.assertEqual(adapter.consume(root, self.docs[0])["status"], "complete")
+    def test_single_page_replay_requires_the_requested_page(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            core.write_json(root / "silhouette_manifest.json", {
+                "run_state": "complete", "completed_pages": [2],
+                "radius_px": 2, "silhouette_method": "threshold_boundary_color_support_v1",
+                "pr_review_gate": {"document_page_counts": {"pdf": 2, "rhwp": 2}},
+                "metrics": [{"page": 2, "silhouette_raw_match_percent": 42.5}],
+            })
+            observed = adapter.consume(root, self.docs[0], page=2)
+            self.assertEqual(observed["status"], "partial")
+            self.assertEqual(observed["scores"], [{"page": 2, "raw": 42.5}])
+            self.assertEqual(adapter.consume(root, self.docs[0], page=1)["status"], "failed")
+            self.assertEqual(adapter.consume(root, self.docs[0])["status"], "failed")
+
     def test_adapter_incomplete_not_complete(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

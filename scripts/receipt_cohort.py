@@ -31,11 +31,11 @@ def render_generation(row, policy):
     raise ValueError("Unknown Hancom Print product")
 
 
-def contract(config=None):
+def contract(config=None, *, font_corpus=None):
     if config is None:
         config = read_json(CONFIG)
     base = "https://raw.githubusercontent.com/edwardkim/rhwp/" + config["corpus_sha"] + "/"
-    defaults = manifest(ROOT / "corpus", verify=False)["documents"][0]
+    defaults = manifest(font_corpus or ROOT / "corpus", verify=False)["documents"][0]
     docs = []
     for row in config["documents"]:
         reference_base = ("https://raw.githubusercontent.com/edwardkim/rhwp/"
