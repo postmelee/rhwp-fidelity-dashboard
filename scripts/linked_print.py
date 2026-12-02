@@ -733,7 +733,58 @@ def verify_source_contract(doc, archive):
             raise ValueError("Historical Print capture does not identify the saved input and PDF")
 
 
+def verify_reviewed_pair(doc, raw, read):
+    """Bind a review's explicit Print attestation, held files and independent corroboration."""
+    import posixpath
+    import pypdfium2
+    from indexed_print import checked_asset, layout_source, relative
+
+    source = relative(doc["input"], {".hwpx"})
+    reference = relative(doc["pdf"], {".pdf"})
+    note_dir = str(PurePosixPath(doc["reference_evidence"]).parent)
+    pdf_link = posixpath.relpath(reference, note_dir)
+    pages, build = doc["pages"], doc["hancom_version"]
+    expected = [
+        f"- 입력: `{source}`",
+        f"- 입력 SHA-256: `{doc['source_sha256']}`",
+        f"- 기준: [한컴 2020 Print PDF]({pdf_link}), {pages}쪽",
+        f"- PDF SHA-256: `{doc['pdf_sha256']}`",
+        f"- 실제 제품: {build}, PrintMethod 0, `{doc['print_mode']}`",
+    ]
+    indicators = ("- 입력:", "- 입력 SHA-256:", "- 기준:", "- PDF SHA-256:", "- 실제 제품:")
+    attestation = [line for line in raw.decode().splitlines() if line.startswith(indicators)]
+    if (doc["hancom"] != "2020" or doc["print_mode"] != "hancom2020_pdf_driver_one_up"
+            or doc["input_preprocess"] != "not recorded" or "job_id" in doc or "print_job" in doc
+            or type(pages) is not int or pages < 1 or attestation != expected):
+        raise ValueError("Review does not identify the original input and independent one-up Print")
+
+    revision = doc["reference_revision"]
+    original = checked_asset(read, revision, source, doc["source_sha256"])
+    pdf_data = checked_asset(read, revision, reference, doc["pdf_sha256"])
+    if layout_source(original, doc) != doc["compat"]:
+        raise ValueError("Held document layout generation differs")
+    with pypdfium2.PdfDocument(pdf_data) as pdf:
+        if (len(pdf) != pages or pdf.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550"
+                or pdf.get_metadata_value("Creator") not in {"Hwp 2020 0.0.0.0", f"Hwp 2020 {build}"}):
+            raise ValueError("Held PDF product or page count differs")
+
+    evidence = json.loads(checked_asset(read, revision, doc["measurement_evidence"],
+                                        doc["measurement_evidence_sha256"]))
+    # Corroborate the held pair and page count without importing the historical scores.
+    captures = [r for r in evidence["runs"] if r["phase"] == "candidate"
+                and r["input"]["path"].endswith("/" + source)
+                and r["pdf"]["path"].endswith("/" + reference)]
+    if (len(captures) != 2 or {r["backend"] for r in captures} != {"native", "wasm"}
+            or any((r["input"]["sha256"], r["pdf"]["sha256"], r["layout_generation"], r["counts"],
+                    r["run_state"], r["missing_pages"]) !=
+                   (doc["source_sha256"], doc["pdf_sha256"], doc["compat"],
+                    {"rhwp": pages, "pdf": pages}, "complete", []) for r in captures)):
+        raise ValueError("Independent review does not corroborate this original and Print PDF")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-reviewed-pair-v1":
+        return verify_reviewed_pair(doc, raw, read)
     if doc["reference_archive"] == "linked-print-source-contract-v1":
         return verify_source_contract(doc, json.loads(raw))
     if doc["reference_archive"] == "linked-print-single-result-v1":

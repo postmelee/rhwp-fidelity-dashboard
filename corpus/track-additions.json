@@ -4849,6 +4849,25 @@
       "hancom_version": "11.0.0.9172",
       "print_note": "mydocs/pr/assets/issue_8715/maintainer-repeated-header/README.md",
       "print_note_sha256": "f0b92c44c6b1f58bb68751b8efee0c5f66a54ee060965c4a3accdef82917ef5f"
+    },
+    {
+      "id": "reviewed-charoverlap-6f42c0406675c7be",
+      "input": "samples/issue1880_takeplace_oracle_p13.hwpx",
+      "source_sha256": "0725f1b5c3424ad094b1241d0b49c7f40ceb04fcfb732da80b12cf67d6b4fdaf",
+      "pdf": "pdf/issue5790_charoverlap/issue1880_takeplace_oracle_p13-2020.pdf",
+      "pdf_sha256": "4b965d824b976e5c40ebd93a78772bb62a212f1e038edee75d9ddc2f4605a3d2",
+      "pages": 13,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "not recorded",
+      "reference_archive": "linked-print-reviewed-pair-v1",
+      "reference_evidence": "mydocs/pr/assets/issue_5790_charoverlap/README.md",
+      "reference_evidence_sha256": "c08d94d7a763df11443d7c31c810a1e1e1f71ba00950c74d1d5e817039c23627",
+      "measurement_evidence": "mydocs/pr/assets/pr_8145_maintainer/verification.json",
+      "measurement_evidence_sha256": "bb3f811cb620ffa54baf5bfa687aefe61a9ca997d5cffe2e4acceccf5ad7277a",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"
     }
   ]
 }
