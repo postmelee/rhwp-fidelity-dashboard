@@ -782,7 +782,61 @@ def verify_reviewed_pair(doc, raw, read):
         raise ValueError("Independent review does not corroborate this original and Print PDF")
 
 
+def verify_indexed_review_print(doc, raw, read):
+    """Match an archived Print job table with the operator's reviewed original and Print copies."""
+    import pypdfium2
+    from indexed_print import JOB, checked_asset, layout_source, relative
+
+    source = relative(doc["input"], {".hwp", ".hwpx"})
+    pdf_path = PurePosixPath(relative(doc["pdf"], {".pdf"}))
+    index = PurePosixPath(doc["reference_evidence"])
+    job, pages = doc["print_job"], doc["pages"]
+    mode = "hancom2020_pdf_driver_one_up"
+    if (pdf_path.parent != index.parent or not JOB.fullmatch(job) or type(pages) is not int or pages < 1
+            or doc["hancom"] != "2020" or doc["print_mode"] != mode
+            or doc["input_preprocess"] != "not recorded"):
+        raise ValueError("Unexpected archived Print identity or output conditions")
+
+    entries = [row for row in rows(raw) if source == row["input"] or job == row["job_id"]]
+    expected = {"input": source, "input_sha256": doc["source_sha256"], "input_integrity": "matched",
+                "pdf": pdf_path.name, "pdf_sha256": doc["pdf_sha256"], "pages": str(pages),
+                "bytes": str(doc["pdf_bytes"]), "engine": doc["hancom"], "job_id": job,
+                "job_status": "succeeded", "print_method": "0"}
+    if len(entries) != 1 or any(entries[0].get(key) != value for key, value in expected.items()):
+        raise ValueError("The archived Print table does not uniquely identify this original and output")
+    entry = entries[0]
+    rev = doc["reference_revision"]
+    note = PurePosixPath(relative(doc["print_note"], {".md"}))
+    attestation = checked_asset(read, rev, str(note), doc["print_note_sha256"]).decode()
+    recipe = (f"같은 원본에서 실제 한컴2020 runtime{doc['hancom_version']}/PrintMethod0/{mode}, "
+              f"job `{job}` success로 생성한{pages}쪽 PDF다.")
+    if attestation.count(recipe) != 1:
+        raise ValueError("The review does not corroborate the exact Hancom build and Print job")
+    copies = re.findall(
+        r"^\| \[([^/\]\n]+)\]\(\1\) \| `([^`]+)` \| `([a-f0-9]{64})` \|$",
+        attestation, re.MULTILINE,
+    )
+    assets = ((source, doc["source_sha256"]), (str(pdf_path), doc["pdf_sha256"]))
+    for path, checksum in assets:
+        filenames = [filename for filename, original, digest in copies if original == path and digest == checksum]
+        if len(filenames) != 1:
+            raise ValueError("The review does not link a unique preserved copy to the original path")
+        checked_asset(read, rev, str(note.parent / filenames[0]), checksum)
+
+    original = checked_asset(read, rev, source, doc["source_sha256"])
+    reference = checked_asset(read, rev, str(pdf_path), doc["pdf_sha256"])
+    if layout_source(original, doc) != doc["compat"] or len(reference) != doc["pdf_bytes"]:
+        raise ValueError("Archived source generation or PDF size differs")
+    with pypdfium2.PdfDocument(reference) as pdf:
+        if (len(pdf) != pages or pdf.get_metadata_value("Creator") != entry["creator"]
+                or pdf.get_metadata_value("Producer") != entry["producer"]
+                or entry["producer"] != "Hancom PDF 1.3.0.550"):
+            raise ValueError("Archived PDF page count or product differs")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-index-review-v1":
+        return verify_indexed_review_print(doc, raw, read)
     if doc["reference_archive"] == "linked-print-reviewed-pair-v1":
         return verify_reviewed_pair(doc, raw, read)
     if doc["reference_archive"] == "linked-print-source-contract-v1":

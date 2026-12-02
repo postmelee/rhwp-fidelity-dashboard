@@ -4868,6 +4868,27 @@
       "measurement_evidence": "mydocs/pr/assets/pr_8145_maintainer/verification.json",
       "measurement_evidence_sha256": "bb3f811cb620ffa54baf5bfa687aefe61a9ca997d5cffe2e4acceccf5ad7277a",
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"
+    },
+    {
+      "id": "reviewed-delegation-b6d4c1998585a6bf",
+      "input": "samples/issue5679/10857_delegation_rules.hwp",
+      "source_sha256": "de43607f05072840097b19a294b4455905210402cc42823545125e03567df881",
+      "pdf": "pdf/semanticist21-20261008/issue5679-10857_delegation_rules-de43607f0507-2020.pdf",
+      "pdf_sha256": "90eda86b2b4dfeabc601cd9b583408c6528a9efabf4e626fd6f2e28e3bcb2b97",
+      "pdf_bytes": 769432,
+      "pages": 103,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "not recorded",
+      "print_job": "6bef4e6b-8a06-463e-8c09-539211ad7a25",
+      "reference_archive": "linked-print-index-review-v1",
+      "reference_evidence": "pdf/semanticist21-20261008/references.tsv",
+      "reference_evidence_sha256": "123cb95c6d815b91d2c36ed430ca80f6e73c3f95352bf2f5e13364d238b34611",
+      "print_note": "mydocs/pr/assets/issue7700/delegation-rules/README.md",
+      "print_note_sha256": "510f07624ad0c3dee96a5d46a35d2234870651bc47419167684e7f165d421bc4",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"
     }
   ]
 }
