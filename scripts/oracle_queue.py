@@ -341,7 +341,8 @@ def add_visual_ledger_leads(repo, report, tables, pdf_paths):
 def add_pdf_review_leads(repo, report):
     """Find naming leads anywhere in the pinned tree for paths without a resolver pair."""
     from archived_input_pairs import add_input_pairs
-    from archived_print_leads import add_archive_leads, add_downloaded_pdf_leads, add_markdown_job_leads
+    from archived_print_leads import (add_archive_leads, add_downloaded_pdf_leads, add_markdown_job_leads,
+                                      add_visual_sweep_job_leads)
     from oracle_resolver import format_allows, nfc, parse_oracle_suffix
 
     names = defaultdict(list)
@@ -387,6 +388,8 @@ def add_pdf_review_leads(repo, report):
     add_archive_leads(repo, report, archives, pdfs)
     job_guides = [p for p in evidence_files if p.startswith("mydocs/pr/assets/") and p.endswith("/evidence.md")]
     add_markdown_job_leads(repo, report, job_guides, pdfs)
+    sweep_guides = [p for p in evidence_files if p.startswith("mydocs/pr/archives/") and p.endswith("_visual_sweep.md")]
+    add_visual_sweep_job_leads(repo, report, sweep_guides, pdfs)
     add_downloaded_pdf_leads(repo, report, evidence_files, pdfs)
     add_visual_ledger_leads(repo, report, visual_ledgers, pdfs)
     add_reproduction_leads(repo, report, pdfs)
