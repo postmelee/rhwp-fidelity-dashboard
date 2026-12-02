@@ -224,6 +224,13 @@ one-up Print 기록이 연결되면 같은 검토 대기열에 표시합니다. 
 패키지 외부 자원, 경로를 표시하는 필드와 동적 요소가 없는 범위만 확인합니다. 각 경로는 실제
 파일명으로 Native와 WASM에서 따로 렌더링하고 해당 경로의 결과를 저장합니다.
 
+동일 원본의 이슈 #8942 Print PDF 세 개는 SHA-256이 서로 다르지만 모두 한컴 2020
+11.0.0.9136의 one-up 출력입니다. PDFium으로 전체 한 쪽을 96 DPI와 300 DPI에서 각각
+래스터화했을 때 해상도별 RGB 바이트가 일치했습니다. 두 별칭의 기준은
+`samples/issue8942/data-only-hwpx.hwpx`의 인쇄 작업으로 고정했습니다. 두 경로와 기준 원경로의 v0.9.1 Native 및 WASM
+출력도 backend별 PNG 바이트와 TSV가 일치했습니다.
+[원격 인쇄 작업 기록](https://github.com/edwardkim/rhwp/blob/2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0/mydocs/pr/assets/bongseop-kim-20261112/hancom-jobs.json)
+
 상류 재현 가이드가 같은 행에 명시한 원본·PDF는 별도 무결성 TSV의 경로·PR·역할과 각 파일의 SHA-256을 대조합니다. 일치한 쌍은 `reproduction_leads`에 기록하며 새 인쇄 전에 기존 Print 출처를 검토합니다.
 
 PDF 옆의 `.provenance.json`에 원본·PDF 해시, 작업 ID, 빌드, 인쇄 방식, 출력 크기가 남아 있으면 실제 파일과 대조합니다. 전처리 기록이 빠진 쌍은 `review_paired_files`에서 확인할 수 있습니다. 상태 필드가 없는 보관본에는 `recorded_status: unrecorded`를 표시합니다.
