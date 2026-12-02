@@ -3871,6 +3871,32 @@
           "job_id": "f33b6466-995f-4f5c-a166-3a421ade4c5e",
           "reference_alias_of": "retained-2c345e6d2326d597",
           "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-53b637281a45904d",
+          "input": "mydocs/pr/assets/bongseop-kim-20261112/studio-e2e/attribute-alias-hwpx-1.hwpx",
+          "source_sha256": "b1746c00007b8ce41d01e6b8e93aadbc533c9b419005274d487e988eef3499d3",
+          "pdf": "pdf/issue8942/data-only-hwpx-2020.pdf",
+          "pdf_sha256": "f17fb2fd936d7a4554e72fd21d32f6a40791d9a9e389f4f97af9fd5df82cffa9",
+          "pages": 1,
+          "pdf_bytes": 9059,
+          "compat": "2022",
+          "job_id": "b26174d1-f05c-4b13-a59d-0cd3d863f38b",
+          "reference_alias_of": "retained-426e2ed265d4a2b5",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-0756793172c920a7",
+          "input": "mydocs/pr/assets/bongseop-kim-20261112/studio-e2e/attribute-alias-hwpx-2.hwpx",
+          "source_sha256": "b1746c00007b8ce41d01e6b8e93aadbc533c9b419005274d487e988eef3499d3",
+          "pdf": "pdf/issue8942/data-only-hwpx-2020.pdf",
+          "pdf_sha256": "f17fb2fd936d7a4554e72fd21d32f6a40791d9a9e389f4f97af9fd5df82cffa9",
+          "pages": 1,
+          "pdf_bytes": 9059,
+          "compat": "2022",
+          "job_id": "b26174d1-f05c-4b13-a59d-0cd3d863f38b",
+          "reference_alias_of": "retained-426e2ed265d4a2b5",
+          "reference_alias_policy": "self-contained-hwpx-v1"
         }
       ]
     }
