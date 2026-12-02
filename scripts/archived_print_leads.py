@@ -3,6 +3,7 @@ from collections import Counter
 from functools import lru_cache
 import hashlib
 import json
+import re
 from pathlib import PurePosixPath
 
 from core import read_json
@@ -178,6 +179,41 @@ def add_markdown_job_leads(repo, report, guides, pdf_paths):
             lead = {"pdf": pdf, "pdf_sha256": pdf_hash, "guide": guide, "evidence_sha256": archive_hash,
                     "job_id": job, "evidence_kind": "archived_markdown_print_job"}
             leads = tasks[paths[0]].setdefault("reproduction_leads", [])
+            if lead not in leads:
+                leads.append(lead)
+
+
+SWEEP_JOB_HEADER = "| PR | fixture 또는 private original, SHA-256 | engine | 기준 PDF, SHA-256 | MCP job / PDF pages |"
+SWEEP_JOB_ROW = re.compile(
+    r"\| #[0-9]+ \| `([^`]+\.hwpx?)` `([0-9a-f]{64})` \| (2020|2022|2024) \| "
+    r"`([^`]+\.pdf)` `([0-9a-f]{64})` \| `([0-9a-f-]{36})` / ([1-9][0-9]{0,8}) \|"
+)
+
+
+def add_visual_sweep_job_leads(repo, report, guides, pdf_paths):
+    """Keep exact originals from review job tables for further Print verification."""
+    tasks = {row["path"]: row for row in report["tasks"]}
+    for guide in sorted(guides):
+        raw = (repo / guide).read_bytes()
+        note = raw.decode("utf-8-sig", errors="replace")
+        table = note.partition("\n" + SWEEP_JOB_HEADER + "\n")[2].partition("\n\n")[0]
+        evidence = hashlib.sha256(raw).hexdigest()
+        for line in table.splitlines():
+            match = SWEEP_JOB_ROW.fullmatch(line)
+            if not match:
+                continue
+            source, source_hash, engine, pdf, pdf_hash, job, pages = match.groups()
+            if (source not in tasks or source_hash != tasks[source]["source_sha256"] or pdf not in pdf_paths
+                    or not JOB.fullmatch(job) or table.count(job) != 1):
+                continue
+            with (repo / pdf).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != pdf_hash:
+                    continue
+            leads = tasks[source].setdefault("reproduction_leads", [])
+            lead = {"pdf": pdf, "pdf_sha256": pdf_hash, "guide": guide, "job_id": job,
+                    "evidence_sha256": evidence, "evidence_kind": "archived_visual_sweep_job",
+                    "recorded_engine": engine,
+                    "recorded_pages": int(pages)}
             if lead not in leads:
                 leads.append(lead)
 

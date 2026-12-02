@@ -130,6 +130,16 @@ jobs:
           downloads = [lead for item in items.values() for lead in item.get("reproduction_leads", [])
                        if lead.get("evidence_kind") == "archived_pdf_download"]
           assert len(downloads) == len({lead["job_id"] for lead in downloads}) == 20
+          archive = "mydocs/pr/archives/pr_6481_planet6897_visual_sweep.md"
+          sweep_jobs = [lead for item in items.values() for lead in item.get("reproduction_leads", [])
+                        if lead["guide"] == archive and lead.get("evidence_kind") == "archived_visual_sweep_job"]
+          assert len(sweep_jobs) == len({lead["job_id"] for lead in sweep_jobs}) == 6
+          assert sum(lead["recorded_pages"] for lead in sweep_jobs) == 88
+          for lead in sweep_jobs:
+              with pypdfium2.PdfDocument(str(Path("upstream") / lead["pdf"])) as document:
+                  assert len(document) == lead["recorded_pages"], lead["pdf"]
+                  assert lead["recorded_engine"] == "2020", lead
+                  assert document.get_metadata_value("Creator") == "Hwp 2022 0.0.0.0", lead["pdf"]
           aliases = report["alias_review"]
           assert len(aliases) == report["acquisition"]["counts"]["review_same_bytes_reference"]
           assert len({row["path"] for row in aliases}) == len(aliases)

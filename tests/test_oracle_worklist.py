@@ -45,6 +45,38 @@ class WorklistTests(unittest.TestCase):
                 self.assertNotIn("paired_file_leads", scan(rows))
             self.assertNotIn("paired_file_leads", scan([case], {}))
 
+    def test_archived_sweep_keeps_only_exact_original_and_job_candidates(self):
+        from archived_print_leads import SWEEP_JOB_HEADER, add_visual_sweep_job_leads
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, pdf, guide = "samples/doc.hwpx", "kept.pdf", "review.md"
+            (root / pdf).write_bytes(b"pdf")
+            source_hash = hashlib.sha256(b"original").hexdigest()
+            pdf_hash = hashlib.sha256(b"pdf").hexdigest()
+            job = "6209c614-1048-4ea3-9a0b-8777ceb34685"
+            task = {"path": source, "source_sha256": source_hash, "oracle_state": "needs_print_review",
+                    "source_blob": "blob", "pdf_candidates": []}
+            row = (f"| #12 | `{source}` `{source_hash}` | 2020 | "
+                   f"`{pdf}` `{pdf_hash}` | `{job}` / 2 |")
+
+            def scan(*rows):
+                item = task.copy()
+                report = {"paths": 1, "tasks": [item]}
+                (root / guide).write_text("# Review\n\n" + SWEEP_JOB_HEADER + "\n" + "\n".join(rows))
+                add_visual_sweep_job_leads(root, report, [guide], {pdf})
+                return acquisition_plan(report, [])["queue"]
+
+            queue = scan(row)
+            lead, = queue["review_paired_files"][0]["reproduction_leads"]
+            self.assertEqual((lead["job_id"], lead["recorded_engine"], lead["recorded_pages"]),
+                             (job, "2020", 2))
+            self.assertFalse(queue["ready"])
+            self.assertFalse(scan(row, row)["review_paired_files"])
+            for invalid in (row.replace(source, "private original"), row.replace(source_hash, pdf_hash),
+                            row.replace(pdf_hash, source_hash), row.replace("/ 2", "/ logical 4, physical 2")):
+                self.assertFalse(scan(invalid)["review_paired_files"])
+
     def test_archived_download_requires_same_job_held_pdf_and_exact_sweep_path(self):
         from archived_print_leads import add_downloaded_pdf_leads
 

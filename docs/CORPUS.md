@@ -47,6 +47,8 @@ One source is `admitted` with the matching PDF from the existing measurement cor
 
 The 15 job records account for 241 PDF pages. In the nine PR #7487 pairs, the recorded one-up mode, build and file hashes agree, while the preserved record omits the explicit print method. The six reference-table rows name method 0. One has a separately preserved account of its Hancom build and mode. Runtime and download evidence is still incomplete for admission.
 
+The queue also retains six original files from the archived PR #6481 review, with 88 PDF pages in total. The review records service engine 2020, and all six PDFs identify their creator as Hwp 2022. The held evidence identifies each original, PDF, and job by its hashes and ID. The actual product build and one-up Print settings still need verification. Two N-up entries in the same review used private originals. [Archived job table](https://github.com/edwardkim/rhwp/blob/2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0/mydocs/pr/archives/pr_6481_planet6897_visual_sweep.md#%EC%9B%90%EB%B3%B8-%EB%B0%8F-%EA%B8%B0%EC%A4%80-pdf-provenance)
+
 To regenerate, download `candidate-print-review.json` from the [original queue](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46456048391) and the [follow-up queue](https://github.com/postmelee/rhwp-fidelity-dashboard/actions/runs/46600871122). Call `python3 scripts/candidate_pair_ledger.py BASELINE CURRENT corpus/track-additions.json corpus/historical-print-candidates.tsv` with those two reports. The committed TSV preserves the results after the workflow artifacts expire. The measurement cohort continues to use the verified receipt intake.
 
 ## 인벤토리 버전 비교
