@@ -81,17 +81,23 @@ def consume(base, document, selected=False, backend=None, *, page=None):
     for item in metrics:
         row["scores"].append({"page": item["page"], "raw": item["silhouette_raw_match_percent"]})
     selected = selected or page is not None
-    expected = {page if page is not None else 1} if selected else set(range(1, document["pages"]+1))
     if raw.get("radius_px") != 2 or raw.get("silhouette_method") != "threshold_boundary_color_support_v1":
         raise ValueError("unsupported metric protocol")
-    if (raw.get("run_state") == "complete" and set(raw.get("completed_pages", [])) == expected
-            and {p["page"] for p in row["scores"]} == expected
-            and counts.get("pdf") == document["pages"]):
-        row["status"] = "partial" if selected else "complete"
+    rendered = counts.get("rhwp")
+    if type(rendered) is not int or rendered < 1 or counts.get("pdf") != document["pages"]:
+        raise ValueError("unverified document page counts")
+    common_pages = min(document["pages"], rendered)
+    if any(not 1 <= item["page"] <= common_pages for item in row["scores"]):
+        raise ValueError("score outside common page range")
+    expected = {page if page is not None else 1} if selected else set(range(1, common_pages + 1))
+    if (raw.get("run_state") == "complete" and max(expected) <= common_pages
+            and set(raw.get("completed_pages", [])) == expected
+            and {p["page"] for p in row["scores"]} == expected):
+        row["status"] = "partial" if selected or rendered != document["pages"] else "complete"
     return row
 
 
-def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=3600, *, page=None):
+def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=3600, *, page=None, common_pages=None):
     stage = f"page-{page}" if page is not None else ("smoke" if smoke else "full")
     out = work / backend / stage / document["id"]
     args = [sys.executable, "scripts/visual_sweep.py", "--silhouette-only", "--rasterizer", "png",
@@ -108,6 +114,9 @@ def sweep_document(upstream, corpus, work, backend, document, smoke, timeout=360
         args += ["--wasm-pkg", str(upstream / "pkg")]
     if page is not None or smoke:
         args += ["--page", str(page if page is not None else 1)]
+    elif common_pages is not None:
+        for number in range(1, common_pages + 1):
+            args.extend(["--page", str(number)])
     log = work / f'{backend}-{document["id"]}-{stage}.log'
     return command(args, upstream, log, timeout=timeout), out / document["id"], log
 
@@ -356,11 +365,12 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                     runtime_receipts.append(receipt)
                     print(f'Checkpoint reused: {backend}/{d["id"]}', flush=True)
                     continue
-                def invoke(smoke):
+                def invoke(smoke, common_pages=None):
                     verify_document_inputs(corpus, d)
                     stage_name = "smoke" if smoke else "full"
                     print(f'Measurement started: {backend}/{d["id"]}/{stage_name}', flush=True)
-                    code, base, log = sweep_document(upstream, corpus, work, backend, d, smoke, timeout=sweep_timeout)
+                    code, base, log = sweep_document(upstream, corpus, work, backend, d, smoke,
+                                                     timeout=sweep_timeout, common_pages=common_pages)
                     print(f'Measurement process exited: {backend}/{d["id"]} code={code}', flush=True)
                     if not (base / "run_manifest.json").is_file() or not (base / "silhouette_manifest.json").is_file():
                         diagnosis = sweep_diagnosis(base, log)
@@ -371,11 +381,18 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                     if not smoke:
                         runtime_receipts.append(document_runtime(base, backend, d["id"]))
                     return code, row
+                pdf_pages = rendered_pages = None
                 try:
                     smoke_code, smoke_row = invoke(True)
                     if smoke_code not in (0, 1) or smoke_row["status"] != "partial":
                         raise ValueError("smoke failed")
-                    code, row = invoke(False)
+                    # The verified first-page receipt contains both whole-document counts.
+                    # An unrestricted sweep can request an excess page from the shorter side.
+                    pdf_pages, rendered_pages = smoke_row["pdf_pages"], smoke_row["rendered_pages"]
+                    common_pages = min(pdf_pages, rendered_pages) if pdf_pages != rendered_pages else None
+                    code, row = invoke(False, common_pages)
+                    if (row["pdf_pages"], row["rendered_pages"]) != (pdf_pages, rendered_pages):
+                        raise ValueError("page counts changed during measurement")
                     # Exit 1 is a quality warning only when complete manifests prove coverage.
                     if code not in (0, 1):
                         row["status"] = "failed"
@@ -384,8 +401,8 @@ def run(upstream, corpus, destination, expected_sha, prepared_build=None, checkp
                 except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
                     print("Measurement contract failed: " + backend + "/" + d["id"] + " (" + type(error).__name__ + ")", flush=True)
                     codes.append(2)
-                    failed = {"id": d["id"], "status": "failed", "pdf_pages": None,
-                              "rendered_pages": None, "scores": []}
+                    failed = {"id": d["id"], "status": "failed", "pdf_pages": pdf_pages,
+                              "rendered_pages": rendered_pages, "scores": []}
                     if isinstance(error, CanvasMetricStyleError):
                         failed["failure_code"] = CANVAS_INVALID_STYLE
                     rows.append(failed)
