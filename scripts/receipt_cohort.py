@@ -55,6 +55,9 @@ def contract(config=None, *, font_corpus=None):
             print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] in {
                 "reviewed-manual-print-v1", "operator-confirmed-print-set-v1"}
                                  else " (archived record)")
+
+        if row.get("reference_alias_policy") == "self-contained-hwpx-v1":
+            print_provenance += " (verified identical self-contained HWPX source)"
         source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
         if (row.get("reference_archive") in {"preserved-input-print-v1", "linked-print-measured-cases-v1",
                                              "linked-print-source-contract-v1"} or
@@ -95,7 +98,13 @@ def verify_receipt(config):
 
 def verify_registered(config):
     import json
-    verify_reference_aliases(config)
+    def read_input(revision, path):
+        from core import read_public_asset
+        url = "https://raw.githubusercontent.com/edwardkim/rhwp/" + revision + "/" + quote(path)
+        with urllib.request.urlopen(url, timeout=60) as response:
+            return read_public_asset(response, path)
+
+    verify_reference_aliases(config, read=read_input)
     docs = [d for d in config["documents"] if "reference_alias_of" not in d]
     verify_later_registered(d for d in docs if "reference_revision" in d)
     extra = [d for d in docs if "reference_evidence" in d and "reference_revision" not in d]
@@ -131,8 +140,48 @@ def verify_registered(config):
             raise ValueError("Historical input audit differs from registered Print reference")
 
 
-def verify_reference_aliases(config):
+def verify_self_contained_hwpx(data):
+    """Verify the package used by aliases containing only internal text and shapes."""
+    from io import BytesIO
+    from xml.etree import ElementTree
+    from zipfile import BadZipFile, ZipFile
+
+    metadata = {"mimetype", "version.xml", "Preview/PrvText.txt", "Preview/PrvImage.png",
+                "META-INF/container.rdf", "META-INF/container.xml", "META-INF/manifest.xml",
+                "META-INF/rhwp-hwp5-origin"}
+    required = {"mimetype", "Contents/content.hpf", "Contents/header.xml"}
+    link_attributes = {"href", "src", "path", "target", "filepath", "filename", "link", "full-path"}
+    dynamic_tags = {"fieldbegin", "fieldend", "hyperlink", "include", "script", "formobject",
+                    "ole", "video", "linkedimage", "drawingobject"}
+    try:
+        with ZipFile(BytesIO(data)) as package:
+            entries = package.namelist()
+            members = set(entries)
+            sections = {name for name in members if re.fullmatch(r"Contents/section[0-9]+[.]xml", name)}
+            parts = sections | {"Contents/content.hpf", "Contents/header.xml", "settings.xml",
+                                "META-INF/container.xml", "META-INF/manifest.xml"}
+            if (len(entries) != len(members) or not required <= members or not sections
+                    or members - parts - metadata
+                    or package.read("mimetype") != b"application/hwp+zip"):
+                raise ValueError("Unsupported HWPX alias package content")
+            for path in parts & members:
+                if package.getinfo(path).file_size > 2_000_000:
+                    raise ValueError("HWPX alias part exceeds the admitted size")
+                for node in ElementTree.fromstring(package.read(path)).iter():
+                    if node.tag.rsplit("}", 1)[-1].lower() in dynamic_tags:
+                        raise ValueError("HWPX alias has a dynamic print dependency")
+                    for name, value in node.attrib.items():
+                        if name.rsplit("}", 1)[-1].lower() in link_attributes and value and value not in members:
+                            raise ValueError("HWPX alias has an external resource")
+    except (BadZipFile, ElementTree.ParseError) as error:
+        raise ValueError("Malformed HWPX alias package") from error
+
+
+def verify_reference_aliases(config, *, read=None):
     """Bind an alias to an already verified reference and identical input conditions."""
+    from indexed_print import checked_asset, relative
+
+    excluded = {"id", "input", "reference_alias_of", "reference_alias_policy"}
     source_docs = {r["id"]: r for r in config["documents"] if "reference_alias_of" not in r}
     for alias in config["documents"]:
         if "reference_alias_of" not in alias:
@@ -140,11 +189,26 @@ def verify_reference_aliases(config):
         original = source_docs.get(alias["reference_alias_of"])
         if original is None:
             raise ValueError("Missing independently verified original for the alias")
-        if alias["input"] == original["input"] or Path(alias["input"]).name != Path(original["input"]).name:
-            raise ValueError("Alias must name a different pinned path with the same basename")
-        retained = {k: v for k, v in alias.items() if k not in ("id", "input", "reference_alias_of")}
-        if retained != {k: v for k, v in original.items() if k not in ("id", "input")}:
+        if alias["input"] == original["input"]:
+            raise ValueError("Alias must name a different pinned path")
+        if {k: v for k, v in alias.items() if k not in excluded} != {
+                k: v for k, v in original.items() if k not in {"id", "input"}}:
             raise ValueError("Alias changed the original input digest or Print conditions")
+        policy = alias.get("reference_alias_policy")
+        if policy is None:
+            if Path(alias["input"]).name != Path(original["input"]).name:
+                raise ValueError("Alias must use the same basename or a verified HWPX package")
+            continue
+        if policy != "self-contained-hwpx-v1" or read is None:
+            raise ValueError("Missing HWPX alias verification")
+        pinned = config["corpus_sha"]
+        source_path = relative(original["input"], {".hwpx"})
+        alias_path = relative(alias["input"], {".hwpx"})
+        source_bytes = checked_asset(read, pinned, source_path, original["source_sha256"])
+        alias_bytes = checked_asset(read, pinned, alias_path, alias["source_sha256"])
+        if alias_bytes != source_bytes:
+            raise ValueError("HWPX alias bytes differ from the Print input")
+        verify_self_contained_hwpx(alias_bytes)
 
 
 def verify_archived_print(doc, archive):

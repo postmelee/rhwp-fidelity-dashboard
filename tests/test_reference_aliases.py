@@ -1,7 +1,10 @@
+from hashlib import sha256
+from io import BytesIO
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from receipt_cohort import verify_reference_aliases
@@ -44,6 +47,40 @@ class PrintReferenceAliasTests(unittest.TestCase):
                              ("reference_alias_of", "unregistered")):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 verify_reference_aliases({"documents": [original, dict(alias, **{field: value})]})
+
+
+    def test_different_hwpx_basename_requires_the_same_closed_package(self):
+        def package(section, extra=None):
+            data = BytesIO()
+            with ZipFile(data, "w") as archive:
+                archive.writestr("mimetype", "application/hwp+zip")
+                archive.writestr("Contents/content.hpf", '<package href="Contents/section0.xml"/>')
+                archive.writestr("Contents/header.xml", "<header/>")
+                archive.writestr("Contents/section0.xml", section)
+                if extra:
+                    archive.writestr(extra, "unexpected")
+            return data.getvalue()
+
+        def configuration(data):
+            original = {"id": "original", "input": "samples/printed.hwpx",
+                        "source_sha256": sha256(data).hexdigest(),
+                        "pdf_sha256": "b" * 64, "compat": "2022", "pages": 1}
+            alias = dict(original, id="copy", input="samples/different.hwpx",
+                         reference_alias_of="original", reference_alias_policy="self-contained-hwpx-v1")
+            return {"corpus_sha": "c" * 40, "documents": [original, alias]}
+
+        good = package("<section/>")
+        verify_reference_aliases(configuration(good), read=lambda _rev, _path: good)
+        with self.assertRaisesRegex(ValueError, "asset_hash_mismatch"):
+            verify_reference_aliases(configuration(good), read=lambda _rev, path:
+                                     b"changed" if path.endswith("different.hwpx") else good)
+        for data, failure in (
+            (package('<section href="https://example.com/image.png"/>'), "external resource"),
+            (package('<section><fieldBegin type="PATH"/></section>'), "dynamic print dependency"),
+            (package("<section/>", extra="Scripts/sourceScripts"), "Unsupported HWPX alias package"),
+        ):
+            with self.subTest(failure=failure), self.assertRaisesRegex(ValueError, failure):
+                verify_reference_aliases(configuration(data), read=lambda _rev, _path: data)
 
 
 
