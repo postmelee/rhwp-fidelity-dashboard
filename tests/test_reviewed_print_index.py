@@ -1,8 +1,9 @@
 import csv
 from hashlib import sha256
 from io import StringIO
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from linked_print import verify_indexed_review_print
 
@@ -41,8 +42,11 @@ class ReviewedPrintIndexTest(unittest.TestCase):
             writer.writerows(records)
             verify_indexed_review_print(doc, text.getvalue().encode(), lambda rev, name: assets[name])
 
-        with (patch("indexed_print.layout_source", return_value="2022"),
-              patch("pypdfium2.PdfDocument") as open_pdf):
+        open_pdf = MagicMock()
+        with (
+            patch("indexed_print.layout_source", return_value="2022"),
+            patch.dict("sys.modules", {"pypdfium2": SimpleNamespace(PdfDocument=open_pdf)}),
+        ):
             page = open_pdf.return_value.__enter__.return_value
             page.__len__.return_value = 2
             page.get_metadata_value.side_effect = paper.__getitem__
