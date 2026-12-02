@@ -834,7 +834,57 @@ def verify_indexed_review_print(doc, raw, read):
             raise ValueError("Archived PDF page count or product differs")
 
 
+def verify_case_job_print(doc, archive, read):
+    """Verify a paired case from the retained oracle header and its reviewed job table."""
+    import pypdfium2
+    from indexed_print import JOB, checked_asset, layout_source, relative
+
+    source = PurePosixPath(relative(doc["input"], {".hwpx"}))
+    reference = relative(doc["pdf"], {".pdf"})
+    job = doc["print_job"]
+    pages = doc["pages"]
+    oracle = archive["oracle"]
+    conditions = {"engine": "2020", "hancom_version": "11.0.0.9136",
+                  "input_preprocessing": "none", "output_mode": "hancom2020_pdf_driver_one_up"}
+    recorded = {"engine": doc["hancom"], "hancom_version": doc["hancom_version"],
+                "input_preprocessing": doc["input_preprocess"], "output_mode": doc["print_mode"]}
+    if (recorded != conditions or any(oracle.get(k) != v for k, v in conditions.items())
+            or oracle.get("input_and_pdf_server_client_local_hashes_verified") is not True
+            or not JOB.fullmatch(job) or type(pages) is not int or pages < 1):
+        raise ValueError("The archived oracle does not identify the original one-up Print conditions")
+    cases = [r for r in archive["cases"] if r["input"] == str(source) or r["mcp_job"] == job]
+    if len(cases) != 1:
+        raise ValueError("Expected one archived original and Print job")
+    case = cases[0]
+    expected = {"input": str(source), "pdf": reference, "mcp_job": job, "input_sha256": doc["source_sha256"],
+                "pdf_sha256": doc["pdf_sha256"]}
+    validation = case["semantic_validation"]
+    if (any(case[k] != v for k, v in expected.items()) or validation["input"] != source.name
+            or type(validation["hancom_pdf_pages"]) is not int or validation["hancom_pdf_pages"] != pages):
+        raise ValueError("Archived source, Print job, or page count differs")
+
+    revision = doc["reference_revision"]
+    note = PurePosixPath(relative(doc["print_note"], {".md"}))
+    readme = checked_asset(read, revision, str(note), doc["print_note_sha256"]).decode()
+    job_rows = [line for line in readme.splitlines() if line.startswith("| ") and f"`{job}`" in line]
+    expected_start = f"| [{source.name}]({source.name}) | "
+    if note.parent != source.parent or len(job_rows) != 1 or not job_rows[0].startswith(expected_start):
+        raise ValueError("The review does not tie this Print job to the held original")
+
+    original = checked_asset(read, revision, str(source), doc["source_sha256"])
+    pdf_bytes = checked_asset(read, revision, reference, doc["pdf_sha256"])
+    if (case["input_bytes"] != len(original) or case["pdf_bytes"] != len(pdf_bytes)
+            or layout_source(original, doc) != doc["compat"]):
+        raise ValueError("Archived input, layout generation, or Print byte length differs")
+    with pypdfium2.PdfDocument(pdf_bytes) as pdf:
+        if (len(pdf) != pages or pdf.get_metadata_value("Creator") != doc["pdf_creator"]
+                or pdf.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550"):
+            raise ValueError("Archived PDF page count or product metadata differs")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-case-job-v1":
+        return verify_case_job_print(doc, json.loads(raw), read)
     if doc["reference_archive"] == "linked-print-index-review-v1":
         return verify_indexed_review_print(doc, raw, read)
     if doc["reference_archive"] == "linked-print-reviewed-pair-v1":

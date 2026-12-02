@@ -5,6 +5,34 @@ from linked_print import verify_linked_print
 
 
 class LinkedPrintTest(unittest.TestCase):
+    def test_case_job_requires_unique_source_and_original_print_contract(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from linked_print import verify_case_job_print
+
+        job = "00112233-4455-6677-8899-aabbccddeeff"
+        source = "samples/blank.hwpx"
+        pdf = "pdf/blank.pdf"
+        doc = dict(input=source, pdf=pdf, pages=1, print_job=job, hancom="2020",
+                   hancom_version="11.0.0.9136", input_preprocess="none",
+                   print_mode="hancom2020_pdf_driver_one_up", source_sha256="a"*64, pdf_sha256="b"*64)
+        oracle = dict(engine=doc["hancom"], hancom_version=doc["hancom_version"],
+                      input_preprocessing=doc["input_preprocess"], output_mode=doc["print_mode"],
+                      input_and_pdf_server_client_local_hashes_verified=True)
+        case = dict(input=source, pdf=pdf, mcp_job=job, input_sha256=doc["source_sha256"],
+                    pdf_sha256=doc["pdf_sha256"], semantic_validation=dict(input="blank.hwpx", hancom_pdf_pages=1))
+
+        with patch.dict("sys.modules", {"pypdfium2": SimpleNamespace()}):
+            for message, records, conditions in [
+                ("one archived", [case, dict(case, input="samples/other.hwpx")], oracle),
+                ("one-up Print", [case], dict(oracle, input_preprocessing="changed")),
+                ("job, or page count", [dict(case, semantic_validation=dict(
+                    case["semantic_validation"], hancom_pdf_pages=2))], oracle),
+            ]:
+                with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                    verify_case_job_print(doc, dict(oracle=conditions, cases=records), lambda *args: b"")
+
     def test_single_job_rejects_unrelated_pdf_and_preprocessed_source(self):
         import json
         from unittest.mock import patch
