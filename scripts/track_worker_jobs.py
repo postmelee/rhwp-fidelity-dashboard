@@ -40,8 +40,12 @@ def read_workers(plan, digest, slots, current_attempt, github=api):
                     or owner["head_branch"] != "main" or owner["run_attempt"] != attempt):
                 raise ValueError("Worker belongs to a different Track run")
             jobs_by_attempt[attempt] = pages(github, path + "/jobs", "jobs")
-        jobs = [j for j in jobs_by_attempt[attempt] if j["name"].split(" / ")[-1] == f"worker ({slot})"]
-        if len(jobs) != 1 or jobs[0]["status"] != "completed":
+        # Selective reruns can retain queued entries for the same matrix slot.
+        jobs = [
+            job for job in jobs_by_attempt[attempt]
+            if job["status"] == "completed" and job["name"].split(" / ")[-1] == f"worker ({slot})"
+        ]
+        if len(jobs) != 1:
             raise ValueError("Unable to identify the completed worker job")
         steps = [s for s in jobs[0]["steps"] if s["name"] == "Upload numeric shard" and s["conclusion"] == "success"]
         if len(steps) != 1 or not steps[0]["started_at"] <= item["created_at"] <= steps[0]["completed_at"]:

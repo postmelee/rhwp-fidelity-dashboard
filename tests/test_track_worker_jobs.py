@@ -27,6 +27,7 @@ class WorkerArtifacts(unittest.TestCase):
         self.job = {"name": "distributed / worker (expanded-0)", "id": 221, "status": "completed", "steps": [
             {"name": "Upload numeric shard", "conclusion": "success", "started_at": "2026-11-29T15:00:04Z",
              "completed_at": "2026-11-29T15:00:06Z"}]}
+        self.jobs = [self.job]
         self.owner = {"id": 100, "head_sha": "a"*40, "head_branch": "main", "run_attempt": 2,
                       "head_repository": {"full_name": REPO}, "path": WORKFLOW}
 
@@ -36,7 +37,7 @@ class WorkerArtifacts(unittest.TestCase):
         if path == "actions/runs/100/artifacts?per_page=100&page=1":
             return {"artifacts": [self.artifact]}
         if path == "actions/runs/100/attempts/2/jobs?per_page=100&page=1":
-            return {"jobs": [self.job]}
+            return {"jobs": self.jobs}
         if path == "actions/artifacts/1234/zip" and raw:
             return self.blob
         raise AssertionError(path)
@@ -48,6 +49,16 @@ class WorkerArtifacts(unittest.TestCase):
         rows, origins = self.read()
         self.assertEqual(rows, [self.row])
         self.assertEqual(origins["expanded-0", 2], {"job_id": 221, "artifact_id": 1234, "artifact_sha256": digest(self.blob)})
+
+    def test_queued_jobs_with_same_slot_do_not_hide_completed_retry(self):
+        self.jobs.insert(0, {"name": self.job["name"], "id": 222, "status": "queued", "steps": []})
+        _, origins = self.read()
+        self.assertEqual(origins["expanded-0", 2]["job_id"], 221)
+
+    def test_rejects_ambiguous_completed_jobs(self):
+        self.jobs.append(dict(self.job, id=222))
+        with self.assertRaisesRegex(ValueError, "Unable to identify the completed worker job"):
+            self.read()
 
     def test_reject_wrong_job_revision_upload_window_or_archive(self):
         for target, key, bad in [(self.owner, "head_sha", "f"*40), (self.job, "name", "measure"),
