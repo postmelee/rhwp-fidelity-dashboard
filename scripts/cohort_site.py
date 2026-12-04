@@ -151,7 +151,7 @@ def build(folder, out, inventory, current_inputs=None):
                 keys.append("current_ready_paths_paired_here")
             for key in keys:
                 headline["all_worker_environments_" + key] = summary[key] + sum(item[key] for item in observed.values())
-        archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"],
+        archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"], "corpus_sha": record["corpus_sha"],
                         "documents": len(record["docs"]), "target_pages": sum(d["pages"] for d in record["docs"]),
                         "run_id": record["run_id"], "attempt": record["attempt"],
                         "record": name, **headline})
