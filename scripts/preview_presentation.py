@@ -470,11 +470,22 @@ def studio_screen_evidence(out):
             + transition_scope(out, report))
 
 
+def preferred_cohort(runs, sha, tag):
+    matching = [run for run in runs if run["engine_sha"] == sha and run["tag"] == tag]
+    preferred = max(matching, key=lambda run: (
+        run.get("all_worker_environments_paired_docs", run["paired_docs"]),
+        run.get("all_worker_environments_paired_pages", run["paired_pages"]),
+        run["run_id"], run["attempt"],
+    ), default=None)
+    latest = max(matching, key=lambda run: (run["run_id"], run["attempt"]), default=None)
+    return preferred, latest
+
+
 def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print_readiness=None):
     total = inventory["source_paths"]
     sections = []
     for sha, tag, _ in groups:
-        run = next((r for r in reversed(runs) if r["engine_sha"] == sha and r["tag"] == tag), None)
+        run, latest = preferred_cohort(runs, sha, tag)
         paired = run.get("all_worker_environments_paired_docs", run["paired_docs"]) if run else 0
         primary_label = " · primary worker environment" if run and run.get("multiple_worker_environments") else ""
         run_key = f'{run["run_id"]}-{run["attempt"]}' if run else None
@@ -528,6 +539,13 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                         f'<div class="coverage-card"><span>Measurement target</span><b>{target}</b>'
                         + paired_pages + '</div></div>')
         if view == "overview":
+            if latest is not run:
+                latest_key = f'{latest["run_id"]}-{latest["attempt"]}'
+                latest_paired = latest.get("all_worker_environments_paired_docs", latest["paired_docs"])
+                latest_pages = latest.get("all_worker_environments_paired_pages", latest["paired_pages"])
+                coverage += (f'<p>Showing the archived run with the most fully paired paths for this revision. '
+                             f'<a href="cohort-{latest_key}.html">Latest archived run {latest_key}</a> '
+                             f'has {latest_paired:,} paired paths and {latest_pages:,} paired pages.</p>')
             print_check = "No fully paired documents to evaluate."
             scored = run["paired_docs"] if run else 0
             if scored:
@@ -559,11 +577,11 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
 
 
 def revision_summary(release, runs, total):
-    latest_stable = next((r for r in reversed(runs)
-                          if r["engine_sha"] == release["sha"] and r["tag"] == release["tag"]), None)
+    stable, _ = preferred_cohort(runs, release["sha"], release["tag"])
     latest_devel = next((r for r in reversed(runs) if r["tag"] == "devel"), None)
+    devel, _ = preferred_cohort(runs, latest_devel["engine_sha"], "devel") if latest_devel else (None, None)
     cards = []
-    for label, run in (("Current stable release", latest_stable), ("Latest archived devel", latest_devel)):
+    for label, run in (("Current stable release", stable), ("Latest archived devel", devel)):
         if not run:
             continue
         sha, tag = run["engine_sha"], run["tag"]
@@ -592,6 +610,7 @@ def render_site(out, records, docs, inventory, cohort_panel="", pr_panel="", *, 
     groups = release_groups(records, snapshot["release"])
     cohort_file = out / "cohort-runs.json"
     cohort_runs = json.loads(cohort_file.read_bytes()) if cohort_file.is_file() else []
+    cohort_runs = [run for run in cohort_runs if run["corpus_sha"] == inventory["source_revision"]]
     if cohort_runs:
         known = {sha for sha, _, _ in groups}
         for run in reversed(cohort_runs):

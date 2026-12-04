@@ -12,7 +12,7 @@ from cohort_site import build, other_worker_coverage, summarize
 from core import write_json
 from corpus_index import scores_for_run
 from indexed_print import snapshot, snapshot_sha
-from preview_presentation import corpus_measurement_panel, revision_summary
+from preview_presentation import corpus_measurement_panel, preferred_cohort, revision_summary
 from receipt_archive import validate_archive
 from track_cohort import archive_docs, tracked_config
 from track_workers import BACKENDS, assemble, canonical, digest, identity, prepare, scheduled
@@ -112,6 +112,31 @@ class DistributedStageTests(unittest.TestCase):
         self.assertIn("Targeted paths without complete paired results: 0", markup)
         primary = runs[0]["paired_docs"]
         self.assertIn(f"{primary}/{primary} (100.0%)", markup)
+
+    def test_later_partial_run_keeps_its_link_without_replacing_broader_coverage(self):
+        sha = "a" * 40
+        comprehensive = {"engine_sha": sha, "tag": "v0.9.1", "run_id": 46974213952, "attempt": 1,
+                         "paired_docs": 71, "paired_pages": 1380, "all_worker_environments_paired_docs": 592,
+                         "all_worker_environments_paired_pages": 4725, "multiple_worker_environments": True,
+                         "documents": 596, "target_pages": 4731, "by_backend": {"native": {}, "wasm": {}},
+                         "docs_at_or_above_90": 71, "lowest_below_90": None}
+        partial = {"engine_sha": sha, "tag": "v0.9.1", "run_id": 47252605948, "attempt": 1,
+                   "paired_docs": 5, "paired_pages": 6}
+        runs = [comprehensive, partial]
+        markup = corpus_measurement_panel({"source_paths": 3800}, [(sha, "v0.9.1", [])], runs, view="overview")
+        self.assertIn("592 / 3,800 source paths", markup)
+        self.assertIn("4,725 paired pages", markup)
+        self.assertIn('href="cohort-46974213952-1.html"', markup)
+        self.assertIn('href="cohort-47252605948-1.html"', markup)
+        self.assertIn("5 paired paths and 6 paired pages", markup)
+        self.assertIn("592/3,800", revision_summary({"sha": sha, "tag": "v0.9.1"}, runs, 3800))
+
+        tied_retry = {**comprehensive, "attempt": 2}
+        more_pages = {**comprehensive, "run_id": comprehensive["run_id"] - 1,
+                      "all_worker_environments_paired_pages": 4726}
+        other_sha = {**comprehensive, "engine_sha": "b" * 40, "all_worker_environments_paired_docs": 596}
+        self.assertEqual(preferred_cohort([tied_retry, comprehensive, other_sha], sha, "v0.9.1")[0], tied_retry)
+        self.assertEqual(preferred_cohort([tied_retry, more_pages, other_sha], sha, "v0.9.1")[0], more_pages)
 
     def test_other_runtime_is_preserved_outside_the_primary_counts(self):
         self.workers[-1]["runner_environment_sha256"] = "2"*64
