@@ -21,6 +21,8 @@ END_RUN_NOTE = "samples/issue7626/README.md"
 END_RUN_INPUTS = {"sample-document.hwpx", "hancom-resaved.hwp", "end-run-two-lines.hwpx", "end-run-two-lines.hwp"}
 PI2_REPORT = "mydocs/working/task_m100_3587_stage18.md"
 TABLE_ORIGINAL_REPORT = "samples/issue6639/README.md"
+NESTED_FRAME_REPORT = "mydocs/working/task_semanticist21_20261024_edit_frame_coordinate_space.md"
+NESTED_FRAME_NOTE = "mydocs/working/task_semanticist21_20261024_nested_saved_frame_owner.md"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -179,6 +181,29 @@ def verify_table_original_report(doc, raw):
         raise ValueError("Table archive does not attest the unedited HWP Print")
 
 
+def verify_original_nested_frame(doc, raw, note):
+    """Join the original HWPX and Print hashes to that job's mode and preprocessing."""
+    source = "samples/issue1949_giant_cell_nested_tables_perf.hwpx"
+    pdf = "pdf/issue1949-original-print-20261024/original-hwpx-2020.pdf"
+    job = doc["job_id"]
+    report = " ".join(raw.decode().split())
+    conditions = " ".join(note.decode().split())
+    original = (f"- `{source}`: SHA-256 `{doc['source_sha256']}`. "
+                f"기준: [`original-hwpx-2020.pdf`](../../{pdf}), "
+                f"SHA-256 `{doc['pdf_sha256']}`, engine 2020, 115쪽. MCP job `{job}`.")
+    receipt = f"| HWPX | 2020 `11.0.0.9136` | 115 | `{job}` | `{doc['pdf_sha256']}` |"
+    prep = ("둘 다 PrintMethod 0이다. 2024는 `frame_print_to_pdf_ex_one_up`, 2020은 "
+            "`hancom2020_pdf_driver_one_up`이다. HWP는 알려진 빈 스크립트 placeholder를 "
+            "해시 대조한 후 비활성화했고, HWPX에는 스크립트가 없다. 원본은 변경하지 않았다.")
+    if ((doc["input"], doc["pdf"]) != (source, pdf) or not isinstance(job, str) or not JOB.fullmatch(job)
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                doc["input_preprocess"], doc["pages"], doc["compat"]) !=
+               ("2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up", 0, "none", 115, "2022")
+            or "둘 다 원문 그대로 PrintMethod=0 전체 출력이다." not in report
+            or report.count(original) != 1 or conditions.count(receipt) != 1 or prep not in conditions):
+        raise ValueError("Nested frame archive does not attest the original HWPX Print")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -188,6 +213,10 @@ def verify_archived_table_job(doc, raw, read):
         if doc["print_note"] != END_RUN_NOTE:
             raise ValueError("Unrecognized end-run fixture note")
         verify_end_run_report(doc, raw, checked_asset(read, revision, END_RUN_NOTE, doc["print_note_sha256"]))
+    elif report == NESTED_FRAME_REPORT:
+        if doc["print_note"] != NESTED_FRAME_NOTE:
+            raise ValueError("Unrecognized nested frame Print note")
+        verify_original_nested_frame(doc, raw, checked_asset(read, revision, NESTED_FRAME_NOTE, doc["print_note_sha256"]))
     elif report == PI2_REPORT:
         verify_pi2_report(doc, raw)
     elif report == TABLE_ORIGINAL_REPORT:
@@ -195,7 +224,7 @@ def verify_archived_table_job(doc, raw, read):
     else:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
-    if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT} and layout_source(source, doc) != doc["compat"]:
+    if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
         raise ValueError("Archived input has a different saved layout generation")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"

@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
-    verify_archived_table_row, verify_end_run_report,
+    verify_archived_table_row, verify_end_run_report, verify_original_nested_frame,
 )
 
 
@@ -107,3 +107,23 @@ class ArchivedJobTables(unittest.TestCase):
         for old, new in (("saved.hwpx", "original.hwp"), ("29쪽", "28쪽"), ("13.0.0.3901", "13.0.0.4000")):
             with self.subTest(field=old), self.assertRaises(ValueError):
                 verify_archived_table_row(row, (body + line).replace(old, new).encode())
+
+    def test_nested_frame_hwp_preprocessing_cannot_be_applied_to_the_original_hwpx(self):
+        row = dict(input="samples/issue1949_giant_cell_nested_tables_perf.hwpx",
+                   pdf="pdf/issue1949-original-print-20261024/original-hwpx-2020.pdf",
+                   source_sha256="a"*64, pdf_sha256="b"*64, job_id=self.job,
+                   hancom="2020", hancom_version="11.0.0.9136", print_mode="hancom2020_pdf_driver_one_up",
+                   print_method=0, input_preprocess="none", pages=115, compat="2022")
+        report = ("둘 다 원문 그대로 PrintMethod=0 전체 출력이다.\n"
+                  f"- `{row['input']}`: SHA-256 `{row['source_sha256']}`.\n"
+                  f"  기준: [`original-hwpx-2020.pdf`](../../{row['pdf']}),\n"
+                  f"  SHA-256 `{row['pdf_sha256']}`, engine 2020, 115쪽.\n  MCP job `{self.job}`.\n").encode()
+        note = (f"| HWPX | 2020 `11.0.0.9136` | 115 | `{self.job}` | `{row['pdf_sha256']}` |\n"
+                "둘 다 PrintMethod 0이다. 2024는 `frame_print_to_pdf_ex_one_up`, 2020은\n"
+                "`hancom2020_pdf_driver_one_up`이다. HWP는 알려진 빈 스크립트 placeholder를\n"
+                "해시 대조한 후 비활성화했고, HWPX에는 스크립트가 없다. 원본은 변경하지 않았다.\n").encode()
+        verify_original_nested_frame(row, report, note)
+        with self.assertRaises(ValueError):
+            verify_original_nested_frame(dict(row, input_preprocess="scripts_disabled"), report, note)
+        with self.assertRaises(ValueError):
+            verify_original_nested_frame(row, report, note.replace(b"| HWPX |", b"| HWP |"))
