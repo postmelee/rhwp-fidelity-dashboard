@@ -78,6 +78,27 @@ class CloudPrintSite(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "comparison scope disagree"):
             read_measurements(self.corpus, self.inventory)
 
+    def test_sparse_page_count_observation_displays_only_the_measured_page(self):
+        row = {name: self.case[name] for name in ("source", "source_blob", "source_sha256",
+                                                  "pdf_sha256", "receipt_sha256", "engine_sha")}
+        sample = dict(outcome="page_count_mismatch", rendered_pages=161, scores=[9987],
+                      compared_pages=[1], manifest_sha256="a"*64)
+        row.update(pdf_pages=162, compat="2022", native=sample, wasm=dict(sample, scores=[9991]),
+                   evidence={name: "c"*64 for name in ("native_sha256", "wasm_sha256", "javascript_sha256")})
+        packet = {"inventory_revision": self.inventory["source_revision"], "cases": [], "observations": [row]}
+        write_json(self.corpus / "cloud-print-measurements.json", packet)
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        html = (out / "cloud-print.html").read_text()
+        for marker in ("Sampled page scores", "99.87%", "99.91%", "1 fewer rendered page"):
+            self.assertIn(marker, html)
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [])
+        for pages in ([0], [162], [1, 1]):
+            sample["compared_pages"] = pages
+            write_json(self.corpus / "cloud-print-measurements.json", packet)
+            with self.subTest(pages=pages), self.assertRaisesRegex(ValueError, "comparison scope disagree"):
+                read_measurements(self.corpus, self.inventory)
+
     def test_publishes_frozen_fixture_with_pinned_archived_print_evidence(self):
         source = "mydocs/pr/assets/first-party/control.hwpx"
         intake = self.corpus / "print-acquisition.tsv"
@@ -126,6 +147,14 @@ class CloudPrintSite(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_measurements(self.corpus, self.inventory)
         registered.update(print_mode="one-up", print_method="not recorded")
+        write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
+                                                            documents=[registered]))
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
+        self.case["print"].update(hancom_version="12.0.0.4605", mode="frame_print_to_pdf_ex_one_up")
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+        registered.update(hancom_version="12.0.0.4605", print_mode="frame_print_to_pdf_ex_one_up")
         write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
                                                             documents=[registered]))
         self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])

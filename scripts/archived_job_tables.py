@@ -1,4 +1,4 @@
-"""Authenticate original paths and desktop Print conditions in three preserved job tables."""
+"""Authenticate original paths and desktop Print conditions in archived reviews."""
 import posixpath
 import re
 from pathlib import PurePosixPath
@@ -19,6 +19,10 @@ CROP_INPUTS = "mydocs/pr/assets/issue_8136/followup8438-crop"
 END_RUN_REPORT = "mydocs/pr/archives/pr_7643_review.md"
 END_RUN_NOTE = "samples/issue7626/README.md"
 END_RUN_INPUTS = {"sample-document.hwpx", "hancom-resaved.hwp", "end-run-two-lines.hwpx", "end-run-two-lines.hwp"}
+PI2_REPORT = "mydocs/working/task_m100_3587_stage18.md"
+TABLE_ORIGINAL_REPORT = "samples/issue6639/README.md"
+NESTED_FRAME_REPORT = "mydocs/working/task_semanticist21_20261024_edit_frame_coordinate_space.md"
+NESTED_FRAME_NOTE = "mydocs/working/task_semanticist21_20261024_nested_saved_frame_owner.md"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -144,6 +148,62 @@ def verify_end_run_report(doc, raw, note):
             raise ValueError("End-run archive differs from the held file digests")
 
 
+def verify_pi2_report(doc, raw):
+    """The frozen export files add a prefix to the names in the archived hash table."""
+    source = PurePosixPath(relative(doc["input"], {".hwp", ".hwpx"}))
+    pdf = relative(doc["pdf"], {".pdf"})
+    extension = source.suffix[1:]
+    report = raw.decode()
+    if (str(source) != f"samples/issue3587/d-pi2-import.{extension}"
+            or pdf != f"pdf/issue3587/d-pi2-import-{extension}-2020.pdf"
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                doc["input_preprocess"], doc["pages"]) !=
+               ("2020", "12.0.0.4605", "frame_print_to_pdf_ex_one_up", "not recorded", "none", 1)
+            or "runtime `12.0.0.4605`, 32-bit, `frame_print_to_pdf_ex_one_up`, 전처리 없음" not in report
+            or f"| `pi2-import.{extension}` | `{doc['source_sha256']}` |" not in report
+            or f"| `pi2-import-{extension}-2020.pdf` | `{doc['pdf_sha256']}` |" not in report):
+        raise ValueError("PI2 archive does not identify this original-input Print")
+
+
+def verify_table_original_report(doc, raw):
+    """Distinguish the original HWP Print from the two edited HWPX outputs."""
+    report = raw.decode()
+    source = "samples/issue6639/rhwp-table-cell-minimal-repro.hwp"
+    pdf = "pdf/issue6639/issue6639-original-160-2020.pdf"
+    if ((doc["input"], doc["pdf"]) != (source, pdf)
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                doc["input_preprocess"], doc["pages"], doc["compat"]) !=
+               ("2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up", "not recorded", "none", 1, "2022")
+            or "[원본 기준 PDF](../../pdf/issue6639/issue6639-original-160-2020.pdf) | 원본 HWP를 한컴에서 직접 출력" not in report
+            or "PDF mode `hancom2020_pdf_driver_one_up`, input_preprocess `none`" not in report
+            or f"| `{source}` | 6656 | `{doc['source_sha256']}` |" not in report
+            or f"| `{pdf}` | {doc['pdf_bytes']} | `{doc['pdf_sha256']}` |" not in report):
+        raise ValueError("Table archive does not attest the unedited HWP Print")
+
+
+def verify_original_nested_frame(doc, raw, note):
+    """Join the original HWPX and Print hashes to that job's mode and preprocessing."""
+    source = "samples/issue1949_giant_cell_nested_tables_perf.hwpx"
+    pdf = "pdf/issue1949-original-print-20261024/original-hwpx-2020.pdf"
+    job = doc["job_id"]
+    report = " ".join(raw.decode().split())
+    conditions = " ".join(note.decode().split())
+    original = (f"- `{source}`: SHA-256 `{doc['source_sha256']}`. "
+                f"기준: [`original-hwpx-2020.pdf`](../../{pdf}), "
+                f"SHA-256 `{doc['pdf_sha256']}`, engine 2020, 115쪽. MCP job `{job}`.")
+    receipt = f"| HWPX | 2020 `11.0.0.9136` | 115 | `{job}` | `{doc['pdf_sha256']}` |"
+    prep = ("둘 다 PrintMethod 0이다. 2024는 `frame_print_to_pdf_ex_one_up`, 2020은 "
+            "`hancom2020_pdf_driver_one_up`이다. HWP는 알려진 빈 스크립트 placeholder를 "
+            "해시 대조한 후 비활성화했고, HWPX에는 스크립트가 없다. 원본은 변경하지 않았다.")
+    if ((doc["input"], doc["pdf"]) != (source, pdf) or not isinstance(job, str) or not JOB.fullmatch(job)
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                doc["input_preprocess"], doc["pages"], doc["compat"]) !=
+               ("2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up", 0, "none", 115, "2022")
+            or "둘 다 원문 그대로 PrintMethod=0 전체 출력이다." not in report
+            or report.count(original) != 1 or conditions.count(receipt) != 1 or prep not in conditions):
+        raise ValueError("Nested frame archive does not attest the original HWPX Print")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -153,13 +213,23 @@ def verify_archived_table_job(doc, raw, read):
         if doc["print_note"] != END_RUN_NOTE:
             raise ValueError("Unrecognized end-run fixture note")
         verify_end_run_report(doc, raw, checked_asset(read, revision, END_RUN_NOTE, doc["print_note_sha256"]))
+    elif report == NESTED_FRAME_REPORT:
+        if doc["print_note"] != NESTED_FRAME_NOTE:
+            raise ValueError("Unrecognized nested frame Print note")
+        verify_original_nested_frame(doc, raw, checked_asset(read, revision, NESTED_FRAME_NOTE, doc["print_note_sha256"]))
+    elif report == PI2_REPORT:
+        verify_pi2_report(doc, raw)
+    elif report == TABLE_ORIGINAL_REPORT:
+        verify_table_original_report(doc, raw)
     else:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
-    if report in {CROP_REPORT, END_RUN_REPORT} and layout_source(source, doc) != doc["compat"]:
+    if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
         raise ValueError("Archived input has a different saved layout generation")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
+    if report == PI2_REPORT:
+        creator = "Hwp 2022 0.0.0.0"
     with pypdfium2.PdfDocument(data) as pdf:
         meta = pdf.get_metadata_dict()
         if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or
