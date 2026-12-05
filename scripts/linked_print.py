@@ -1201,6 +1201,28 @@ def verify_original_desktop_print(doc, raw, read):
             raise ValueError("Retained control input or Print PDF differs")
         pages, size, method = row["pages"], row["pdf_bytes"], row["print_method"]
         job = row
+    elif doc["reference_archive"] == "original-desktop-profile-files-v1":
+        files = archive["files"]
+        source_path = PurePosixPath(doc["input"])
+        rows = [item for item in archive["mcp"] if item["engine"] == doc["hancom"]]
+        if (len(rows) != 1 or rows[0]["job_id"] != doc["job_id"]
+                or sum(item["job_id"] == doc["job_id"] for item in archive["mcp"]) != 1
+                or source_path.suffix != ".hwpx"
+                or [entry["path"] for entry in files if entry["path"].lower().endswith((".hwp", ".hwpx"))]
+                != [doc["input"]]
+                or doc["pdf"] != str(source_path.with_name(source_path.stem + "-2020.pdf"))):
+            raise ValueError("Expected a unique Print job for the archived profile")
+        for expected, data in ((expected_source, source), (expected_pdf, pdf_bytes)):
+            entries = [entry for entry in files if entry["path"] == expected["path"]]
+            if entries != [{**expected, "bytes": len(data)}]:
+                raise ValueError("Archived profile file differs from the retained bytes")
+        job = rows[0]
+        if (job["status"] != "success" or job["engine_profile"] != "2020" or job["format"] != "pdf"
+                or job["input_format"] != "hwpx" or job.get("preprocess") is not None
+                or job["pdf_output_mode"] != "hancom2020_pdf_driver_one_up"
+                or sum(entry["bytes"] == len(pdf_bytes) for entry in files if entry["path"].endswith(".pdf")) != 1):
+            raise ValueError("Archived profile job differs from the selected PDF")
+        pages, size, method = job["pdf_page_count"], job["bytes"], job["pdf_print_method"]
     else:
         record = archive["hancomEogu"]
         job = record["result"]

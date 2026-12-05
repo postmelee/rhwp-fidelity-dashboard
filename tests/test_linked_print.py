@@ -5,6 +5,48 @@ from linked_print import verify_linked_print
 
 
 class LinkedPrintTest(unittest.TestCase):
+    def test_desktop_profile_files_require_the_unique_original_and_print_pdf(self):
+        from copy import deepcopy
+        import json
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from linked_print import verify_original_desktop_print
+
+        source, pdf = "pdf/control.hwpx", "pdf/control-2020.pdf"
+        job = "00112233-4455-6677-8899-aabbccddeeff"
+        data = {source: b"source", pdf: b"reference"}
+        doc = dict(input=source, pdf=pdf, source_sha256=digest(data[source]), pdf_sha256=digest(data[pdf]),
+                   hancom="2020", hancom_version="11.0.0.9136", job_id=job, compat="2022", pages=1,
+                   reference_revision="rev", reference_archive="original-desktop-profile-files-v1")
+        assets = [dict(path=path, sha256=digest(raw), bytes=len(raw)) for path, raw in data.items()]
+        result = dict(job_id=job, status="success", backend="hwp-managed-direct-dll-host", input_format="hwpx",
+                      format="pdf", pdf_page_count=1, bytes=len(data[pdf]), engine="2020", engine_profile="2020",
+                      hancom_version="11.0.0.9136", pdf_print_method=0, input_preprocess="none",
+                      pdf_output_mode="hancom2020_pdf_driver_one_up")
+        archive = dict(files=assets, mcp=[result])
+
+        class Pdf(list):
+            def get_metadata_value(self, key):
+                return {"Producer": "Hancom PDF 1.3.0.550", "Creator": "Hwp 2020 0.0.0.0"}[key]
+
+        def verify(evidence):
+            verify_original_desktop_print(doc, json.dumps(evidence).encode(), lambda rev, path: data[path])
+
+        library = SimpleNamespace(PdfDocument=lambda _: nullcontext(Pdf([None])))
+        with patch.dict("sys.modules", {"pypdfium2": library}), patch("indexed_print.layout_source", return_value="2022"):
+            verify(archive)
+            for field, value in (("engine_profile", "2024"), ("input_preprocess", "scripts_disabled"),
+                                 ("pdf_page_count", 2), ("bytes", 10)):
+                invalid = deepcopy(archive)
+                invalid["mcp"][0][field] = value
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    verify(invalid)
+            for ambiguous in ("pdf/other.hwpx", "pdf/control-2024.pdf"):
+                with self.subTest(file=ambiguous), self.assertRaises(ValueError):
+                    verify(dict(archive, files=[*assets, dict(assets[-1], path=ambiguous)]))
+
     def test_roundtrip_joins_the_original_path_and_both_backend_receipts(self):
         import json
         from contextlib import nullcontext

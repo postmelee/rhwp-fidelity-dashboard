@@ -950,6 +950,79 @@
           "wasm": "c6df9d235cd384e298d7d06e40535fb6d1ab9d29c67719431ab8accd9d2ee934"
         }
       }
+    },
+    {
+      "source": "pdf/issue8856/table-circle-width-control-v2.hwpx",
+      "source_blob": "ef225ad44a85d40f33036e290721d803e524e2c5",
+      "source_sha256": "80f45b8c3cba017c46f17f0f2f8bdb43e754b8539505c6bad388e1500f236162",
+      "pdf_sha256": "5c313ae7ab0366e60f78a86d6bbf67b5685362f6becbb3f5c4ac2c077030a555",
+      "receipt_sha256": "9ca5ce7c82681bd4b9f0919e8a71f7d561900851323ffbbff60a73395b5c7da6",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "pages": 17,
+        "method": 0,
+        "mode": "hancom2020_pdf_driver_one_up",
+        "input_preprocess": "none"
+      },
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue8856/stage2-table-circles/independent-geometry.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          9998,
+          10000,
+          10000,
+          9982,
+          8429,
+          6987,
+          6279,
+          5726
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          9998,
+          10000,
+          10000,
+          9982,
+          8425,
+          6982,
+          6273,
+          5721
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "79e4f4b0030f297f2a90d93d06c512c317bdbc14be7e015b6b2ff49bd72ce228",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "5b1113dd47978184771e2125f6f73dc0fcd31b71d44af96fa5144822e18e8d64",
+          "wasm": "1044b5b0e2eb8f047e0a8f489391cf208228741c51e8320099c89a43e1e30966"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
