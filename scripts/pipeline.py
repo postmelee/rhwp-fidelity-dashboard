@@ -182,6 +182,7 @@ def build(folder, out, corpus):
     for name in ("historical-print-candidates.tsv", "print-acquisition.tsv", "print-acquisition.json"):
         (out / name).write_bytes((ROOT / "corpus" / name).read_bytes())
     from cohort_site import build as build_cohort_site
+    from cloud_print_site import build as build_cloud_print_site
     from corpus_index import print_readiness
     from pr_evidence_site import build as build_pr_site
     ledger = Path(folder).parent
@@ -193,6 +194,7 @@ def build(folder, out, corpus):
     from stable_preflight import build as build_compatibility
     compatibility_link = build_compatibility(Path(folder).parent / "compatibility", out)
     cohort_panel += compatibility_link
+    cohort_panel += build_cloud_print_site(ROOT / "corpus", out, inventory)
     pr_evidence, pr_panel = build_pr_site(ROOT / "corpus/pr-evidence", out)
     render_site(out, records, docs, inventory, cohort_panel, pr_panel, print_readiness=readiness)
     write_json(out / "summary.json", {
