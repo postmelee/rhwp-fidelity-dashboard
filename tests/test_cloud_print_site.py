@@ -96,6 +96,32 @@ class CloudPrintSite(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_measurements(self.corpus, self.inventory)
 
+    def test_unrecorded_mode_requires_an_exact_registered_archive(self):
+        revision = self.inventory["source_revision"]
+        note = "mydocs/pr/archived-geometry.md"
+        registered = dict(id="archive-one", input=self.source, source_sha256=self.case["source_sha256"],
+                          pdf_sha256=self.case["pdf_sha256"], pages=1, compat="2022", hancom="2020",
+                          hancom_version="11.0.0.9172", input_preprocess="none", print_mode="not recorded",
+                          reference_archive="archived-desktop-job-table-v1", reference_revision=revision,
+                          reference_evidence=note, reference_evidence_sha256=self.case["receipt_sha256"])
+        write_json(self.corpus / "receipt-cohort.json", dict(corpus_sha=revision, documents=[]))
+        write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
+                                                            documents=[registered]))
+        self.case["print"]["mode"] = "not recorded"
+        self.case["receipt_origin"] = dict(revision=revision, path=note)
+        self.save()
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
+        for target, field, value in ((self.case, "pdf_sha256", "8"*64),
+                                     (self.case["receipt_origin"], "path", "mydocs/pr/other.md"),
+                                     (self.case["print"], "mode", "hancom2020_pdf_driver_one_up"),
+                                     (self.case["measurement"], "compat", "2024")):
+            old = target[field]
+            target[field] = value
+            self.save()
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                read_measurements(self.corpus, self.inventory)
+            target[field] = old
+
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()
         packet = read_measurements(self.corpus, self.inventory)

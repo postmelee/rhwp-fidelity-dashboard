@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_job_tables import CAPTIONS, CELL_CONTROLS, SAVED, TABLES, verify_archived_table_row
+from archived_job_tables import CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, SAVED, TABLES, verify_archived_table_row
 
 
 class ArchivedJobTables(unittest.TestCase):
@@ -43,6 +43,24 @@ class ArchivedJobTables(unittest.TestCase):
             else:
                 with self.assertRaises(ValueError):
                     verify_archived_table_row(row, (body + line).encode())
+
+    def test_original_cell_axis_rows_bind_both_links_to_the_exact_job(self):
+        source, label = next(iter(CELL_ORIGINALS.items()))
+        row, _ = self.example(CELL_CONTROLS, source)
+        row["input_preprocess"] = "none"
+        leaf = Path(source).name
+        body = (
+            "보존 입력을 수정하지 않은 채 MCP의 한컴 2020 Print로 출력했다.\n"
+            "실제 제품 버전은 `11.0.0.9136`, engine `2020`, `pdf_print_method=0`, `input_preprocess=none`\n"
+            "\n| 입력 | 입력 SHA-256 | PDF SHA-256 | Print job ID |\n|---|---|---|---|\n"
+            f"| `{label}` | `{'a'*64}` | `{'b'*64}` | `{self.job}` |\n\n"
+            f"- {label}: [HWPX](inputs/{leaf}) /\n  [독립 Print PDF](../../../../pdf/doc.pdf)\n"
+        )
+        verify_archived_table_row(row, body.encode())
+        for item, alternative in ((leaf, "other.hwpx"), ("doc.pdf", "other.pdf"),
+                                  ("`pdf_print_method=0`", "`pdf_print_method=1`")):
+            with self.subTest(field=item), self.assertRaises(ValueError):
+                verify_archived_table_row(row, body.replace(item, alternative).encode())
 
     def test_saved_document_has_its_own_path_and_print_page_count(self):
         path = str(Path(SAVED).parent / "saved.hwpx")
