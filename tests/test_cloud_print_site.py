@@ -57,6 +57,24 @@ class CloudPrintSite(unittest.TestCase):
                 target.clear()
                 target.update(before)
 
+    def test_publishes_frozen_fixture_with_pinned_archived_print_evidence(self):
+        source = "mydocs/pr/assets/first-party/control.hwpx"
+        intake = self.corpus / "print-acquisition.tsv"
+        intake.write_text(intake.read_text().replace(self.source, source))
+        self.case["source"] = source
+        self.case["print"] = {**self.case["print"], "engine": "2024", "hancom_version": "13.0.0.3901",
+                              "mode": "frame_print_to_pdf_ex_one_up"}
+        self.case["receipt_origin"] = {"revision": "a" * 40, "path": "mydocs/pr/assets/first-party/Print record.json"}
+        self.save()
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        self.assertIn(f'/blob/{"a" * 40}/mydocs/pr/assets/first-party/Print%20record.json',
+                      (out / "cloud-print.html").read_text())
+        self.case["receipt_origin"]["path"] = "mydocs/../../private.json"
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()
         packet = read_measurements(self.corpus, self.inventory)
