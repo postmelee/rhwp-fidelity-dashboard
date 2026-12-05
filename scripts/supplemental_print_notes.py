@@ -13,6 +13,8 @@ ANGLE = "mydocs/pr/assets/issue_8371/angle-narrow"
 LINE = "pdf/issue7642-line-width-probe-20261012"
 BORDER = "pdf/issue7642-shared-border-probe-20261015"
 GRADIENT = "tests/fixtures/gradient"
+NOV5_ORIGINALS = "mydocs/pr/assets/semanticist21-20261105-next10/print-provenance.md"
+NOV5_PDF = "pdf/semanticist21-20261105-next10"
 LINE_MODE = "한컴 Office 2024 MCP PrintMethod=0, `frame_print_to_pdf_ex_one_up` 경로로 출력했다."
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
@@ -45,6 +47,22 @@ SUPPLEMENTAL = [
      f"{GRADIENT}/README.md", "2020", 6, ((17, 26),),
      ("같은 바이트를 MCP `engine=2020`으로", "한컴 `11.0.0.9136`에서 Print한 6쪽 PDF",
       "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`")),
+    ("samples/issue7622/curly_quote_tac_native.hwpx", "pdf/issue7622/curly_quote_tac_native-2020.pdf",
+     "samples/issue7622/README.md", "2020", 1, ((8, 23),),
+     ("readback 후 HWPX로 저장했다.", "Print service의 engine2020·한컴11.0.0.9136·print method0·driver one-up 실행을 확인했다.",
+      "같은 원문·독립 PDF의 전1쪽")),
+    ("tests/fixtures/pr8045_square_wrap/square-hancom2020.hwpx", "pdf/pr8045_review/square-hancom2020-2020.pdf",
+     "tests/fixtures/pr8045_square_wrap/README.md", "2020", 1, ((2, 15),),
+     ("그 HWPX를 같은 한컴의 Print로 출력한 PDF", "Hancom 11.0.0.9136·`pdf_print_method=0`",
+      "`hancom2020_pdf_driver_one_up` 경로다. 전체 1쪽")),
+    *((f"tests/fixtures/{name}.hwpx", f"{NOV5_PDF}/{pdf}-2020.pdf", NOV5_ORIGINALS, "2020", pages,
+       ((2, 8), (line - 1, line)), ("Mac 저장 입력은 변경하지 않았다.", "실제 실행 engine: **2020**, 한컴 **11.0.0.9136**.",
+                                  "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`", f"`tests/fixtures/{name}.hwpx`"))
+      for name, pdf, pages, line in (
+          ("endnote_numbering/restart-5", "endnote-restart5", 4, 12), ("endnote_numbering/continue", "endnote-continue", 4, 13),
+          ("paragraph_head/hancom-heads", "paragraph-heads", 1, 14), ("table_formula/easy", "table-formula-easy", 1, 15),
+          ("endnote_numbering/new-number-20", "endnote-new20", 4, 16), ("table_formula/stale", "table-formula-stale", 1, 18),
+          ("table_formula/cycles", "table-formula-cycles", 1, 19))),
     *((f"{LINE}/{name}.hwpx", f"{LINE}/{name}-2024.pdf", f"{LINE}/README.md", "2024", pages, ((6, 7), (first, last)),
        (LINE_MODE, f"한컴: `13.0.0.3901`, {pages}쪽", f"## {name}.hwpx"))
       for name, pages, first, last in (("line-width-probe", 3, 11, 17), ("line-width-boundary-probe", 2, 18, 24))),
