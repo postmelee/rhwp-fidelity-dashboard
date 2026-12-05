@@ -5290,6 +5290,42 @@
       "reference_evidence": "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md",
       "reference_evidence_sha256": "a80f956b2f66c1c5acde31bf97124603dd8cefbd4a1a6cc00e83fefca3abe081",
       "pdf_bytes": 30132
+    },
+    {
+      "id": "legacy-pr8316-crop-roundtrip-2020",
+      "input": "mydocs/pr/assets/issue_8136/followup8438-crop/pr8316-crop-roundtrip.hwpx",
+      "source_sha256": "9d2ddcfc3af4ed2b9ad5c7411177ae1dbf9f77a5b5f773b15b56c911d1ad8ba2",
+      "pdf": "pdf/issue8136/pr8316-crop-roundtrip-2020.pdf",
+      "pdf_sha256": "d6e9d40fbe59bbd33458e012dab8eb3770f45cd83b70a53daf67d571976e317c",
+      "pages": 12,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "none",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_8316_review.md",
+      "reference_evidence_sha256": "8dd11c09a83278699da10454478de55e770b55f19b36bf001ff4902e6f265fb9",
+      "pdf_bytes": 135275
+    },
+    {
+      "id": "legacy-pr8316-line-cache-2020",
+      "input": "mydocs/pr/assets/issue_8136/followup8438-crop/line-cache-candidate.hwpx",
+      "source_sha256": "ae5f2411f80bedfad9ae750fc9d61bbddf2adf8a8b7c1367e14d4ec759ad2fdd",
+      "pdf": "pdf/issue8136/pr8316-line-cache-candidate-2020.pdf",
+      "pdf_sha256": "cd3f182e551327ad99e0c3a2ef7ba309df9e7cfccaa2a4554d1b64e2c6406826",
+      "pages": 12,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "not recorded",
+      "input_preprocess": "none",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_8316_review.md",
+      "reference_evidence_sha256": "8dd11c09a83278699da10454478de55e770b55f19b36bf001ff4902e6f265fb9",
+      "pdf_bytes": 135275
     }
   ]
 }

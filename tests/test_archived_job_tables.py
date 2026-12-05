@@ -4,7 +4,9 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_job_tables import CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, SAVED, TABLES, verify_archived_table_row
+from archived_job_tables import (
+    CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES, verify_archived_table_row,
+)
 
 
 class ArchivedJobTables(unittest.TestCase):
@@ -61,6 +63,23 @@ class ArchivedJobTables(unittest.TestCase):
                                   ("`pdf_print_method=0`", "`pdf_print_method=1`")):
             with self.subTest(field=item), self.assertRaises(ValueError):
                 verify_archived_table_row(row, body.replace(item, alternative).encode())
+
+    def test_crop_report_does_not_borrow_another_passages_mode(self):
+        row = dict(reference_evidence=CROP_REPORT, input=f"{CROP_INPUTS}/line-cache-candidate.hwpx",
+                   pdf="pdf/issue8136/cache.pdf", source_sha256="a"*64, pdf_sha256="b"*64, hancom="2020",
+                   hancom_version="11.0.0.9136", print_mode="not recorded", input_preprocess="none", pages=12)
+        body = (
+            f"[실제 저장본](../assets/issue_8136/followup8438-crop/line-cache-candidate.hwpx)의 SHA-256은 `{'a'*64}`다.\n"
+            "`export-hwpx --verify --verify-pages`는 IR 차이 0건과 전후 12쪽을 보고했다.\n\n"
+            "저장본 자체를 한컴 2020 `11.0.0.9136`에서 전처리 없이 Print한\n"
+            f"[PDF](../../../pdf/issue8136/cache.pdf)의 SHA-256은 `{'b'*64}`이며, Print method 0, one-up이다.\n\n"
+            "A different document reported `pdf_output_mode=hancom2020_pdf_driver_one_up`."
+        ).encode()
+        verify_archived_table_row(row, body)
+        for changed in (dict(pages=11), dict(print_mode="hancom2020_pdf_driver_one_up"),
+                        dict(pdf="pdf/issue8136/other.pdf"), dict(input_preprocess="scripts_disabled")):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                verify_archived_table_row(dict(row, **changed), body)
 
     def test_saved_document_has_its_own_path_and_print_page_count(self):
         path = str(Path(SAVED).parent / "saved.hwpx")

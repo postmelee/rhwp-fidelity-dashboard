@@ -3,7 +3,7 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-from indexed_print import JOB, checked_asset, relative
+from indexed_print import JOB, checked_asset, layout_source, relative
 
 
 CAPTIONS = "tests/fixtures/issue1470_authored_caption_numbering/README.md"
@@ -14,6 +14,8 @@ CELL_ORIGINALS = {
 }
 CELL_MEDAL = "samples/issue5785/medal_cells_ws_host_inline.hwpx"
 SAVED = "mydocs/pr/assets/issue_8373/followup8438/print-sources.md"
+CROP_REPORT = "mydocs/pr/archives/pr_8316_review.md"
+CROP_INPUTS = "mydocs/pr/assets/issue_8136/followup8438-crop"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -32,8 +34,36 @@ TABLES = {
 }
 
 
+def verify_crop_report(doc, raw):
+    """Bind each saved input and independent PDF within its own report passage."""
+    source = relative(doc["input"], {".hwpx"})
+    pdf = relative(doc["pdf"], {".pdf"})
+    root = str(PurePosixPath(CROP_REPORT).parent)
+    local_src, local_pdf = (posixpath.relpath(path, root) for path in (source, pdf))
+    src_sha, pdf_sha = doc["source_sha256"], doc["pdf_sha256"]
+    if source == f"{CROP_INPUTS}/pr8316-crop-roundtrip.hwpx":
+        mode = "hancom2020_pdf_driver_one_up"
+        passage = (f"같은 [RHWP 저장 HWPX]({local_src}) (SHA-256 `{src_sha}`)를 한컴 2020 MCP에서 "
+                   f"전처리 없이 Print로 출력한 [독립 PDF]({local_pdf}) (SHA-256 `{pdf_sha}`)는 "
+                   "12쪽이다. MCP는 제품 `11.0.0.9136`, `pdf_print_method=0`, "
+                   "`pdf_output_mode=hancom2020_pdf_driver_one_up`을 보고했다.")
+    elif source == f"{CROP_INPUTS}/line-cache-candidate.hwpx":
+        mode = "not recorded"
+        passage = (f"[실제 저장본]({local_src})의 SHA-256은 `{src_sha}`다. `export-hwpx --verify --verify-pages`는 "
+                   "IR 차이 0건과 전후 12쪽을 보고했다. 저장본 자체를 한컴 2020 `11.0.0.9136`에서 "
+                   f"전처리 없이 Print한 [PDF]({local_pdf})의 SHA-256은 `{pdf_sha}`이며, Print method 0, one-up이다.")
+    else:
+        raise ValueError("Unrecognized input in the archived crop report")
+    if ((doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"], doc["pages"])
+            != ("2020", "11.0.0.9136", mode, "none", 12)
+            or " ".join(raw.decode().split()).count(passage) != 1):
+        raise ValueError("Crop report does not attest this exact original-input Print")
+
+
 def verify_archived_table_row(doc, raw):
     note = doc["reference_evidence"]
+    if note == CROP_REPORT:
+        return verify_crop_report(doc, raw)
     if note not in TABLES:
         raise ValueError("Unrecognized desktop Print table")
     header, product, version, mode, conditions = TABLES[note]
@@ -95,7 +125,9 @@ def verify_archived_table_job(doc, raw, read):
 
     verify_archived_table_row(doc, raw)
     revision = doc["reference_revision"]
-    checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    if doc["reference_evidence"] == CROP_REPORT and layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Archived crop input has a different saved layout generation")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
     with pypdfium2.PdfDocument(data) as pdf:
