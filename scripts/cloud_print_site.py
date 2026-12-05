@@ -113,7 +113,7 @@ def read_measurements(corpus, inventory):
         archived_2022 = (archived_fixture and engine == "2020" and version == "12.0.0.4605"
                          and printed["mode"] == "frame_print_to_pdf_ex_one_up")
         table_record = False
-        if receipt_path.endswith(".md") and printed["mode"] == "not recorded":
+        if receipt_path.endswith(".md") and (standard or printed["mode"] == "not recorded"):
             if archived_prints is None:
                 from track_cohort import tracked_config
                 archived_prints = {row["input"]: row for row in tracked_config(
