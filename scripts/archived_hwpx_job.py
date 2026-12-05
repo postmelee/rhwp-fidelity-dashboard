@@ -14,7 +14,9 @@ ARCHIVE_KIND = "archived-original-hwpx-job-v1"
 CAPTIONS = "mydocs/pr/assets/caption_autonumber_projection_20261021/provenance.json"
 NESTED = "mydocs/pr/assets/pr8300-maintainer-20261101/print-execution.json"
 SIDECARS = {
+    "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
+    "pdf/issue8579/partial_table_following_text-2020.provenance.json",
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }

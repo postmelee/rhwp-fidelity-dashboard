@@ -5226,6 +5226,58 @@
           "job_id": "264a5f35-f70e-41bd-a3b0-3a3401ddebae"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
+        "reference_evidence_sha256": "fe679cf5c64a267901cfd37d5c0b4cd174e15ede6a90caf422bee70c031ce899",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-105c0ee356461d5e",
+          "input": "samples/issue8513/textbox_floating_table_following_control.hwpx",
+          "source_sha256": "f891ac02a635a34d02d8d3649f5a4757350e5a15a4725a1c5760ece75bc15d71",
+          "pdf": "pdf/issue8513/textbox_floating_table_following_control-2020.pdf",
+          "pdf_sha256": "55afab8d0ba1233cff6a39cebe0cdea9d99ee5a7fdcbf8b28d6b2648a29e9bce",
+          "pages": 1,
+          "pdf_bytes": 10993,
+          "job_id": "1ba4d837-4eca-4928-b61a-56f7014c2ee1"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue8579/partial_table_following_text-2020.provenance.json",
+        "reference_evidence_sha256": "d4894d8024db86e167b3bb20c299427e24cfad366e88637ddadce7b18a90f63d",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-28b76fb1eaa9c001",
+          "input": "samples/issue8579/partial_table_following_text.hwpx",
+          "source_sha256": "393646e7cd3efbfaf00f40fe20e3126a2414c08d64291e59f69c0ea6bcbe5fc6",
+          "pdf": "pdf/issue8579/partial_table_following_text-2020.pdf",
+          "pdf_sha256": "5ef2c2a803e1154daf331b8c658c2e49b8b4f4e67a12b91eba567fd0e583c383",
+          "pages": 2,
+          "pdf_bytes": 38730,
+          "job_id": "c3aab490-7906-4260-bcf8-7ea7c8409673"
+        }
+      ]
     }
   ],
   "documents": [
