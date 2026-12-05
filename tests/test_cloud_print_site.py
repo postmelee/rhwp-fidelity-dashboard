@@ -1,0 +1,56 @@
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from cloud_print_site import build, read_measurements
+from core import PROTOCOL, write_json
+
+
+class CloudPrintSite(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.corpus = Path(temporary.name)
+        self.inventory = {"source_revision": "1" * 40}
+        self.source = "samples/review.hwpx"
+        (self.corpus / "print-acquisition.tsv").write_text(
+            "path\tgit_blob\tsource_sha256\tstate\n"
+            f"{self.source}\t{'2' * 40}\t{'3' * 64}\tcheck_local_print_preflight\n",
+            encoding="utf-8",
+        )
+        self.case = {
+            "source": self.source, "source_blob": "2" * 40, "source_sha256": "3" * 64,
+            "pdf_sha256": "4" * 64, "receipt_sha256": "5" * 64, "engine_sha": "6" * 40,
+            "print": {"engine": "2020", "hancom_version": "11.0.0.9172", "method": 0,
+                      "mode": "hancom2020_pdf_driver_one_up", "input_preprocess": "none", "pages": 1},
+            "measurement": {"protocol": PROTOCOL, "compat": "2022", "native": [9977], "wasm": [9981]},
+        }
+
+    def save(self):
+        write_json(self.corpus / "cloud-print-measurements.json",
+                   {"inventory_revision": self.inventory["source_revision"], "cases": [self.case]})
+
+    def test_publishes_numeric_record_and_page(self):
+        self.save()
+        out = self.corpus / "out"
+        self.assertIn("cloud-print.html", build(self.corpus, out, self.inventory))
+        page = (out / "cloud-print.html").read_text()
+        self.assertIn("99.81%", page)
+        self.assertEqual({p.name for p in out.iterdir()}, {"cloud-print.html", "cloud-print-measurements.json"})
+
+    def test_rejects_preprocessed_print_and_incomplete_backend(self):
+        checks = ((self.case["print"], "input_preprocess", "scripts_disabled"),
+                  (self.case["measurement"], "wasm", []),
+                  (self.case, "source_blob", "7" * 40),
+                  (self.case, "private_path", "/local/original.hwpx"))
+        for target, key, invalid in checks:
+            with self.subTest(field=key):
+                before = target.copy()
+                target[key] = invalid
+                self.save()
+                with self.assertRaises(ValueError):
+                    read_measurements(self.corpus, self.inventory)
+                target.clear()
+                target.update(before)
