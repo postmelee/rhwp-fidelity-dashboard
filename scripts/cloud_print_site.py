@@ -113,7 +113,8 @@ def read_measurements(corpus, inventory):
         archived_2022 = (archived_fixture and engine == "2020" and version == "12.0.0.4605"
                          and printed["mode"] == "frame_print_to_pdf_ex_one_up")
         table_record = False
-        if receipt_path.endswith(".md") and (standard or printed["mode"] == "not recorded"):
+        method_verified = type(printed["method"]) is int and printed["method"] == 0
+        if receipt_path.endswith(".md") and (standard or printed["mode"] in ("not recorded", "one-up")):
             if archived_prints is None:
                 from track_cohort import tracked_config
                 archived_prints = {row["input"]: row for row in tracked_config(
@@ -124,9 +125,11 @@ def read_measurements(corpus, inventory):
                       "pdf_sha256", "hancom", "hancom_version", "print_mode", "input_preprocess", "pages", "compat")
             table_record = tuple(record.get(field) for field in fields) == (
                 origin["revision"], receipt_path, case["receipt_sha256"], case["source_sha256"], case["pdf_sha256"],
-                engine, version, printed["mode"], printed["input_preprocess"], pages, measurement["compat"])
+                engine, version, printed["mode"], printed["input_preprocess"], pages, measurement["compat"]
+            ) and record.get("print_method", 0) == printed["method"]
+            method_verified |= table_record and printed["method"] == "not recorded"
         if (not pages or not (table_record if receipt_path.endswith(".md") else standard or archived_2022)
-                or integer(printed["method"]) != 0 or printed["input_preprocess"] != "none"):
+                or not method_verified or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 
         if measurement["protocol"] != PROTOCOL or measurement["compat"] not in ("2022", "2024"):

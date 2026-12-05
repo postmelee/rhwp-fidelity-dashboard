@@ -121,6 +121,14 @@ class CloudPrintSite(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 read_measurements(self.corpus, self.inventory)
             target[field] = old
+        self.case["print"].update(mode="one-up", method="not recorded")
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+        registered.update(print_mode="one-up", print_method="not recorded")
+        write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
+                                                            documents=[registered]))
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()

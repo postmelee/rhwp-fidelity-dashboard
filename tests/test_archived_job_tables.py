@@ -5,7 +5,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
-    CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES, verify_archived_table_row,
+    CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
+    verify_archived_table_row, verify_end_run_report,
 )
 
 
@@ -80,6 +81,21 @@ class ArchivedJobTables(unittest.TestCase):
                         dict(pdf="pdf/issue8136/other.pdf"), dict(input_preprocess="scripts_disabled")):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 verify_archived_table_row(dict(row, **changed), body)
+
+    def test_end_run_independent_one_up_does_not_invent_a_method_number(self):
+        root = "samples/issue7626"
+        row = dict(input=f"{root}/end-run-two-lines.hwp", pdf="pdf/issue7626/end-run-two-lines-hwp-2020.pdf",
+                   source_sha256="a"*64, pdf_sha256="b"*64, hancom="2020", hancom_version="11.0.0.9136",
+                   print_mode="one-up", print_method="not recorded", input_preprocess="none", pages=2)
+        report = ("한컴2020 `11.0.0.9136`, 전처리 없음, session0, 1-up Print의 독립 PDF다.\n"
+                  f"| `{row['input']}` | `{'a'*64}` |\n| `{row['pdf']}` | `{'b'*64}` |\n").encode()
+        note = ("원본 HWPX의 한컴 2020 1-up Print 출력, 2쪽\n재저장 HWP 자체의 한컴 2020 1-up Print 출력, 2쪽\n"
+                "두 형식 각각의 독립 1-up Print는 `pdf/issue7626/end-run-two-lines-{hwpx,hwp}-2020.pdf`에 보존한다.\n"
+                f"`{'a'*64}` `{'b'*64}`\n").encode()
+        verify_end_run_report(row, report, note)
+        for changed in (dict(print_method=0), dict(pdf="pdf/issue7626/end-run-two-lines-hwpx-2020.pdf"), dict(pages=1)):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                verify_end_run_report(dict(row, **changed), report, note)
 
     def test_saved_document_has_its_own_path_and_print_page_count(self):
         path = str(Path(SAVED).parent / "saved.hwpx")
