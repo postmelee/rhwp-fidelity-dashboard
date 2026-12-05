@@ -909,6 +909,47 @@
           "wasm": "6fe4cc6c6608bdecae2dc21954e320b2fd401d42273aaa969df1835896aaf28a"
         }
       }
+    },
+    {
+      "source": "mydocs/pr/assets/pr8286_8226_integration/inputs/final-resaved.hwpx",
+      "source_blob": "bc13c2345751630a79ead0d13f82b71fb0abecf3",
+      "source_sha256": "ba83298033ebb82be766453f2708d56a9114ee6edd732fd6437e9fe78c58eff6",
+      "pdf_sha256": "20e62305100b06fa60e4fc68466e1cd8e8dae6ffe5df298d68a95fe9ea6a7e17",
+      "receipt_sha256": "51c46e34f50df1386b4f0422305455fb54401bd7a02e05dda6ca399c1278e7b5",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "hancom2020_pdf_driver_one_up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 1
+      },
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/pr8286_8226_integration/final-saves-verification.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9806
+        ],
+        "wasm": [
+          9987
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "79e4f4b0030f297f2a90d93d06c512c317bdbc14be7e015b6b2ff49bd72ce228",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "208dca136c79ce70787fd6ea32ed571aead4e0c761da4f89928c6fd4c3bed9f0",
+          "wasm": "c6df9d235cd384e298d7d06e40535fb6d1ab9d29c67719431ab8accd9d2ee934"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"

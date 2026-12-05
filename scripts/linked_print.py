@@ -882,7 +882,56 @@ def verify_case_job_print(doc, archive, read):
             raise ValueError("Archived PDF page count or product metadata differs")
 
 
+def verify_roundtrip_print(doc, raw, read):
+    """Verify an archived HWPX save against its separately printed reference."""
+    import pypdfium2
+    from indexed_print import checked_asset, layout_source, relative
+
+    revision = doc["reference_revision"]
+    source_path = relative(doc["input"], {".hwpx"})
+    pdf_path = relative(doc["pdf"], {".pdf"})
+    evidence_path = PurePosixPath(relative(doc["reference_evidence"], {".json"}))
+    index_path = str(evidence_path.with_name("roundtrip-inputs.json"))
+    pair_index = json.loads(checked_asset(read, revision, index_path, doc["roundtrip_inputs_sha256"]))
+    job = doc["print_job"]
+    pairs = [entry for entry in pair_index["inputs"] if entry["input"] == source_path or entry.get("jobId") == job]
+    expected_pair = {"input": source_path, "inputSha256": doc["source_sha256"], "pdf": pdf_path,
+                     "pdfSha256": doc["pdf_sha256"], "engine": "2020", "jobId": job}
+    if len(pairs) != 1 or any(pairs[0].get(k) != v for k, v in expected_pair.items()):
+        raise ValueError("Roundtrip input index does not identify this original and Print job")
+
+    pages = doc["pages"]
+    mode = "hancom2020_pdf_driver_one_up"
+    build = "11.0.0.9136"
+    if ((doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"])
+            != ("2020", build, mode, "none") or type(pages) is not int or pages < 1):
+        raise ValueError("Unexpected archived roundtrip Print conditions")
+    source = checked_asset(read, revision, source_path, doc["source_sha256"])
+    pdf = checked_asset(read, revision, pdf_path, doc["pdf_sha256"])
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Roundtrip source layout differs")
+
+    runs = [row for row in json.loads(raw)["runs"]
+            if row["inputSha256"] == doc["source_sha256"] or row.get("jobId") == job]
+    if len(runs) != 2 or {row["backend"] for row in runs} != {"native", "wasm"}:
+        raise ValueError("Expected both archived backend records for the roundtrip Print")
+    expected_run = {"jobId": job, "inputSha256": doc["source_sha256"], "pdfSha256": doc["pdf_sha256"],
+                    "extension": "hwpx", "exit": 0, "pages": pages}
+    expected_job = {"job_id": job, "input_format": "hwpx", "format": "pdf", "pdf_page_count": pages,
+                    "bytes": len(pdf), "status": "success", "backend": "hwp-managed-direct-dll-host"}
+    for row in runs:
+        job_record = row["hancom"]
+        verify_hwpx_job(job_record, job, "2020", build, mode)
+        if any(row.get(k) != v for k, v in expected_run.items()) or any(job_record.get(k) != v for k, v in expected_job.items()):
+            raise ValueError("Roundtrip receipt identifies different input bytes, PDF bytes or pages")
+    with pypdfium2.PdfDocument(pdf) as document:
+        if len(document) != pages or document.get_metadata_value("Producer") != "Hancom PDF 1.3.0.550":
+            raise ValueError("Roundtrip Print PDF page count or producer differs")
+
+
 def verify_linked_print(doc, raw, read):
+    if doc["reference_archive"] == "linked-print-roundtrip-saves-v1":
+        return verify_roundtrip_print(doc, raw, read)
     if doc["reference_archive"] == "linked-print-case-job-v1":
         return verify_case_job_print(doc, json.loads(raw), read)
     if doc["reference_archive"] == "linked-print-index-review-v1":
