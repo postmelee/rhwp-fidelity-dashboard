@@ -110,7 +110,25 @@ def family_table(record, config, details):
                  "Paired / target pages", "Native Skia (%)", "WASM Canvas2D (%)"], rows, cards=True)
 
 
-def build(folder, out, inventory, current_inputs=None):
+def additional_cloud_coverage(record, packet):
+    if packet is None or packet["inventory_revision"] != record["corpus_sha"]:
+        return {}
+    targeted = {doc["path_sha256"] for doc in record["docs"]}
+    pages_by_path = {}
+    for case in packet["cases"]:
+        if case["engine_sha"] != record["engine_sha"] or case["measurement"]["protocol"] != record["protocol"]:
+            continue
+        path = digest(case["source"].encode("utf-8"))
+        if path not in targeted:
+            pages_by_path.setdefault(path, set()).add(case["print"]["pages"])
+    unambiguous = [next(iter(pages)) for pages in pages_by_path.values() if len(pages) == 1]
+    if not unambiguous:
+        return {}
+    return {"separate_cloud_print_paired_docs": len(unambiguous),
+            "separate_cloud_print_paired_pages": sum(unambiguous)}
+
+
+def build(folder, out, inventory, current_inputs=None, *, cloud_print=None):
     from cohort_checkpoint_index import build_checkpoints
 
     config, docs = contract()
@@ -154,7 +172,7 @@ def build(folder, out, inventory, current_inputs=None):
         archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"], "corpus_sha": record["corpus_sha"],
                         "documents": len(record["docs"]), "target_pages": sum(d["pages"] for d in record["docs"]),
                         "run_id": record["run_id"], "attempt": record["attempt"],
-                        "record": name, **headline})
+                        "record": name, **headline, **additional_cloud_coverage(record, cloud_print)})
         from preview_presentation import table
         def shown(score):
             return "Unmeasured" if score is None else f"{score:.5f}"

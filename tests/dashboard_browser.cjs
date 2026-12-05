@@ -319,6 +319,23 @@ async function test(browser) {
     await verifyCorpusPrintRows(page, covered);
     await page.unroute("**/corpus-index.json", inventoryRoute);
 
+    const cloud = await (await page.request.get(base + "cloud-print-measurements.json")).json();
+    assert.ok(cloud.cases.length >= 2);
+    for (const revision of new Set(cloud.cases.map(row => row.engine_sha))) {
+        await page.goto(base + "cloud-print.html#revision-" + revision);
+        assert.equal(await page.locator("#revision-" + revision).count(), 1);
+    }
+    const links = page.getByRole("navigation", {name: "Direct links to measured pages"});
+    assert.equal(await links.getByRole("link").count(), cloud.cases.reduce((sum, row) => sum + row.print.pages, 0));
+    const lastPage = links.getByRole("link").last();
+    const pageAnchor = await lastPage.getAttribute("href");
+    await lastPage.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(new URL(page.url()).hash, pageAnchor);
+    await page.reload();
+    assert.equal(await page.locator(pageAnchor).count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
     const noScript = await browser.newPage({javaScriptEnabled: false});
     await noScript.goto(base + "#methods");
     assert.ok(await noScript.locator("#overview").isVisible());

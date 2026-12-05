@@ -502,8 +502,16 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             rows.extend([[title, 0, 0, "Unmeasured", "Unmeasured", "Unmeasured"]
                          for title in ("WASM CanvasKit", "Render IR output")])
         score_link = f'<a class="action primary" href="cohort-{run_key}.html">Document and page scores</a>' if run_key else ""
-        paired_pages = (f'<small>{run.get("all_worker_environments_paired_pages", run["paired_pages"]):,} paired pages · <a href="cohort-{run_key}.html">Run {run_key}</a></small>'
-                        if run else "")
+        paired_pages = ""
+        if run:
+            archived_pages = run.get("all_worker_environments_paired_pages", run["paired_pages"])
+            paired_pages = (f'<small>{archived_pages:,} paired pages · '
+                            f'<a href="cohort-{run_key}.html">Run {run_key}</a></small>')
+        cloud_note = ""
+        if run and (cloud_paired := run.get("separate_cloud_print_paired_docs")):
+            cloud_pages = run["separate_cloud_print_paired_pages"]
+            cloud_note = (f'<p><a href="cloud-print.html#revision-{esc(sha)}">Cloud Print on this revision</a> · '
+                          f'{cloud_paired:,} additional paths, {cloud_pages:,} paired pages in a separate execution environment.</p>')
         measurement_card = (f'<div class="coverage-card coverage-main"><span>Measured by both renderers</span>'
                             f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
                             f'<progress aria-label="Completed by both renderers" value="{paired}" max="{max(total, 1)}"></progress>'
@@ -535,7 +543,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
         else:
             coverage = ('<div class="coverage-grid">' + measurement_card + '</div>'
                         f'<div class="coverage-card"><span>Paths without a paired result</span><strong>{total - paired:,}</strong>'
-                        '<small>Includes paths outside this run and incomplete results</small></div>'
+                        '<small>Includes paths outside this archived run and incomplete results</small></div>'
                         f'<div class="coverage-card"><span>Measurement target</span><b>{target}</b>'
                         + paired_pages + '</div></div>')
         if view == "overview":
@@ -569,7 +577,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             continue
         sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true"><div class="surface-heading">'
                         f'<h3>Hancom Print fidelity</h3><span class="revision-label">{esc(tag)} · {esc(sha[:8])}</span></div>'
-                        + coverage + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
+                        + coverage + cloud_note + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
                                           ["Output path", "Completed paths", "Scored pages", "Median (%)",
                                            "P10 (%)", "Minimum (%)"], rows, cards=True)
                         + '</section>')

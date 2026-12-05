@@ -5,7 +5,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cloud_print_site import build, read_measurements
-from core import PROTOCOL, write_json
+from cohort_site import additional_cloud_coverage
+from core import PROTOCOL, digest, write_json
 
 
 class CloudPrintSite(unittest.TestCase):
@@ -54,3 +55,15 @@ class CloudPrintSite(unittest.TestCase):
                     read_measurements(self.corpus, self.inventory)
                 target.clear()
                 target.update(before)
+
+    def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
+        self.save()
+        packet = read_measurements(self.corpus, self.inventory)
+        record = {"engine_sha": self.case["engine_sha"], "protocol": PROTOCOL, "docs": [],
+                  "corpus_sha": self.inventory["source_revision"]}
+        packet["cases"].append({**self.case, "pdf_sha256": "8" * 64})
+        self.assertEqual(additional_cloud_coverage(record, packet),
+                         {"separate_cloud_print_paired_docs": 1, "separate_cloud_print_paired_pages": 1})
+        for change in ({"engine_sha": "7" * 40}, {"corpus_sha": "8" * 40}, {"protocol": "other"},
+                       {"docs": [{"path_sha256": digest(self.source.encode())}]}):
+            self.assertEqual(additional_cloud_coverage({**record, **change}, packet), {})
