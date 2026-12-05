@@ -8,6 +8,11 @@ from indexed_print import JOB, checked_asset, relative
 
 CAPTIONS = "tests/fixtures/issue1470_authored_caption_numbering/README.md"
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
+CELL_ORIGINALS = {
+    str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
+    for flat, label in (("true", "flat"), ("false", "nested"))
+}
+CELL_MEDAL = "samples/issue5785/medal_cells_ws_host_inline.hwpx"
 SAVED = "mydocs/pr/assets/issue_8373/followup8438/print-sources.md"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
@@ -32,6 +37,11 @@ def verify_archived_table_row(doc, raw):
     if note not in TABLES:
         raise ValueError("Unrecognized desktop Print table")
     header, product, version, mode, conditions = TABLES[note]
+    original = CELL_ORIGINALS.get(doc["input"]) if note == CELL_CONTROLS else None
+    if original:
+        header = "| 입력 | 입력 SHA-256 | PDF SHA-256 | Print job ID |"
+        conditions = ("보존 입력을 수정하지 않은 채 MCP의 한컴 2020 Print로 출력했다.",
+                      "실제 제품 버전은 `11.0.0.9136`, engine `2020`, `pdf_print_method=0`, `input_preprocess=none`")
     text = raw.decode()
     sections = text.split("\n" + header + "\n")
     if len(sections) != 2 or not all(s in " ".join(sections[0].split()) for s in conditions):
@@ -64,9 +74,14 @@ def verify_archived_table_row(doc, raw):
     elif note == CELL_CONTROLS:
         prep = "none"
         link = f"[{path.name}]({local_src}) / [PDF]({local_pdf})"
-        expected = [link, h, p, j]
-        # The note attests the build and preprocessing for five resized controls.
-        valid_source = posixpath.dirname(local_src) == "inputs/controls" and doc["pages"] == 1
+        expected = [f"`{original}`" if original else link, h, p, j]
+        valid_source = (original or posixpath.dirname(local_src) == "inputs/controls" or str(path) == CELL_MEDAL)
+        valid_source = valid_source and doc["pages"] == 1
+        if original:
+            # The original rows identify the local names in the links immediately below the table.
+            after_table = " ".join(sections[1].partition("\n\n")[2].split())
+            valid_source = valid_source and (
+                f"- {original}: [HWPX]({local_src}) / [독립 Print PDF]({local_pdf})" in after_table)
     else:
         prep = "not recorded"
         valid_source = len(columns) == 5 and re.fullmatch(r"\[[^\]]+\]\(" + re.escape(local_src) + r"\)", columns[0])

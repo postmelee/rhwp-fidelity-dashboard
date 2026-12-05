@@ -77,6 +77,7 @@ def read_measurements(corpus, inventory):
         raise ValueError("Expected a list of Cloud Print measurements")
 
     identities = set()
+    archived_prints = None
     for case in packet["cases"]:
         fields = "source source_blob source_sha256 pdf_sha256 receipt_sha256 print engine_sha measurement"
         optional = "".join(f" {field}" for field in ("evidence", "receipt_origin") if field in case)
@@ -88,10 +89,11 @@ def read_measurements(corpus, inventory):
         identities.add(key)
         match(HASH, case["receipt_sha256"])
         archived_fixture = False
+        receipt_path = ""
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
-            receipt_path = relative(origin["path"], {".json"}, ("mydocs", "tools/oracle_public", "tests/fixtures"))
+            receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures"))
             if receipt_path.startswith("tests/fixtures/"):
                 archived_fixture = (
                     origin["revision"] == packet["inventory_revision"]
@@ -100,6 +102,7 @@ def read_measurements(corpus, inventory):
                 if not archived_fixture:
                     raise ValueError("Fixture receipt must be pinned beside its frozen source")
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
+        measurement = exact(case["measurement"], "protocol compat native wasm")
         engine = match(re.compile(r"2020|2024"), printed["engine"])
         major, mode = MODES[engine]
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
@@ -109,11 +112,23 @@ def read_measurements(corpus, inventory):
         # The archived service used its 2020 profile for the installed Hancom 2022 build.
         archived_2022 = (archived_fixture and engine == "2020" and version == "12.0.0.4605"
                          and printed["mode"] == "frame_print_to_pdf_ex_one_up")
-        if (not pages or not (standard or archived_2022)
+        table_record = False
+        if receipt_path.endswith(".md") and printed["mode"] == "not recorded":
+            if archived_prints is None:
+                from track_cohort import tracked_config
+                archived_prints = {row["input"]: row for row in tracked_config(
+                    config_path=corpus / "receipt-cohort.json")["documents"]
+                    if row.get("reference_archive") == "archived-desktop-job-table-v1"}
+            record = archived_prints.get(source, {})
+            fields = ("reference_revision", "reference_evidence", "reference_evidence_sha256", "source_sha256",
+                      "pdf_sha256", "hancom", "hancom_version", "print_mode", "input_preprocess", "pages", "compat")
+            table_record = tuple(record.get(field) for field in fields) == (
+                origin["revision"], receipt_path, case["receipt_sha256"], case["source_sha256"], case["pdf_sha256"],
+                engine, version, printed["mode"], printed["input_preprocess"], pages, measurement["compat"])
+        if (not pages or not (table_record if receipt_path.endswith(".md") else standard or archived_2022)
                 or integer(printed["method"]) != 0 or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 
-        measurement = exact(case["measurement"], "protocol compat native wasm")
         if measurement["protocol"] != PROTOCOL or measurement["compat"] not in ("2022", "2024"):
             raise ValueError("Invalid measurement conditions")
         for backend in BACKENDS:
