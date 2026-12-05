@@ -3899,6 +3899,661 @@
           "reference_alias_policy": "self-contained-hwpx-v1"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/semanticist21-20261103/print-provenance.md",
+        "reference_evidence_sha256": "bd8beff7d2e9ce35a2d27ae9e7165a3619b7cf00d14c895092d046768c4d8287",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-b24f42f6d055195c",
+          "input": "tests/fixtures/header_overflow/header-overflow.hwpx",
+          "source_sha256": "d8338073c5b23bfbf13d08e0b54a1498863dcf304e301c1cf4f8de7b2ba3d0ec",
+          "pdf": "pdf/semanticist21-20261103/header-overflow-hwpx-2020.pdf",
+          "pdf_sha256": "b6a36f203e98deb64259aab3d6e47bcae3b060cef6a5b7b6d5cc5f4d70507881",
+          "pages": 1,
+          "pdf_bytes": 10448
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/semanticist21-20261103/print-provenance.md",
+        "reference_evidence_sha256": "bd8beff7d2e9ce35a2d27ae9e7165a3619b7cf00d14c895092d046768c4d8287",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-d6bef4963ddcb67f",
+          "input": "tests/fixtures/hancom_rotated/rotated.hwpx",
+          "source_sha256": "7e9762de41fa0ec1c38304e42fb31144e741b7b44d0bd2dc9dda40360e09df7b",
+          "pdf": "pdf/semanticist21-20261103/rotated-hwpx-2024.pdf",
+          "pdf_sha256": "d1d0fe97f6c2de683964b250dd172f935d54d99e064a2cf0e4d39d2dd4854730",
+          "pages": 1,
+          "pdf_bytes": 5418
+        },
+        {
+          "id": "recovered-print-64713314d83be8ec",
+          "input": "tests/fixtures/hancom_table_grow/grow3-before.hwpx",
+          "source_sha256": "fd15d23befba672bfe13261aa5151c973d19e2ee504931a4a0fa4f3aabf823f5",
+          "pdf": "pdf/semanticist21-20261103/grow3-before-2024.pdf",
+          "pdf_sha256": "3235cb802488f800d6eb1861c3f6f485396530da7a96312f8e0fa12c9ba9a21d",
+          "pages": 1,
+          "pdf_bytes": 8458
+        },
+        {
+          "id": "recovered-print-0d8f0d14cb3702af",
+          "input": "tests/fixtures/hancom_table_grow/grow3-after.hwpx",
+          "source_sha256": "48611171d47efd415d88f932e76b3687c9b9b9e45271fea32c6e54100fff28b7",
+          "pdf": "pdf/semanticist21-20261103/grow3-after-2024.pdf",
+          "pdf_sha256": "ab7c44e9c045929bf6a40e5b90799b6f62a6b1afe209b80eba4c24e92693a4c1",
+          "pages": 1,
+          "pdf_bytes": 10174
+        },
+        {
+          "id": "recovered-print-690665f529d71fc7",
+          "input": "tests/fixtures/nested_wide_clip/nested-wide-hancom.hwpx",
+          "source_sha256": "566ca9c8fb99d916eb4190eb2c2b07c67c3fcde374bbca5f329a38cdf789ad04",
+          "pdf": "pdf/semanticist21-20261103/nested-wide-hancom-2024.pdf",
+          "pdf_sha256": "c4340435649f52b262fc0c27a1cb069015d9471ceac4948987c5c93f276a38fe",
+          "pages": 1,
+          "pdf_bytes": 5668
+        },
+        {
+          "id": "recovered-print-a3235997345bfaf9",
+          "input": "tests/fixtures/semanticist21-20261103/polygon-90.hwpx",
+          "source_sha256": "fa78819178e579a453f9c02978926a1a5eb22625db9288d117c9386d5de38929",
+          "pdf": "pdf/semanticist21-20261103/polygon-90-2024.pdf",
+          "pdf_sha256": "c445320fbc67c2c64ee8c5ec6fe12624ec6446f3bdc802d97a0122425fa518e6",
+          "pages": 1,
+          "pdf_bytes": 8351
+        },
+        {
+          "id": "recovered-print-b9264b62a6928a34",
+          "input": "tests/fixtures/semanticist21-20261103/polygon-270.hwpx",
+          "source_sha256": "07a367f2a2c5b00cc1945dd7355c701ad9a093a39ddd151e1d87340bebc9dde5",
+          "pdf": "pdf/semanticist21-20261103/polygon-270-2024.pdf",
+          "pdf_sha256": "f0b14bbfe7d21e8239919d95137fc8fd1469491fdc3d0731361550bfb3e51b7b",
+          "pages": 1,
+          "pdf_bytes": 8348
+        },
+        {
+          "id": "recovered-print-1eee234bc35fad8f",
+          "input": "tests/fixtures/semanticist21-20261103/polygon-hflip.hwpx",
+          "source_sha256": "501b1dc56f960d5a825728f3fc420fa72c371415f25ca96bace8cd7c67cb0764",
+          "pdf": "pdf/semanticist21-20261103/polygon-hflip-2024.pdf",
+          "pdf_sha256": "a37ebc3afa7a82e8e7d7d4b32863034603bf7e0ff7a3945b47b8986e19410c09",
+          "pages": 1,
+          "pdf_bytes": 8347
+        },
+        {
+          "id": "recovered-print-20522ada04a0c2a3",
+          "input": "tests/fixtures/semanticist21-20261103/polygon-vflip.hwpx",
+          "source_sha256": "4b41f0564711624a9e569cfb1ca124a89377888f8cd368dfdfa1db8bbeefeb2f",
+          "pdf": "pdf/semanticist21-20261103/polygon-vflip-2024.pdf",
+          "pdf_sha256": "15fabad3cc9e1540619c67529c81612d13373887265ad5d5241f0a87acd4cc42",
+          "pages": 1,
+          "pdf_bytes": 8348
+        },
+        {
+          "id": "recovered-print-47ec13d19db5e169",
+          "input": "tests/fixtures/semanticist21-20261103/polygon-resize.hwpx",
+          "source_sha256": "8b0387e44139652a27b968368241d7e43de266c6f63b3282deaf577fdaa40437",
+          "pdf": "pdf/semanticist21-20261103/polygon-resize-2024.pdf",
+          "pdf_sha256": "0f8cb78999f07a12028d16198cbdab4cd56626f837c3d7edfe073c59341d476f",
+          "pages": 1,
+          "pdf_bytes": 8352
+        },
+        {
+          "id": "recovered-print-d2317b825ec92726",
+          "input": "tests/fixtures/semanticist21-20261103/spacing.hwpx",
+          "source_sha256": "2720e9840e51f031b3dfec482f75a1f88c018276069e0d08882d1e672ac7f66a",
+          "pdf": "pdf/semanticist21-20261103/spacing-2024.pdf",
+          "pdf_sha256": "d7b369561bf52af231479c863f22f8b7e11e2f78b1e801f22b609226a1ff38d3",
+          "pages": 1,
+          "pdf_bytes": 8880
+        },
+        {
+          "id": "recovered-print-3d06dfb389a2de9f",
+          "input": "tests/fixtures/semanticist21-20261103/grow-nested.hwpx",
+          "source_sha256": "eaa6a17f56f80b2869fdcbab993220dd198b7511576a340004a7c46e0f35522b",
+          "pdf": "pdf/semanticist21-20261103/grow-nested-2024.pdf",
+          "pdf_sha256": "c161d5ad2ddd895ef5278b0728be0d526585344b944ce6e3a20af0e5c5c23c17",
+          "pages": 1,
+          "pdf_bytes": 10221
+        },
+        {
+          "id": "recovered-print-1bee0df3736010bb",
+          "input": "tests/fixtures/semanticist21-20261103/grow-nested-unchanged.hwpx",
+          "source_sha256": "1a27ebb0a45da16558b37494507edfbbbb8ba8e62ad265fc3fb294355030c28f",
+          "pdf": "pdf/semanticist21-20261103/grow-nested-unchanged-2024.pdf",
+          "pdf_sha256": "9c00f9756639df2b036b68d744543fc658f6ec71b163790e942828cf7fd08107",
+          "pages": 1,
+          "pdf_bytes": 8505
+        },
+        {
+          "id": "recovered-print-8e2a7fdd4ff6aa27",
+          "input": "tests/fixtures/semanticist21-20261103/spacing-before.hwpx",
+          "source_sha256": "edbf65bdf2a50caa53f9ad285f6433b70f927a5ecf9142a240d269a26ad776b4",
+          "pdf": "pdf/semanticist21-20261103/spacing-before-2024.pdf",
+          "pdf_sha256": "58cfbda279c98c1a9552ca8f615f95139458391dc2831f2c025367d67b5da547",
+          "pages": 1,
+          "pdf_bytes": 8879
+        },
+        {
+          "id": "recovered-print-dcc58aad0b5fff9c",
+          "input": "tests/fixtures/semanticist21-20261103/forms-before.hwpx",
+          "source_sha256": "0453f21c1af1d3ecee0520044917f56d126ac8372150b8bd8e6e7c353bd71415",
+          "pdf": "pdf/semanticist21-20261103/forms-before-2024.pdf",
+          "pdf_sha256": "6e7e615fed514ebc1f25dc9d01a8d267a6406a0b59f9d4c7f3c976d6e83baed9",
+          "pages": 1,
+          "pdf_bytes": 13444
+        },
+        {
+          "id": "recovered-print-e67c839e3f7b0b7e",
+          "input": "tests/fixtures/semanticist21-20261103/forms-edited.hwpx",
+          "source_sha256": "5c3a81a073df5693837b62ef41f3848879c7e57a72394333f6cc7fc7543fc711",
+          "pdf": "pdf/semanticist21-20261103/forms-edited-2024.pdf",
+          "pdf_sha256": "2058313bf01af3adbb3f81b775b71e7b2872d899f8275199b92421814e788833",
+          "pages": 1,
+          "pdf_bytes": 14486
+        },
+        {
+          "id": "recovered-print-e68c36774546fd91",
+          "input": "tests/fixtures/semanticist21-20261103/no-lineseg-empty.hwpx",
+          "source_sha256": "79df85cd755245717c3fec799a66a33e1fd8459a3fece2f63fe5e6377cb27ade",
+          "pdf": "pdf/semanticist21-20261103/no-lineseg-empty-2024.pdf",
+          "pdf_sha256": "cb2b889088f15edbced018c53a3948aa01a9f40ece75336be4f55f3567035aca",
+          "pages": 1,
+          "pdf_bytes": 6023
+        },
+        {
+          "id": "recovered-print-fd09cf552295922b",
+          "input": "tests/fixtures/semanticist21-20261103/no-lineseg-text.hwpx",
+          "source_sha256": "63b9997bd8d35eeabe599ed21f17608ee061f80312fb6a2d12562d8587c169fa",
+          "pdf": "pdf/semanticist21-20261103/no-lineseg-text-2024.pdf",
+          "pdf_sha256": "f0d497d7d146743f074c372686dc8953e6fcf8a7cd8a89c9b2b69491f629f0ab",
+          "pages": 1,
+          "pdf_bytes": 8777
+        },
+        {
+          "id": "recovered-print-fa8c1dd02e6d22b1",
+          "input": "tests/fixtures/semanticist21-20261103/spacing-after.hwpx",
+          "source_sha256": "ba8b3204b123a1fe8fbd87f3916a4698a4c046a7a55575d29cbeeb3103b5ea1f",
+          "pdf": "pdf/semanticist21-20261103/spacing-after-2024.pdf",
+          "pdf_sha256": "b45e56ab7a4049f426ee916f763228b85e9a85ba3ab706ba8e33f20a8b8a5ec3",
+          "pages": 1,
+          "pdf_bytes": 8881
+        },
+        {
+          "id": "recovered-print-7e63d8fc46220788",
+          "input": "tests/fixtures/semanticist21-20261103/no-lineseg-wrap.hwpx",
+          "source_sha256": "e17ce3b14c21242843db591bd6d728a4869e4480186ce8642b77aea52314ce32",
+          "pdf": "pdf/semanticist21-20261103/no-lineseg-wrap-2024.pdf",
+          "pdf_sha256": "54916301ba810ae25bb51d5141235269ce98f77bf5e6d8bac696aaebad1b5fb6",
+          "pages": 1,
+          "pdf_bytes": 9194
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/semanticist21-20261105-next10/edited-print-provenance.md",
+        "reference_evidence_sha256": "a8f6df441e7a99724f310abdf5f8c4613e2962482d77a7ae563ef0958001ee13",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-b6e91fec04906893",
+          "input": "tests/fixtures/semanticist21_next10_review/endnote-continued.hwpx",
+          "source_sha256": "efb8a8b396001862bac488342c699d24aaec230d0cb6b0ac18346c8e4ecdaac9",
+          "pdf": "pdf/semanticist21-20261105-next10/endnote-continued-hwpx-2020.pdf",
+          "pdf_sha256": "bd65a1e5509780be6407412a6651da3d0a1b24056ed806f59eefa89468c8e0de",
+          "pages": 4,
+          "pdf_bytes": 21108
+        },
+        {
+          "id": "recovered-print-4b4d97f4971a21a1",
+          "input": "tests/fixtures/semanticist21_next10_review/endnote-deleted.hwpx",
+          "source_sha256": "1e4628c195fb13b6bbf8e203ef5032ae389f07e7bacd85e70faf046079bd0748",
+          "pdf": "pdf/semanticist21-20261105-next10/endnote-deleted-hwpx-2020.pdf",
+          "pdf_sha256": "62d9d98c36199331b5b0bf3252d1a33a6ad3fe6b48dfe72035bc3f49b56897bd",
+          "pages": 4,
+          "pdf_bytes": 20958
+        },
+        {
+          "id": "recovered-print-750e465532245595",
+          "input": "tests/fixtures/semanticist21_next10_review/endnote-inserted.hwpx",
+          "source_sha256": "e9dc2dd384df631dbcd01735041e8eba77011d0bb211053db0e4549ee260554e",
+          "pdf": "pdf/semanticist21-20261105-next10/endnote-inserted-hwpx-2020.pdf",
+          "pdf_sha256": "6bc9965ad99d34feb495611a0d2f92173d27bd21217616000893b85df22cb035",
+          "pages": 4,
+          "pdf_bytes": 21407
+        },
+        {
+          "id": "recovered-print-566cad343a840064",
+          "input": "tests/fixtures/semanticist21_next10_review/equal-height-edited.hwpx",
+          "source_sha256": "ac37e38d7f5b380cfc7183231b1d614d82519bd253ec31089f4a3549b9e8304b",
+          "pdf": "pdf/semanticist21-20261105-next10/equal-height-edited-hwpx-2020.pdf",
+          "pdf_sha256": "cb233225593dd3d85848d01e70f8e7234a2e7963860bcd28d3604b3a272dad1f",
+          "pages": 7,
+          "pdf_bytes": 168974
+        },
+        {
+          "id": "recovered-print-5000fb3214f70f8d",
+          "input": "tests/fixtures/semanticist21_next10_review/equal-width-edited.hwpx",
+          "source_sha256": "f697cee620b06e271da8b57ba469465f62f346352254924da17fc3e4d53db893",
+          "pdf": "pdf/semanticist21-20261105-next10/equal-width-edited-hwpx-2020.pdf",
+          "pdf_sha256": "35bd25a2d14e2bbd149097437dac9b0cfd08f51ca32a01002be5c1f7ceb3f769",
+          "pages": 7,
+          "pdf_bytes": 168789
+        },
+        {
+          "id": "recovered-print-ec8dd723ee970baf",
+          "input": "tests/fixtures/semanticist21_next10_review/footnote-shape-applied.hwpx",
+          "source_sha256": "f9ba9b3ce981e49507a6b307d36f7f2d1592b398ddd365dc889240a05060b705",
+          "pdf": "pdf/semanticist21-20261105-next10/footnote-shape-applied-hwpx-2020.pdf",
+          "pdf_sha256": "9de9b556c95fa949cb91c3a86a098b5febc8a4aca9ff9b951c30481040281d51",
+          "pages": 2,
+          "pdf_bytes": 14796
+        },
+        {
+          "id": "recovered-print-79371912f54c84e0",
+          "input": "tests/fixtures/semanticist21_next10_review/outline-id2.hwpx",
+          "source_sha256": "b3cd3c7fb63c68a8b3e7a0978566886bf9b51e0a736cfd1b0c88cc00404a1ead",
+          "pdf": "pdf/semanticist21-20261105-next10/outline-id2-hwpx-2020.pdf",
+          "pdf_sha256": "72dd310b8d5f40a6e2bd88aaf2bebb36c06a04a9cc323b0001392000c8ae554d",
+          "pages": 1,
+          "pdf_bytes": 10522
+        },
+        {
+          "id": "recovered-print-80017e5cb70b3399",
+          "input": "tests/fixtures/semanticist21_next10_review/paragraph-head-edited.hwpx",
+          "source_sha256": "6af6c35a61063be766838a6a1b174ecfc4f233b08b70b4434d94f15e051b7198",
+          "pdf": "pdf/semanticist21-20261105-next10/paragraph-head-edited-hwpx-2020.pdf",
+          "pdf_sha256": "5cf97a8ac4441e631424379d42bc34b543beec6418fe70ac383c95e6c6b17701",
+          "pages": 1,
+          "pdf_bytes": 24601
+        },
+        {
+          "id": "recovered-print-26b0f723f91dcbd2",
+          "input": "tests/fixtures/semanticist21_next10_review/paragraph-head-off.hwpx",
+          "source_sha256": "e1375eb9b97a38ccf9f76c4c6cd99cfc463db35e0ad7baffba4d52e97623adb0",
+          "pdf": "pdf/semanticist21-20261105-next10/paragraph-head-off-hwpx-2020.pdf",
+          "pdf_sha256": "985ddea8e1345aeb1e7a87908534f47144efd08257e5a44ac4823fa61b04723f",
+          "pages": 1,
+          "pdf_bytes": 24560
+        },
+        {
+          "id": "recovered-print-f17d833929777e70",
+          "input": "tests/fixtures/semanticist21_next10_review/table-formula-easy-edited.hwpx",
+          "source_sha256": "646db28aeb61d828dcc66a7eea54fcb256a2e336e696793208d276db8250eb72",
+          "pdf": "pdf/semanticist21-20261105-next10/table-formula-easy-edited-hwpx-2020.pdf",
+          "pdf_sha256": "c6df311a25761442ede5cb8db67295850adf35b0eca9217c23eaaa97a41b5ec5",
+          "pages": 1,
+          "pdf_bytes": 11688
+        },
+        {
+          "id": "recovered-print-640f100aaa4a12f0",
+          "input": "tests/fixtures/semanticist21_next10_review/table-formula-recalculated.hwpx",
+          "source_sha256": "9ced780bb37467cfaa7137c866c437f6ad710a45c3879caf69e84e102221cc41",
+          "pdf": "pdf/semanticist21-20261105-next10/table-formula-recalculated-hwpx-2020.pdf",
+          "pdf_sha256": "12c9c727279a552d2c82ca6c017c94ae1acbffabe416c2352d70b733497dfc37",
+          "pages": 1,
+          "pdf_bytes": 14288
+        },
+        {
+          "id": "recovered-print-e0949cd27a379aca",
+          "input": "tests/fixtures/semanticist21_next10_review/uneven-height-edited.hwpx",
+          "source_sha256": "5c6416c2f4a1514e5aa32999603f2cdfcbab9466f1f30eb815546c9c56055b43",
+          "pdf": "pdf/semanticist21-20261105-next10/uneven-height-edited-hwpx-2020.pdf",
+          "pdf_sha256": "8954bb2f9ffa710a298594d321df3e98db91ffdf63fba7e5eb99a251bebc8dc3",
+          "pages": 1,
+          "pdf_bytes": 9973
+        },
+        {
+          "id": "recovered-print-9dc3f0e54acc8750",
+          "input": "tests/fixtures/semanticist21_next10_review/uneven-width-edited.hwpx",
+          "source_sha256": "6c39965155be3b1dc987dc8454c0e9093d9322390d99613b68aae742946478fd",
+          "pdf": "pdf/semanticist21-20261105-next10/uneven-width-edited-hwpx-2020.pdf",
+          "pdf_sha256": "3f66399bc0d9881115d5c4e7c0c18acf4bd5c0c5e5a02d5732b5d8779ce82698",
+          "pages": 1,
+          "pdf_bytes": 9961
+        },
+        {
+          "id": "recovered-print-ce80953418011789",
+          "input": "tests/fixtures/semanticist21_next10_review/footnote-shape-corrected.hwpx",
+          "source_sha256": "feb37b65b8ef714bbfbc45940403551f4e5681d0ab0aed3b8380ecb71cc76673",
+          "pdf": "pdf/semanticist21-20261105-next10/footnote-shape-corrected-hwpx-2020.pdf",
+          "pdf_sha256": "10666be5c2f124ea9a5f42cc64b8854b222e96e3313eb532a07f440e5ea88050",
+          "pages": 2,
+          "pdf_bytes": 15331
+        },
+        {
+          "id": "recovered-print-b29a1f94a5c05b2e",
+          "input": "tests/fixtures/semanticist21_next10_review/footnote-shape-configured.hwpx",
+          "source_sha256": "7444fb2a0a42f907c67b29f858347fe754f8f866b5413c5770357df008840796",
+          "pdf": "pdf/semanticist21-20261105-next10/footnote-shape-configured-hwpx-2020.pdf",
+          "pdf_sha256": "b6bbe9db15978c484cce138b13b89e1bc4cd18b73cdfa1bf867ef39997c0863a",
+          "pages": 2,
+          "pdf_bytes": 14500
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/fixtures/issue265_object_number_ownership/README.md",
+        "reference_evidence_sha256": "e9a00ef9123474825b44562c1ff4116f2421d2f60ed7ec7704b354739112e780",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-532d77d87f12d939",
+          "input": "tests/fixtures/issue265_object_number_ownership/old-none-hwpx.hwpx",
+          "source_sha256": "c1d57147e6d7cb22317ad55ea12eed426699d62b46b0a74e88283e6eac09e1e9",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/old-none-hwpx-2020.pdf",
+          "pdf_sha256": "ed5126b5b7dfaceb2c904694a31ad0e207229ca0b4887853c907623fd40bd919",
+          "pages": 16,
+          "pdf_bytes": 497478
+        },
+        {
+          "id": "recovered-print-637a78a6555704ad",
+          "input": "tests/fixtures/issue265_object_number_ownership/inline-unbound.hwpx",
+          "source_sha256": "41d23167b4c2d546ac4dc52c7361e9589c4fd2170a7a1de1a82023e2f41bc8f9",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/inline-unbound-2020.pdf",
+          "pdf_sha256": "b69a71e6fcc5150863475a11682aa8ac4ab564acd952a2cd0752e237ce969e22",
+          "pages": 16,
+          "pdf_bytes": 497527
+        },
+        {
+          "id": "recovered-print-39bc7f954bc1d262",
+          "input": "tests/fixtures/issue265_object_number_ownership/all-picture.hwpx",
+          "source_sha256": "8ad8665945e45a1f1eacd70c540040b7de4019b6752ac43eb92f15349667efc4",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/all-picture-2020.pdf",
+          "pdf_sha256": "16e565fab166cc3726ab1e27cb7feaabf6f63ee363c9ce1c79b1937cd7292712",
+          "pages": 16,
+          "pdf_bytes": 497477
+        },
+        {
+          "id": "recovered-print-88e858df2d98da73",
+          "input": "tests/fixtures/issue265_object_number_ownership/mixed-picture-none.hwpx",
+          "source_sha256": "557ae42786f5331aab387cf5f7676bffc55e0783e1e44d962ba4c99a3175b6aa",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/mixed-picture-none-2020.pdf",
+          "pdf_sha256": "91ab502240acd69034f7db574e4d2319e51eb14e3059bddef3b77525a4926894",
+          "pages": 16,
+          "pdf_bytes": 497477
+        },
+        {
+          "id": "recovered-print-5848b99b78d88a79",
+          "input": "tests/fixtures/issue265_object_number_ownership/duplicate-field-owner.hwpx",
+          "source_sha256": "02d9f35d301e3a1239e1de2b3d1549a9de9dee0f8c26e9fc58750142015d8e75",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/duplicate-field-owner-2020.pdf",
+          "pdf_sha256": "92e545d61eb8618ac5003f6ad72c3102b2fde97fb245bebf595a8550fe902bc8",
+          "pages": 16,
+          "pdf_bytes": 497500
+        },
+        {
+          "id": "recovered-print-6cf957fec6e241e3",
+          "input": "tests/fixtures/issue265_object_number_ownership/none-start7.hwpx",
+          "source_sha256": "6905f7e56dfaab821c79c49d1dcd10d96607444fa3862c64d841765807a546a5",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/none-start7-2020.pdf",
+          "pdf_sha256": "c9268270d8f86c74508d423825e60f2c2c5ee4a884925e52b0a7391b76c9b3de",
+          "pages": 16,
+          "pdf_bytes": 497478
+        },
+        {
+          "id": "recovered-print-17ea7daee7e9364d",
+          "input": "tests/fixtures/issue265_object_number_ownership/picture-start7.hwpx",
+          "source_sha256": "cf0ec693c7509eed2d45546cef11b348100ba5c772ef15ee79545a9e7f554b58",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/picture-start7-2020.pdf",
+          "pdf_sha256": "23dd06992fb1cf0c39712fc7c1091e791942a9e4318ab11cd165b5d1a1cce4a9",
+          "pages": 16,
+          "pdf_bytes": 497504
+        },
+        {
+          "id": "recovered-print-6953085c2d3d7a46",
+          "input": "tests/fixtures/issue265_object_number_ownership/cross-caption-category.hwpx",
+          "source_sha256": "6cceca506261994ee28ebcbc9466ee72fa24f42af0d808c84ab7baa87a8a9b98",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/cross-caption-category-2020.pdf",
+          "pdf_sha256": "539941dfcb23ef5330e969a7e794cb6a1b8a75fe4a2f97af2fc671da8b458843",
+          "pages": 16,
+          "pdf_bytes": 497500
+        },
+        {
+          "id": "recovered-print-394bb10f13683605",
+          "input": "tests/fixtures/issue265_object_number_ownership/old-none-hwp.hwp",
+          "source_sha256": "884cebac56260ba7ac53091504dc6be9a646681888694969a559cb47e2dfc3c5",
+          "pdf": "mydocs/pr/assets/issue7445/completed-20261009/rebase-4a07d3ae-20261019/object-number-ownership/reference/old-none-hwp-2020.pdf",
+          "pdf_sha256": "f13729e187dd000760ca8ee36b3b2cb3f6bac21d98e4c6acc670758c010f2ff1",
+          "pages": 16,
+          "pdf_bytes": 497478
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue7642_prep_completed_table_page/README.md",
+        "reference_evidence_sha256": "c04803997cff6fd3c91a248ca8a2d97529e49a1dfe3f350bdafd90cd456169d1",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-d750470b02474102",
+          "input": "samples/issue2006/1790387_prep_final_report.hwpx",
+          "source_sha256": "c68baed24096386f9041930d24d39409b61ac99463bf04dfd242440dfdeb739f",
+          "pdf": "pdf/issue2006/1790387_prep_final_report-hwpx-2024.pdf",
+          "pdf_sha256": "732baa118fbe380cf4c5e12e080eee5acb1eb8372070390fef47e53e2469f729",
+          "pages": 140,
+          "pdf_bytes": 12228923
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_7833_nested_source/README.md",
+        "reference_evidence_sha256": "5586290d33f6d8a1e25e1c530c43a007fcba3b413d17da380314ed4b4cfb6afc",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-954b23e89187334e",
+          "input": "mydocs/pr/assets/issue_7833_nested_source/inputs/original.hwpx",
+          "source_sha256": "79f28d53191d62445f3ece3db3b4686ec1566572a81bb1354647111cae5081fb",
+          "pdf": "mydocs/pr/assets/issue_7833_nested_source/pdf/hwpx/original-2020.pdf",
+          "pdf_sha256": "fe8517d68e84d2b49629abab6adb1cc3f85c0df9d62b6b08c5c11f573987da91",
+          "pages": 1,
+          "pdf_bytes": 10732
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/semanticist21_20261022/inline_note_page_fields/README.md",
+        "reference_evidence_sha256": "2f4bd3c66a7c30d59d6202f5f8b16de59b087e83373eafc2a2d4d7f80b6d4e34",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-a229452ad3906faa",
+          "input": "tests/fixtures/semanticist21_20261022/inline_note_page_fields/endnote-forced-break-field-40.hwpx",
+          "source_sha256": "3b1e0cd1b36b47f09c309f9967eb0a2aa883fb1ecb095f8e98a1c4fcc76f21c6",
+          "pdf": "pdf/semanticist21-20261022/inline_note_page_fields/endnote-forced-break-field-40-2020.pdf",
+          "pdf_sha256": "74983558246768b92846019b777edbe8353a299dac9fca7378b040fa0b4a2ccd",
+          "pages": 2,
+          "pdf_bytes": 12797
+        },
+        {
+          "id": "recovered-print-a024c19f35a78438",
+          "input": "tests/fixtures/semanticist21_20261022/inline_note_page_fields/endnote-forced-break-field-90.hwpx",
+          "source_sha256": "f15ebe7c843116783d70f29f39617f1277df780d5319f5fe3759d3d63c36dadc",
+          "pdf": "pdf/semanticist21-20261022/inline_note_page_fields/endnote-forced-break-field-90-2020.pdf",
+          "pdf_sha256": "c5fe01beb4534e2b4dae2cf104e54635876122f0392a9926f67ea6ffd5ce7f3e",
+          "pages": 3,
+          "pdf_bytes": 13576
+        },
+        {
+          "id": "recovered-print-5c6045762959b945",
+          "input": "tests/fixtures/semanticist21_20261022/inline_note_page_fields/early-endnote-and-field-90.hwpx",
+          "source_sha256": "d84a295e562faddfaa91b1726a10914338bbfe9358989917e7af48e3f41afbbc",
+          "pdf": "pdf/semanticist21-20261022/inline_note_page_fields/early-endnote-and-field-90-2020.pdf",
+          "pdf_sha256": "9f3722b4e07450b8fd252911fdbf2bfc03d55e0ed6071d0d6d9b5fd0d9319789",
+          "pages": 3,
+          "pdf_bytes": 13359
+        },
+        {
+          "id": "recovered-print-53a3bcc52d18d8cc",
+          "input": "tests/fixtures/semanticist21_20261022/inline_note_page_fields/footnote-forced-break-field-90.hwpx",
+          "source_sha256": "71a468ac754a54925cc8076d95140c9ac410cf90939b847a1e751497e12dbc73",
+          "pdf": "pdf/semanticist21-20261022/inline_note_page_fields/footnote-forced-break-field-90-2020.pdf",
+          "pdf_sha256": "0bf2a36e21f9ecdc0608f02507fb026871dee46b57dd535c68f6b8f757b0fc92",
+          "pages": 3,
+          "pdf_bytes": 13566
+        },
+        {
+          "id": "recovered-print-457915fb135a0b71",
+          "input": "tests/fixtures/semanticist21_20261022/inline_note_page_fields/early-endnote-late-field-90.hwpx",
+          "source_sha256": "fa1e5044ca12041da884f4bc81ddcc0f2457d9682e677ee391f4528778a39d94",
+          "pdf": "pdf/semanticist21-20261022/inline_note_page_fields/early-endnote-late-field-90-2020.pdf",
+          "pdf_sha256": "e1fac4cca0e09f6bd3009ab2ee7dff0beb9cb30c5b8e38e9b5a787adaeb3dc8c",
+          "pages": 3,
+          "pdf_bytes": 13563
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/fixtures/pr8093_form_caret/README.md",
+        "reference_evidence_sha256": "ad3ab68cb5cfcec7d6c6722c095b1fc3a4a0d06ef0a5314a9ae2b6f6ee29208e",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-649623c81195a7d2",
+          "input": "tests/fixtures/pr8093_form_caret/form-slot.hwpx",
+          "source_sha256": "4c9a67733132501dc47b303285dc4051ecbd9cb1223f964f77927e266900666d",
+          "pdf": "pdf/pr8093_review/form-slot-hwpx-2020.pdf",
+          "pdf_sha256": "d99caafedcd41355ebfaeee1fdf746bdb6da62fb096cd1bd03f270a1c10179e9",
+          "pages": 1,
+          "pdf_bytes": 10327
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/plans/pr_review_planet6897_20261018.md",
+        "reference_evidence_sha256": "c417a8350739d43ecab54c115b57e52ddafde45b523837dfdb5a8afee315075d",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-b0d2d0a77daec94f",
+          "input": "samples/issue7993/soft-hyphen.hwpx",
+          "source_sha256": "c4847d0a10c41e9000ec2da2f8ec73bc9c78a426dec37b395c4d39bf1bd388cc",
+          "pdf": "pdf/issue7993/source-hwpx/soft-hyphen-2020.pdf",
+          "pdf_sha256": "0e79194880ca0cfa3705cee7847dcaea062b1ed9fef43d67ab48316ee82ff9b4",
+          "pages": 1,
+          "pdf_bytes": 26268
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/fixtures/issue7642_complete_plain_row_boundary/README.md",
+        "reference_evidence_sha256": "f909ed225a95832dcfdf468b61950777ff2255be063f825d4c4ee185fe1303e1",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-7d87775caf08b07f",
+          "input": "tests/fixtures/issue7642_complete_plain_row_boundary/minimum-28500.hwpx",
+          "source_sha256": "79a9e06762f9ebeba2b69c945b574324f85627f9a1800d79cfa9f2f1243ed4ec",
+          "pdf": "tests/fixtures/issue7642_complete_plain_row_boundary/minimum-28500-2020.pdf",
+          "pdf_sha256": "4872b98c4b23728e16b680da8b8919a3c24dde190d07a0583495681f401fec8f",
+          "pages": 8,
+          "pdf_bytes": 16251
+        },
+        {
+          "id": "recovered-print-6d70be8722130f85",
+          "input": "tests/fixtures/issue7642_complete_plain_row_boundary/headroom-1.hwpx",
+          "source_sha256": "f3559f85c7ba0bbe3296c47c601f3e1c0ec9b5772f405285acaeeff871cc076a",
+          "pdf": "tests/fixtures/issue7642_complete_plain_row_boundary/headroom-1-2020.pdf",
+          "pdf_sha256": "7c16bc7e12950ff2cade21d527660f23759301a1bd84fcd2585e9ce4c958c03e",
+          "pages": 8,
+          "pdf_bytes": 16250
+        }
+      ]
     }
   ],
   "documents": [

@@ -4,6 +4,7 @@ import re
 from pathlib import PurePosixPath
 
 from indexed_print import JOB, checked_asset, layout_source, relative
+from recovered_print_tables import RECOVERED_NOTES, verify_recovered_print
 
 
 CAPTIONS = "tests/fixtures/issue1470_authored_caption_numbering/README.md"
@@ -209,6 +210,8 @@ def verify_archived_table_job(doc, raw, read):
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if report in RECOVERED_NOTES:
+        return verify_recovered_print(doc, raw, read)
     if report == END_RUN_REPORT:
         if doc["print_note"] != END_RUN_NOTE:
             raise ValueError("Unrecognized end-run fixture note")
