@@ -2,11 +2,13 @@
 
 import csv
 from html import escape
-from pathlib import PurePosixPath
 import re
+from urllib.parse import quote
 
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
+from corpus_inventory import ROOTS
+from indexed_print import BUILD, DRIVER_2024, MODES, relative
 from preview_presentation import table
 
 
@@ -22,11 +24,11 @@ def read_measurements(corpus, inventory):
     identities = set()
     for case in packet["cases"]:
         fields = "source source_blob source_sha256 pdf_sha256 receipt_sha256 print engine_sha measurement"
-        exact(case, fields + " evidence" if "evidence" in case else fields)
-        source = case["source"]
-        lookup = sources.get(source) if isinstance(source, str) else None
-        if (not lookup or not source.startswith("samples/") or ".." in PurePosixPath(source).parts
-                or lookup["state"].startswith("new_") or lookup["git_blob"] != match(SHA, case["source_blob"])
+        optional = "".join(f" {field}" for field in ("evidence", "receipt_origin") if field in case)
+        exact(case, fields + optional)
+        source = relative(case["source"], {".hwp", ".hwpx"}, ROOTS)
+        lookup = sources.get(source)
+        if (not lookup or lookup["state"].startswith("new_") or lookup["git_blob"] != match(SHA, case["source_blob"])
                 or lookup["source_sha256"] != match(HASH, case["source_sha256"])):
             raise ValueError("Cloud Print source does not match the frozen inventory")
         key = (source, match(HASH, case["pdf_sha256"]), match(SHA, case["engine_sha"]))
@@ -34,11 +36,17 @@ def read_measurements(corpus, inventory):
             raise ValueError("Duplicate Cloud Print measurement")
         identities.add(key)
         match(HASH, case["receipt_sha256"])
+        if "receipt_origin" in case:
+            origin = exact(case["receipt_origin"], "revision path")
+            match(SHA, origin["revision"])
+            relative(origin["path"], {".json"}, ("mydocs", "tools/oracle_public"))
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         engine = match(re.compile(r"2020|2024"), printed["engine"])
-        match(re.compile(r"[0-9]+(?:\.[0-9]+){3}"), printed["hancom_version"])
+        major, mode = MODES[engine]
+        modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
+        version = match(BUILD, printed["hancom_version"])
         pages = integer(printed["pages"], 100000)
-        if (not pages or printed["mode"] != f"hancom{engine}_pdf_driver_one_up"
+        if (not pages or printed["mode"] not in modes or version.split(".", 1)[0] != major
                 or integer(printed["method"]) != 0 or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 
@@ -80,12 +88,17 @@ def build(corpus, out, inventory, *, packet=None):
             rows.append([number, f"{native / 100:.2f}%", f"{wasm / 100:.2f}%"])
         page_links = " · ".join(f'<a href="#{page_id}">{number}</a>' for number, page_id in enumerate(page_ids, 1))
         build_note = f'<p>Cloud build SHA-256 <code>{case["evidence"]["build_sha256"]}</code></p>' if "evidence" in case else ""
+        archive_note = ""
+        if "receipt_origin" in case:
+            origin = case["receipt_origin"]
+            url = f'https://github.com/edwardkim/rhwp/blob/{origin["revision"]}/{quote(origin["path"])}'
+            archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(case["source"])}</h3>'
             f'<p>rhwp <code>{sha}</code> · '
             f'Hancom {printed["engine"]} {printed["hancom_version"]} · one-up Print · '
             f'Layout {measurement["compat"]} · 96 DPI</p>'
-            f'{build_note}'
+            f'{build_note}{archive_note}'
             f'<nav aria-label="Direct links to measured pages">{page_links}</nav>'
             + table("Raw silhouette match", ["Page", "Native Skia", "WASM Canvas2D"], rows, row_ids=page_ids)
         )
