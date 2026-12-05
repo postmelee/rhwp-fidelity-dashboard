@@ -52,9 +52,9 @@ def read_measurements(corpus, inventory):
             for score in scores:
                 integer(score, 10000)
         if "evidence" in case:
-            evidence = exact(case["evidence"], "native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256")
+            evidence = exact(case["evidence"], "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256")
             tsv = exact(evidence["tsv_sha256"], "native wasm")
-            for value in (evidence["native_sha256"], evidence["wasm_sha256"], evidence["javascript_sha256"],
+            for value in (evidence["build_sha256"], evidence["native_sha256"], evidence["wasm_sha256"], evidence["javascript_sha256"],
                           evidence["environment_sha256"], *tsv.values()):
                 match(HASH, value)
     return packet
@@ -79,11 +79,13 @@ def build(corpus, out, inventory, *, packet=None):
             page_ids.append(f'{anchor}-page-{number}')
             rows.append([number, f"{native / 100:.2f}%", f"{wasm / 100:.2f}%"])
         page_links = " · ".join(f'<a href="#{page_id}">{number}</a>' for number, page_id in enumerate(page_ids, 1))
+        build_note = f'<p>Cloud build SHA-256 <code>{case["evidence"]["build_sha256"]}</code></p>' if "evidence" in case else ""
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(case["source"])}</h3>'
             f'<p>rhwp <code>{sha}</code> · '
             f'Hancom {printed["engine"]} {printed["hancom_version"]} · one-up Print · '
             f'Layout {measurement["compat"]} · 96 DPI</p>'
+            f'{build_note}'
             f'<nav aria-label="Direct links to measured pages">{page_links}</nav>'
             + table("Raw silhouette match", ["Page", "Native Skia", "WASM Canvas2D"], rows, row_ids=page_ids)
         )

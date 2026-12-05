@@ -512,7 +512,14 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             cloud_pages = run["separate_cloud_print_paired_pages"]
             cloud_note = (f'<p><a href="cloud-print.html#revision-{esc(sha)}">Cloud Print on this revision</a> · '
                           f'{cloud_paired:,} additional paths, {cloud_pages:,} paired pages in a separate execution environment.</p>')
-        measurement_card = (f'<div class="coverage-card coverage-main"><span>Measured by both renderers</span>'
+        unique_card = ""
+        measurement_label = "Measured by both renderers"
+        if view == "overview" and run and (unique := run.get("unique_paired_docs", 0)) > paired:
+            measurement_label = "Archived run coverage"
+            unique_card = ('<div class="coverage-card coverage-unique"><span>Unique measured paths across execution environments</span>'
+                           f'<strong>{unique:,} / {total:,} ({100 * unique / max(total, 1):.2f}%)</strong>'
+                           f'<small>{run["unique_paired_pages"]:,} all-page comparisons by both renderers</small></div>')
+        measurement_card = (f'<div class="coverage-card coverage-main"><span>{measurement_label}</span>'
                             f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
                             f'<progress aria-label="Completed by both renderers" value="{paired}" max="{max(total, 1)}"></progress>'
                             f'<small>{paired:,} / {total:,} source paths</small>')
@@ -577,7 +584,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             continue
         sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true"><div class="surface-heading">'
                         f'<h3>Hancom Print fidelity</h3><span class="revision-label">{esc(tag)} · {esc(sha[:8])}</span></div>'
-                        + coverage + cloud_note + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
+                        + unique_card + coverage + cloud_note + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
                                           ["Output path", "Completed paths", "Scored pages", "Median (%)",
                                            "P10 (%)", "Minimum (%)"], rows, cards=True)
                         + '</section>')

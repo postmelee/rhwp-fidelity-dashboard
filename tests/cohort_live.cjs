@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
 const {verifyCorpusPrintRows, verifyCoverageLinks} = require("./corpus_rows.cjs");
-const base = "https://postmelee.github.io/rhwp-fidelity-dashboard/";
+const base = process.env.DASHBOARD_PREVIEW_URL || "https://postmelee.github.io/rhwp-fidelity-dashboard/";
 async function run() {
     const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, args: ["--no-sandbox"]});
     try {
@@ -42,6 +42,37 @@ async function run() {
             });
         } else {
             assert.equal(observedPathCount, 0);
+        }
+        const cloud = await (await page.request.get(base + "cloud-print-measurements.json")).json();
+        for (const sha of new Set(cloud.cases.filter(row => row.evidence).map(row => row.engine_sha))) {
+            if (!runs.some(run => run.engine_sha === sha && run.separate_cloud_print_paired_docs)) continue;
+            await page.goto(base + "#overview?release=" + sha);
+            const surface = page.locator(`#overview .surface[data-release="${sha}"]:visible`);
+            const archived = surface.locator(".coverage-main");
+            const href = await archived.locator('a[href^="cohort-"]').getAttribute("href");
+            const chosen = runs.find(run => href === `cohort-${run.run_id}-${run.attempt}.html`);
+            const original = chosen.all_worker_environments_paired_docs ?? chosen.paired_docs;
+            assert.equal(Number(await archived.getByRole("progressbar").getAttribute("value")), original);
+            if (chosen.unique_paired_docs > original) {
+                const unique = surface.locator(".coverage-unique");
+                const total = snapshot.corpus_inventory.source_paths;
+                assert.equal(await unique.locator("strong").innerText(),
+                    `${integer.format(chosen.unique_paired_docs)} / ${integer.format(total)} (${(100 * chosen.unique_paired_docs / total).toFixed(2)}%)`);
+                assert.match(await unique.locator("small").innerText(), new RegExp(integer.format(chosen.unique_paired_pages)));
+            }
+            if (chosen.separate_cloud_print_paired_docs) {
+                await surface.getByRole("link", {name: "Cloud Print on this revision"}).click();
+            } else {
+                await page.goto(base + "cloud-print.html#revision-" + sha);
+            }
+            assert.equal(await page.locator("#revision-" + sha).count(), 1);
+            const link = page.getByRole("navigation", {name: "Direct links to measured pages"}).last().getByRole("link").last();
+            const fragment = await link.getAttribute("href");
+            await link.focus();
+            await page.keyboard.press("Enter");
+            await page.reload();
+            assert.equal(new URL(page.url()).hash, fragment);
+            assert.equal(await page.locator(fragment).count(), 1);
         }
         await page.goto(base + "corpus-index.html");
         await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();

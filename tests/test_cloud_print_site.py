@@ -1,3 +1,4 @@
+from collections import defaultdict
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -5,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cloud_print_site import build, read_measurements
-from cohort_site import additional_cloud_coverage
+from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
 
 
@@ -67,3 +68,21 @@ class CloudPrintSite(unittest.TestCase):
         for change in ({"engine_sha": "7" * 40}, {"corpus_sha": "8" * 40}, {"protocol": "other"},
                        {"docs": [{"path_sha256": digest(self.source.encode())}]}):
             self.assertEqual(additional_cloud_coverage({**record, **change}, packet), {})
+
+    def test_revision_counts_each_proven_path_once_across_environments(self):
+        engine, inventory = self.case["engine_sha"], self.inventory["source_revision"]
+        build_hash = "a" * 64
+        qualified = {**self.case, "evidence": {"build_sha256": build_hash},
+                     "source": "samples/disjoint.hwpx", "print": {"pages": 3}}
+        archive = [{"engine_sha": engine, "corpus_sha": inventory, "protocol": PROTOCOL,
+                    "all_worker_environments_paired_docs": 1}]
+        paired = defaultdict(lambda: defaultdict(set))
+        selected = paired[engine, inventory, PROTOCOL]
+        selected[digest(self.source.encode())].add((self.case["source_sha256"], 1))
+        packet = {"inventory_revision": inventory, "cases": [qualified, {**qualified, "source": self.source,
+                                                                          "print": {"pages": 1}},
+                                                               {**self.case, "source": "samples/legacy.hwpx"}]}
+        add_revision_coverage(archive, paired, packet, inventory)
+        self.assertEqual(archive[0]["unique_paired_docs"], 2)
+        self.assertEqual(archive[0]["unique_paired_pages"], 4)
+        self.assertEqual(archive[0]["all_worker_environments_paired_docs"], 1)

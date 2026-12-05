@@ -196,6 +196,7 @@ body.dashboard {
   font-variant-numeric: tabular-nums;
 }
 .coverage-main { background: #eaf3ff; border-color: #bfdaff; }
+.coverage-unique { margin-bottom: .75rem; }
 .coverage-card span, .revision-card span { font-size: .83rem; font-weight: 650; color: var(--muted); }
 .coverage-card strong { font-size: clamp(1.65rem, 3vw, 2.2rem); line-height: 1.1; letter-spacing: -.04em; }
 .coverage-main strong { color: #124e9c; }
