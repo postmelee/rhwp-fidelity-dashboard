@@ -182,19 +182,21 @@ def build(folder, out, corpus):
     for name in ("historical-print-candidates.tsv", "print-acquisition.tsv", "print-acquisition.json"):
         (out / name).write_bytes((ROOT / "corpus" / name).read_bytes())
     from cohort_site import build as build_cohort_site
-    from cloud_print_site import build as build_cloud_print_site
+    from cloud_print_site import build as build_cloud_print_site, read_measurements
     from corpus_index import print_readiness
     from pr_evidence_site import build as build_pr_site
     ledger = Path(folder).parent
     readiness, current_inputs = print_readiness(ledger / "receipt-intake", inventory)
-    cohort_runs, cohort_panel = build_cohort_site(ledger / "cohorts", out, inventory, current_inputs)
+    cloud_print = read_measurements(ROOT / "corpus", inventory)
+    cohort_runs, cohort_panel = build_cohort_site(ledger / "cohorts", out, inventory, current_inputs,
+                                                cloud_print=cloud_print)
     if repo := os.environ.get("DASHBOARD_INVENTORY_REPO"):
         from inventory_history import build as build_inventory_history
         build_inventory_history(repo, out, records, cohort_runs)
     from stable_preflight import build as build_compatibility
     compatibility_link = build_compatibility(Path(folder).parent / "compatibility", out)
     cohort_panel += compatibility_link
-    cohort_panel += build_cloud_print_site(ROOT / "corpus", out, inventory)
+    cohort_panel += build_cloud_print_site(ROOT / "corpus", out, inventory, packet=cloud_print)
     pr_evidence, pr_panel = build_pr_site(ROOT / "corpus/pr-evidence", out)
     render_site(out, records, docs, inventory, cohort_panel, pr_panel, print_readiness=readiness)
     write_json(out / "summary.json", {

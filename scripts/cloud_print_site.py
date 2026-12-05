@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 import re
 
 from cohort_site import page
-from core import BACKENDS, HASH, PROTOCOL, SHA, exact, integer, match, read_json, write_json
+from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from preview_presentation import table
 
 
@@ -21,7 +21,8 @@ def read_measurements(corpus, inventory):
 
     identities = set()
     for case in packet["cases"]:
-        exact(case, "source source_blob source_sha256 pdf_sha256 receipt_sha256 print engine_sha measurement")
+        fields = "source source_blob source_sha256 pdf_sha256 receipt_sha256 print engine_sha measurement"
+        exact(case, fields + " evidence" if "evidence" in case else fields)
         source = case["source"]
         lookup = sources.get(source) if isinstance(source, str) else None
         if (not lookup or not source.startswith("samples/") or ".." in PurePosixPath(source).parts
@@ -50,22 +51,43 @@ def read_measurements(corpus, inventory):
                 raise ValueError("Missing complete Cloud Print page coverage")
             for score in scores:
                 integer(score, 10000)
+        if "evidence" in case:
+            evidence = exact(case["evidence"], "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256")
+            tsv = exact(evidence["tsv_sha256"], "native wasm")
+            for value in (evidence["build_sha256"], evidence["native_sha256"], evidence["wasm_sha256"], evidence["javascript_sha256"],
+                          evidence["environment_sha256"], *tsv.values()):
+                match(HASH, value)
     return packet
 
 
-def build(corpus, out, inventory):
-    packet = read_measurements(corpus, inventory)
+def build(corpus, out, inventory, *, packet=None):
+    if packet is None:
+        packet = read_measurements(corpus, inventory)
     write_json(out / "cloud-print-measurements.json", packet)
     sections = []
+    revisions = set()
     for case in packet["cases"]:
         printed, measurement = case["print"], case["measurement"]
-        rows = [[str(index), f"{native / 100:.2f}%", f"{wasm / 100:.2f}%"]
-                for index, (native, wasm) in enumerate(zip(measurement["native"], measurement["wasm"], strict=True), 1)]
+        sha = case["engine_sha"]
+        anchor = f'case-{sha[:12]}-{digest(case["source"].encode())[:16]}-{case["pdf_sha256"][:12]}'
+        if sha not in revisions:
+            sections.append(f'<h2 id="revision-{sha}">rhwp <code>{sha}</code></h2>')
+            revisions.add(sha)
+        rows = []
+        page_ids = []
+        for number, (native, wasm) in enumerate(zip(measurement["native"], measurement["wasm"], strict=True), 1):
+            page_ids.append(f'{anchor}-page-{number}')
+            rows.append([number, f"{native / 100:.2f}%", f"{wasm / 100:.2f}%"])
+        page_links = " · ".join(f'<a href="#{page_id}">{number}</a>' for number, page_id in enumerate(page_ids, 1))
+        build_note = f'<p>Cloud build SHA-256 <code>{case["evidence"]["build_sha256"]}</code></p>' if "evidence" in case else ""
         sections.append(
-            f'<h2>{escape(case["source"])}</h2><p>rhwp <code>{case["engine_sha"]}</code> · '
+            f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(case["source"])}</h3>'
+            f'<p>rhwp <code>{sha}</code> · '
             f'Hancom {printed["engine"]} {printed["hancom_version"]} · one-up Print · '
             f'Layout {measurement["compat"]} · 96 DPI</p>'
-            + table("Raw silhouette match", ["Page", "Native Skia", "WASM Canvas2D"], rows)
+            f'{build_note}'
+            f'<nav aria-label="Direct links to measured pages">{page_links}</nav>'
+            + table("Raw silhouette match", ["Page", "Native Skia", "WASM Canvas2D"], rows, row_ids=page_ids)
         )
     links = '<p><a href="cloud-print-measurements.json">Numeric records and source, PDF and receipt hashes</a></p>'
     (out / "cloud-print.html").write_text(page("Cloud Print measurements", links + "".join(sections),

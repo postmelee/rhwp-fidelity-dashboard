@@ -1,5 +1,6 @@
 """Build release-scoped receipt coverage without mixing smoke runs or PR scores."""
 import html
+from collections import defaultdict
 from pathlib import Path
 
 from core import BACKENDS, CANVAS_INVALID_STYLE, canonical, coverage, digest, read_json, stats, write_json
@@ -17,6 +18,7 @@ def summarize(record, current_inputs=None):
     by_id = {b: {r["id"]: r for r in rows[b]} for b in BACKENDS}
     counts = {b: coverage({"documents": rows[b]}, record["docs"]) for b in BACKENDS}
     paired_docs = 0
+    paired_paths = {}
     current_ready_targeted = 0
     current_ready_paired = 0
     all_pages_above_floor = 0
@@ -36,6 +38,7 @@ def summarize(record, current_inputs=None):
             current_ready_targeted += 1
             current_ready_paired += int(complete_pair)
         if complete_pair:
+            paired_paths[doc["path_sha256"]] = (doc["source_sha256"], doc["pages"])
             score, page_number, backend = min((score, page_number, backend)
                                               for backend, page_scores in zip(BACKENDS, scores)
                                               for page_number, score in page_scores.items())
@@ -55,7 +58,8 @@ def summarize(record, current_inputs=None):
                             "page_counts": [r.get("rendered_pages") for r in pair] + [doc["pages"]],
                             "path_sha256": doc["path_sha256"]})
     summary = {"by_backend": counts, "paired_docs": paired_docs, "paired_pages": paired_pages,
-               "docs_at_or_above_90": all_pages_above_floor, "lowest_below_90": lowest, "pages": details}
+               "docs_at_or_above_90": all_pages_above_floor, "lowest_below_90": lowest, "pages": details,
+               "paired_paths": paired_paths}
     if current_inputs is not None:
         summary["current_ready_paths_targeted_here"] = current_ready_targeted
         summary["current_ready_paths_paired_here"] = current_ready_paired
@@ -110,11 +114,46 @@ def family_table(record, config, details):
                  "Paired / target pages", "Native Skia (%)", "WASM Canvas2D (%)"], rows, cards=True)
 
 
-def build(folder, out, inventory, current_inputs=None):
+def additional_cloud_coverage(record, packet):
+    if packet is None or packet["inventory_revision"] != record["corpus_sha"]:
+        return {}
+    targeted = {doc["path_sha256"] for doc in record["docs"]}
+    pages_by_path = {}
+    for case in packet["cases"]:
+        if case["engine_sha"] != record["engine_sha"] or case["measurement"]["protocol"] != record["protocol"]:
+            continue
+        path = digest(case["source"].encode("utf-8"))
+        if path not in targeted:
+            pages_by_path.setdefault(path, set()).add(case["print"]["pages"])
+    unambiguous = [next(iter(pages)) for pages in pages_by_path.values() if len(pages) == 1]
+    if not unambiguous:
+        return {}
+    return {"separate_cloud_print_paired_docs": len(unambiguous),
+            "separate_cloud_print_paired_pages": sum(unambiguous)}
+
+
+def add_revision_coverage(archive, paired, packet, inventory_revision):
+    if packet and packet["inventory_revision"] == inventory_revision:
+        for case in packet["cases"]:
+            if "evidence" in case:
+                key = (case["engine_sha"], inventory_revision, case["measurement"]["protocol"])
+                path = digest(case["source"].encode("utf-8"))
+                paired[key][path].add((case["source_sha256"], case["print"]["pages"]))
+    totals = {}
+    for (engine, corpus, protocol), paths in paired.items():
+        if corpus == inventory_revision:
+            pages = [next(iter(proofs))[1] for proofs in paths.values() if len(proofs) == 1]
+            totals[engine, corpus, protocol] = {"unique_paired_docs": len(pages), "unique_paired_pages": sum(pages)}
+    for run in archive:
+        run.update(totals.get((run["engine_sha"], run["corpus_sha"], run["protocol"]), {}))
+
+
+def build(folder, out, inventory, current_inputs=None, *, cloud_print=None):
     from cohort_checkpoint_index import build_checkpoints
 
     config, docs = contract()
     archive = []
+    paired = defaultdict(lambda: defaultdict(set))
     records = []
     for source in folder.glob("*.json"):
         record = validate_archive(read_json(source))
@@ -141,9 +180,13 @@ def build(folder, out, inventory, current_inputs=None):
         checkpoint_path = "cohort-checkpoints/" + run_key + ".json"
         checkpoint_index, _ = build_checkpoints(record)
         write_json(out / checkpoint_path, checkpoint_index)
-        headline = {k: v for k, v in summary.items() if k != "pages"}
+        headline = {k: v for k, v in summary.items() if k not in {"pages", "paired_paths"}}
         other_workers = record.get("shard_execution", {}).get("other_environments", {})
         observed = other_worker_coverage(record, ready_for_run) if other_workers else {}
+        key = (record["engine_sha"], record["corpus_sha"], record["protocol"])
+        for part in (summary, *observed.values()):
+            for path, identity in part["paired_paths"].items():
+                paired[key][path].add(identity)
         if "shard_execution" in record:
             headline["multiple_worker_environments"] = bool(other_workers)
             keys = ["paired_docs", "paired_pages"]
@@ -152,9 +195,10 @@ def build(folder, out, inventory, current_inputs=None):
             for key in keys:
                 headline["all_worker_environments_" + key] = summary[key] + sum(item[key] for item in observed.values())
         archive.append({"tag": record["tag"], "engine_sha": record["engine_sha"], "corpus_sha": record["corpus_sha"],
+                        "protocol": record["protocol"],
                         "documents": len(record["docs"]), "target_pages": sum(d["pages"] for d in record["docs"]),
                         "run_id": record["run_id"], "attempt": record["attempt"],
-                        "record": name, **headline})
+                        "record": name, **headline, **additional_cloud_coverage(record, cloud_print)})
         from preview_presentation import table
         def shown(score):
             return "Unmeasured" if score is None else f"{score:.5f}"
@@ -224,6 +268,7 @@ def build(folder, out, inventory, current_inputs=None):
                 '<p id="page-handoff-status" role="status"></p></article>' + caption)
         (out / ("cohort-" + run_key + ".html")).write_text(page("Print measurement · " + tag, body,
             '<script src="cohort.js" defer></script>', section=f'documents?release={record["engine_sha"]}'))
+    add_revision_coverage(archive, paired, cloud_print, inventory.get("source_revision"))
     archive.sort(key=lambda r: (r["run_id"], r["attempt"]))
     (out / "cohort.js").write_bytes((Path(__file__).with_name("site") / "cohort.js").read_bytes())
     (out / "receipt-status.js").write_bytes((Path(__file__).with_name("site") / "receipt-status.js").read_bytes())
