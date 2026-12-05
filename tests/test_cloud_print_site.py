@@ -87,6 +87,26 @@ class CloudPrintSite(unittest.TestCase):
                        {"docs": [{"path_sha256": digest(self.source.encode())}]}):
             self.assertEqual(additional_cloud_coverage({**record, **change}, packet), {})
 
+    def test_archived_hancom_2022_keeps_the_recorded_service_profile(self):
+        source = "tests/fixtures/table/example.hwp"
+        intake = self.corpus / "print-acquisition.tsv"
+        intake.write_text(intake.read_text().replace(self.source, source))
+        self.case["source"] = source
+        self.case["print"].update(hancom_version="12.0.0.4605", mode="frame_print_to_pdf_ex_one_up")
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+        self.case["receipt_origin"] = {"revision": self.inventory["source_revision"],
+                                      "path": "tests/fixtures/table/hancom-evidence.json"}
+        self.save()
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        self.assertIn("Hancom 12.0.0.4605 · service profile 2020", (out / "cloud-print.html").read_text())
+        self.case["receipt_origin"]["path"] = "tests/fixtures/other/hancom-evidence.json"
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+
     def test_revision_counts_each_proven_path_once_across_environments(self):
         engine, inventory = self.case["engine_sha"], self.inventory["source_revision"]
         build_hash = "a" * 64
