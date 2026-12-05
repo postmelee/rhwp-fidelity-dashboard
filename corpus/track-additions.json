@@ -5215,6 +5215,24 @@
       "reference_evidence": "mydocs/pr/assets/pr8286_8226_integration/final-saves-verification.json",
       "reference_evidence_sha256": "51c46e34f50df1386b4f0422305455fb54401bd7a02e05dda6ca399c1278e7b5",
       "roundtrip_inputs_sha256": "bd54c7b0c415cfadc8f20b9e174a6aa98ac7626f903406d3577ac11346daeeac"
+    },
+    {
+      "id": "legacy-issue8856-circle-width-2020",
+      "input": "pdf/issue8856/table-circle-width-control-v2.hwpx",
+      "source_sha256": "80f45b8c3cba017c46f17f0f2f8bdb43e754b8539505c6bad388e1500f236162",
+      "pdf": "pdf/issue8856/table-circle-width-control-v2-2020.pdf",
+      "pdf_sha256": "5c313ae7ab0366e60f78a86d6bbf67b5685362f6becbb3f5c4ac2c077030a555",
+      "pages": 17,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "none",
+      "job_id": "47a55d1d-6716-48b5-8985-6a9ef15643bc",
+      "reference_archive": "original-desktop-profile-files-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue8856/stage2-table-circles/independent-geometry.json",
+      "reference_evidence_sha256": "9ca5ce7c82681bd4b9f0919e8a71f7d561900851323ffbbff60a73395b5c7da6"
     }
   ]
 }

@@ -483,7 +483,8 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "same-input-review-print-v1":
                 from linked_print import verify_same_input_review
                 verify_same_input_review(doc, raw, evidence)
-            elif doc["reference_archive"] in {"original-desktop-control-pairs-v1", "original-desktop-stored-guide-v1"}:
+            elif doc["reference_archive"] in {"original-desktop-control-pairs-v1", "original-desktop-stored-guide-v1",
+                                              "original-desktop-profile-files-v1"}:
                 from linked_print import verify_original_desktop_print
                 verify_original_desktop_print(doc, raw, evidence)
             elif doc["reference_archive"] in {"reviewed-independent-reprint-v1", "reviewed-one-up-record-v1"}:
