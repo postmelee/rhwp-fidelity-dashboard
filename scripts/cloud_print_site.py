@@ -2,6 +2,7 @@
 
 import csv
 from html import escape
+from pathlib import PurePosixPath
 import re
 from urllib.parse import quote
 
@@ -36,17 +37,29 @@ def read_measurements(corpus, inventory):
             raise ValueError("Duplicate Cloud Print measurement")
         identities.add(key)
         match(HASH, case["receipt_sha256"])
+        archived_fixture = False
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
-            relative(origin["path"], {".json"}, ("mydocs", "tools/oracle_public"))
+            receipt_path = relative(origin["path"], {".json"}, ("mydocs", "tools/oracle_public", "tests/fixtures"))
+            if receipt_path.startswith("tests/fixtures/"):
+                archived_fixture = (
+                    origin["revision"] == packet["inventory_revision"]
+                    and PurePosixPath(receipt_path) == PurePosixPath(source).with_name("hancom-evidence.json")
+                )
+                if not archived_fixture:
+                    raise ValueError("Fixture receipt must be pinned beside its frozen source")
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         engine = match(re.compile(r"2020|2024"), printed["engine"])
         major, mode = MODES[engine]
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
         version = match(BUILD, printed["hancom_version"])
         pages = integer(printed["pages"], 100000)
-        if (not pages or printed["mode"] not in modes or version.split(".", 1)[0] != major
+        standard = printed["mode"] in modes and version.split(".", 1)[0] == major
+        # The archived service used its 2020 profile for the installed Hancom 2022 build.
+        archived_2022 = (archived_fixture and engine == "2020" and version == "12.0.0.4605"
+                         and printed["mode"] == "frame_print_to_pdf_ex_one_up")
+        if (not pages or not (standard or archived_2022)
                 or integer(printed["method"]) != 0 or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 
@@ -96,7 +109,7 @@ def build(corpus, out, inventory, *, packet=None):
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(case["source"])}</h3>'
             f'<p>rhwp <code>{sha}</code> · '
-            f'Hancom {printed["engine"]} {printed["hancom_version"]} · one-up Print · '
+            f'Hancom {printed["hancom_version"]} · service profile {printed["engine"]} · one-up Print · '
             f'Layout {measurement["compat"]} · 96 DPI</p>'
             f'{build_note}{archive_note}'
             f'<nav aria-label="Direct links to measured pages">{page_links}</nav>'
