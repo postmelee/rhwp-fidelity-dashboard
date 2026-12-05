@@ -5196,6 +5196,25 @@
       "print_note": "samples/issue7486/README.md",
       "print_note_sha256": "5fd7edff4621e8544eea4f5ab4e4b6c22a0d58f7194cbb125f169483f5490740",
       "pdf_creator": "Hwp 2020 272.35840.0.1729"
+    },
+    {
+      "id": "recovered-chart-final-resaved-hwpx",
+      "input": "mydocs/pr/assets/pr8286_8226_integration/inputs/final-resaved.hwpx",
+      "source_sha256": "ba83298033ebb82be766453f2708d56a9114ee6edd732fd6437e9fe78c58eff6",
+      "pdf": "pdf/container-chart-roundtrip/final-hwpx-2020.pdf",
+      "pdf_sha256": "20e62305100b06fa60e4fc68466e1cd8e8dae6ffe5df298d68a95fe9ea6a7e17",
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "none",
+      "print_job": "eaf6cf8e-a1af-41e0-9a8d-136e2f9f7ae9",
+      "reference_archive": "linked-print-roundtrip-saves-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/pr8286_8226_integration/final-saves-verification.json",
+      "reference_evidence_sha256": "51c46e34f50df1386b4f0422305455fb54401bd7a02e05dda6ca399c1278e7b5",
+      "roundtrip_inputs_sha256": "bd54c7b0c415cfadc8f20b9e174a6aa98ac7626f903406d3577ac11346daeeac"
     }
   ]
 }

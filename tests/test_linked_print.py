@@ -5,6 +5,49 @@ from linked_print import verify_linked_print
 
 
 class LinkedPrintTest(unittest.TestCase):
+    def test_roundtrip_joins_the_original_path_and_both_backend_receipts(self):
+        import json
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        job = "00112233-4455-6677-8899-aabbccddeeff"
+        source, pdf = "samples/chart.hwpx", "pdf/chart.pdf"
+        pair = dict(input=source, pdf=pdf, inputSha256=digest(b"source"), pdfSha256=digest(b"pdf"),
+                    jobId=job, engine="2020")
+        index_path = "mydocs/review/roundtrip-inputs.json"
+        index = json.dumps({"inputs": [pair]}).encode()
+        assets = {source: b"source", pdf: b"pdf", index_path: index}
+        doc = dict(input=source, pdf=pdf, source_sha256=pair["inputSha256"], pdf_sha256=pair["pdfSha256"],
+                   pages=1, compat="2022", hancom="2020", hancom_version="11.0.0.9136",
+                   print_mode="hancom2020_pdf_driver_one_up", input_preprocess="none", print_job=job,
+                   reference_revision="rev", reference_evidence="mydocs/review/final-saves-verification.json",
+                   reference_archive="linked-print-roundtrip-saves-v1", roundtrip_inputs_sha256=digest(index))
+        result = dict(job_id=job, status="success", backend="hwp-managed-direct-dll-host", input_format="hwpx",
+                      format="pdf", pdf_page_count=1, bytes=3, engine="2020", hancom_version=doc["hancom_version"],
+                      pdf_print_method=0, pdf_output_mode=doc["print_mode"], input_preprocess="none")
+        native = dict(backend="native", extension="hwpx", exit=0, pages=1, jobId=job, hancom=result,
+                      inputSha256=pair["inputSha256"], pdfSha256=pair["pdfSha256"])
+        wasm = dict(native, backend="wasm")
+
+        class Pdf(list):
+            def get_metadata_value(self, key):
+                return "Hancom PDF 1.3.0.550" if key == "Producer" else None
+
+        def verify(runs):
+            verify_linked_print(doc, json.dumps({"runs": runs}).encode(), lambda rev, path: assets[path])
+
+        library = SimpleNamespace(PdfDocument=lambda _: nullcontext(Pdf([None])))
+        with patch.dict("sys.modules", {"pypdfium2": library}), patch("indexed_print.layout_source", return_value="2022"):
+            verify([native, wasm])
+            for evidence in ([native], [native, native], [native, dict(wasm, pdfSha256="0"*64)],
+                             [native, dict(wasm, hancom=dict(result, input_preprocess="scripts_disabled"))]):
+                with self.subTest(evidence=evidence), self.assertRaises(ValueError):
+                    verify(evidence)
+            assets[index_path] = b"changed index"
+            with self.assertRaises(ValueError):
+                verify([native, wasm])
+
     def test_case_job_requires_unique_source_and_original_print_contract(self):
         from types import SimpleNamespace
         from unittest.mock import patch
