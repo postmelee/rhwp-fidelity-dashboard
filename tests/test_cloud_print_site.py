@@ -159,6 +159,26 @@ class CloudPrintSite(unittest.TestCase):
                                                             documents=[registered]))
         self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
 
+    def test_print_note_in_pdf_directory_requires_registration(self):
+        revision = self.inventory["source_revision"]
+        note = "pdf/verification/print-provenance.md"
+        self.case["receipt_origin"] = {"revision": revision, "path": note}
+        write_json(self.corpus / "receipt-cohort.json", dict(corpus_sha=revision, documents=[]))
+        additions = self.corpus / "track-additions.json"
+        write_json(additions, dict(corpus_sha=revision, registry="registry.json", documents=[]))
+        self.save()
+        with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
+            read_measurements(self.corpus, self.inventory)
+        print_conditions = self.case["print"]
+        registered = dict(id="archive-note", input=self.source, source_sha256=self.case["source_sha256"],
+                          pdf_sha256=self.case["pdf_sha256"], pages=1, compat="2022", hancom="2020",
+                          hancom_version=print_conditions["hancom_version"], input_preprocess="none",
+                          print_mode=print_conditions["mode"], reference_archive="archived-desktop-job-table-v1",
+                          reference_revision=revision, reference_evidence=note,
+                          reference_evidence_sha256=self.case["receipt_sha256"])
+        write_json(additions, dict(corpus_sha=revision, registry="registry.json", documents=[registered]))
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
+
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()
         packet = read_measurements(self.corpus, self.inventory)

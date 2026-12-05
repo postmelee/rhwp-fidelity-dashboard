@@ -105,10 +105,10 @@ def read_measurements(corpus, inventory):
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
-            receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures", "samples"))
-            if receipt_path.startswith("samples/") and not receipt_path.endswith(".md"):
-                raise ValueError("Sample Print reports must use a registered Markdown archive")
-            if receipt_path.startswith("tests/fixtures/"):
+            receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures", "samples", "pdf"))
+            if receipt_path.startswith(("samples/", "pdf/")) and not receipt_path.endswith(".md"):
+                raise ValueError("Print reports in samples or PDF directories must use a registered Markdown archive")
+            if receipt_path.startswith("tests/fixtures/") and receipt_path.endswith(".json"):
                 archived_fixture = (
                     origin["revision"] == packet["inventory_revision"]
                     and PurePosixPath(receipt_path) == PurePosixPath(source).with_name("hancom-evidence.json")
