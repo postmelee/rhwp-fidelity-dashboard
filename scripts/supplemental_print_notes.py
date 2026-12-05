@@ -15,6 +15,8 @@ BORDER = "pdf/issue7642-shared-border-probe-20261015"
 GRADIENT = "tests/fixtures/gradient"
 NOV5_ORIGINALS = "mydocs/pr/assets/semanticist21-20261105-next10/print-provenance.md"
 NOV5_PDF = "pdf/semanticist21-20261105-next10"
+HFT_ASCII = "mydocs/pr/assets/issue7445/completed-20261009/regression-policy-20261015/hft-ascii-bold-20261018"
+PEN = "pdf/issue7642-metafile-palette-visibility-20261017"
 LINE_MODE = "한컴 Office 2024 MCP PrintMethod=0, `frame_print_to_pdf_ex_one_up` 경로로 출력했다."
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
@@ -55,6 +57,13 @@ SUPPLEMENTAL = [
      "tests/fixtures/pr8045_square_wrap/README.md", "2020", 1, ((2, 15),),
      ("그 HWPX를 같은 한컴의 Print로 출력한 PDF", "Hancom 11.0.0.9136·`pdf_print_method=0`",
       "`hancom2020_pdf_driver_one_up` 경로다. 전체 1쪽")),
+    (f"{HFT_ASCII}/independent-hft-ascii-styles.hwpx", "pdf/issue7445-independent-hft-ascii-styles-20261018-2020.pdf",
+     f"{HFT_ASCII}/README.md", "2020", 6, ((4, 10),),
+     ("독립 ASCII95 표본", "입력 SHA256", "engine2020, Hancom11.0.0.9136, method0, `hancom2020_pdf_driver_one_up`")),
+    (f"{PEN}/metafile-cardinality-explicit-pen.hwpx", f"{PEN}/metafile-cardinality-explicit-pen-2024.pdf",
+     "mydocs/working/task_m100_7642_stage2127.md", "2024", 1, ((67, 75),),
+     ("그 **새 입력 자체**를 MCP `target=pdf`, `engine=2024`, PrintMethod 0으로", "실제 제품 13.0.0.3901",
+      "출력 모드 `frame_print_to_pdf_ex_one_up`을 확인했다. 독립 PDF는 1쪽이다.")),
     *((f"tests/fixtures/{name}.hwpx", f"{NOV5_PDF}/{pdf}-2020.pdf", NOV5_ORIGINALS, "2020", pages,
        ((2, 8), (line - 1, line)), ("Mac 저장 입력은 변경하지 않았다.", "실제 실행 engine: **2020**, 한컴 **11.0.0.9136**.",
                                   "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`", f"`tests/fixtures/{name}.hwpx`"))
