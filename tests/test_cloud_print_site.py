@@ -57,6 +57,27 @@ class CloudPrintSite(unittest.TestCase):
                 target.clear()
                 target.update(before)
 
+    def test_partial_and_failed_observations_are_published_without_measurement_credit(self):
+        row = {name: self.case[name] for name in ("source", "source_blob", "source_sha256",
+                                                  "pdf_sha256", "receipt_sha256", "engine_sha")}
+        native = dict(outcome="page_count_mismatch", rendered_pages=3, scores=[9800, 9900], manifest_sha256="a"*64)
+        wasm = dict(outcome="canvas_metric_invalid_style", rendered_pages=None, scores=[], manifest_sha256="b"*64)
+        row.update(pdf_pages=2, compat="2022", native=native, wasm=wasm,
+                   evidence={name: "c"*64 for name in ("native_sha256", "wasm_sha256", "javascript_sha256")})
+        packet = {"inventory_revision": self.inventory["source_revision"], "cases": [], "observations": [row]}
+        write_json(self.corpus / "cloud-print-measurements.json", packet)
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        html = (out / "cloud-print.html").read_text()
+        for marker in ("Incomplete comparisons", "Extra rendered page 3", "Canvas metrics: InvalidStyle", "1–2"):
+            self.assertIn(marker, html)
+        accepted = read_measurements(self.corpus, self.inventory)
+        self.assertEqual(accepted["cases"], [])
+        native["scores"] = [9900]
+        write_json(self.corpus / "cloud-print-measurements.json", packet)
+        with self.assertRaisesRegex(ValueError, "comparison scope disagree"):
+            read_measurements(self.corpus, self.inventory)
+
     def test_publishes_frozen_fixture_with_pinned_archived_print_evidence(self):
         source = "mydocs/pr/assets/first-party/control.hwpx"
         intake = self.corpus / "print-acquisition.tsv"

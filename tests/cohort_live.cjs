@@ -74,6 +74,19 @@ async function run() {
             assert.equal(new URL(page.url()).hash, fragment);
             assert.equal(await page.locator(fragment).count(), 1);
         }
+        if (cloud.observations?.length) {
+            await page.goto(base + "cloud-print.html");
+            await page.getByRole("link", {name: "Incomplete comparisons"}).focus();
+            await page.keyboard.press("Enter");
+            await page.reload();
+            assert.equal(new URL(page.url()).hash, "#incomplete");
+            assert.equal(await page.locator("#incomplete").count(), 1);
+            const observations = page.getByRole("region", {name: "Incomplete comparisons"});
+            for (const row of cloud.observations) {
+                assert.ok(await observations.getByRole("heading", {name: row.source, exact: true}).count());
+            }
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
         await page.goto(base + "corpus-index.html");
         await page.getByText("1–50 of " + index.rows.length, {exact: true}).waitFor();
         await verifyCorpusPrintRows(page, index);

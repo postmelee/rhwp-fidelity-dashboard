@@ -13,8 +13,62 @@ from indexed_print import BUILD, DRIVER_2024, MODES, relative
 from preview_presentation import table
 
 
+def frozen_source(case, sources):
+    source = relative(case["source"], {".hwp", ".hwpx"}, ROOTS)
+    lookup = sources.get(source)
+    if (not lookup or lookup["state"].startswith("new_") or lookup["git_blob"] != match(SHA, case["source_blob"])
+            or lookup["source_sha256"] != match(HASH, case["source_sha256"])):
+        raise ValueError("Cloud Print source does not match the frozen inventory")
+    return source
+
+
+def read_observations(rows, sources):
+    if type(rows) is not list:
+        raise ValueError("Expected a list of incomplete Cloud Print observations")
+    seen = set()
+    for row in rows:
+        exact(row, "source source_blob source_sha256 pdf_sha256 receipt_sha256 engine_sha pdf_pages compat evidence native wasm")
+        source = frozen_source(row, sources)
+        key = (source, match(SHA, row["engine_sha"]), match(HASH, row["pdf_sha256"]))
+        if key in seen:
+            raise ValueError("Duplicate Cloud Print observation")
+        seen.add(key)
+        match(HASH, row["receipt_sha256"])
+        pages = integer(row["pdf_pages"], 100000)
+        if not pages or row["compat"] not in ("2022", "2024"):
+            raise ValueError("Invalid Print observation conditions")
+        evidence = exact(row["evidence"], "native_sha256 wasm_sha256 javascript_sha256")
+        for value in evidence.values():
+            match(HASH, value)
+        outcomes = set()
+        for backend in BACKENDS:
+            result = exact(row[backend], "outcome rendered_pages scores manifest_sha256")
+            match(HASH, result["manifest_sha256"])
+            outcome = result["outcome"]
+            if outcome not in ("complete", "page_count_mismatch", "canvas_metric_invalid_style"):
+                raise ValueError("Unknown Print observation outcome")
+            outcomes.add(outcome)
+            scores = result["scores"]
+            if type(scores) is not list:
+                raise ValueError("Expected ordinal comparison scores")
+            if outcome == "canvas_metric_invalid_style":
+                if backend != "wasm" or result["rendered_pages"] is not None or scores:
+                    raise ValueError("Invalid Canvas2D failure observation")
+                continue
+            rendered = integer(result["rendered_pages"], 100000)
+            expected = "complete" if rendered == pages else "page_count_mismatch"
+            if outcome != expected or len(scores) != min(rendered, pages):
+                raise ValueError("Observed page count and comparison scope disagree")
+            for score in scores:
+                integer(score, 10000)
+        if outcomes == {"complete"}:
+            raise ValueError("A paired comparison belongs in the completed measurements")
+
+
 def read_measurements(corpus, inventory):
-    packet = exact(read_json(corpus / "cloud-print-measurements.json"), "inventory_revision cases")
+    packet = read_json(corpus / "cloud-print-measurements.json")
+    optional = " observations" if isinstance(packet, dict) and "observations" in packet else ""
+    exact(packet, "inventory_revision cases" + optional)
     if match(SHA, packet["inventory_revision"]) != inventory["source_revision"]:
         raise ValueError("Cloud Print measurements refer to a different inventory")
     with (corpus / "print-acquisition.tsv").open(encoding="utf-8", newline="") as stream:
@@ -27,11 +81,7 @@ def read_measurements(corpus, inventory):
         fields = "source source_blob source_sha256 pdf_sha256 receipt_sha256 print engine_sha measurement"
         optional = "".join(f" {field}" for field in ("evidence", "receipt_origin") if field in case)
         exact(case, fields + optional)
-        source = relative(case["source"], {".hwp", ".hwpx"}, ROOTS)
-        lookup = sources.get(source)
-        if (not lookup or lookup["state"].startswith("new_") or lookup["git_blob"] != match(SHA, case["source_blob"])
-                or lookup["source_sha256"] != match(HASH, case["source_sha256"])):
-            raise ValueError("Cloud Print source does not match the frozen inventory")
+        source = frozen_source(case, sources)
         key = (source, match(HASH, case["pdf_sha256"]), match(SHA, case["engine_sha"]))
         if key in identities:
             raise ValueError("Duplicate Cloud Print measurement")
@@ -78,7 +128,42 @@ def read_measurements(corpus, inventory):
             for value in (evidence["build_sha256"], evidence["native_sha256"], evidence["wasm_sha256"], evidence["javascript_sha256"],
                           evidence["environment_sha256"], *tsv.values()):
                 match(HASH, value)
+    read_observations(packet.get("observations", []), sources)
     return packet
+
+
+def observed_scope(result, pdf_pages):
+    rendered = result["rendered_pages"]
+    compared = len(result["scores"])
+    if result["outcome"] == "canvas_metric_invalid_style":
+        return "Unavailable", "None", "Canvas metrics: InvalidStyle"
+    if rendered == pdf_pages:
+        return rendered, f"1–{compared}" if compared > 1 else str(compared), "All pages compared"
+    first, last = min(rendered, pdf_pages) + 1, max(rendered, pdf_pages)
+    unmatched = f"page {first}" if first == last else f"pages {first}–{last}"
+    note = f"Missing rendered {unmatched}" if rendered < pdf_pages else f"Extra rendered {unmatched}"
+    common = f"1–{compared}" if compared > 1 else ("1" if compared else "None")
+    return rendered, common, note
+
+
+def build_observations(rows):
+    if not rows:
+        return ""
+    sections = ['<h2 id="incomplete">Incomplete comparisons</h2>']
+    for row in rows:
+        source = row["source"]
+        sha = row["engine_sha"]
+        anchor = f'observed-{sha[:12]}-{digest(source.encode())[:16]}-{row["pdf_sha256"][:12]}'
+        pages = row["pdf_pages"]
+        counts = [[label, *observed_scope(row[backend], pages)]
+                  for backend, label in (("native", "Native Skia"), ("wasm", "WASM Canvas2D"))]
+        sections.append(
+            f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(source)}</h3>'
+            f'<p>rhwp <code>{sha}</code> · Print reference {pages} {"page" if pages == 1 else "pages"} · '
+            f'Layout {row["compat"]} · 96 DPI</p>'
+            + table("Compared by page number", ["Backend", "Rendered pages", "Compared pages", "Result"], counts)
+        )
+    return '<section aria-labelledby="incomplete">' + "".join(sections) + "</section>"
 
 
 def build(corpus, out, inventory, *, packet=None):
@@ -116,6 +201,9 @@ def build(corpus, out, inventory, *, packet=None):
             + table("Raw silhouette match", ["Page", "Native Skia", "WASM Canvas2D"], rows, row_ids=page_ids)
         )
     links = '<p><a href="cloud-print-measurements.json">Numeric records and source, PDF and receipt hashes</a></p>'
-    (out / "cloud-print.html").write_text(page("Cloud Print measurements", links + "".join(sections),
+    if packet.get("observations"):
+        links += '<p><a href="#incomplete">Incomplete comparisons</a></p>'
+    (out / "cloud-print.html").write_text(page("Cloud Print measurements", links + "".join(sections)
+                                            + build_observations(packet.get("observations", [])),
                                             section="history", section_label="Run history"), encoding="utf-8")
     return f'<p><a href="cloud-print.html">Cloud Print measurements · {len(packet["cases"])} recorded</a></p>'

@@ -952,5 +952,180 @@
       }
     }
   ],
-  "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0"
+  "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+  "observations": [
+    {
+      "source": "samples/issue9040/1371000-policy-research-application.hwp",
+      "source_blob": "e9b02f0467e25097a59e5a6aef296409f3c434bd",
+      "source_sha256": "23793d8619351b9c9eb07b07790329a53865449263385cb766f0b465309eead8",
+      "pdf_sha256": "ed6bf0c884995752d3f1b31f0dde90ea95a9fcd41c4068c7c741a1d5fb24fc4c",
+      "receipt_sha256": "ce757294c81f9660a372ae8df480a1b90373017ff380e1279becd9b2b46c2ee1",
+      "compat": "2024",
+      "pdf_pages": 10,
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365"
+      },
+      "native": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 11,
+        "scores": [
+          9900,
+          9091,
+          9339,
+          9703,
+          9641,
+          9916,
+          9673,
+          9780,
+          2146,
+          2665
+        ],
+        "manifest_sha256": "aa7a2e83146a3e5e19fe85ab6bb315545eb7d968e217ed47eb7ed0865bdaaf93"
+      },
+      "wasm": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 11,
+        "scores": [
+          9925,
+          9233,
+          9379,
+          9808,
+          9756,
+          9999,
+          9697,
+          9804,
+          2153,
+          2674
+        ],
+        "manifest_sha256": "e45d32cc0f8797f38258bdb6e620da49b5320350e8c7604d1aec616801989d3a"
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/s21_20261027/inputs/198.hwpx",
+      "source_blob": "520adc3651aee72f38dfe408da257ebd994befe0",
+      "source_sha256": "ffada9bc581584a267a49baee246008e1cd12345e0396b910c14d4f9fca6e5f9",
+      "pdf_sha256": "7309f5416cf835fbb24835a3cd6e4eb99747d679c9532aaed589d74ec1d19d1d",
+      "receipt_sha256": "b190ca8826e046e407436348b5969c8d47fccb2ae287e4fae5961b8079e91b49",
+      "compat": "2022",
+      "pdf_pages": 1,
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365"
+      },
+      "native": {
+        "outcome": "complete",
+        "rendered_pages": 1,
+        "scores": [
+          10000
+        ],
+        "manifest_sha256": "5519f4981d091e8f737583c2714ccc011a903146d72af5cb6893ceeea8d5bba4"
+      },
+      "wasm": {
+        "outcome": "canvas_metric_invalid_style",
+        "rendered_pages": null,
+        "scores": [],
+        "manifest_sha256": "6b4546d8ea48452cb19624d9322ad311e054992f3efc266aa6090eded78c22f1"
+      }
+    },
+    {
+      "source": "samples/hwpx/issue2439_page_local_float_exclusion.hwpx",
+      "source_blob": "b49238dc267ee8bc9132a2c7f0575d0d5e2ba4a5",
+      "source_sha256": "fbd563a96f76144c04255c6c865f0a712f6b2a74468ef0062abd15474064b430",
+      "pdf_sha256": "10f433913b166e806a69e1952d3c4157d048d540b3a5e074fc4dfedc2ed2c73d",
+      "receipt_sha256": "b714d96c38d505b25f5bff5e9d9c397bec0220d04db89cad40ae3fa28e5bc7b3",
+      "compat": "2022",
+      "pdf_pages": 2,
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365"
+      },
+      "native": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 3,
+        "scores": [
+          8056,
+          9920
+        ],
+        "manifest_sha256": "1d23978f3d815a43cd1b0f7765f0eb62a0db1ad87bae9f7386fb38aa50677154"
+      },
+      "wasm": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 3,
+        "scores": [
+          8057,
+          9919
+        ],
+        "manifest_sha256": "f78fe224f884fde44647c67cec0592366a2fcba0590bc60f1c3603277bfb1a0c"
+      }
+    },
+    {
+      "source": "samples/issue5797_shape_selfclosing_child.hwpx",
+      "source_blob": "33778b9fdacd2768963177e6ce1d91270adba45d",
+      "source_sha256": "e6b9fe6aacfa5460457131fe1914f29c54030ef892772a32ce1c9822973a90fb",
+      "pdf_sha256": "1aaf18b44b51be2bfcb0c3c1a2dfbaf9a2b80cb0e0a13d4994a7895a34a17774",
+      "receipt_sha256": "b714d96c38d505b25f5bff5e9d9c397bec0220d04db89cad40ae3fa28e5bc7b3",
+      "compat": "2022",
+      "pdf_pages": 2,
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365"
+      },
+      "native": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 1,
+        "scores": [
+          0
+        ],
+        "manifest_sha256": "b8e75de5d1ea0cbdfce48ab083bc7817b9538282ec0808dfffea0c392672aeda"
+      },
+      "wasm": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 1,
+        "scores": [
+          0
+        ],
+        "manifest_sha256": "79de3df686fff610ff8a380c2a5eda41daaf5289b116b40c1e5a1d74b18c91bb"
+      }
+    },
+    {
+      "source": "samples/issue5872/toc_midline_right_tab.hwpx",
+      "source_blob": "c46ab6ed402e1d991fa6df0a9bfa271e5ad6af7d",
+      "source_sha256": "67033d1d501be8ab52ecd302dfa649d22fbde845b91b58bb8cc9c72a2120accf",
+      "pdf_sha256": "201415a2a2ce1fb6661291845878320b01dc4359967c6707751fe81548b02149",
+      "receipt_sha256": "b714d96c38d505b25f5bff5e9d9c397bec0220d04db89cad40ae3fa28e5bc7b3",
+      "compat": "2024",
+      "pdf_pages": 1,
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365"
+      },
+      "native": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 2,
+        "scores": [
+          0
+        ],
+        "manifest_sha256": "6497381c13eedbb6119f74afe4b59f6a39320e2de8f337b4a8240d2bca30b19d"
+      },
+      "wasm": {
+        "outcome": "page_count_mismatch",
+        "rendered_pages": 2,
+        "scores": [
+          0
+        ],
+        "manifest_sha256": "18b2238bc88d95737bb4af6d5a5b9f512ea3947996a45e98d8fc35a741f62c73"
+      }
+    }
+  ]
 }
