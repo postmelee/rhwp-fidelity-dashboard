@@ -42,7 +42,10 @@ def read_observations(rows, sources):
             match(HASH, value)
         outcomes = set()
         for backend in BACKENDS:
-            result = exact(row[backend], "outcome rendered_pages scores manifest_sha256")
+            result = row[backend]
+            sampled = isinstance(result, dict) and "compared_pages" in result
+            fields = "outcome rendered_pages scores manifest_sha256"
+            exact(result, fields + (" compared_pages" if sampled else ""))
             match(HASH, result["manifest_sha256"])
             outcome = result["outcome"]
             if outcome not in ("complete", "page_count_mismatch", "canvas_metric_invalid_style"):
@@ -52,12 +55,21 @@ def read_observations(rows, sources):
             if type(scores) is not list:
                 raise ValueError("Expected ordinal comparison scores")
             if outcome == "canvas_metric_invalid_style":
-                if backend != "wasm" or result["rendered_pages"] is not None or scores:
+                if backend != "wasm" or result["rendered_pages"] is not None or scores or sampled:
                     raise ValueError("Invalid Canvas2D failure observation")
                 continue
             rendered = integer(result["rendered_pages"], 100000)
             expected = "complete" if rendered == pages else "page_count_mismatch"
-            if outcome != expected or len(scores) != min(rendered, pages):
+            common = min(rendered, pages)
+            if sampled:
+                compared = result["compared_pages"]
+                valid_scope = (outcome == "page_count_mismatch" and type(compared) is list
+                               and len(compared) == len(scores) and 0 < len(compared) < common
+                               and all(type(p) is int and 0 < p <= common for p in compared)
+                               and sorted(set(compared)) == compared)
+            else:
+                valid_scope = len(scores) == common
+            if outcome != expected or not valid_scope:
                 raise ValueError("Observed page count and comparison scope disagree")
             for score in scores:
                 integer(score, 10000)
@@ -157,6 +169,11 @@ def observed_scope(result, pdf_pages):
     compared = len(result["scores"])
     if result["outcome"] == "canvas_metric_invalid_style":
         return "Unavailable", "None", "Canvas metrics: InvalidStyle"
+    if "compared_pages" in result:
+        delta = abs(rendered - pdf_pages)
+        difference = "fewer" if rendered < pdf_pages else "extra"
+        return (rendered, ", ".join(str(page) for page in result["compared_pages"]),
+                f"Sampled comparison · {delta} {difference} rendered {'page' if delta == 1 else 'pages'}")
     if rendered == pdf_pages:
         return rendered, f"1–{compared}" if compared > 1 else str(compared), "All pages compared"
     first, last = min(rendered, pdf_pages) + 1, max(rendered, pdf_pages)
@@ -177,11 +194,25 @@ def build_observations(rows):
         pages = row["pdf_pages"]
         counts = [[label, *observed_scope(row[backend], pages)]
                   for backend, label in (("native", "Native Skia"), ("wasm", "WASM Canvas2D"))]
+        sampled_pages = sorted({number for backend in BACKENDS for number in row[backend].get("compared_pages", [])})
+        details = ""
+        if sampled_pages:
+            by_page = {}
+            for backend in BACKENDS:
+                result = row[backend]
+                numbers = result.get("compared_pages", range(1, len(result["scores"]) + 1))
+                by_page[backend] = dict(zip(numbers, result["scores"], strict=True))
+            scores = [[number, *(f"{by_page[backend][number] / 100:.2f}%"
+                                 if number in by_page[backend] else "Unavailable" for backend in BACKENDS)]
+                      for number in sampled_pages]
+            details = table("Sampled page scores", ["Page", "Native Skia", "WASM Canvas2D"], scores,
+                            row_ids=[f"{anchor}-page-{number}" for number in sampled_pages])
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(source)}</h3>'
             f'<p>rhwp <code>{sha}</code> · Print reference {pages} {"page" if pages == 1 else "pages"} · '
             f'Layout {row["compat"]} · 96 DPI</p>'
             + table("Compared by page number", ["Backend", "Rendered pages", "Compared pages", "Result"], counts)
+            + details
         )
     return '<section aria-labelledby="incomplete">' + "".join(sections) + "</section>"
 
