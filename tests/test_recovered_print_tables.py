@@ -6,6 +6,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from recovered_print_tables import NOV3, check_source_and_conditions, verify_content
+from supplemental_print_notes import LINE, LINE_MODE
 
 
 class RecoveredPrintTables(unittest.TestCase):
@@ -40,3 +41,23 @@ class RecoveredPrintTables(unittest.TestCase):
                          '<img href="../picture.png"/>', "<script>a+b</script>"):
             with self.subTest(contents=contents), self.assertRaises(ValueError):
                 verify_content(make_package(contents))
+
+    def test_supplemental_note_uses_the_section_for_the_exact_pair(self):
+        doc = {"reference_evidence": f"{LINE}/README.md", "input": f"{LINE}/line-width-boundary-probe.hwpx",
+               "pdf": f"{LINE}/line-width-boundary-probe-2024.pdf", "source_sha256": "a" * 64,
+               "pdf_sha256": "b" * 64, "pages": 2, "hancom": "2024", "hancom_version": "13.0.0.3901",
+               "print_mode": "frame_print_to_pdf_ex_one_up", "print_method": 0,
+               "input_preprocess": "none", "compat": "2024"}
+        lines = ["\n"] * 24
+        lines[6] = LINE_MODE + "\n"
+        lines[18:24] = ["## line-width-boundary-probe.hwpx\n", f"입력 SHA-256: `{doc['source_sha256']}`\n",
+                        "기준 PDF: line-width-boundary-probe-2024.pdf\n", f"PDF SHA-256: `{doc['pdf_sha256']}`\n",
+                        "\n", "한컴: `13.0.0.3901`, 2쪽\n"]
+        note = "".join(lines).encode()
+        check_source_and_conditions(doc, note)
+        for changed in ({"compat": "2022"}, {"pdf": f"{LINE}/line-width-probe-2024.pdf"}, {"pages": 3}):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                check_source_and_conditions(dict(doc, **changed), note)
+        lines[14], lines[21] = lines[21], lines[14]
+        with self.assertRaises(ValueError):
+            check_source_and_conditions(doc, "".join(lines).encode())
