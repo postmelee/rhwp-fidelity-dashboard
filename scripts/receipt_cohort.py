@@ -49,7 +49,7 @@ def contract(config=None, *, font_corpus=None):
             method = "reviewed method 0, one-up" if "job_id" in row else "operator-confirmed Windows Print"
             print_provenance += f" {row['hancom_version']} ({method}, preprocessing not recorded)"
         elif row.get("reference_archive") in {"archived-desktop-job-table-v1", "linked-print-reviewed-pair-v1"}:
-            print_provenance += (f" {row['hancom_version']} (method 0, mode {row['print_mode']}, "
+            print_provenance += (f" {row['hancom_version']} (method {row.get('print_method', 0)}, mode {row['print_mode']}, "
                                  f"preprocessing {row['input_preprocess']})")
         elif "reference_archive" in row:
             print_provenance += (" (attested manual Windows Print)" if row["reference_archive"] in {

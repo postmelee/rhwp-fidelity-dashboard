@@ -16,6 +16,9 @@ CELL_MEDAL = "samples/issue5785/medal_cells_ws_host_inline.hwpx"
 SAVED = "mydocs/pr/assets/issue_8373/followup8438/print-sources.md"
 CROP_REPORT = "mydocs/pr/archives/pr_8316_review.md"
 CROP_INPUTS = "mydocs/pr/assets/issue_8136/followup8438-crop"
+END_RUN_REPORT = "mydocs/pr/archives/pr_7643_review.md"
+END_RUN_NOTE = "samples/issue7626/README.md"
+END_RUN_INPUTS = {"sample-document.hwpx", "hancom-resaved.hwp", "end-run-two-lines.hwpx", "end-run-two-lines.hwp"}
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -120,14 +123,41 @@ def verify_archived_table_row(doc, raw):
         raise ValueError("Archived job differs from its input, PDF, digest, pages or preprocessing")
 
 
+def verify_end_run_report(doc, raw, note):
+    """The reviewed one-up output is attested without a numeric Print method."""
+    source = PurePosixPath(relative(doc["input"], {".hwp", ".hwpx"}))
+    pdf = relative(doc["pdf"], {".pdf"})
+    name = source.name
+    report = raw.decode()
+    sample = " ".join(note.decode().split())
+    if (str(source.parent) != "samples/issue7626" or name not in END_RUN_INPUTS
+            or pdf != f"pdf/issue7626/{source.stem}-{source.suffix[1:]}-2020.pdf"
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                doc["input_preprocess"], doc["pages"]) != ("2020", "11.0.0.9136", "one-up", "not recorded", "none", 2)
+            or "한컴2020 `11.0.0.9136`, 전처리 없음, session0, 1-up Print의 독립 PDF다." not in report
+            or "원본 HWPX의 한컴 2020 1-up Print 출력, 2쪽" not in sample
+            or "재저장 HWP 자체의 한컴 2020 1-up Print 출력, 2쪽" not in sample
+            or "두 형식 각각의 독립 1-up Print는 `pdf/issue7626/end-run-two-lines-{hwpx,hwp}-2020.pdf`에 보존한다." not in sample):
+        raise ValueError("End-run archive does not attest these one-up Print conditions")
+    for path, sha in ((str(source), doc["source_sha256"]), (pdf, doc["pdf_sha256"])):
+        if f"| `{path}` | `{sha}` |" not in report or f"`{sha}`" not in sample:
+            raise ValueError("End-run archive differs from the held file digests")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
-    verify_archived_table_row(doc, raw)
     revision = doc["reference_revision"]
+    report = doc["reference_evidence"]
+    if report == END_RUN_REPORT:
+        if doc["print_note"] != END_RUN_NOTE:
+            raise ValueError("Unrecognized end-run fixture note")
+        verify_end_run_report(doc, raw, checked_asset(read, revision, END_RUN_NOTE, doc["print_note_sha256"]))
+    else:
+        verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
-    if doc["reference_evidence"] == CROP_REPORT and layout_source(source, doc) != doc["compat"]:
-        raise ValueError("Archived crop input has a different saved layout generation")
+    if report in {CROP_REPORT, END_RUN_REPORT} and layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Archived input has a different saved layout generation")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
     with pypdfium2.PdfDocument(data) as pdf:
