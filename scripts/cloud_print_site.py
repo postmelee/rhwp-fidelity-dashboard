@@ -93,7 +93,9 @@ def read_measurements(corpus, inventory):
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
-            receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures"))
+            receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures", "samples"))
+            if receipt_path.startswith("samples/") and not receipt_path.endswith(".md"):
+                raise ValueError("Sample Print reports must use a registered Markdown archive")
             if receipt_path.startswith("tests/fixtures/"):
                 archived_fixture = (
                     origin["revision"] == packet["inventory_revision"]
@@ -110,11 +112,11 @@ def read_measurements(corpus, inventory):
         pages = integer(printed["pages"], 100000)
         standard = printed["mode"] in modes and version.split(".", 1)[0] == major
         # The archived service used its 2020 profile for the installed Hancom 2022 build.
-        archived_2022 = (archived_fixture and engine == "2020" and version == "12.0.0.4605"
-                         and printed["mode"] == "frame_print_to_pdf_ex_one_up")
+        service_profile_2022 = (engine == "2020" and version == "12.0.0.4605"
+                                and printed["mode"] == "frame_print_to_pdf_ex_one_up")
         table_record = False
         method_verified = type(printed["method"]) is int and printed["method"] == 0
-        if receipt_path.endswith(".md") and (standard or printed["mode"] in ("not recorded", "one-up")):
+        if receipt_path.endswith(".md") and (standard or service_profile_2022 or printed["mode"] in ("not recorded", "one-up")):
             if archived_prints is None:
                 from track_cohort import tracked_config
                 archived_prints = {row["input"]: row for row in tracked_config(
@@ -128,7 +130,7 @@ def read_measurements(corpus, inventory):
                 engine, version, printed["mode"], printed["input_preprocess"], pages, measurement["compat"]
             ) and record.get("print_method", 0) == printed["method"]
             method_verified |= table_record and printed["method"] == "not recorded"
-        if (not pages or not (table_record if receipt_path.endswith(".md") else standard or archived_2022)
+        if (not pages or not (table_record if receipt_path.endswith(".md") else standard or (archived_fixture and service_profile_2022))
                 or not method_verified or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 

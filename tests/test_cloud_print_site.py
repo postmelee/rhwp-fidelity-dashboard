@@ -129,6 +129,14 @@ class CloudPrintSite(unittest.TestCase):
         write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
                                                             documents=[registered]))
         self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
+        self.case["print"].update(hancom_version="12.0.0.4605", mode="frame_print_to_pdf_ex_one_up")
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+        registered.update(hancom_version="12.0.0.4605", print_mode="frame_print_to_pdf_ex_one_up")
+        write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
+                                                            documents=[registered]))
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()
