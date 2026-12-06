@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
+    ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
     ISSUE665_INPUTS, ISSUE665_NOTES, ISSUE665_PRINT,
@@ -229,6 +230,31 @@ class ArchivedJobTables(unittest.TestCase):
             row["pdf"] = "pdf/hwp/pr8041-case-2-before-2020.pdf"
             with self.assertRaises(ValueError):
                 verify_inert_hwp5_print(doc, json.dumps({"cases": {"before": row}}).encode(), source, None)
+
+    def test_active_field_print_preserves_each_saved_paths_job_and_pdf(self):
+        source = b"same bytes saved to two paths"
+        input_name = "inputs/group-after.hwp"
+        pdf_name = "pdf/group-after-hwp-2020.pdf"
+        doc = dict(input=f"{ACTIVE_FIELD_FOLDER}/{input_name}", reference_evidence=ACTIVE_FIELD_PRINT,
+                   pdf=f"{ACTIVE_FIELD_FOLDER}/{pdf_name}", source_sha256=sha256(source).hexdigest(),
+                   pdf_sha256="a" * 64, pages=1, job_id=self.job, hancom="2020", hancom_version="11.0.0.9136",
+                   print_mode="hancom2020_pdf_driver_one_up", print_method=0, input_preprocess="scripts_disabled",
+                   compat="2022", pdf_bytes=10)
+        entry = dict(input=input_name, pdf=pdf_name, input_sha256=doc["source_sha256"], pdf_sha256=doc["pdf_sha256"],
+                     job_id=self.job, backends={"native": {"whole_pages": 1}, "wasm": {"whole_pages": 1}},
+                     print=dict(engine="2020", hancom_version=doc["hancom_version"],
+                                pdf_output_mode=doc["print_mode"], pdf_print_method=0,
+                                input_preprocess="scripts_disabled"))
+        duplicate = dict(entry, input="inputs/ungroup-before.hwp", job_id="6184ff00-5227-4871-a891-824dffc37076",
+                         pdf="pdf/ungroup-before-hwp-2020.pdf", pdf_sha256="b" * 64)
+        raw = json.dumps({"cases": {"after": entry, "before": duplicate}}).encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_factory_hwp") as check_resources:
+            verify_inert_hwp5_print(doc, raw, source, None)
+            check_resources.assert_called_once_with(doc, source, None)
+            for field in ("job_id", "pdf_sha256"):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    verify_inert_hwp5_print(dict(doc, **{field: duplicate[field]}), raw, source, None)
 
     def test_legacy_hwp3_print_is_bound_to_the_reviewed_format_and_resources(self):
         source = b"HWP Document File V3.00"
