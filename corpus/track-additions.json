@@ -5846,6 +5846,65 @@
           "pdf_bytes": 74521
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/working/task_m100_7642_stage1250.md",
+        "reference_evidence_sha256": "67d5e526c6c19afa863a457058a698f33daa4dd807f93bea91fdb4ecbc81d66d",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-b3149f0eba5aa716",
+          "input": "pdf/issue7642-border-owner-probe-20261015/border-owner-probe.hwpx",
+          "source_sha256": "fbe713a35c05d4d74cfc2eef0dae8f475f561e2dd6a73a6d09a5fcc5e22d7383",
+          "pdf": "pdf/issue7642-border-owner-probe-20261015/border-owner-probe-2020.pdf",
+          "pdf_sha256": "aae4b3b09db697307e445de6894f0920a603b88d005e8063e0af6c95e457ca85",
+          "pages": 2,
+          "pdf_bytes": 124603
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-stored-equation-print-recheck-20261017/PRINTED_EQUATION_ALIGNMENT.md",
+        "reference_evidence_sha256": "385357e4fc29f7723985c0f11bfea2b8214c4daba65807a20dfce77c1cbdbb65",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-5589b208227429ea",
+          "input": "pdf/issue7642-stored-equation-print-recheck-20261017/calibrated-equation-cache-0.hwpx",
+          "source_sha256": "02da5c70a21ec255dd16ae8835a8aeb62356133356c41e60bee0b41af6c7a284",
+          "pdf": "pdf/issue7642-stored-equation-print-recheck-20261017/calibrated-equation-cache-0-2020.pdf",
+          "pdf_sha256": "84bd4643f5dfaba9e217934b1f779ce1628a79b71c32dbd4adfdf290b552156f",
+          "pages": 1,
+          "pdf_bytes": 9014
+        },
+        {
+          "id": "recovered-print-746d5d4e4a87a8f7",
+          "input": "pdf/issue7642-stored-equation-print-recheck-20261017/calibrated-equation-cache-6000.hwpx",
+          "source_sha256": "9fdc20c3b987f85854a1e86dee326a782fee409f94323ce12dd0444f7151dd79",
+          "pdf": "pdf/issue7642-stored-equation-print-recheck-20261017/calibrated-equation-cache-6000-2020.pdf",
+          "pdf_sha256": "d6b2c334cb526f4be9d6cc66ea9124ee68769a948520352ea469951ad940c980",
+          "pages": 1,
+          "pdf_bytes": 9014
+        }
+      ]
     }
   ],
   "documents": [
