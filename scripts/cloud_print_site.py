@@ -14,7 +14,8 @@ from archived_job_tables import (
     manual_multiline_print_report, nested_boundary_print_report, numbering_print_report, page_and_table_print_report,
     partial_table_print_report, paste_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
     successor_spacing_print_report,
-    square_wrap_print_report, title_page_print_report, transform_print_report,
+    SAMPLE16_ALIAS_POLICY, sample16_print_alias, sample16_print_report, square_wrap_print_report,
+    title_page_print_report, transform_print_report,
 )
 from archived_split_print import split_print_preprocess
 from cohort_site import page
@@ -176,7 +177,8 @@ def read_measurements(corpus, inventory):
                                 or giant_cell_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
         desktop_table = (saved_byte_report or blank_scripts_report or split_preprocess is not None
-                         or residual_2024_hwpx_print_report(receipt_path, source))
+                         or residual_2024_hwpx_print_report(receipt_path, source)
+                         or sample16_print_report(receipt_path, source))
         preprocessing = split_preprocess or ("not recorded" if saved_byte_report
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
@@ -223,9 +225,16 @@ def read_measurements(corpus, inventory):
                           == ("2024", "13.0.0.4225", "one-up", "none")
                           and all(row.get("print_method") == 0 and row.get("print_mode") == "one-up"
                                   and row.get("input_preprocess") == "none" for row in (alias, donor)))
+            sample16_reuse = (alias.get("reference_alias_policy") == SAMPLE16_ALIAS_POLICY
+                              and sample16_print_alias(receipt_path, source, reuse, case["source_sha256"])
+                              and donor.get("reference_archive") == "archived-desktop-job-table-v1"
+                              and (engine, version, pages, printed["mode"], printed["input_preprocess"])
+                              == ("2024", "13.0.0.3901", 64, "one-up", "none")
+                              and all(row.get("print_method") == 0 and row.get("print_mode") == "one-up"
+                                      and row.get("input_preprocess") == "none" for row in (alias, donor)))
             if (reuse == source or not donor or donor.get("reference_alias_of") is not None
                     or alias.get("reference_alias_of") != donor["id"]
-                    or not (hwp_reuse or hwpx_reuse)
+                    or not (hwp_reuse or hwpx_reuse or sample16_reuse)
                     or not all(tuple(row.get(field) for field in keys) == expected for row in (alias, donor))
                     or not method_verified or not pages or "evidence" not in case):
                 raise ValueError("Unverified reused Print conditions")

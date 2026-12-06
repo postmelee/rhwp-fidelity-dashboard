@@ -184,6 +184,7 @@ def verify_self_contained_hwpx(data):
 
 def verify_reference_aliases(config, *, read=None):
     """Bind an alias to an already verified reference and identical input conditions."""
+    from archived_job_tables import SAMPLE16_ALIAS_POLICY, sample16_print_alias
     from indexed_print import checked_asset, relative
 
     from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
@@ -207,7 +208,7 @@ def verify_reference_aliases(config, *, read=None):
             if Path(alias["input"]).name != Path(original["input"]).name:
                 raise ValueError("Alias must use the same basename or a verified HWPX package")
             continue
-        extensions = {"self-contained-hwpx-v1": ".hwpx", "self-contained-hwp-v1": ".hwp"}
+        extensions = {"self-contained-hwpx-v1": ".hwpx", "self-contained-hwp-v1": ".hwp", SAMPLE16_ALIAS_POLICY: ".hwp"}
         if policy not in extensions or read is None:
             raise ValueError("Missing self-contained alias verification")
         pinned = config["corpus_sha"]
@@ -217,6 +218,10 @@ def verify_reference_aliases(config, *, read=None):
         alias_bytes = checked_asset(read, pinned, alias_path, alias["source_sha256"])
         if alias_bytes != source_bytes:
             raise ValueError("Alias bytes differ from the Print input")
+        if policy == SAMPLE16_ALIAS_POLICY:
+            if not sample16_print_alias(original.get("reference_evidence"), alias_path, source_path, alias["source_sha256"]):
+                raise ValueError("This fixed sample16 alias differs from the reviewed HWP source")
+            continue
         if policy == "self-contained-hwpx-v1":
             verify_self_contained_hwpx(alias_bytes)
             continue

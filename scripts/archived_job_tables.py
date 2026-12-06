@@ -112,6 +112,14 @@ PASTE_JOBS = {
 GIANT_CELL_INPUT = "samples/issue1949_giant_cell_nested_tables_perf.hwp"
 GIANT_CELL_PDF = "pdf/issue1949-original-print-20261024/original-hwp-2024.pdf"
 GIANT_CELL_JOB = "ae492a86-fbf1-403e-a0c9-4e07e3ec16cc"
+SAMPLE16_PRINT_TABLE = "mydocs/pr/archives/pr_7600_review_impl.md"
+SAMPLE16_PRINT_NOTE = "mydocs/pr/assets/stored_shape_host_frame_20261020/README.md"
+SAMPLE16_PRINT_INPUT = "samples/hwp3-sample16-hwp5.hwp"
+SAMPLE16_PRINT_ALIAS = "mydocs/pr/assets/issue7445/hwp3-sample16-hwp5.hwp"
+SAMPLE16_PRINT_SHA = "6a3cdf2c148bf39f40ab06e847767e7f722543fce59e6ee4328ef44b835f3f45"
+SAMPLE16_PRINT_PDF = "mydocs/pr/assets/pr_7600_control_print_20261006/input-17-hwp3-sample16-hwp5-2024.pdf"
+SAMPLE16_PRINT_JOB = "228402de-7723-4344-8823-9a71a65c2ead"
+SAMPLE16_ALIAS_POLICY = "reviewed-sample16-hwp-v1"
 TRANSFORM_PRINT_ROOT = "pdf/semanticist21-20261103"
 TRANSFORM_PRINT_REPORT = f"{TRANSFORM_PRINT_ROOT}/print-provenance.md"
 TRANSFORM_PRINTS = {
@@ -886,6 +894,39 @@ def verify_residual_2024_hwpx_print(doc, raw, source):
     verify_path_independent_hwpx(source)
 
 
+def sample16_print_report(report, source):
+    return report == SAMPLE16_PRINT_TABLE and source == SAMPLE16_PRINT_INPUT
+
+
+def sample16_print_alias(report, source, donor, digest):
+    return (sample16_print_report(report, donor) and source == SAMPLE16_PRINT_ALIAS and digest == SAMPLE16_PRINT_SHA)
+
+
+def verify_sample16_original_print(doc, raw, source, read):
+    if (not sample16_print_report(doc["reference_evidence"], doc["input"])
+            or doc.get("print_note") != SAMPLE16_PRINT_NOTE or doc["source_sha256"] != SAMPLE16_PRINT_SHA):
+        raise ValueError("Unexpected original for the archived sample16 HWP Print")
+    actual = (doc["pdf"], doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["pages"],
+              doc["compat"], doc["input_preprocess"], doc.get("job_id"))
+    if (actual != (SAMPLE16_PRINT_PDF, "2024", "13.0.0.3901", "one-up", 64, "2024", "none", SAMPLE16_PRINT_JOB)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("Archived sample16 HWP Print conditions differ")
+    pdf_link = SAMPLE16_PRINT_PDF.removeprefix("mydocs/pr/")
+    pair = (f"| `input-17` | [`{SAMPLE16_PRINT_INPUT}`](../../../{SAMPLE16_PRINT_INPUT}) | "
+            f"[2024 Print PDF](../{pdf_link}) | 65 / 64 | `{SAMPLE16_PRINT_JOB}` | `{doc['pdf_sha256']}` |")
+    options = ("모두 `pdf_print_method=0`·1-up 출력이며 입력 preprocessing은\n"
+               "없다. engine 2020의 실제 빌드는 11.0.0.9136, engine 2024는 13.0.0.3901이다.")
+    table = raw.decode()
+    if table.splitlines().count(pair) != 1 or table.count(options) != 1:
+        raise ValueError("The sample16 HWP Print table does not identify the original and PDF")
+    revision = doc["reference_revision"]
+    note = checked_asset(read, revision, SAMPLE16_PRINT_NOTE, doc["print_note_sha256"]).decode()
+    if (note.count(f"| HWP5 원본 | `{SAMPLE16_PRINT_SHA}` |") != 1
+            or note.count(f"HWP5의 기존 2024 Print job은 `{SAMPLE16_PRINT_JOB}`이고,") != 1
+            or layout_source(source, doc) != doc["compat"]):
+        raise ValueError("The sample16 HWP Print note names a different source or job")
+
+
 def giant_cell_print_report(report, source):
     return report == NESTED_FRAME_REPORT and source == GIANT_CELL_INPUT
 
@@ -1386,7 +1427,7 @@ def verify_archived_table_job(doc, raw, read):
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
                         BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
-                        PASTE_PRINT, NESTED_FRAME_REPORT,
+                        PASTE_PRINT, NESTED_FRAME_REPORT, SAMPLE16_PRINT_TABLE,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1440,6 +1481,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_paste_print(doc, raw, source, read)
     if giant_cell_print_report(report, doc["input"]):
         verify_giant_cell_print(doc, raw, source, read)
+    if report == SAMPLE16_PRINT_TABLE:
+        verify_sample16_original_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
