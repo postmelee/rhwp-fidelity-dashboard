@@ -6,6 +6,7 @@ import posixpath
 import re
 
 from core import digest
+from diagnostic_print_contract import RASTER_INPUTS, STORED_TITLE, raster_records
 from indexed_print import JOB, MODES, checked_asset, relative
 from recovered_print_tables import verify_content
 
@@ -26,11 +27,11 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
-REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES} | SIDECARS
+REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES, RASTER_INPUTS, STORED_TITLE} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
-def records(report, evidence):
+def records(report, evidence, read_companion=None):
     if report == CAPTIONS:
         folder = str(PurePosixPath(report).parent)
         for row in evidence["cases"]:
@@ -61,6 +62,11 @@ def records(report, evidence):
     elif report == TALL_LINES:
         for row in evidence["inputs"]:
             yield row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], row["mcp_job_id"], row
+    elif report == RASTER_INPUTS:
+        yield from raster_records(evidence, read_companion)
+    elif report == STORED_TITLE:
+        yield (evidence["input"], evidence["pdf"], evidence["input_sha256"], evidence["pdf_sha256"],
+               evidence["job_id"], dict(evidence, pdf_page_count=evidence["pages"]))
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
@@ -92,7 +98,9 @@ def verify_archived_hwpx_job(doc, raw, read):
     if (report not in REPORTS or digest(raw) != doc["reference_evidence_sha256"]
             or not isinstance(job, str) or not JOB.fullmatch(job)):
         raise ValueError("Archived original HWPX Print report changed")
-    matches = [row for row in records(report, json.loads(raw)) if row[0] == source or row[4] == job]
+    revision = doc["reference_revision"]
+    candidates = records(report, json.loads(raw), lambda path: read(revision, path))
+    matches = [row for row in candidates if row[0] == source or row[4] == job]
     if len(matches) != 1:
         raise ValueError("Expected one original HWPX Print job for this input")
     input_path, pdf_path, input_sha, pdf_sha, job_id, driver = matches[0]
@@ -106,7 +114,6 @@ def verify_archived_hwpx_job(doc, raw, read):
             or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"], doc["compat"])
             != (engine, VERSIONS[engine], MODES[engine][1], 0, "2024" if engine == "2024" else "2022")):
         raise ValueError("Archived HWPX Print driver or layout conditions differ")
-    revision = doc["reference_revision"]
     if report == TEXTBOX_REUSED:
         verify_textbox_reuse(driver, revision, read)
     verify_content(checked_asset(read, revision, source, input_sha))
