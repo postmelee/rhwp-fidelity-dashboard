@@ -6,7 +6,10 @@ import posixpath
 import re
 
 from core import digest
-from diagnostic_print_contract import ITALIC_SOURCE, RASTER_INPUTS, STORED_TITLE, raster_records, synthetic_italic_record
+from diagnostic_print_contract import (
+    ITALIC_SOURCE, RASTER_INPUTS, STORED_TITLE, WMF_INPUTS, raster_records, synthetic_italic_record,
+    verify_probe_metafiles, wmf_probe_records,
+)
 from indexed_print import JOB, MODES, checked_asset, relative
 from recovered_print_tables import verify_content
 
@@ -210,8 +213,11 @@ def verify_archived_hwpx_job(doc, raw, read):
     def read_companion(path):
         return read(revision, path)
     evidence = json.loads(raw)
+    original_wmf = report == RASTER_INPUTS and source in WMF_INPUTS
     if report == RASTER_INPUTS and source == ITALIC_SOURCE:
         candidates = [synthetic_italic_record(evidence, read_companion)]
+    elif original_wmf:
+        candidates = wmf_probe_records(evidence, read_companion)
     else:
         candidates = records(report, evidence, read_companion)
     matches = [row for row in candidates if row[0] == source or (job is not None and row[4] == job)]
@@ -221,16 +227,21 @@ def verify_archived_hwpx_job(doc, raw, read):
     if (input_path, pdf_path, input_sha, pdf_sha, job_id) != (source, pdf, doc["source_sha256"], doc["pdf_sha256"], job):
         raise ValueError("Archived HWPX Print job refers to a different input or PDF")
     engine = driver["engine"]
+    preprocessing = "not recorded" if original_wmf else "none"
     if (engine not in MODES or VERSIONS[engine] != driver["hancom_version"]
             or driver["pdf_output_mode"] != MODES[engine][1] or type(driver["pdf_print_method"]) is not int
-            or driver["pdf_print_method"] != 0 or doc["input_preprocess"] != "none"
+            or driver["pdf_print_method"] != 0 or doc["input_preprocess"] != preprocessing
             or any(driver.get(field) not in (None, "none") for field in ("input_preprocess", "preprocess"))
             or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"], doc["compat"])
             != (engine, VERSIONS[engine], MODES[engine][1], 0, "2024" if engine == "2024" else "2022")):
         raise ValueError("Archived HWPX Print driver or layout conditions differ")
     if report == TEXTBOX_REUSED:
         verify_textbox_reuse(driver, revision, read)
-    verify_content(checked_asset(read, revision, source, input_sha))
+    raw_source = checked_asset(read, revision, source, input_sha)
+    if original_wmf:
+        verify_probe_metafiles(raw_source)
+    else:
+        verify_content(raw_source)
     data = checked_asset(read, revision, pdf, pdf_sha)
     with pypdfium2.PdfDocument(data) as output:
         metadata = output.get_metadata_dict()
