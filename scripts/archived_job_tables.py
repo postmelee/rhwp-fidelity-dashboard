@@ -1,7 +1,8 @@
 """Authenticate original paths and desktop Print conditions in archived reviews."""
 import csv
+from hashlib import sha256
 import json
-from io import StringIO
+from io import BytesIO, StringIO
 import posixpath
 import re
 from pathlib import PurePosixPath
@@ -62,6 +63,15 @@ INERT_HWP5_PRINT = "mydocs/pr/assets/all_open_prs_20261116/mcp-print-references.
 NESTED_EDGE_PRINT = "mydocs/pr/assets/pr8340-maintainer-20261101/print-execution.json"
 GROUP_GEOMETRY_PRINT = "mydocs/pr/assets/semanticist21_group_geometry_20261021/provenance.json"
 GROUP_GEOMETRY_FOLDER = str(PurePosixPath(GROUP_GEOMETRY_PRINT).parent)
+LOCAL_FIELD_GEOMETRY = {
+    f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr7588-pr8042-{action}-{angle}.hwp"
+    for action in ("group", "ungroup") for angle in (0, 30)
+}
+LOCAL_FIELD_TEXTBOXES = {
+    "mydocs/pr/assets/johndoekim-20261116/issue9058/field_end_slot_textbox_with_cursor.hwp",
+    "mydocs/pr/assets/johndoekim-20261116/issue9058/field_end_slot_textbox_with_text.hwp",
+    "samples/issue9082/textbox_filled_field_tac_tables.hwp",
+}
 INERT_HWP5_REPORTS = {INERT_HWP5_PRINT, NESTED_EDGE_PRINT, GROUP_GEOMETRY_PRINT}
 INERT_HWP5_INPUTS = {
     "samples/approval_cell/approval-cell-stamp-rows.hwp",
@@ -356,6 +366,21 @@ def verify_factory_hwp(doc, source, read):
 
     blank = {stream: read(doc["reference_revision"], "src/parser/hwpx/blank2010_assets/" + filename)
              for stream, filename in BLANK_STREAMS.items()}
+    if doc.get("reference_evidence") == GROUP_GEOMETRY_PRINT and doc["input"] in LOCAL_FIELD_GEOMETRY:
+        return verify_self_contained_hwp(source, blank, local_field_sha256=
+                                         "0c7a976f03fe133275dea863a30550d74f2959f30c6a402d7833183727356aa7")
+    if doc.get("reference_evidence") == INERT_HWP5_PRINT and doc["input"] in LOCAL_FIELD_TEXTBOXES:
+        import olefile
+
+        stream = "Scripts/DefaultJScript"
+        with olefile.OleFileIO(BytesIO(source), raise_defects=olefile.DEFECT_INCORRECT) as opened:
+            script = opened.openstream(stream).read(137)
+        if sha256(script).hexdigest() != "039580e3aadc69199e16093c2e9137e073439d01936150bd7606bf1f6c549d06":
+            raise ValueError("The archived factory script declarations and empty callback differ")
+        blank[stream] = script
+        blank["DocOptions/_LinkDoc"] = bytes(524)
+        return verify_self_contained_hwp(source, blank, local_field_sha256=
+                                         "bddcc165a70d1e9f8abf90de969447e20bb2ba6e7f8ad9aac468bb62c3bca76a")
     verify_self_contained_hwp(source, blank)
 
 
@@ -428,9 +453,10 @@ def inert_hwp5_report(report, path):
     if report == NESTED_EDGE_PRINT:
         return path in NESTED_EDGE_INPUTS
     if report == GROUP_GEOMETRY_PRINT:
-        return path.startswith(f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr8041-case-") and path.endswith(".hwp")
+        return path in LOCAL_FIELD_GEOMETRY or (
+            path.startswith(f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr8041-case-") and path.endswith(".hwp"))
     if report == INERT_HWP5_PRINT:
-        return path in INERT_HWP5_INPUTS or (path.endswith(".hwp") and path.startswith((
+        return path in INERT_HWP5_INPUTS or path in LOCAL_FIELD_TEXTBOXES or (path.endswith(".hwp") and path.startswith((
             "samples/textbox_stored_table/textbox_stored_", "samples/textbox_tb_table/textbox_tb_table_")))
     return False
 
@@ -575,6 +601,8 @@ def verify_archived_table_job(doc, raw, read):
         creator = "Hwp 2020 0.35840.4.0"
     if report == GROUP_GEOMETRY_PRINT and PurePosixPath(doc["input"]).name == "pr8041-case-3-base-2-before.hwp":
         creator = "Hwp 2020 2825.25848.0.4"
+    if report == GROUP_GEOMETRY_PRINT and doc["input"] == f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr7588-pr8042-group-0.hwp":
+        creator = "Hwp 2020 65.82.0.87"
     with pypdfium2.PdfDocument(data) as pdf:
         meta = pdf.get_metadata_dict()
         if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or
