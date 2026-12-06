@@ -6042,6 +6042,57 @@
           "job_id": "507af5e7-cfa0-4bad-b9d9-34c068bcbd18"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue1950-paper-fixed-footer/README.md",
+        "reference_evidence_sha256": "2a0f077c3a5dbd9b317c3bdcfdaa28d16dc4d769148d39294e91a5c55a9f3649",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-f349fc075e7cf672",
+          "input": "samples/issue1950_hwp3_tab_charoffset.hwp",
+          "source_sha256": "bf004fec9d54e1d723282ab85a0c2b072f1efae6ba28e677a06d7aeb93638803",
+          "pdf": "pdf/issue1950-paper-fixed-footer/issue1950_hwp3_tab_charoffset-2020.pdf",
+          "pdf_sha256": "827cd73fd393731a4b7ede66ab27809428b97d29ec0595d634b2da1b4b79cec5",
+          "pages": 1,
+          "pdf_bytes": 56022
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8105/ordered_stored_tail/evidence.json",
+        "reference_evidence_sha256": "a605925b9507d480b75b9029244d1a461b4c7aec9560fbe4eb8c981c27a3bd06",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-68cd21f846fb591d",
+          "input": "tests/fixtures/issue8105/numbered_stale_tail_ordered.hwpx",
+          "source_sha256": "8530f222c48d35e2316096be2c8c0e062bee45eda72acff382ce470990938287",
+          "pdf": "pdf/issue8105/numbered_stale_tail_ordered-2024.pdf",
+          "pdf_sha256": "c7e6f36358d22e7f587cf0ffc8c05d0fef6c61578756ed71ba4c10f3d32b0fb5",
+          "pages": 1,
+          "pdf_bytes": 14054,
+          "job_id": "ca0188db-9afb-454b-a0ea-3138ea3c1494"
+        }
+      ]
     }
   ],
   "documents": [

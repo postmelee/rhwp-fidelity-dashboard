@@ -20,6 +20,8 @@ LEGAL_INPUT = "mydocs/pr/assets/legal_hwpx_cellsz_host_line/input/jongbu_law.hwp
 TEXTBOX_ORIGINAL = "mydocs/pr/assets/pr8309-maintainer-20261102/print-execution.json"
 TEXTBOX_REUSED = "mydocs/pr/assets/pr8309-latestbase-20261102/reference-print-execution.json"
 TALL_LINES = "mydocs/pr/assets/pr8036_print_contract_20261026/provenance.json"
+STORED_TAIL = "mydocs/pr/assets/issue_8105/ordered_stored_tail/evidence.json"
+STORED_TAIL_REVIEW = "mydocs/plans/pr_review_planet6897_20261018.md"
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -27,7 +29,8 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
-REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES, RASTER_INPUTS, STORED_TITLE} | SIDECARS
+REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES, RASTER_INPUTS, STORED_TITLE,
+           STORED_TAIL} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -67,6 +70,17 @@ def records(report, evidence, read_companion=None):
     elif report == STORED_TITLE:
         yield (evidence["input"], evidence["pdf"], evidence["input_sha256"], evidence["pdf_sha256"],
                evidence["job_id"], dict(evidence, pdf_page_count=evidence["pages"]))
+    elif report == STORED_TAIL:
+        receipt = evidence["print_contract"]
+        job = receipt["job_id"]
+        review = read_companion(STORED_TAIL_REVIEW).decode().splitlines()[8658:8660]
+        scope = ("합성 번호 입력은 속성 순서만 바꾼 대조군을 한컴 2024 13.0.0.3901의 "
+                 f"PrintMethod=0·one-up으로 출력했다(job {job}).")
+        if scope not in " ".join(review) or evidence["compat"] != 2024:
+            raise ValueError("Archived ordered tail Print conditions differ")
+        yield (evidence["input"], evidence["pdf"], evidence["input_sha256"], evidence["pdf_sha256"], job,
+               dict(engine="2024", hancom_version=receipt["hancom_version"], pdf_print_method=receipt["PrintMethod"],
+                    pdf_output_mode=MODES["2024"][1], pdf_page_count=receipt["pages"]))
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
