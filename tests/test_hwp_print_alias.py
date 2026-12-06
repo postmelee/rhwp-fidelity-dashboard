@@ -12,13 +12,13 @@ from hwp_print_alias import HWPX_ORIGIN_STREAM, verify_self_contained_hwp
 
 
 class HwpPrintAlias(unittest.TestCase):
-    def check(self, marker):
+    def check(self, marker, stream_name=HWPX_ORIGIN_STREAM):
         header = bytearray(40)
         header[:len(b"HWP Document File")] = b"HWP Document File"
         header[35] = 5
         streams = {"FileHeader": bytes(header), "DocInfo": b"", "BodyText/Section0": b""}
         if marker is not None:
-            streams[HWPX_ORIGIN_STREAM] = marker
+            streams[stream_name] = marker
         package = SimpleNamespace(openstream=lambda name: BytesIO(streams[name]),
                                   listdir=lambda: [path.split("/") for path in streams])
         module = SimpleNamespace(DEFECT_INCORRECT=1, OleFileIO=lambda *_args, **_kwargs: nullcontext(package))
@@ -32,3 +32,6 @@ class HwpPrintAlias(unittest.TestCase):
         for marker in (b"", b"\x01", b"3", b"21"):
             with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, "Unsupported rhwp HWPX-origin marker"):
                 self.check(marker)
+
+    def test_previously_registered_alias_stream_is_still_accepted(self):
+        self.check(b"1", "XhwpHwpxOrigin")

@@ -12,7 +12,7 @@ BLANK_STREAMS = {
 }
 HWPX_ORIGIN_STREAM = "RhwpHwpxOrigin"
 STATIC_STREAMS = {"FileHeader", "DocInfo", "\x05HwpSummaryInformation", "HwpSummaryInformation",
-                  "PrvText", "PrvImage", "RhwpLineSegTags", HWPX_ORIGIN_STREAM, *BLANK_STREAMS}
+                  "PrvText", "PrvImage", "RhwpLineSegTags", "XhwpHwpxOrigin", HWPX_ORIGIN_STREAM, *BLANK_STREAMS}
 MAX_STREAM = 32 * 1024 * 1024
 
 
