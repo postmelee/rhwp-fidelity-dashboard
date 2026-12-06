@@ -21,6 +21,9 @@ TITLE_PAGE_CONTROLS = {
     "same-host-full-row": 1,
     "same-host-with-spare-width": 1,
 }
+NESTED_BOUNDARY_PRINT = "mydocs/working/task_m100_7419_stage7.md"
+NESTED_BOUNDARY_INPUTS = "mydocs/pr/assets/pr8286_8226_integration/resync/inputs-commit-verification.json"
+NESTED_BOUNDARY_PAGES = {"page-height-28000": 3, "partial-nested-width-wrap": 2, "partial-nested-wrapper": 2}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -508,6 +511,42 @@ def title_page_print_report(report, source):
     return report == TITLE_PAGE_PRINT and stem in TITLE_PAGE_CONTROLS and source == f"tests/fixtures/pr8144/{stem}.hwp"
 
 
+def nested_boundary_print_report(report, source):
+    stem = PurePosixPath(source).stem
+    return (report == NESTED_BOUNDARY_PRINT and stem in NESTED_BOUNDARY_PAGES
+            and source == f"tests/fixtures/issue7419-boundaries/{stem}.hwpx")
+
+
+def verify_nested_boundary_print(doc, raw, source, read):
+    """Check the three author-attested repeat Prints against the fixed source bytes."""
+    stem = PurePosixPath(doc["input"]).stem
+    pdf = f"pdf/issue7419/{stem}-print-2024.pdf"
+    mode = MODES["2024"][1]
+    if (not nested_boundary_print_report(doc["reference_evidence"], doc["input"])
+            or doc["pdf"] != pdf or doc["pages"] != NESTED_BOUNDARY_PAGES[stem]
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"], doc["compat"])
+            != ("2024", "13.0.0.3901", mode, "not recorded", "2024")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized nested-boundary Print conditions")
+
+    note = " ".join(raw.decode().split())
+    source_line = f"| {stem}.hwpx | {doc['job_id']} | {doc['pages']} / {doc['pdf_bytes']:,} |"
+    pdf_line = f"| [{stem}-print-2024.pdf](../../{pdf}) | `{doc['pdf_sha256']}` |"
+    if (note.count(source_line) != 1 or note.count(pdf_line) != 1
+            or "세 job 모두 succeeded/download success" not in note
+            or "`hancom_version=13.0.0.3901`, `worker_bits=32`, `backend=hwp-managed-direct-dll-host`" not in note
+            or f"`pdf_print_method=0`, `pdf_output_mode={mode}`" not in note):
+        raise ValueError("Nested-boundary archive does not attest the original Print")
+    previous = json.loads(read(doc["reference_revision"], NESTED_BOUNDARY_INPUTS))
+    for path, digest in ((doc["input"], doc["source_sha256"]), (doc["pdf"], doc["pdf_sha256"])):
+        rows = [row for row in previous["files"] if row["path"] == path]
+        if len(rows) != 1 or rows[0]["matchesExecutedBytes"] is not True or rows[0]["sha256"] != digest:
+            raise ValueError("Nested-boundary execution file differs from the archived hash")
+    verify_content(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Nested-boundary saved layout differs")
+
+
 def verify_title_page_print(doc, raw, source, read):
     """Bind the four public title-page controls to their own method-0 Print receipts."""
     stem = PurePosixPath(doc["input"]).stem
@@ -576,7 +615,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
+    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT,
+                        *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -589,6 +629,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_inert_hwp5_print(doc, raw, source, read)
     if report == TITLE_PAGE_PRINT:
         verify_title_page_print(doc, raw, source, read)
+    if report == NESTED_BOUNDARY_PRINT:
+        verify_nested_boundary_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
