@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report
+from archived_split_print import split_print_preprocess
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from corpus_inventory import ROOTS
@@ -144,7 +145,10 @@ def read_measurements(corpus, inventory):
         method_verified = type(printed["method"]) is int and printed["method"] == 0
         saved_byte_report = source.endswith(".hwp") and receipt_path in SAVED_BYTE_REPORTS
         blank_scripts_report = inert_hwp5_report(receipt_path, source)
-        desktop_table = saved_byte_report or blank_scripts_report
+        split_preprocess = split_print_preprocess(receipt_path, source)
+        desktop_table = saved_byte_report or blank_scripts_report or split_preprocess is not None
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report
+                                             else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
         if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print
@@ -189,8 +193,7 @@ def read_measurements(corpus, inventory):
             frozen_source(dict(case, source=reuse), sources)
         elif (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
               or not method_verified
-              or printed["input_preprocess"] != ("not recorded" if saved_byte_report
-                                                  else "scripts_disabled" if blank_scripts_report else "none")
+              or printed["input_preprocess"] != preprocessing
               or desktop_table and "evidence" not in case):
             raise ValueError("Unverified independent Print conditions")
 

@@ -1,3 +1,4 @@
+from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -12,6 +13,28 @@ from supplemental_print_notes import (ARROW_PAIRS, ARROW_PRINT, LINE, LINE_MODE,
 
 
 class RecoveredPrintTables(unittest.TestCase):
+    def test_scripts_disabled_control_can_admit_only_checked_inert_parts(self):
+        def package(script_name, payload, path=None):
+            stream = BytesIO()
+            with ZipFile(stream, "w") as archive:
+                archive.writestr(script_name, payload)
+                if path:
+                    archive.writestr("Contents/header.xml", f'<header><bindata href="{path}" /></header>')
+            return stream.getvalue()
+
+        part = "Scripts/sourceScripts.js"
+        content = b"known inert callback"
+        allow = {part: sha256(content).hexdigest()}
+        verify_content(package(part, content), allow)
+        with self.assertRaisesRegex(ValueError, "script package part"):
+            verify_content(package(part, content))
+        with self.assertRaisesRegex(ValueError, "script package part"):
+            verify_content(package(part, b"changed"), allow)
+        with self.assertRaisesRegex(ValueError, "script package part"):
+            verify_content(package("Scripts/headerScripts.js", content), allow)
+        with self.assertRaisesRegex(ValueError, "external binary resource"):
+            verify_content(package(part, content, "../outside.jpg"), allow)
+
     def test_stored_child_line_print_cannot_swap_jobs_for_equal_rasters(self):
         stem, other = STORAGE_JOBS
         source_sha, pdf_sha = "a" * 64, "b" * 64
