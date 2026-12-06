@@ -1492,8 +1492,6 @@ def hatch_review_print_report(report, source):
 
 
 def verify_hatch_review_print(doc, raw, read):
-    import pypdfium2
-
     source_path, revision = doc["input"], doc["reference_revision"]
     if (source_path not in HATCH_REVIEW_INPUTS or doc.get("job_id") is not None
             or doc.get("print_note") != HATCH_REVIEW_REPORT
@@ -1521,6 +1519,8 @@ def verify_hatch_review_print(doc, raw, read):
                   for stream, filename in BLANK_STREAMS.items()}
         verify_self_contained_hwp(source, blanks)
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    import pypdfium2
+
     with pypdfium2.PdfDocument(data) as pdf:
         if (len(pdf) != 1 or len(data) != doc["pdf_bytes"]
                 or tuple(round(value) for value in pdf[0].get_size()) != (595, 841)
