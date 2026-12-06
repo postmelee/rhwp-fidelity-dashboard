@@ -49,6 +49,16 @@ LEGACY_HWP3_PDF = "pdf/hwp3-sample4-2020.pdf"
 LEGACY_HWP3_SHA = "f25a3ec30f54e045a492e9a9c97efaac8628e3b5fde024418bee743e6fdcebc4"
 LEGACY_HWP3_RESOURCE_TEST = "tests/cases/issue_8218_hwp3_link_bindata_order.rs"
 LEGACY_HWP3_RESOURCE_TEST_SHA = "079c575f4bc0a2d148dcb00614261d68f15b383ac6fd08093b1ac86ef4d6aeb1"
+INERT_HWP5_PRINT = "mydocs/pr/assets/all_open_prs_20261116/mcp-print-references.json"
+INERT_HWP5_INPUTS = {
+    "samples/approval_cell/approval-cell-stamp-rows.hwp",
+    "samples/photo_caption_rows/photo-caption-rows-page-end.hwp",
+    "samples/square_floor_empty_lead/approval-stamp-cell.hwp",
+    "samples/square_floor_empty_lead/cell-label-below-picture-after-empty-anchor.hwp",
+    "samples/square_photo_rows/square-photo-row-split.hwp",
+    "samples/square_photo_rows/square-photo-rows.hwp",
+    "samples/title_flow_photo/title-flow-photo-row.hwp",
+}
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -323,9 +333,16 @@ def verify_saved_color_print(doc, raw, source, read):
     verify_self_contained_hwp(source, blank)
 
 
-def verify_saved_input_print(doc, raw, source, read):
+def verify_factory_hwp(doc, source, read):
+    """Check empty factory scripts, an inert link stream, and embedded resources."""
     from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
 
+    blank = {stream: read(doc["reference_revision"], "src/parser/hwpx/blank2010_assets/" + filename)
+             for stream, filename in BLANK_STREAMS.items()}
+    verify_self_contained_hwp(source, blank)
+
+
+def verify_saved_input_print(doc, raw, source, read):
     path = PurePosixPath(relative(doc["input"], {".hwp"}))
     if doc["reference_evidence"] == TEXTBOX_PRINT:
         match = re.fullmatch(r"textbox-saved-(default|top|center|bottom)", path.stem)
@@ -369,10 +386,7 @@ def verify_saved_input_print(doc, raw, source, read):
             or type(row["pdf_print_method"]) is not int
             or checked_asset(read, doc["reference_revision"], original, doc["source_sha256"]) != source):
         raise ValueError("Archived original saved input or receipt differs")
-    # These inputs use empty factory scripts, an inert link stream, and embed every resource.
-    blank = {stream: read(doc["reference_revision"], "src/parser/hwpx/blank2010_assets/" + filename)
-             for stream, filename in BLANK_STREAMS.items()}
-    verify_self_contained_hwp(source, blank)
+    verify_factory_hwp(doc, source, read)
 
 
 def verify_legacy_hwp3_print(doc, raw, source, read):
@@ -391,6 +405,24 @@ def verify_legacy_hwp3_print(doc, raw, source, read):
     if any(row.get(key) != value for key, value in expected.items()) or type(row["print_method"]) is not int:
         raise ValueError("Legacy HWP3 Print receipt differs")
     checked_asset(read, doc["reference_revision"], LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA)
+
+
+def verify_inert_hwp5_print(doc, raw, source, read):
+    conditions = ("2020", "11.0.0.9136", MODES["2020"][1], "scripts_disabled")
+    if (doc["input"] not in INERT_HWP5_INPUTS
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"]) != conditions
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or layout_source(source, doc) != doc["compat"] or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Archived blank-script HWP Print conditions differ")
+    rows = [row for row in json.loads(raw)["records"] if row["input"] == doc["input"] or row["job_id"] == doc["job_id"]]
+    expected = dict(input=doc["input"], input_sha256=doc["source_sha256"], pdf=doc["pdf"],
+                    pdf_sha256=doc["pdf_sha256"], pages=doc["pages"], job_id=doc["job_id"], engine=conditions[0],
+                    hancom_version=conditions[1], pdf_output_mode=conditions[2], input_preprocess=conditions[3],
+                    pdf_print_method=0, bytes=doc["pdf_bytes"])
+    if (len(rows) != 1 or any(rows[0].get(key) != value for key, value in expected.items())
+            or type(rows[0]["pdf_print_method"]) is not int):
+        raise ValueError("Archived blank-script HWP Print receipt differs")
+    verify_factory_hwp(doc, source, read)
 
 
 def verify_archived_table_job(doc, raw, read):
@@ -416,7 +448,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, *SAVED_INPUT_REPORTS}:
+    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, INERT_HWP5_PRINT, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -425,6 +457,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_input_print(doc, raw, source, read)
     if report == LEGACY_HWP3_PRINT:
         verify_legacy_hwp3_print(doc, raw, source, read)
+    if report == INERT_HWP5_PRINT:
+        verify_inert_hwp5_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:

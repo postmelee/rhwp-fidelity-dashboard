@@ -7,7 +7,7 @@ import re
 from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
-from archived_job_tables import COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS
+from archived_job_tables import COLOR_PRINT_REPORT, INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from corpus_inventory import ROOTS
@@ -143,7 +143,9 @@ def read_measurements(corpus, inventory):
         table_record = False
         method_verified = type(printed["method"]) is int and printed["method"] == 0
         saved_byte_report = source.endswith(".hwp") and receipt_path in SAVED_BYTE_REPORTS
-        registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or saved_byte_report
+        inert_hwp5_report = receipt_path == INERT_HWP5_PRINT and source in INERT_HWP5_INPUTS
+        desktop_table = saved_byte_report or inert_hwp5_report
+        registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
         if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print
                 or printed["mode"] in ("not recorded", "one-up"))):
@@ -159,9 +161,9 @@ def read_measurements(corpus, inventory):
                 origin["revision"], receipt_path, case["receipt_sha256"], case["source_sha256"], case["pdf_sha256"],
                 engine, version, printed["mode"], printed["input_preprocess"], pages, measurement["compat"]
             ) and record.get("print_method", 0) == printed["method"]
-            if saved_byte_report and record.get("reference_archive") != "archived-desktop-job-table-v1":
+            if desktop_table and record.get("reference_archive") != "archived-desktop-job-table-v1":
                 table_record = False
-            if not saved_byte_report and receipt_path in REPORTS and record.get("reference_archive") != ARCHIVE_KIND:
+            if not desktop_table and receipt_path in REPORTS and record.get("reference_archive") != ARCHIVE_KIND:
                 table_record = False
             method_verified |= table_record and printed["method"] == "not recorded"
         if reuse is not None:
@@ -187,8 +189,9 @@ def read_measurements(corpus, inventory):
             frozen_source(dict(case, source=reuse), sources)
         elif (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
               or not method_verified
-              or printed["input_preprocess"] != ("not recorded" if saved_byte_report else "none")
-              or saved_byte_report and "evidence" not in case):
+              or printed["input_preprocess"] != ("not recorded" if saved_byte_report
+                                                  else "scripts_disabled" if inert_hwp5_report else "none")
+              or desktop_table and "evidence" not in case):
             raise ValueError("Unverified independent Print conditions")
 
         if measurement["protocol"] != PROTOCOL or measurement["compat"] not in ("2022", "2024"):
@@ -201,7 +204,7 @@ def read_measurements(corpus, inventory):
                 integer(score, 10000)
         if "evidence" in case:
             fields = "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256"
-            with_manifests = reuse is not None or saved_byte_report
+            with_manifests = reuse is not None or desktop_table
             evidence = exact(case["evidence"], fields + (" manifest_sha256" if with_manifests else ""))
             tsv = exact(evidence["tsv_sha256"], "native wasm")
             manifests = exact(evidence["manifest_sha256"], "native wasm") if with_manifests else {}
@@ -296,6 +299,9 @@ def build(corpus, out, inventory, *, packet=None):
             archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
             if origin["path"] == LEGACY_HWP3_PRINT:
                 archive_note = (f'<p>Original HWP 3.0 with 13 embedded pictures. Preprocessing was not recorded. '
+                                f'<a href="{escape(url)}">Archived Print evidence</a></p>')
+            elif origin["path"] == INERT_HWP5_PRINT and case["source"] in INERT_HWP5_INPUTS:
+                archive_note = (f'<p>The original has blank scripts and embedded resources. The recorded Print disabled scripts. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
             elif case["source"].endswith(".hwp") and origin["path"] in SAVED_BYTE_REPORTS:
                 archive_note = (f'<p>Same saved input, with blank scripts and no external resources. Preprocessing was not recorded. '

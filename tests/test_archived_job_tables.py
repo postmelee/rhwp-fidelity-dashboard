@@ -9,10 +9,12 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
-    LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA,
+    INERT_HWP5_INPUTS, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA,
+    LEGACY_HWP3_SHA,
     RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
-    verify_archived_table_row, verify_end_run_report, verify_legacy_hwp3_print, verify_original_nested_frame,
+    verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_legacy_hwp3_print,
+    verify_original_nested_frame,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
 )
@@ -20,6 +22,23 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_archived_hwp5_scripts_disabled_binds_the_saved_bytes_to_the_pdf(self):
+        source = b"fixture"
+        doc = dict(input=min(INERT_HWP5_INPUTS), pdf="pdf/test.pdf", source_sha256=sha256(source).hexdigest(),
+                   pdf_sha256="a" * 64, pages=3, job_id=self.job, hancom="2020", hancom_version="11.0.0.9136",
+                   print_mode="hancom2020_pdf_driver_one_up", print_method=0, input_preprocess="scripts_disabled",
+                   compat="2022", pdf_bytes=10)
+        row = dict(input=doc["input"], input_sha256=doc["source_sha256"], pdf=doc["pdf"], pdf_sha256=doc["pdf_sha256"],
+                   pages=3, job_id=self.job, engine="2020", hancom_version=doc["hancom_version"],
+                   pdf_output_mode=doc["print_mode"], pdf_print_method=0, input_preprocess="scripts_disabled", bytes=10)
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_factory_hwp") as verify_resources:
+            verify_inert_hwp5_print(doc, json.dumps({"records": [row]}).encode(), source, None)
+            verify_resources.assert_called_once_with(doc, source, None)
+            for changed in (dict(input_preprocess="none"), dict(input_sha256="c" * 64), dict(pdf_print_method=False)):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    verify_inert_hwp5_print(doc, json.dumps({"records": [dict(row, **changed)]}).encode(), source, None)
 
     def test_legacy_hwp3_print_is_bound_to_the_reviewed_format_and_resources(self):
         source = b"HWP Document File V3.00"
