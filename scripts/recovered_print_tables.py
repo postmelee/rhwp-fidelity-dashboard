@@ -147,7 +147,7 @@ def check_source_and_conditions(doc, raw):
         raise ValueError("Recovered Print does not match its reference conditions or layout generation")
 
 
-def verify_content(data, inert_script_hashes=None):
+def verify_content(data, known_script_hashes=None, *, max_script_bytes=256):
     """Identify non-equation scripts and external binary resources in a held original."""
     try:
         with ZipFile(BytesIO(data)) as package:
@@ -156,8 +156,8 @@ def verify_content(data, inert_script_hashes=None):
                 raise ValueError("Recovered HWPX has ambiguous package paths")
             for part in package.infolist():
                 if "script" in part.filename.lower():
-                    if (inert_script_hashes and part.filename in inert_script_hashes and part.file_size <= 256
-                            and digest(package.read(part)) == inert_script_hashes[part.filename]):
+                    if (known_script_hashes and part.filename in known_script_hashes and part.file_size <= max_script_bytes
+                            and digest(package.read(part)) == known_script_hashes[part.filename]):
                         continue
                     raise ValueError("Recovered HWPX has a script package part")
                 if not part.filename.lower().endswith((".xml", ".hpf")):

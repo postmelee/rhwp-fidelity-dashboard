@@ -15541,6 +15541,96 @@
           "wasm": "476512fef74db97a2296a813d26b348d90b6fe4776003ee4d636d22ec7fb4760"
         }
       }
+    },
+    {
+      "source": "samples/hwpx/form-01.hwpx",
+      "source_blob": "fc5ce63fad38440feaed089199e005740ca1ff94",
+      "source_sha256": "3bbd207b88fe61e802706de3ccf98abdb8b450493164eec657c9ee88a5aba87e",
+      "pdf_sha256": "d1117657d92c789295d73af1bebd11b241eb352254b328d95c07f0efb87b18ee",
+      "receipt_sha256": "93395b712d4014144a262b5b4ea17fad9eebb41a7f15b5a9d25aeba0214998e0",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/archives/pr_7578_review.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9926
+        ],
+        "wasm": [
+          9820
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "e50986d3227bc3bdb6a79982a2c1841f7e29e420d98301b65457df10d9007f68",
+        "tsv_sha256": {
+          "native": "afd6ecd2e381c5adfcd6cbd6a6d69da391921146cb37f8778c9e420330c139e5",
+          "wasm": "88bfa6a37a9644516640beda16cf91913eed0ecc4d1f8d2160731f4e7fd195f4"
+        },
+        "manifest_sha256": {
+          "native": "e3715d0eb68223dd38fb345afa511bdf4f0fbf118772fd1960dbc6e17d9b0b09",
+          "wasm": "8990e16392c7cca6485b8d2680592d4dcb070de78d4e162884496af747685283"
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/form-password/edit-password.hwpx",
+      "source_blob": "695641faac09b6636f3678b46a9ce5a93ff4f8ff",
+      "source_sha256": "e8161c8dfac0aaef054da0a4d5e704e3a54b3c5cfbbbf47955c6650ab74dd0ae",
+      "pdf_sha256": "84d6582ebc3e99d25008c39d42eb8a974cd2efa2952fdd6e8ede5c8ad9a05d2a",
+      "receipt_sha256": "93395b712d4014144a262b5b4ea17fad9eebb41a7f15b5a9d25aeba0214998e0",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/archives/pr_7578_review.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9917
+        ],
+        "wasm": [
+          9672
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "e50986d3227bc3bdb6a79982a2c1841f7e29e420d98301b65457df10d9007f68",
+        "tsv_sha256": {
+          "native": "a9b0539effb103f4d4956404244cab1beda71f2602cc50cbb337765e05f39c2f",
+          "wasm": "ff879214f2d7d9c14f24ba8c7f4c70f6e03004e3e172bb710c02367e3a551260"
+        },
+        "manifest_sha256": {
+          "native": "4e3e7d65cae93f8f7512fb5594e29eaff5fc6c7a1ff1b9f556211bd2575685ec",
+          "wasm": "734ffb90b9ebfe992e28e86fe99ee2d1d2ba385f01c244c767816b8899478d7b"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

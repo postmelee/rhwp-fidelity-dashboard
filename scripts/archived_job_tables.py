@@ -44,6 +44,13 @@ PAGE_IMAGE_SCRIPTS = {
     "Scripts/headerScripts.js": "f23abe459e32a899af2081e05752afe193fb00489405be94799b3658b7d5688f",
     "Scripts/sourceScripts.js": "b183762f7dbf29e929380375746fa20260925f89cbfa284a29cf7ab611b8f77a",
 }
+MANUAL_FORM_REVIEW = "mydocs/pr/archives/pr_7578_review.md"
+MANUAL_FORM_INPUTS = {"samples/hwpx/form-01.hwpx", "tests/fixtures/form-password/edit-password.hwpx"}
+# Both forms have empty document-open/new callbacks and the same local combo-box click handler.
+MANUAL_FORM_SCRIPTS = {
+    "Scripts/headerScripts": "e1499bcdb67ecf9731a18a647c761edf7dc14769ca3beac08422bf8bcb81e3ee",
+    "Scripts/sourceScripts": "4a801411eb58e9b61996667532ab1e0a584639178e52f65109267bdd99d976ae",
+}
 EDIT_BOUNDARY_REVIEW = "mydocs/pr/assets/pr9063/evidence.md"
 EDIT_BOUNDARY_PRINTS = {
     "samples/issue8660/picture_in_front_after_table_fits_6px.hwp": (1, "Hwp 2020 8824.32768.0.1986"),
@@ -578,6 +585,31 @@ def page_and_table_print_report(report, source):
             or report == EDIT_BOUNDARY_REVIEW and source in EDIT_BOUNDARY_PRINTS)
 
 
+def manual_form_print_report(report, source):
+    return report == MANUAL_FORM_REVIEW and source in MANUAL_FORM_INPUTS
+
+
+def verify_manual_form_print(doc, raw, source):
+    path = doc["input"]
+    pdf = path.removesuffix(".hwpx") + "-2024.pdf"
+    params = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"], doc["input_preprocess"],
+              doc["compat"], doc["pages"])
+    if (path not in MANUAL_FORM_INPUTS or doc["pdf"] != pdf or doc.get("job_id") is not None
+            or params != ("2024", "13.0.0.3901", "not recorded", "not recorded", "not recorded", "2022", 1)):
+        raise ValueError("Unrecognized operator-attested original form or Print conditions")
+    note = raw.decode()
+    _, heading, passage = note.partition("\n## 수동 기준 PDF의 Print 출처 확인 — 2026-10-05\n")
+    manual = passage.partition("\n## ")[0]
+    source_row = (f"[{PurePosixPath(path).name}](../../../{path}), SHA-256 `{doc['source_sha256']}` → "
+                  f"[독립 Print PDF](../../../{pdf}), SHA-256 `{doc['pdf_sha256']}`.")
+    if (not heading or "한컴 파일 → 인쇄(Print) → PDF 출력본이라고 확인했다." not in manual
+            or manual.count(f"`{pdf}` SHA-256 `{doc['pdf_sha256']}`.") != 1 or note.count(source_row) != 1):
+        raise ValueError("Manual form Print archive does not bind the frozen input and PDF")
+    verify_content(source, MANUAL_FORM_SCRIPTS, max_script_bytes=1024)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Manual form Print layout generation differs")
+
+
 def verify_page_image_print(doc, raw, source, read):
     note = raw.decode()
     if (doc["input"] != PAGE_IMAGE_INPUT or doc["pdf"] != PAGE_IMAGE_INPUT.removesuffix(".hwpx") + "-2020.pdf"
@@ -783,7 +815,7 @@ def verify_archived_table_job(doc, raw, read):
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
-                        ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW,
+                        ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -807,6 +839,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_page_image_print(doc, raw, source, read)
     if report == EDIT_BOUNDARY_REVIEW:
         verify_edit_boundary_print(doc, raw, source, read)
+    if report == MANUAL_FORM_REVIEW:
+        verify_manual_form_print(doc, raw, source)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
@@ -817,6 +851,8 @@ def verify_archived_table_job(doc, raw, read):
         creator = "Hwp 2022 0.0.0.0"
     if report == PAGE_IMAGE_REVIEW:
         creator = "Hwp 2020 11.0.0.9166"
+    if report == MANUAL_FORM_REVIEW:
+        creator = "Hwp 2024 13.0.0.3901"
     if report == EDIT_BOUNDARY_REVIEW:
         creator = EDIT_BOUNDARY_PRINTS[doc["input"]][1]
     if report == NESTED_SAVED_PRINT and PurePosixPath(doc["input"]).name == "nested-mid.hwp":
