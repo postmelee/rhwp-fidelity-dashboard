@@ -1636,6 +1636,39 @@ def verify_newsletter_image_print(doc, raw, read):
     verify_self_contained_hwp(data, blanks, unused_images=NEWSLETTER_UNUSED_IMAGES)
 
 
+NESTED_SOURCE_FOLDER = "mydocs/pr/assets/issue_7833_nested_source"
+NESTED_SOURCE_REPORT = f"{NESTED_SOURCE_FOLDER}/README.md"
+NESTED_SOURCE_HWP = f"{NESTED_SOURCE_FOLDER}/inputs/original.hwp"
+
+
+def nested_source_print_report(report, source):
+    return (report, source) == (NESTED_SOURCE_REPORT, NESTED_SOURCE_HWP)
+
+
+def verify_nested_source_print(doc, raw, source, read):
+    conditions = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                  doc["pages"], doc["compat"], doc["pdf"])
+    if (conditions != ("2020", "11.0.0.9136", MODES["2020"][1], "not recorded", 1, "2022",
+                       f"{NESTED_SOURCE_FOLDER}/pdf/hwp/original-2020.pdf")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unexpected #7833 HWP Print conditions")
+    report = raw.decode()
+    original_row = f"| [HWP](inputs/original.hwp) | `{doc['source_sha256']}` | `{doc['pdf_sha256']}` |"
+    attestation = (
+        original_row,
+        "아래 HWP/HWPX 원본은 모두 변경 없이 독립 Print와 비교했다. 양쪽 1쪽이며 쪽수 차이도 없다.",
+        "MCP의 명시적 engine2020, 실제 한컴 `11.0.0.9136`, PrintMethod0·1-up 출력을 기준으로 했다.",
+        f"HWP job은 `{doc['job_id']}`다.",
+        "[HWP 기준](pdf/hwp/original-2020.pdf)",
+    )
+    if any(report.count(part) != 1 for part in attestation):
+        raise ValueError("The #7833 report does not name this original, PDF and job")
+    verify_factory_hwp(doc, source, read)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The #7833 HWP saved layout differs")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -1647,7 +1680,8 @@ def verify_archived_table_job(doc, raw, read):
         return verify_hatch_review_print(doc, raw, read)
     if split_print_preprocess(report, doc["input"]) is not None:
         return verify_split_print(doc, raw, read)
-    if report in RECOVERED_NOTES and not transform_print_report(report, doc["input"]):
+    nested_source = nested_source_print_report(report, doc["input"])
+    if report in RECOVERED_NOTES and not transform_print_report(report, doc["input"]) and not nested_source:
         return verify_recovered_print(doc, raw, read)
     if report == END_RUN_REPORT:
         if doc["print_note"] != END_RUN_NOTE:
@@ -1671,7 +1705,8 @@ def verify_archived_table_job(doc, raw, read):
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
                         BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
                         PASTE_PRINT, NESTED_FRAME_REPORT, SAMPLE16_PRINT_TABLE,
-                        *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS} and not newsletter_image_print_report(report, doc["input"]):
+                        *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS} and not (
+                            newsletter_image_print_report(report, doc["input"]) or nested_source):
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -1708,6 +1743,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_manual_multiline_print(doc, raw, source)
     if newsletter_image_print_report(report, doc["input"]):
         verify_newsletter_image_print(doc, raw, read)
+    if nested_source:
+        verify_nested_source_print(doc, raw, source, read)
     if report in {ADAPTER_PRINT, PARTIAL_TABLE_PRINT}:
         verify_archived_hwp_adapter_or_table(doc, raw, source, read)
     if report == CAPTION_LADDER_REPORT:

@@ -13,7 +13,8 @@ from archived_job_tables import (
     control_7600_print_report, giant_cell_print_report, HATCH_REVIEW_MODE, hatch_review_print_report,
     line_seg_marker_print_report, newsletter_image_print_report,
     manual_form_print_report, manual_hwp3_print_report,
-    manual_multiline_print_report, nested_boundary_print_report, numbering_print_report, page_and_table_print_report,
+    manual_multiline_print_report, nested_boundary_print_report, nested_source_print_report,
+    numbering_print_report, page_and_table_print_report,
     partial_table_print_report, paste_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
     successor_spacing_print_report,
     SAMPLE16_ALIAS_POLICY, sample16_print_alias, sample16_print_report, square_wrap_print_report,
@@ -159,6 +160,7 @@ def read_measurements(corpus, inventory):
         method_verified = type(printed["method"]) is int and printed["method"] == 0
         saved_byte_report = ((source.endswith(".hwp") and receipt_path in SAVED_BYTE_REPORTS)
                              or nested_boundary_print_report(receipt_path, source)
+                             or nested_source_print_report(receipt_path, source)
                              or square_wrap_print_report(receipt_path, source)
                              or page_and_table_print_report(receipt_path, source)
                              or caret_axis_print_report(receipt_path, source)

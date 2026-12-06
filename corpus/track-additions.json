@@ -12254,6 +12254,26 @@
       "print_mode": "frame_print_to_pdf_ex_one_up",
       "input_preprocess": "scripts_disabled",
       "job_id": "bad19d94-ee0a-4b09-a1bf-f528714ec5af"
+    },
+    {
+      "id": "archived-saved-c4d3fcecbe1545f9",
+      "input": "mydocs/pr/assets/issue_7833_nested_source/inputs/original.hwp",
+      "compat": "2022",
+      "source_sha256": "2178b260cf7adeab0ddccb6c8b4006229082a65ab85ed2ea179460b49d887e62",
+      "pdf": "mydocs/pr/assets/issue_7833_nested_source/pdf/hwp/original-2020.pdf",
+      "pdf_sha256": "dd662cb83ed3dcfbede58117e723dd8841dbc0ba1a0f60bbcc4b45513a941cba",
+      "pages": 1,
+      "pdf_bytes": 10731,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue_7833_nested_source/README.md",
+      "reference_evidence_sha256": "5586290d33f6d8a1e25e1c530c43a007fcba3b413d17da380314ed4b4cfb6afc",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "not recorded",
+      "job_id": "255f6b14-14c8-463f-a991-2658791cab6b"
     }
   ]
 }
