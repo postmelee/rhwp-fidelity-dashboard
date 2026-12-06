@@ -1,4 +1,5 @@
 """A job ID and matching file names cannot transfer a Print run to a different original."""
+from hashlib import sha256
 from pathlib import Path
 import sys
 import unittest
@@ -6,12 +7,43 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
-    verify_archived_table_row, verify_end_run_report, verify_original_nested_frame,
+    SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
+    verify_archived_table_row, verify_end_run_report, verify_original_nested_frame, verify_saved_font_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_saved_fonts_require_exact_pairs_in_both_archived_tables(self):
+        source = f"{SAVED_FONT_INPUTS}/body-list-typed-hwpx.hwpx"
+        pdf = f"{SAVED_FONT_PDFS}/body-list-typed-hwpx-2020.pdf"
+        input_sha, pdf_sha = "a" * 64, "b" * 64
+        stage2 = ("backend\tgroup\tinput_sha256\treference_sha256\n"
+                  f"native\tcandidate-prints\t{input_sha}\t{pdf_sha}\n"
+                  f"wasm\tcandidate-prints\t{input_sha}\t{pdf_sha}\n").encode()
+        stage3 = ("backend\trasterizer\tinput_repository_path\treference_repository_path\tinput_sha256\treference_sha256\n"
+                  f"native\tpng\t{source}\t{pdf}\t{input_sha}\t{pdf_sha}\n"
+                  f"wasm\tpng\t{source}\t{pdf}\t{input_sha}\t{pdf_sha}\n").encode()
+        review = "최종 저장본18개는 2단계 독립 Print 입력과 SHA-256이 같아 Print를 재사용했다.".encode()
+        note = ("변경한 실제 Native 저장본과 Studio 편집·undo/redo 뒤 저장본을 각각 Hancom2020 Print했다.\n"
+                "바이트가 같은 입력만 SHA-256으로 alias 처리했다.\n"
+                "actual engine2020, Hancom `11.0.0.9136`, `pdf_print_method=0`,\n"
+                "`hancom2020_pdf_driver_one_up`을 확인했다.").encode()
+        doc = dict(reference_revision="c" * 40, input=source, pdf=pdf, source_sha256=input_sha, pdf_sha256=pdf_sha,
+                   print_note=SAVED_FONT_STAGE3, print_note_sha256=sha256(stage3).hexdigest(),
+                   hancom="2020", hancom_version="11.0.0.9136", print_method=0,
+                   print_mode="hancom2020_pdf_driver_one_up", input_preprocess="none", compat="2022", pages=1)
+        files = {SAVED_FONT_STAGE2: stage2, SAVED_FONT_STAGE3: stage3, SAVED_FONT_REVIEW: review}
+        read = lambda _rev, name: files[name]
+        verify_saved_font_print(doc, note, read)
+        files[SAVED_FONT_STAGE2] += f"wasm\tcandidate-prints\t{input_sha}\t{'d' * 64}\n".encode()
+        with self.assertRaisesRegex(ValueError, "both archived Print tables"):
+            verify_saved_font_print(doc, note, read)
+        files[SAVED_FONT_STAGE2] = stage2
+        files[SAVED_FONT_STAGE3] = stage3.replace(pdf.encode(), b"pdf/issue8109/print/earlier-edition-2020.pdf")
+        with self.assertRaisesRegex(ValueError, "both archived Print tables"):
+            verify_saved_font_print(dict(doc, print_note_sha256=sha256(files[SAVED_FONT_STAGE3]).hexdigest()), note, read)
 
     def example(self, note, source, page_count=1):
         header, product, version, mode, conditions = TABLES[note]
