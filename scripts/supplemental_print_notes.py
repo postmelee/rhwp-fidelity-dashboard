@@ -28,6 +28,9 @@ EQUATION_NOTE = f"{EQUATION_CACHE}/PRINTED_EQUATION_ALIGNMENT.md"
 INLINE_PRINT = "tests/fixtures/inline_flow/PRINT_ROW_CONTRACTS.md"
 SCAFFOLD_WRAP = "mydocs/pr/assets/issue_8424"
 SCAFFOLD_PRINT = f"{SCAFFOLD_WRAP}/README.md"
+TWO_PAGE_FIELDS = "mydocs/pr/archives/pr_7530_review.md"
+TWO_PAGE_FIELDS_SOURCE = "mydocs/pr/assets/semanticist21-20261005/pr7530/pr7530-production-save-two-pages.hwpx"
+TWO_PAGE_FIELDS_PDF = "pdf/semanticist21-20261005/pr7530/mcp/production-save-two-pages-hwpx-2020.pdf"
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
 # attestation lines in each pinned note. Some notes describe multiple inputs.
@@ -141,6 +144,9 @@ BY_PAIR.update({
                                    "`pdf_output_mode: frame_print_to_pdf_ex_one_up`", "`pdf_print_method: 0`"))
     for name, pages in (("cellwrap", 1), ("business_plan", 3))
 })
+BY_PAIR[(TWO_PAGE_FIELDS_SOURCE, TWO_PAGE_FIELDS_PDF, TWO_PAGE_FIELDS)] = (
+    "2020", 2, ((85, 97),), ("두 입력 모두 버전 bucket2020, 한컴11.0.0.9136, PrintMethod0/one-up 출력이다.",
+                            "`ae441e21-48e9-4678-a64f-c4cf75ee1956`", "HWP와 HWPX의 전체2쪽"))
 SUPPLEMENTAL_NOTES = {note for _, _, note in BY_PAIR}
 
 
@@ -159,6 +165,10 @@ def check_supplemental_note(doc, source, pdf, lines):
     if note in {OUTLINE_PRINT, EQUATION_NOTE}:
         if not any(line.startswith("|") and source_sha in line and pdf_sha in line for line in selected):
             raise ValueError("Archived Print table does not bind these source and PDF digests")
+    elif note == TWO_PAGE_FIELDS:
+        job = "`ae441e21-48e9-4678-a64f-c4cf75ee1956`"
+        if not any(line.startswith(f"| HWPX | {source_sha} | {job} | {pdf_sha} |") for line in selected):
+            raise ValueError("Archived two-page Print did not bind the HWPX and PDF digests")
     elif note in {INLINE_PRINT, SCAFFOLD_PRINT}:
         stem = PurePosixPath(source).stem
         source_row = f"| `{stem}.hwpx` |" if note == INLINE_PRINT else f"| {stem} |"

@@ -22,6 +22,9 @@ TEXTBOX_REUSED = "mydocs/pr/assets/pr8309-latestbase-20261102/reference-print-ex
 TALL_LINES = "mydocs/pr/assets/pr8036_print_contract_20261026/provenance.json"
 STORED_TAIL = "mydocs/pr/assets/issue_8105/ordered_stored_tail/evidence.json"
 STORED_TAIL_REVIEW = "mydocs/plans/pr_review_planet6897_20261018.md"
+CONFLICT_PRINTS = "pdf/issue7998/retained-border-structure/print/conflict-provenance.json"
+TOPOLOGY_PRINTS = "pdf/issue7998/cell-regions/topology/provenance.json"
+APPROVAL_PRINT = "mydocs/pr/assets/planet6897_clean19_20261110/pr8839/maintainer/validation.json"
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -30,7 +33,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
 REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES, RASTER_INPUTS, STORED_TITLE,
-           STORED_TAIL} | SIDECARS
+           STORED_TAIL, CONFLICT_PRINTS, TOPOLOGY_PRINTS, APPROVAL_PRINT} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -81,6 +84,32 @@ def records(report, evidence, read_companion=None):
         yield (evidence["input"], evidence["pdf"], evidence["input_sha256"], evidence["pdf_sha256"], job,
                dict(engine="2024", hancom_version=receipt["hancom_version"], pdf_print_method=receipt["PrintMethod"],
                     pdf_output_mode=MODES["2024"][1], pdf_page_count=receipt["pages"]))
+    elif report == CONFLICT_PRINTS:
+        directory = PurePosixPath(report).parent.parent / "conflict-native"
+        for row in evidence["references"]:
+            if re.fullmatch(r"native-[hv]-(?:insert|restored|source)\.hwpx", row["key"]):
+                yield (str(directory / row["key"]), row["repositoryPdf"], row["inputSha256"], row["pdfSha256"],
+                       row["jobId"], dict(row["printEvidence"], pdf_page_count=int(row["pdfMetadata"]["Pages"])))
+    elif report == TOPOLOGY_PRINTS:
+        directory = PurePosixPath(report).parent
+        inputs = {str(directory / row["input"]): row for row in evidence["generatedInputs"]}
+        for row in evidence["independentPrints"]:
+            path = row["printedInput"]
+            if not path.endswith(".hwpx"):
+                continue
+            generated = inputs[path]
+            if (row["source"] != "automated Hancom Print" or generated["identical"] is not True
+                    or generated["sha256"] != generated["reproducedSha256"]
+                    or generated["sha256"] != row["printedInputSha256"]):
+                raise ValueError("Archived topology Print does not use the exact generated input")
+            yield (path, row["pdf"], row["printedInputSha256"], row["sha256"], None,
+                   dict(engine=row["engine"], hancom_version=row["hancomVersion"], pdf_print_method=row["printMethod"],
+                        pdf_output_mode=row["outputMode"], pdf_page_count=row["pageCount"], bytes=row["bytes"]))
+    elif report == APPROVAL_PRINT:
+        yield (evidence["input"], evidence["reference_pdf"], evidence["input_sha256"], evidence["reference_pdf_sha256"],
+               evidence["print_job"], dict(engine=evidence["print_engine"], hancom_version=evidence["hancom_version"],
+                                          pdf_print_method=evidence["pdf_print_method"],
+                                          pdf_output_mode=evidence["pdf_output_mode"]))
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
@@ -108,9 +137,10 @@ def verify_archived_hwpx_job(doc, raw, read):
     report = doc["reference_evidence"]
     source = relative(doc["input"], {".hwpx"})
     pdf = relative(doc["pdf"], {".pdf"})
-    job = doc["job_id"]
+    job = doc.get("job_id")
+    valid_job = job is None if report == TOPOLOGY_PRINTS else isinstance(job, str) and JOB.fullmatch(job)
     if (report not in REPORTS or digest(raw) != doc["reference_evidence_sha256"]
-            or not isinstance(job, str) or not JOB.fullmatch(job)):
+            or not valid_job):
         raise ValueError("Archived original HWPX Print report changed")
     revision = doc["reference_revision"]
     def read_companion(path):
@@ -120,7 +150,7 @@ def verify_archived_hwpx_job(doc, raw, read):
         candidates = [synthetic_italic_record(evidence, read_companion)]
     else:
         candidates = records(report, evidence, read_companion)
-    matches = [row for row in candidates if row[0] == source or row[4] == job]
+    matches = [row for row in candidates if row[0] == source or (job is not None and row[4] == job)]
     if len(matches) != 1:
         raise ValueError("Expected one original HWPX Print job for this input")
     input_path, pdf_path, input_sha, pdf_sha, job_id, driver = matches[0]
