@@ -25,6 +25,9 @@ BORDER_OWNER = "pdf/issue7642-border-owner-probe-20261015"
 BORDER_OWNER_NOTE = "mydocs/working/task_m100_7642_stage1250.md"
 EQUATION_CACHE = "pdf/issue7642-stored-equation-print-recheck-20261017"
 EQUATION_NOTE = f"{EQUATION_CACHE}/PRINTED_EQUATION_ALIGNMENT.md"
+INLINE_PRINT = "tests/fixtures/inline_flow/PRINT_ROW_CONTRACTS.md"
+SCAFFOLD_WRAP = "mydocs/pr/assets/issue_8424"
+SCAFFOLD_PRINT = f"{SCAFFOLD_WRAP}/README.md"
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
 # attestation lines in each pinned note. Some notes describe multiple inputs.
@@ -123,6 +126,21 @@ SUPPLEMENTAL = [
 ]
 BY_PAIR = {(source, pdf, note): (engine, pages, ranges, conditions)
            for source, pdf, note, engine, pages, ranges, conditions in SUPPLEMENTAL}
+BY_PAIR.update({
+    (f"tests/fixtures/inline_flow/print-{name}.hwpx", f"tests/fixtures/inline_flow/print-{name}-2020.pdf", INLINE_PRINT):
+    ("2020", pages, ((23, 45),), ("**11.0.0.9136**, PrintMethod **0**, `hancom2020_pdf_driver_one_up`",
+                                   "원본 용지·방향과 100% 한 쪽 인쇄를 유지했다.",
+                                   "입력/PDF 바이트는 검증한 진단 원본과 같다.", f"`{job}`"))
+    for name, pages, job in (("object-space-overflow", 9, "d7db1b61-0cf4-4fb1-8726-8f75705f28fc"),
+                             ("object-space-boundaries", 20, "e86fdc88-fe15-4d33-9f82-bd6d84e68c1f"),
+                             ("authored-break-metrics", 6, "d51ba289-d734-4bff-8548-9f341ef3fa28"))
+})
+BY_PAIR.update({
+    (f"{SCAFFOLD_WRAP}/inputs/after/{name}.hwpx", f"pdf/issue-8424/{name}-2024.pdf", SCAFFOLD_PRINT):
+    ("2024", pages, ((11, 24),), ("독립 기준은 **수정 후 HWPX**를 한컴오피스 2024 `13.0.0.3901`에서",
+                                   "`pdf_output_mode: frame_print_to_pdf_ex_one_up`", "`pdf_print_method: 0`"))
+    for name, pages in (("cellwrap", 1), ("business_plan", 3))
+})
 SUPPLEMENTAL_NOTES = {note for _, _, note in BY_PAIR}
 
 
@@ -141,6 +159,16 @@ def check_supplemental_note(doc, source, pdf, lines):
     if note in {OUTLINE_PRINT, EQUATION_NOTE}:
         if not any(line.startswith("|") and source_sha in line and pdf_sha in line for line in selected):
             raise ValueError("Archived Print table does not bind these source and PDF digests")
+    elif note in {INLINE_PRINT, SCAFFOLD_PRINT}:
+        stem = PurePosixPath(source).stem
+        source_row = f"| `{stem}.hwpx` |" if note == INLINE_PRINT else f"| {stem} |"
+        pdf_row = f"| `{PurePosixPath(pdf).name if note == INLINE_PRINT else pdf}` |"
+        pdf_column = 3 if note == INLINE_PRINT else 2
+        def binds(prefix, column, sha):
+            return any(line.startswith(prefix) and [field.strip() for field in line.split("|")[column:column + 1]] == [sha]
+                       for line in selected)
+        if not (binds(source_row, 3, source_sha) and binds(pdf_row, pdf_column, pdf_sha)):
+            raise ValueError("Archived Print table does not identify the printed source edition and PDF")
     elif note not in {f"{PICTURE_LAYOUT}/README.md", f"{LINE_PATTERN}/README.md", BORDER_OWNER_NOTE}:
         required += (PurePosixPath(pdf).name,)
     if ((doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],

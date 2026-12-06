@@ -5939,6 +5939,109 @@
           "pdf_bytes": 189999
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/fixtures/inline_flow/PRINT_ROW_CONTRACTS.md",
+        "reference_evidence_sha256": "9480353bd02bb9c05101825ecb5d7fb699235f77e8e5060a667d1ce22f9907ed",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-945781d6620f9de6",
+          "input": "tests/fixtures/inline_flow/print-object-space-overflow.hwpx",
+          "source_sha256": "57f713b32a55c7450014d82fcca2ae833836414fb07d2b14d17d36008a9fcef3",
+          "pdf": "tests/fixtures/inline_flow/print-object-space-overflow-2020.pdf",
+          "pdf_sha256": "ed00457e3d38c36832f2deb5e4c69f67610397ce4928cc4e4a0a77bc8a497d6e",
+          "pages": 9,
+          "pdf_bytes": 22255
+        },
+        {
+          "id": "recovered-print-9e8755f77d8fc782",
+          "input": "tests/fixtures/inline_flow/print-object-space-boundaries.hwpx",
+          "source_sha256": "06f03325fe2105628e39051aea75fc12a98afd3cdde5807bea4cdc5468b51461",
+          "pdf": "tests/fixtures/inline_flow/print-object-space-boundaries-2020.pdf",
+          "pdf_sha256": "c6e4ce7b012a8aa28a228ae8ad6625009713b48cd0894563ab70f01ab951451f",
+          "pages": 20,
+          "pdf_bytes": 30739
+        },
+        {
+          "id": "recovered-print-5012b292d3417238",
+          "input": "tests/fixtures/inline_flow/print-authored-break-metrics.hwpx",
+          "source_sha256": "d892ea2642fdce3f732e43accd9dfd6cd9eaf3aee99f6234445bf5c2ee17f76b",
+          "pdf": "tests/fixtures/inline_flow/print-authored-break-metrics-2020.pdf",
+          "pdf_sha256": "633a381004838cc52905d02c6d5d810954396ede75bb8810fab0081729f0767a",
+          "pages": 6,
+          "pdf_bytes": 20758
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8424/README.md",
+        "reference_evidence_sha256": "91c63f9c14e12dba281ebf412f33139beaffb25c467a8de7676cafa11f3dffed",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-0c1d39a2c1b34459",
+          "input": "mydocs/pr/assets/issue_8424/inputs/after/cellwrap.hwpx",
+          "source_sha256": "65820ea9c2b86fd9cf4453a4f7f79318d4b1f97b1a313d5a53fdc9637b1324c3",
+          "pdf": "pdf/issue-8424/cellwrap-2024.pdf",
+          "pdf_sha256": "23d2ac9f7f43a82bbd8d0522869c114e3aaa0d1d6a43e3870e355b5a1f143bbd",
+          "pages": 1,
+          "pdf_bytes": 20344
+        },
+        {
+          "id": "recovered-print-50040d6be95c965b",
+          "input": "mydocs/pr/assets/issue_8424/inputs/after/business_plan.hwpx",
+          "source_sha256": "fc0c5d86d4b5e4cf35649d286740081894849dec6dc37a7e34a95f278c9c6c1c",
+          "pdf": "pdf/issue-8424/business_plan-2024.pdf",
+          "pdf_sha256": "cde3d98418992f6236007fe6e6f56c28d52aca8613caa7c6388300ebb7a5ec05",
+          "pages": 3,
+          "pdf_bytes": 45230
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8160/independent-inputs.json",
+        "reference_evidence_sha256": "3753878aa22dd630190ca964e1ba2e3021fc424580976cd6e7ab22280ff57046",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-425ee485fcd12e04",
+          "input": "samples/issue8160/synthetic-italic-independent.hwpx",
+          "source_sha256": "9dab270ebc6b9c35359c249687fcd1ba899c82a2362110ff5a869dc0dac8ce7c",
+          "pdf": "pdf/issue8160/synthetic-italic-independent-2024.pdf",
+          "pdf_sha256": "c75b32fcd9b2977349490d2a3b68db42f49d598865cd99f9986cc95754adfc9d",
+          "pages": 2,
+          "pdf_bytes": 55890,
+          "job_id": "507af5e7-cfa0-4bad-b9d9-34c068bcbd18"
+        }
+      ]
     }
   ],
   "documents": [
