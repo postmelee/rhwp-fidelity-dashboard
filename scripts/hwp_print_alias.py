@@ -10,8 +10,9 @@ BLANK_STREAMS = {
     "Scripts/DefaultJScript": "scripts_default_jscript.bin",
     "Scripts/JScriptVersion": "scripts_jscript_version.bin",
 }
+HWPX_ORIGIN_STREAM = "RhwpHwpxOrigin"
 STATIC_STREAMS = {"FileHeader", "DocInfo", "\x05HwpSummaryInformation", "HwpSummaryInformation",
-                  "PrvText", "PrvImage", "RhwpLineSegTags", "XhwpHwpxOrigin", *BLANK_STREAMS}
+                  "PrvText", "PrvImage", "RhwpLineSegTags", HWPX_ORIGIN_STREAM, *BLANK_STREAMS}
 MAX_STREAM = 32 * 1024 * 1024
 
 
@@ -66,6 +67,8 @@ def verify_self_contained_hwp(raw, blank):
             images = {p for p in paths if re.fullmatch(r"BinData/BIN[0-9A-Fa-f]{4}[.](?i:bmp|gif|jpe?g|png)", p)}
             if not body or paths - STATIC_STREAMS - body - images:
                 raise ValueError("Unsupported HWP alias streams")
+            if HWPX_ORIGIN_STREAM in paths and doc.openstream(HWPX_ORIGIN_STREAM).read(2) not in (b"1", b"2"):
+                raise ValueError("Unsupported rhwp HWPX-origin marker")
             if any(path not in paths or doc.openstream(path).read(len(data) + 1) != data for path, data in blank.items()):
                 raise ValueError("HWP alias has nondefault links or scripts")
             image_records = [value for tag, value in records(stream("DocInfo")) if tag == 18]

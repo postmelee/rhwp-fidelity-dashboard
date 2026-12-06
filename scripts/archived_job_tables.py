@@ -50,6 +50,10 @@ LEGACY_HWP3_SHA = "f25a3ec30f54e045a492e9a9c97efaac8628e3b5fde024418bee743e6fdce
 LEGACY_HWP3_RESOURCE_TEST = "tests/cases/issue_8218_hwp3_link_bindata_order.rs"
 LEGACY_HWP3_RESOURCE_TEST_SHA = "079c575f4bc0a2d148dcb00614261d68f15b383ac6fd08093b1ac86ef4d6aeb1"
 INERT_HWP5_PRINT = "mydocs/pr/assets/all_open_prs_20261116/mcp-print-references.json"
+NESTED_EDGE_PRINT = "mydocs/pr/assets/pr8340-maintainer-20261101/print-execution.json"
+GROUP_GEOMETRY_PRINT = "mydocs/pr/assets/semanticist21_group_geometry_20261021/provenance.json"
+GROUP_GEOMETRY_FOLDER = str(PurePosixPath(GROUP_GEOMETRY_PRINT).parent)
+INERT_HWP5_REPORTS = {INERT_HWP5_PRINT, NESTED_EDGE_PRINT, GROUP_GEOMETRY_PRINT}
 INERT_HWP5_INPUTS = {
     "samples/approval_cell/approval-cell-stamp-rows.hwp",
     "samples/photo_caption_rows/photo-caption-rows-page-end.hwp",
@@ -58,6 +62,10 @@ INERT_HWP5_INPUTS = {
     "samples/square_photo_rows/square-photo-row-split.hwp",
     "samples/square_photo_rows/square-photo-rows.hwp",
     "samples/title_flow_photo/title-flow-photo-row.hwp",
+}
+NESTED_EDGE_INPUTS = {
+    "mydocs/pr/assets/pr8340-maintainer-20261101/inputs/nested-same-line-before-line.hwp",
+    "mydocs/pr/assets/pr8340-maintainer-20261101/inputs/nested-width-wrap-before-line.hwp",
 }
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
@@ -407,18 +415,53 @@ def verify_legacy_hwp3_print(doc, raw, source, read):
     checked_asset(read, doc["reference_revision"], LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA)
 
 
+def inert_hwp5_report(report, path):
+    if report == NESTED_EDGE_PRINT:
+        return path in NESTED_EDGE_INPUTS
+    if report == GROUP_GEOMETRY_PRINT:
+        return path.startswith(f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr8041-case-") and path.endswith(".hwp")
+    if report == INERT_HWP5_PRINT:
+        return path in INERT_HWP5_INPUTS or (path.endswith(".hwp") and path.startswith((
+            "samples/textbox_stored_table/textbox_stored_", "samples/textbox_tb_table/textbox_tb_table_")))
+    return False
+
+
 def verify_inert_hwp5_print(doc, raw, source, read):
-    conditions = ("2020", "11.0.0.9136", MODES["2020"][1], "scripts_disabled")
-    if (doc["input"] not in INERT_HWP5_INPUTS
-            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"]) != conditions
+    report = doc["reference_evidence"]
+    collection = json.loads(raw)
+    if report == NESTED_EDGE_PRINT:
+        engine, version, pages_field = "2024", "13.0.0.3901", "pdf_page_count"
+        records = collection
+    elif report == GROUP_GEOMETRY_PRINT:
+        engine, version, pages_field = "2020", "11.0.0.9136", "pages"
+        records = []
+        for entry in collection["cases"].values():
+            input_path = f"{GROUP_GEOMETRY_FOLDER}/{entry['input']}"
+            if not inert_hwp5_report(report, input_path):
+                continue
+            pages = entry["backends"]["native"]["whole_pages"]
+            if pages != entry["backends"]["wasm"]["whole_pages"]:
+                raise ValueError("The archived geometry page counts disagree")
+            records.append(dict(entry["print"], input=input_path, input_sha256=entry["input_sha256"],
+                                pdf=f"{GROUP_GEOMETRY_FOLDER}/{entry['pdf']}", pdf_sha256=entry["pdf_sha256"], pages=pages))
+    else:
+        engine, version, pages_field = "2020", "11.0.0.9136", "pages"
+        records = collection["records"]
+    mode = MODES[engine][1]
+    if (not inert_hwp5_report(report, doc["input"])
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"])
+            != (engine, version, mode, "scripts_disabled")
             or type(doc["print_method"]) is not int or doc["print_method"] != 0
             or layout_source(source, doc) != doc["compat"] or not JOB.fullmatch(doc["job_id"])):
         raise ValueError("Archived blank-script HWP Print conditions differ")
-    rows = [row for row in json.loads(raw)["records"] if row["input"] == doc["input"] or row["job_id"] == doc["job_id"]]
+    rows = [row for row in records if row["input"] == doc["input"] or row["job_id"] == doc["job_id"]]
     expected = dict(input=doc["input"], input_sha256=doc["source_sha256"], pdf=doc["pdf"],
-                    pdf_sha256=doc["pdf_sha256"], pages=doc["pages"], job_id=doc["job_id"], engine=conditions[0],
-                    hancom_version=conditions[1], pdf_output_mode=conditions[2], input_preprocess=conditions[3],
-                    pdf_print_method=0, bytes=doc["pdf_bytes"])
+                    pdf_sha256=doc["pdf_sha256"], job_id=doc["job_id"], engine=engine,
+                    hancom_version=version, pdf_output_mode=mode, input_preprocess="scripts_disabled",
+                    pdf_print_method=0)
+    if report != GROUP_GEOMETRY_PRINT:
+        expected["bytes"] = doc["pdf_bytes"]
+    expected[pages_field] = doc["pages"]
     if (len(rows) != 1 or any(rows[0].get(key) != value for key, value in expected.items())
             or type(rows[0]["pdf_print_method"]) is not int):
         raise ValueError("Archived blank-script HWP Print receipt differs")
@@ -448,7 +491,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, INERT_HWP5_PRINT, *SAVED_INPUT_REPORTS}:
+    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -457,7 +500,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_input_print(doc, raw, source, read)
     if report == LEGACY_HWP3_PRINT:
         verify_legacy_hwp3_print(doc, raw, source, read)
-    if report == INERT_HWP5_PRINT:
+    if report in INERT_HWP5_REPORTS:
         verify_inert_hwp5_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
@@ -469,6 +512,8 @@ def verify_archived_table_job(doc, raw, read):
         creator = "Hwp 2022 0.0.0.0"
     if report == NESTED_SAVED_PRINT and PurePosixPath(doc["input"]).name == "nested-mid.hwp":
         creator = "Hwp 2020 0.35840.4.0"
+    if report == GROUP_GEOMETRY_PRINT and PurePosixPath(doc["input"]).name == "pr8041-case-3-base-2-before.hwp":
+        creator = "Hwp 2020 2825.25848.0.4"
     with pypdfium2.PdfDocument(data) as pdf:
         meta = pdf.get_metadata_dict()
         if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or
