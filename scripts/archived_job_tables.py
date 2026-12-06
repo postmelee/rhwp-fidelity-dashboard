@@ -46,6 +46,11 @@ PAGE_IMAGE_SCRIPTS = {
 }
 MANUAL_FORM_REVIEW = "mydocs/pr/archives/pr_7578_review.md"
 MANUAL_FORM_INPUTS = {"samples/hwpx/form-01.hwpx", "tests/fixtures/form-password/edit-password.hwpx"}
+MANUAL_MULTILINE_FOLDER = "mydocs/pr/assets/pr_7589_form_multiline"
+MANUAL_MULTILINE_PRINT = f"{MANUAL_MULTILINE_FOLDER}/README.md"
+MANUAL_MULTILINE_INPUTS = {
+    f"{MANUAL_MULTILINE_FOLDER}/pr7589-multiline-{option}.hwpx" for option in ("false", "true")
+}
 # Both forms have empty document-open/new callbacks and the same local combo-box click handler.
 MANUAL_FORM_SCRIPTS = {
     "Scripts/headerScripts": "e1499bcdb67ecf9731a18a647c761edf7dc14769ca3beac08422bf8bcb81e3ee",
@@ -73,6 +78,9 @@ CARET_AXIS_PDF_CREATORS = {
     f"{CARET_AXIS_FOLDER}/same-anchor-terminal-false-note-first-false-right.hwpx": "Hwp 2020 0.35840.0.0",
     f"{CARET_AXIS_FOLDER}/single-payload.hwp": "Hwp 2020 433.0.0.4",
 }
+POINT_SUPPLIER_FOLDER = "mydocs/pr/assets/verified_point_suppliers_20261025"
+POINT_SUPPLIER_PRINT = f"{POINT_SUPPLIER_FOLDER}/README.md"
+POINT_SUPPLIER_STEMS = {"arial", "gulim", "hcr-batang"}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -639,6 +647,32 @@ def manual_form_print_report(report, source):
     return report == MANUAL_FORM_REVIEW and source in MANUAL_FORM_INPUTS
 
 
+def manual_multiline_print_report(report, source):
+    return report == MANUAL_MULTILINE_PRINT and source in MANUAL_MULTILINE_INPUTS
+
+
+def verify_manual_multiline_print(doc, raw, source):
+    path = doc["input"]
+    pdf = path.removesuffix(".hwpx") + "-2020.pdf"
+    conditions = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                  doc["input_preprocess"], doc["compat"], doc["pages"])
+    if (not manual_multiline_print_report(doc["reference_evidence"], path) or doc["pdf"] != pdf
+            or doc.get("job_id") is not None
+            or conditions != ("2022", "12.0.0.4605", "not recorded", "not recorded", "not recorded", "2022", 1)):
+        raise ValueError("Unrecognized Hancom 2022 multiline form Print case or conditions")
+    note = raw.decode()
+    if ("사용자가 두 HWPX를 내용을 바꾸지 않고 한컴의 파일 → 인쇄(Print) → PDF로 출력했습니다." not in note
+            or "두 PDF의 실제 Creator는 `Hwp 2022 12.0.0.4605`, Producer는 `Hancom PDF 1.3.0.550`" not in note):
+        raise ValueError("The multiline form review does not identify the independent Hancom 2022 Print")
+    for name, size, sha in ((path, len(source), doc["source_sha256"]), (pdf, doc["pdf_bytes"], doc["pdf_sha256"])):
+        line = f"| `{PurePosixPath(name).name}` | {size} | `{sha}` |"
+        if note.splitlines().count(line) != 1:
+            raise ValueError("The multiline form source or PDF differs from the reviewed bytes")
+    verify_content(source, MANUAL_FORM_SCRIPTS, max_script_bytes=1024)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Multiline form saved layout differs")
+
+
 def successor_spacing_print_report(report, source):
     return report == SUCCESSOR_REPORT and source in SUCCESSOR_INPUTS
 
@@ -646,6 +680,36 @@ def successor_spacing_print_report(report, source):
 def caret_axis_print_report(report, source):
     path = PurePosixPath(source)
     return report == CARET_AXIS_REPORT and str(path.parent) == CARET_AXIS_FOLDER and path.suffix in {".hwp", ".hwpx"}
+
+
+def point_supplier_print_report(report, source):
+    path = PurePosixPath(source)
+    return (report == POINT_SUPPLIER_PRINT and str(path.parent) == f"{POINT_SUPPLIER_FOLDER}/inputs"
+            and path.suffix == ".hwpx" and path.stem in POINT_SUPPLIER_STEMS)
+
+
+def verify_point_supplier_print(doc, raw, source, read):
+    path = doc["input"]
+    stem = PurePosixPath(path).stem
+    pdf = f"pdf/verified-point-suppliers/{stem}-2020.pdf"
+    condition = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"], doc["compat"])
+    if (not point_supplier_print_report(doc["reference_evidence"], path) or doc["pdf"] != pdf or doc["pages"] != 1
+            or condition != ("2020", "11.0.0.9136", MODES["2020"][1], "not recorded", "2022")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized point supplier Print case or conditions")
+    note = raw.decode()
+    statement = ("한컴 2020 **11.0.0.9136**, `PrintMethod=0`, `hancom2020_pdf_driver_one_up`으로 "
+                 "각 입력 자체를 실제 인쇄했다.")
+    row = f"| `{stem}.hwpx` | `{doc['job_id']}` |"
+    if statement not in " ".join(note.split()) or note.splitlines().count(row) != 1:
+        raise ValueError("Point supplier archive does not attest this original job")
+    manifest = json.loads(read(doc["reference_revision"], f"{POINT_SUPPLIER_FOLDER}/independent_coordinates.json"))
+    expected = manifest[stem]
+    if (expected["input_sha256"], expected["pdf_sha256"]) != (doc["source_sha256"], doc["pdf_sha256"]):
+        raise ValueError("Point supplier original or Print digest differs")
+    verify_content(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Point supplier saved layout differs")
 
 
 def verify_caret_axis_print(doc, raw, source, read):
@@ -935,7 +999,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
-                        SUCCESSOR_REPORT, CARET_AXIS_REPORT,
+                        SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -967,6 +1031,10 @@ def verify_archived_table_job(doc, raw, read):
         verify_successor_spacing_print(doc, raw, source, read)
     if report == CARET_AXIS_REPORT:
         verify_caret_axis_print(doc, raw, source, read)
+    if report == POINT_SUPPLIER_PRINT:
+        verify_point_supplier_print(doc, raw, source, read)
+    if report == MANUAL_MULTILINE_PRINT:
+        verify_manual_multiline_print(doc, raw, source)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
@@ -979,6 +1047,8 @@ def verify_archived_table_job(doc, raw, read):
         creator = "Hwp 2020 11.0.0.9166"
     if report == MANUAL_FORM_REVIEW:
         creator = "Hwp 2024 13.0.0.3901"
+    if report == MANUAL_MULTILINE_PRINT:
+        creator = "Hwp 2022 12.0.0.4605"
     if report == EDIT_BOUNDARY_REVIEW:
         creator = EDIT_BOUNDARY_PRINTS[doc["input"]][1]
     if report == CARET_AXIS_REPORT:

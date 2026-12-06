@@ -14,6 +14,7 @@ from archived_job_tables import (
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
     ISSUE665_INPUTS, ISSUE665_NOTES, ISSUE665_PRINT,
     MANUAL_FORM_SCRIPTS,
+    MANUAL_MULTILINE_INPUTS, MANUAL_MULTILINE_PRINT,
     MANUAL_HWP3_FOLDER, MANUAL_HWP3_GENERATOR_SHA, MANUAL_HWP3_INPUT, MANUAL_HWP3_PDF, MANUAL_HWP3_SHA,
     PAGE_IMAGE_INPUT, PAGE_IMAGE_ROOT, PAGE_IMAGE_SCRIPTS,
     INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST,
@@ -25,7 +26,8 @@ from archived_job_tables import (
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_caret_axis_print,
     verify_legacy_hwp3_print,
-    verify_manual_form_print, verify_manual_hwp3_print, verify_original_nested_frame, verify_page_image_print,
+    verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
+    verify_page_image_print,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
     verify_nested_boundary_print, verify_square_wrap_print, verify_title_page_print,
@@ -35,6 +37,28 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_manual_multiline_print_uses_the_2022_metadata_despite_the_pdf_filename(self):
+        path = min(MANUAL_MULTILINE_INPUTS)
+        pdf = path.removesuffix(".hwpx") + "-2020.pdf"
+        source = b"manual HWPX form"
+        doc = dict(input=path, pdf=pdf, source_sha256=sha256(source).hexdigest(), pdf_sha256="b" * 64,
+                   pdf_bytes=19, pages=1, hancom="2022", hancom_version="12.0.0.4605", print_mode="not recorded",
+                   print_method="not recorded", input_preprocess="not recorded", compat="2022",
+                   reference_evidence=MANUAL_MULTILINE_PRINT)
+        note = (
+            "사용자가 두 HWPX를 내용을 바꾸지 않고 한컴의 파일 → 인쇄(Print) → PDF로 출력했습니다.\n"
+            "두 PDF의 실제 Creator는 `Hwp 2022 12.0.0.4605`, Producer는 `Hancom PDF 1.3.0.550`입니다.\n"
+            f"| `{Path(path).name}` | {len(source)} | `{doc['source_sha256']}` |\n"
+            f"| `{Path(pdf).name}` | {doc['pdf_bytes']} | `{doc['pdf_sha256']}` |\n"
+        ).encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_content") as check_resources:
+            verify_manual_multiline_print(doc, note, source)
+            check_resources.assert_called_once_with(source, MANUAL_FORM_SCRIPTS, max_script_bytes=1024)
+            for changed in ({"hancom": "2020"}, {"print_method": 0}, {"pdf_sha256": "c" * 64}):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    verify_manual_multiline_print(dict(doc, **changed), note, source)
 
     def test_caret_axis_print_preserves_the_original_format_and_unknown_preprocessing(self):
         path = f"{CARET_AXIS_FOLDER}/test.hwpx"
