@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
+    CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
     ISSUE665_INPUTS, ISSUE665_NOTES, ISSUE665_PRINT,
     MANUAL_FORM_SCRIPTS,
@@ -22,6 +23,7 @@ from archived_job_tables import (
     SUCCESSOR_FOLDER, SUCCESSOR_INPUTS, SUCCESSOR_REPORT,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
+    verify_caret_axis_print,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_original_nested_frame, verify_page_image_print,
     verify_restored_resource_print,
@@ -33,6 +35,36 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_caret_axis_print_preserves_the_original_format_and_unknown_preprocessing(self):
+        path = f"{CARET_AXIS_FOLDER}/test.hwpx"
+        pdf = "pdf/issue7819_char_overlap_caret_axis/test-hwpx-2020.pdf"
+        source = b"saved HWPX fixture"
+        doc = dict(input=path, pdf=pdf, source_sha256="a" * 64, pdf_sha256="b" * 64, pages=1,
+                   hancom="2020", hancom_version="11.0.0.9136", print_mode="hancom2020_pdf_driver_one_up",
+                   print_method=0, input_preprocess="not recorded", compat="2022", reference_revision="fixed",
+                   reference_evidence=CARET_AXIS_REPORT)
+        note = ("입력 22개와 각 입력을 실제 한컴 2020에서 Print한 PDF 22개\n"
+                "11.0.0.9136·PrintMethod 0·`hancom2020_pdf_driver_one_up`\n"
+                f"[입력과 PDF](../../../{CARET_AXIS_TABLE})").encode()
+        table = ["input\tinput_sha256\tpdf\tpdf_sha256\tpages",
+                 f"{path}\t{doc['source_sha256']}\t{pdf}\t{doc['pdf_sha256']}\t1"]
+        table += [f"other-{number}\ta\tpdf\tb\t1" for number in range(21)]
+
+        def read(revision, location):
+            self.assertEqual((revision, location), ("fixed", CARET_AXIS_TABLE))
+            return "\n".join(table).encode()
+
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_content") as check_resources:
+            verify_caret_axis_print(doc, note, source, read)
+            check_resources.assert_called_once_with(source)
+            for changes in ({"pdf": pdf.replace("-hwpx-", "-hwp-")}, {"input_preprocess": "none"}, {"job_id": self.job}):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    verify_caret_axis_print(dict(doc, **changes), note, source, read)
+            table[-1] = table[1]
+            with self.assertRaises(ValueError):
+                verify_caret_axis_print(doc, note, source, read)
 
     def test_successor_spacing_requires_same_saved_input_and_archived_print_job(self):
         stem = "split-successor-before-0-hwpx"

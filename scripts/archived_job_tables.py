@@ -65,6 +65,14 @@ SUCCESSOR_INPUTS = {
                            ("multiline-before-105000", 3))
     for fmt in ("hwp", "hwpx")
 }
+CARET_AXIS_FOLDER = "tests/fixtures/char_overlap_caret_axis"
+CARET_AXIS_REPORT = f"{CARET_AXIS_FOLDER}/README.md"
+CARET_AXIS_TABLE = "mydocs/pr/assets/issue_7819_caret_axis/source_evidence.tsv"
+CARET_AXIS_PDF_CREATORS = {
+    f"{CARET_AXIS_FOLDER}/nonbmp-endnote-true.hwp": "Hwp 2020 65.82.0.87",
+    f"{CARET_AXIS_FOLDER}/same-anchor-terminal-false-note-first-false-right.hwpx": "Hwp 2020 0.35840.0.0",
+    f"{CARET_AXIS_FOLDER}/single-payload.hwp": "Hwp 2020 433.0.0.4",
+}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -635,6 +643,40 @@ def successor_spacing_print_report(report, source):
     return report == SUCCESSOR_REPORT and source in SUCCESSOR_INPUTS
 
 
+def caret_axis_print_report(report, source):
+    path = PurePosixPath(source)
+    return report == CARET_AXIS_REPORT and str(path.parent) == CARET_AXIS_FOLDER and path.suffix in {".hwp", ".hwpx"}
+
+
+def verify_caret_axis_print(doc, raw, source, read):
+    path = PurePosixPath(doc["input"])
+    expected_pdf = f"pdf/issue7819_char_overlap_caret_axis/{path.stem}-{path.suffix[1:]}-2020.pdf"
+    if (not caret_axis_print_report(doc["reference_evidence"], doc["input"]) or doc["pdf"] != expected_pdf
+            or doc.get("job_id") is not None or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2020", "11.0.0.9136", MODES["2020"][1], "not recorded", "2022", 1)):
+        raise ValueError("Unrecognized caret axis Print case or conditions")
+    note = " ".join(raw.decode().split())
+    if ("입력 22개와 각 입력을 실제 한컴 2020에서 Print한 PDF 22개" not in note
+            or "11.0.0.9136·PrintMethod 0·`hancom2020_pdf_driver_one_up`" not in note
+            or f"(../../../{CARET_AXIS_TABLE})" not in note):
+        raise ValueError("The caret axis archive does not identify original independent Print evidence")
+    table = read(doc["reference_revision"], CARET_AXIS_TABLE).decode()
+    entries = list(csv.DictReader(StringIO(table), delimiter="\t"))
+    if len(entries) != 22 or len({entry["input"] for entry in entries}) != 22:
+        raise ValueError("The source evidence does not cover 22 distinct caret axis originals")
+    matched = [entry for entry in entries if entry["input"] == doc["input"]]
+    expected = (doc["source_sha256"], expected_pdf, doc["pdf_sha256"], "1")
+    if len(matched) != 1 or tuple(matched[0][field] for field in ("input_sha256", "pdf", "pdf_sha256", "pages")) != expected:
+        raise ValueError("Caret axis Print source, PDF or page count differs from the reviewed evidence")
+    if path.suffix == ".hwp":
+        verify_factory_hwp(doc, source, read)
+    else:
+        verify_content(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Caret axis saved layout differs")
+
+
 def verify_successor_spacing_print(doc, raw, source, read):
     path = doc["input"]
     stem = PurePosixPath(path).stem
@@ -893,7 +935,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
-                        SUCCESSOR_REPORT,
+                        SUCCESSOR_REPORT, CARET_AXIS_REPORT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -923,6 +965,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_manual_form_print(doc, raw, source)
     if report == SUCCESSOR_REPORT:
         verify_successor_spacing_print(doc, raw, source, read)
+    if report == CARET_AXIS_REPORT:
+        verify_caret_axis_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
@@ -937,6 +981,8 @@ def verify_archived_table_job(doc, raw, read):
         creator = "Hwp 2024 13.0.0.3901"
     if report == EDIT_BOUNDARY_REVIEW:
         creator = EDIT_BOUNDARY_PRINTS[doc["input"]][1]
+    if report == CARET_AXIS_REPORT:
+        creator = CARET_AXIS_PDF_CREATORS.get(doc["input"], creator)
     if report == NESTED_SAVED_PRINT and PurePosixPath(doc["input"]).name == "nested-mid.hwp":
         creator = "Hwp 2020 0.35840.4.0"
     if report == GROUP_GEOMETRY_PRINT and PurePosixPath(doc["input"]).name == "pr8041-case-3-base-2-before.hwp":
