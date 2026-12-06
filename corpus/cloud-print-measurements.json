@@ -21601,6 +21601,53 @@
           "wasm": "1268b835a2cc9cc057fdd0813547dc46e51ae248597dc72da922f13b8ea8c733"
         }
       }
+    },
+    {
+      "source": "samples/issue7874/omitted-spacing-after.hwpx",
+      "source_blob": "642b1c331393c9aa1f2eae6164d79f28d569c5c0",
+      "source_sha256": "b1905e369c93f4086047e3c68b77474eab0468491fae7da97bcbd4d944ac0cbf",
+      "pdf_sha256": "8a15a05c3f7c7f43e999e4bfa75971255a1892e03643f54f0ffc7cf848da2bce",
+      "receipt_sha256": "3c4e6819d5d8dcc6a58df4bbb6dffdc1d8299b785bab400e2b8b922d9896cca3",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/report/7874-omitted-spacing-after-v2/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.564",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          9857,
+          9860
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "d7233df2c7138b26f003c78d7079c42c6bc558b2c661e8d28f4a16485e8597f9",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "5faa865b127ec3ac51eceebff041345cd58e573cd88bb3c23cba1a682c8de986"
+        },
+        "manifest_sha256": {
+          "native": "e8bba9f073bafa2655106f00116f0562b1c487aa5f9efe6a5a34ebc13ccda826",
+          "wasm": "202265b0f5e07b7003deed348e224a597ea460e58dfbd5314b897c6da2d7c602"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
