@@ -11190,6 +11190,25 @@
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded",
       "job_id": "0d39111f-5775-4a72-926d-55cb813b1175"
+    },
+    {
+      "id": "archived-saved-c2b970d81b746a78",
+      "input": "samples/issue6044/156513948.hwpx",
+      "compat": "2022",
+      "source_sha256": "d1d618c0a38d0efdb3348d21ec81fc400780a8c801ccbbc367c8ea08b495482d",
+      "pdf": "pdf/issue9213/labor-survey-2022h1-caption-ladder-2024.pdf",
+      "pdf_sha256": "cd9086f7c205e39a52d427b5559ac04fd3331650d6f0436c807eeb8a3a88bf78",
+      "pages": 32,
+      "pdf_bytes": 1170325,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "48e6cbe0c012e68e61c04e016a8379a5910915d3",
+      "reference_evidence": "mydocs/pr/archives/pr_9214_review.md",
+      "reference_evidence_sha256": "a132c4f41eb9e9b0710adbe72c5a5cb64c50b96d6437cf0f6f07c322ae28b6ff",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }
