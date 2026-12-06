@@ -61,6 +61,43 @@ class CloudPrintSite(unittest.TestCase):
                 target.clear()
                 target.update(before)
 
+    def test_reused_print_is_bound_to_frozen_donor_and_exact_receipt(self):
+        source, donor = "samples/renamed.hwp", "samples/printed.hwp"
+        revision = self.inventory["source_revision"]
+        evidence = "mydocs/print-jobs.json"
+        self.case.update(source=source, reused_print_from=donor, receipt_origin={"revision": revision, "path": evidence})
+        self.case["print"].update(hancom_version="11.0.0.9136", input_preprocess="not recorded")
+        self.case["evidence"] = {k: "a" * 64 for k in ("build_sha256", "native_sha256", "wasm_sha256",
+                                                       "javascript_sha256", "environment_sha256")}
+        for key in ("tsv_sha256", "manifest_sha256"):
+            self.case["evidence"][key] = {backend: "b" * 64 for backend in ("native", "wasm")}
+        with (self.corpus / "print-acquisition.tsv").open("a") as stream:
+            for path in (source, donor):
+                stream.write(f"{path}\t{'2' * 40}\t{'3' * 64}\tready\n")
+        original = {"id": "original", "input": donor, "source_sha256": "3" * 64,
+                    "pdf_sha256": "4" * 64, "reference_evidence_sha256": "5" * 64,
+                    "reference_revision": revision, "reference_evidence": evidence,
+                    "reference_archive": "reviewed-desktop-download-v1", "hancom": "2020",
+                    "hancom_version": "11.0.0.9136", "pages": 1, "compat": "2022"}
+        alias = dict(original, id="alias", input=source, reference_alias_of="original",
+                     reference_alias_policy="self-contained-hwp-v1")
+        write_json(self.corpus / "receipt-cohort.json", {"corpus_sha": revision, "documents": [original]})
+        write_json(self.corpus / "track-additions.json", {"corpus_sha": revision, "registry": "registry.json",
+                                                         "documents": [alias]})
+        self.save()
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        self.assertIn("Reused independent Print from <code>samples/printed.hwp</code>",
+                      (out / "cloud-print.html").read_text())
+        for field, value in (("reused_print_from", "samples/unknown.hwp"), ("receipt_sha256", "d" * 64)):
+            with self.subTest(field=field):
+                before = self.case[field]
+                self.case[field] = value
+                self.save()
+                with self.assertRaisesRegex(ValueError, "Unverified reused Print"):
+                    read_measurements(self.corpus, self.inventory)
+                self.case[field] = before
+
     def test_partial_and_failed_observations_are_published_without_measurement_credit(self):
         row = {name: self.case[name] for name in ("source", "source_blob", "source_sha256",
                                                   "pdf_sha256", "receipt_sha256", "engine_sha")}

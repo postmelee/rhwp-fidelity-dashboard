@@ -19,6 +19,7 @@ CANVAS_FAILURES = {
     "canvas_metric_invalid_style": "Canvas metrics: InvalidStyle",
     "canvas_image_decode_failed": "Canvas image decoding failed",
 }
+REVIEWED_ALIAS_ARCHIVES = {"reviewed-desktop-download-v1", "reviewed-desktop-saved-table-v1"}
 
 
 def frozen_source(case, sources):
@@ -98,9 +99,10 @@ def read_measurements(corpus, inventory):
 
     identities = set()
     archived_prints = None
+    tracked = None
     for case in packet["cases"]:
         fields = "source source_blob source_sha256 pdf_sha256 receipt_sha256 print engine_sha measurement"
-        optional = "".join(f" {field}" for field in ("evidence", "receipt_origin") if field in case)
+        optional = "".join(f" {field}" for field in ("evidence", "receipt_origin", "reused_print_from") if field in case)
         exact(case, fields + optional)
         source = frozen_source(case, sources)
         key = (source, match(HASH, case["pdf_sha256"]), match(SHA, case["engine_sha"]))
@@ -110,11 +112,13 @@ def read_measurements(corpus, inventory):
         match(HASH, case["receipt_sha256"])
         archived_fixture = False
         receipt_path = ""
+        reuse = relative(case["reused_print_from"], {".hwp"}, ROOTS) if "reused_print_from" in case else None
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
             receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures", "samples", "pdf"))
-            if receipt_path.startswith(("samples/", "pdf/")) and not (receipt_path.endswith(".md") or receipt_path in REPORTS):
+            if (reuse is None and receipt_path.startswith(("samples/", "pdf/"))
+                    and not (receipt_path.endswith(".md") or receipt_path in REPORTS)):
                 raise ValueError("Print reports in samples or PDF directories must use a registered Markdown archive")
             if receipt_path.startswith("tests/fixtures/") and receipt_path.endswith(".json"):
                 frozen_revision = origin["revision"] == packet["inventory_revision"]
@@ -136,8 +140,8 @@ def read_measurements(corpus, inventory):
         method_verified = type(printed["method"]) is int and printed["method"] == 0
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
-        if registered_archive and (standard or service_profile_2022 or desktop_title_print
-                                   or printed["mode"] in ("not recorded", "one-up")):
+        if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print
+                or printed["mode"] in ("not recorded", "one-up"))):
             if archived_prints is None:
                 from track_cohort import tracked_config
                 archived_prints = {row["input"]: row for row in tracked_config(
@@ -153,8 +157,29 @@ def read_measurements(corpus, inventory):
             if receipt_path in REPORTS and record.get("reference_archive") != ARCHIVE_KIND:
                 table_record = False
             method_verified |= table_record and printed["method"] == "not recorded"
-        if (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
-                or not method_verified or printed["input_preprocess"] != "none"):
+        if reuse is not None:
+            if tracked is None:
+                from track_cohort import tracked_config
+                config = tracked_config(config_path=corpus / "receipt-cohort.json")
+                if config["corpus_sha"] != packet["inventory_revision"]:
+                    raise ValueError("Tracked Print sources refer to a different inventory")
+                tracked = {row["input"]: row for row in config["documents"]}
+            alias, donor = tracked.get(source, {}), tracked.get(reuse, {})
+            keys = ("source_sha256", "pdf_sha256", "reference_revision", "reference_evidence",
+                    "reference_evidence_sha256", "hancom", "hancom_version", "pages", "compat")
+            expected = (case["source_sha256"], case["pdf_sha256"], case.get("receipt_origin", {}).get("revision"),
+                        receipt_path, case["receipt_sha256"], engine, version, pages, measurement["compat"])
+            if (reuse == source or not donor or donor.get("reference_alias_of") is not None
+                    or alias.get("reference_alias_of") != donor["id"]
+                    or alias.get("reference_alias_policy") != "self-contained-hwp-v1"
+                    or donor.get("reference_archive") not in REVIEWED_ALIAS_ARCHIVES
+                    or not all(tuple(row.get(field) for field in keys) == expected for row in (alias, donor))
+                    or not method_verified or not standard or not pages
+                    or printed["input_preprocess"] != "not recorded" or "evidence" not in case):
+                raise ValueError("Unverified reused Print conditions")
+            frozen_source(dict(case, source=reuse), sources)
+        elif (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
+              or not method_verified or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 
         if measurement["protocol"] != PROTOCOL or measurement["compat"] not in ("2022", "2024"):
@@ -166,10 +191,12 @@ def read_measurements(corpus, inventory):
             for score in scores:
                 integer(score, 10000)
         if "evidence" in case:
-            evidence = exact(case["evidence"], "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256")
+            fields = "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256"
+            evidence = exact(case["evidence"], fields + (" manifest_sha256" if reuse is not None else ""))
             tsv = exact(evidence["tsv_sha256"], "native wasm")
+            manifests = exact(evidence["manifest_sha256"], "native wasm") if reuse is not None else {}
             for value in (evidence["build_sha256"], evidence["native_sha256"], evidence["wasm_sha256"], evidence["javascript_sha256"],
-                          evidence["environment_sha256"], *tsv.values()):
+                          evidence["environment_sha256"], *tsv.values(), *manifests.values()):
                 match(HASH, value)
     read_observations(packet.get("observations", []), sources)
     return packet
@@ -257,6 +284,9 @@ def build(corpus, out, inventory, *, packet=None):
             origin = case["receipt_origin"]
             url = f'https://github.com/edwardkim/rhwp/blob/{origin["revision"]}/{quote(origin["path"])}'
             archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
+            if "reused_print_from" in case:
+                archive_note = (f'<p>Reused independent Print from <code>{escape(case["reused_print_from"])}</code>. '
+                                f'<a href="{escape(url)}">Archived Print evidence</a></p>')
         print_profile = ("Microsoft Print to PDF" if printed["mode"] == MICROSOFT_ONE_UP
                          else f'service profile {printed["engine"]}')
         sections.append(
