@@ -28,6 +28,13 @@ APPROVAL_PRINT = "mydocs/pr/assets/planet6897_clean19_20261110/pr8839/maintainer
 TITLE_EDITS = "mydocs/pr/assets/pr_8144/provenance.json"
 TITLE_EDIT_NOTE = "mydocs/pr/assets/pr_8144/README.md"
 TITLE_EDIT_STEMS = ("same-host-edited", "title-body-edited", "title-leading-edited")
+ALPHA_ORACLE = "mydocs/pr/assets/pr_8032_print_alpha/independent-alpha-oracle.json"
+ALPHA_NOTE = "mydocs/pr/assets/pr_8032_print_alpha/README.md"
+ALPHA_INPUTS = {f"tests/fixtures/pr8032_print_alpha/{size}.hwpx":
+                f"pdf/semanticist21-20261019/pr8032-print-alpha-{size}-2020.pdf" for size in ("wide", "narrow")}
+CELL_PICTURE = "tests/fixtures/pr8061_cell_picture_layer/expected.json"
+CELL_PICTURE_NOTE = "mydocs/pr/assets/cell_picture_layer_qualified_20261026/README.md"
+REVIEWED_ONE_PAGE = {ALPHA_ORACLE, CELL_PICTURE}
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -36,7 +43,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
 REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES, RASTER_INPUTS, STORED_TITLE,
-           STORED_TAIL, CONFLICT_PRINTS, TOPOLOGY_PRINTS, APPROVAL_PRINT, TITLE_EDITS} | SIDECARS
+           STORED_TAIL, CONFLICT_PRINTS, TOPOLOGY_PRINTS, APPROVAL_PRINT, TITLE_EDITS} | SIDECARS | REVIEWED_ONE_PAGE
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -134,10 +141,43 @@ def records(report, evidence, read_companion=None):
                     or driver["size"] != output["bytes"]):
                 raise ValueError("Archived title edit Print job differs from the saved PDF")
             yield source, pdf, sources[0]["sha256"], output["sha256"], driver["job_id"], dict(driver, bytes=output["bytes"])
+    elif report in REVIEWED_ONE_PAGE:
+        yield from reviewed_one_page_records(report, evidence, read_companion)
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
                evidence["pdf_sha256"], evidence["job_id"], evidence["result"])
+
+
+def reviewed_one_page_records(report, evidence, read_companion):
+    if report == ALPHA_ORACLE:
+        note = " ".join(read_companion(ALPHA_NOTE).decode().split())
+        attestation = ("넓은/좁은 입력을 내용 변경 없이 한컴 Office 2020 11.0.0.9136의 "
+                       "Print(method 0, `hancom2020_pdf_driver_one_up`)로 출력했다.")
+        oracle = ("Independent Hancom Office2020 Print, method0, driveroneup; "
+                  "PDF frames and explicit Mask sizes extracted from original PDF objects; no source/layout edits")
+        if attestation not in note or evidence["oracle"] != oracle:
+            raise ValueError("Independent alpha Print conditions differ")
+        rows, paths = evidence["cases"], ALPHA_INPUTS
+    else:
+        note = " ".join(read_companion(CELL_PICTURE_NOTE).decode().split())
+        attestation = ("기준 PDF는 MCP engine 2020, Hancom 11.0.0.9136의 Print 출력이다. "
+                       "`pdf_print_method=0`, `hancom2020_pdf_driver_one_up`, 입력 전처리 없음으로 출력한 전체 1쪽이다.")
+        if (attestation not in note or "는 같은 바이트의 쌍이다." not in note or evidence["expectation_source"]
+                != "Independent Hancom Print PDF image CTM, not RHWP layout or golden raster"):
+            raise ValueError("Independent cell picture Print conditions differ")
+        rows = evidence["records"]
+        paths = {f"tests/fixtures/pr8061_cell_picture_layer/{row['key']}.hwpx":
+                 f"pdf/pr8061_review/{row['key']}-2020.pdf" for row in rows
+                 if row["page"] == 1 and re.fullmatch(r"[a-z0-9-]+", row["key"])}
+    driver = dict(engine="2020", hancom_version=VERSIONS["2020"], pdf_print_method=0,
+                  pdf_output_mode=MODES["2020"][1], input_preprocess="none", pdf_page_count=1)
+    for row in rows:
+        source, pdf = row["input"], row["pdf"]
+        if paths.get(source) != pdf or (report == CELL_PICTURE and (PurePosixPath(source).stem, row["page"])
+                                       != (row["key"], 1)):
+            raise ValueError("Independent one-page Print refers to a different fixture")
+        yield source, pdf, row["input_sha256"], row["pdf_sha256"], None, driver
 
 
 def verify_textbox_reuse(row, revision, read):
@@ -162,7 +202,7 @@ def verify_archived_hwpx_job(doc, raw, read):
     source = relative(doc["input"], {".hwpx"})
     pdf = relative(doc["pdf"], {".pdf"})
     job = doc.get("job_id")
-    valid_job = job is None if report == TOPOLOGY_PRINTS else isinstance(job, str) and JOB.fullmatch(job)
+    valid_job = job is None if report in REVIEWED_ONE_PAGE | {TOPOLOGY_PRINTS} else isinstance(job, str) and JOB.fullmatch(job)
     if (report not in REPORTS or digest(raw) != doc["reference_evidence_sha256"]
             or not valid_job):
         raise ValueError("Archived original HWPX Print report changed")

@@ -117,11 +117,9 @@ def read_measurements(corpus, inventory):
             if receipt_path.startswith(("samples/", "pdf/")) and not (receipt_path.endswith(".md") or receipt_path in REPORTS):
                 raise ValueError("Print reports in samples or PDF directories must use a registered Markdown archive")
             if receipt_path.startswith("tests/fixtures/") and receipt_path.endswith(".json"):
-                archived_fixture = (
-                    origin["revision"] == packet["inventory_revision"]
-                    and PurePosixPath(receipt_path) == PurePosixPath(source).with_name("hancom-evidence.json")
-                )
-                if not archived_fixture:
+                frozen_revision = origin["revision"] == packet["inventory_revision"]
+                archived_fixture = frozen_revision and PurePosixPath(receipt_path) == PurePosixPath(source).with_name("hancom-evidence.json")
+                if not frozen_revision or (not archived_fixture and receipt_path not in REPORTS):
                     raise ValueError("Fixture receipt must be pinned beside its frozen source")
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         measurement = exact(case["measurement"], "protocol compat native wasm")

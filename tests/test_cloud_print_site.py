@@ -5,8 +5,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, TEXTBOX_ORIGINAL, TITLE_EDITS,
-                               TITLE_EDIT_STEMS, TOPOLOGY_PRINTS, records, verify_textbox_reuse)
+from archived_hwpx_job import (ALPHA_INPUTS, ALPHA_ORACLE, ARCHIVE_KIND, CELL_PICTURE, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS,
+                               TEXTBOX_ORIGINAL, TITLE_EDITS, TITLE_EDIT_STEMS, TOPOLOGY_PRINTS, records,
+                               verify_textbox_reuse)
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -220,6 +221,12 @@ class CloudPrintSite(unittest.TestCase):
                 write_json(additions, dict(packet, documents=[dict(registered, **{field: value})]))
                 with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
                     read_measurements(self.corpus, self.inventory)
+        self.case["receipt_origin"]["path"] = CELL_PICTURE
+        self.save()
+        with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
+            read_measurements(self.corpus, self.inventory)
+        write_json(additions, dict(packet, documents=[dict(registered, reference_evidence=CELL_PICTURE)]))
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
 
     def test_title_edits_use_their_own_unprocessed_print_jobs(self):
         def companion(_):
@@ -250,6 +257,23 @@ class CloudPrintSite(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from the saved PDF"):
             list(records(TITLE_EDITS, evidence, companion))
 
+    def test_alpha_oracle_rejects_sibling_pdf_and_changed_input_claim(self):
+        note = ("넓은/좁은 입력을 내용 변경 없이 한컴 Office 2020 11.0.0.9136의 "
+                "Print(method 0, `hancom2020_pdf_driver_one_up`)로 출력했다.")
+        oracle = ("Independent Hancom Office2020 Print, method0, driveroneup; "
+                  "PDF frames and explicit Mask sizes extracted from original PDF objects; no source/layout edits")
+        cases = [dict(input=source, pdf=pdf, input_sha256="1" * 64, pdf_sha256="2" * 64)
+                 for source, pdf in ALPHA_INPUTS.items()]
+        report = dict(oracle=oracle, cases=cases)
+        self.assertEqual([row[:5] for row in records(ALPHA_ORACLE, report, lambda _: note.encode())],
+                         [(row["input"], row["pdf"], "1" * 64, "2" * 64, None) for row in cases])
+        with self.assertRaisesRegex(ValueError, "Print conditions differ"):
+            list(records(ALPHA_ORACLE, dict(report, oracle=oracle.replace("no source/layout edits", "edited")),
+                         lambda _: note.encode()))
+        cases[0]["pdf"] = cases[1]["pdf"]
+        with self.assertRaisesRegex(ValueError, "different fixture"):
+            list(records(ALPHA_ORACLE, report, lambda _: note.encode()))
+
     def test_topology_records_keep_distinct_prints_for_identical_inputs(self):
         parent = PurePosixPath(TOPOLOGY_PRINTS).parent
         shared = "1" * 64
@@ -266,6 +290,19 @@ class CloudPrintSite(unittest.TestCase):
         prints[1]["printedInputSha256"] = "4" * 64
         with self.assertRaisesRegex(ValueError, "exact generated input"):
             list(records(TOPOLOGY_PRINTS, report))
+
+    def test_cell_picture_print_requires_unprocessed_pair_on_page_one(self):
+        note = ("입력과 PDF는 같은 바이트의 쌍이다. 기준 PDF는 MCP engine 2020, Hancom 11.0.0.9136의 Print 출력이다. "
+                "`pdf_print_method=0`, `hancom2020_pdf_driver_one_up`, 입력 전처리 없음으로 출력한 전체 1쪽이다.")
+        row = dict(key="no-paper", input="tests/fixtures/pr8061_cell_picture_layer/no-paper.hwpx",
+                   pdf="pdf/pr8061_review/no-paper-2020.pdf", input_sha256="3" * 64, pdf_sha256="4" * 64, page=1)
+        report = dict(records=[row], expectation_source="Independent Hancom Print PDF image CTM, not RHWP layout or golden raster")
+        record, = records(CELL_PICTURE, report, lambda _: note.encode())
+        self.assertEqual(record[:5], (row["input"], row["pdf"], "3" * 64, "4" * 64, None))
+        self.assertEqual(record[5]["input_preprocess"], "none")
+        row["page"] = 2
+        with self.assertRaisesRegex(ValueError, "different fixture"):
+            list(records(CELL_PICTURE, report, lambda _: note.encode()))
 
     def test_palette_uses_the_2020_receipt_for_the_2022_layout(self):
         row = dict(input=self.source, input_sha256="3" * 64, pages=1)
