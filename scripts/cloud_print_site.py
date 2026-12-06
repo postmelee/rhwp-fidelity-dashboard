@@ -12,6 +12,7 @@ from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, r
 from corpus_inventory import ROOTS
 from indexed_print import BUILD, DRIVER_2024, MODES, relative
 from preview_presentation import table
+from recovered_print_tables import MICROSOFT_ONE_UP, TITLE_DESKTOP
 
 
 CANVAS_FAILURES = {
@@ -136,7 +137,9 @@ def read_measurements(corpus, inventory):
         table_record = False
         method_verified = type(printed["method"]) is int and printed["method"] == 0
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS
-        if registered_archive and (standard or service_profile_2022 or printed["mode"] in ("not recorded", "one-up")):
+        desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
+        if registered_archive and (standard or service_profile_2022 or desktop_title_print
+                                   or printed["mode"] in ("not recorded", "one-up")):
             if archived_prints is None:
                 from track_cohort import tracked_config
                 archived_prints = {row["input"]: row for row in tracked_config(
@@ -256,10 +259,12 @@ def build(corpus, out, inventory, *, packet=None):
             origin = case["receipt_origin"]
             url = f'https://github.com/edwardkim/rhwp/blob/{origin["revision"]}/{quote(origin["path"])}'
             archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
+        print_profile = ("Microsoft Print to PDF" if printed["mode"] == MICROSOFT_ONE_UP
+                         else f'service profile {printed["engine"]}')
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(case["source"])}</h3>'
             f'<p>rhwp <code>{sha}</code> · '
-            f'Hancom {printed["hancom_version"]} · service profile {printed["engine"]} · one-up Print · '
+            f'Hancom {printed["hancom_version"]} · {print_profile} · one-up Print · '
             f'Layout {measurement["compat"]} · 96 DPI</p>'
             f'{build_note}{archive_note}'
             f'<nav aria-label="Direct links to measured pages">{page_links}</nav>'

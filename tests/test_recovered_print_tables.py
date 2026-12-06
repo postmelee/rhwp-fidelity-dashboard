@@ -5,11 +5,28 @@ import unittest
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from recovered_print_tables import NOV3, check_source_and_conditions, verify_content
+from recovered_print_tables import MICROSOFT_ONE_UP, NOV3, TITLE_DESKTOP, check_source_and_conditions, verify_content
 from supplemental_print_notes import LINE, LINE_MODE, OUTLINE_PRINT
 
 
 class RecoveredPrintTables(unittest.TestCase):
+    def test_title_desktop_print_requires_pinned_driver_and_exact_input_row(self):
+        source = "samples/title-table-then-inline-table.hwpx"
+        pdf = "pdf/title_page_start/title-table-then-inline-table-hwpx-2024.pdf"
+        doc = {"reference_evidence": TITLE_DESKTOP, "input": source, "pdf": pdf,
+               "source_sha256": "a" * 64, "pdf_sha256": "b" * 64, "pages": 1,
+               "hancom": "2024", "hancom_version": "13.0.0.711", "print_mode": MICROSOFT_ONE_UP,
+               "print_method": "not recorded", "input_preprocess": "none", "compat": "2024"}
+        note = ("한글 2024 `13.0.0.711`, 자동화(`HWPFrame.HwpObject`)의 `Print` 액션\n"
+                "프린터 `Microsoft Print to PDF`, 파일로 인쇄, 전체 범위, 1부, 한 장에 한 쪽 100%.\n"
+                "각 PDF는 아래 표본 파일 바이트 그대로를 연 출력이다.\n"
+                f"| `{source}` | `{doc['source_sha256']}` | `{Path(pdf).name}` | `{doc['pdf_sha256']}` |\n")
+        check_source_and_conditions(doc, note.encode())
+        with self.assertRaisesRegex(ValueError, "conditions or paired digests differ"):
+            check_source_and_conditions({**doc, "print_mode": "frame_print_to_pdf_ex_one_up"}, note.encode())
+        with self.assertRaisesRegex(ValueError, "conditions or paired digests differ"):
+            check_source_and_conditions(doc, note.replace(doc["pdf_sha256"], "c" * 64).encode())
+
     def test_outline_provenance_requires_both_digests_on_one_table_row(self):
         doc = {"reference_evidence": OUTLINE_PRINT,
                "input": "mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_a.hwpx",
