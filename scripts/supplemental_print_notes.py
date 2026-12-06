@@ -31,6 +31,22 @@ SCAFFOLD_PRINT = f"{SCAFFOLD_WRAP}/README.md"
 TWO_PAGE_FIELDS = "mydocs/pr/archives/pr_7530_review.md"
 TWO_PAGE_FIELDS_SOURCE = "mydocs/pr/assets/semanticist21-20261005/pr7530/pr7530-production-save-two-pages.hwpx"
 TWO_PAGE_FIELDS_PDF = "pdf/semanticist21-20261005/pr7530/mcp/production-save-two-pages-hwpx-2020.pdf"
+TAC_EDIT_PRINT = "mydocs/pr/archives/pr_8085_review.md"
+TAC_EDIT_INPUTS = {
+    "tests/fixtures/issue_7642_unmarked_hwpx_edit_save/wide_tac_table.hwpx": (
+        "original", "원본", "원본", "00d32c70-1f43-4937-8898-1130f3a12383"),
+    "mydocs/pr/assets/pr_8085/edited_wide_tac_table.hwpx": (
+        "edited", "편집", "편집 HWPX", "7ef70fe5-a7ee-45c8-9f0a-ff0bc25659cb"),
+}
+TAC_CAPTION_ROOT = "pdf/semanticist21-20261008/tac-caption-independent-print-v358"
+TAC_CAPTION_PRINT = f"{TAC_CAPTION_ROOT}/README.md"
+TAC_CAPTION_INPUT = "samples/issue6575/tac_picture_line_top.hwpx"
+TAC_CAPTION_PDF = f"{TAC_CAPTION_ROOT}/tac-picture-line-top-ae4c01001405-2020.pdf"
+ARROW_ROOT = "samples/issue7688"
+ARROW_PRINT = f"{ARROW_ROOT}/README.md"
+ARROW_PAIRS = {f"{ARROW_ROOT}/arrow-controls/control-{control}.hwpx": f"{ARROW_ROOT}/reference/{output}-2020.pdf"
+               for control, output in (("1", "sizes-1"), ("2", "sizes-2"), ("3", "widths"),
+                                       ("short", "short"), ("compound", "compound"))}
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
 # attestation lines in each pinned note. Some notes describe multiple inputs.
@@ -147,6 +163,22 @@ BY_PAIR.update({
 BY_PAIR[(TWO_PAGE_FIELDS_SOURCE, TWO_PAGE_FIELDS_PDF, TWO_PAGE_FIELDS)] = (
     "2020", 2, ((85, 97),), ("두 입력 모두 버전 bucket2020, 한컴11.0.0.9136, PrintMethod0/one-up 출력이다.",
                             "`ae441e21-48e9-4678-a64f-c4cf75ee1956`", "HWP와 HWPX의 전체2쪽"))
+BY_PAIR.update({
+    (source, f"mydocs/pr/assets/pr_8085/{name}_hancom2020_print.pdf", TAC_EDIT_PRINT):
+    ("2020", 1, ((79, 102),), ("실제 한컴 버전은 `11.0.0.9136`", "`pdf_print_method=0`",
+                               "`pdf_output_mode=hancom2020_pdf_driver_one_up`", "용지 재지정 없이 원본 A4, 전체 1쪽을 인쇄했다."))
+    for source, (name, _, _, _) in TAC_EDIT_INPUTS.items()
+})
+BY_PAIR[(TAC_CAPTION_INPUT, TAC_CAPTION_PDF, TAC_CAPTION_PRINT)] = (
+    "2020", 1, ((5, 17),), (f"`{TAC_CAPTION_INPUT}`", "입력은 이미 커밋된 축소본이며 이번 변환에서 편집하지 않았다.",
+                            "두 결과 모두 PrintMethod0의 1-up 인쇄이며 실제 PDF는 각각1쪽이다."))
+BY_PAIR.update({
+    (source, pdf, ARROW_PRINT): ("2020", 1, ((2, 5), (15, 20)),
+                                ("기존 samples 입력은 원래 경로를 재사용한다.",
+                                 "검증에 사용한 한컴 Print PDF와 바이트가 동일",
+                                 "Hancom 2020 11.0.0.9136, `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`"))
+    for source, pdf in ARROW_PAIRS.items()
+})
 SUPPLEMENTAL_NOTES = {note for _, _, note in BY_PAIR}
 
 
@@ -169,6 +201,21 @@ def check_supplemental_note(doc, source, pdf, lines):
         job = "`ae441e21-48e9-4678-a64f-c4cf75ee1956`"
         if not any(line.startswith(f"| HWPX | {source_sha} | {job} | {pdf_sha} |") for line in selected):
             raise ValueError("Archived two-page Print did not bind the HWPX and PDF digests")
+    elif note == TAC_EDIT_PRINT:
+        _, label, digest_label, job = TAC_EDIT_INPUTS[source]
+        if (f"{digest_label} {source_sha}" not in evidence
+                or not any(line.startswith(f"| {label} HWPX / `{job}` |") and pdf_sha in line for line in selected)):
+            raise ValueError("Archived TAC edit Print did not bind the exact original or edited input")
+    elif note == TAC_CAPTION_PRINT:
+        job_row = "| 2020 | `0de49cd5-934a-4cf3-8025-0a448acd1b59` | `11.0.0.9136` | `hancom2020_pdf_driver_one_up` |"
+        if (f"입력 SHA-256: {source_sha}" not in evidence
+                or not any(line.startswith(job_row) and PurePosixPath(pdf).name in line and pdf_sha in line for line in selected)):
+            raise ValueError("Archived TAC caption Print did not bind the 2020 output to the original input")
+    elif note == ARROW_PRINT:
+        source_ref, pdf_ref = (PurePosixPath(path).relative_to(ARROW_ROOT) for path in (source, pdf))
+        expected = [f"[{source_ref.name}]({source_ref})", f"[{pdf_ref.name}]({pdf_ref})", source_sha, pdf_sha]
+        if not any([cell.strip() for cell in line.split("|")[2:6]] == expected for line in selected):
+            raise ValueError("Archived arrow Print does not bind the exact paths and digests on one row")
     elif note in {INLINE_PRINT, SCAFFOLD_PRINT}:
         stem = PurePosixPath(source).stem
         source_row = f"| `{stem}.hwpx` |" if note == INLINE_PRINT else f"| {stem} |"
