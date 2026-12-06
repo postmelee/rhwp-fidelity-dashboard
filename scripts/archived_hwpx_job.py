@@ -13,6 +13,7 @@ from recovered_print_tables import verify_content
 ARCHIVE_KIND = "archived-original-hwpx-job-v1"
 CAPTIONS = "mydocs/pr/assets/caption_autonumber_projection_20261021/provenance.json"
 NESTED = "mydocs/pr/assets/pr8300-maintainer-20261101/print-execution.json"
+PALETTE = "mydocs/pr/assets/issue_8160/palette-reference-refresh.json"
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -20,7 +21,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
-REPORTS = {CAPTIONS, NESTED} | SIDECARS
+REPORTS = {CAPTIONS, NESTED, PALETTE} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -35,6 +36,12 @@ def records(report, evidence):
         for row in evidence:
             if row["status"] == "succeeded":
                 yield row["input"], row["pdf"], row["inputSha256"], row["pdfSha256"], row["jobId"], row["printExecution"]
+    elif report == PALETTE:
+        for row in evidence["conversions"]:
+            execution = row["print_execution"]
+            if execution["engine"] == "2020":
+                yield (row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], row["job_id"],
+                       dict(execution, pdf_page_count=row["pages"]))
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
@@ -74,5 +81,6 @@ def verify_archived_hwpx_job(doc, raw, read):
         valid_creator = (re.fullmatch(r"Hwp 2020 \d+\.\d+\.\d+\.\d+", creator) if engine == "2020"
                          else creator == "Hancom PDF 1.3.0.550")
         if (len(data) != doc["pdf_bytes"] or driver.get("bytes", len(data)) != len(data) or len(output) != doc["pages"]
+                or driver.get("pdf_page_count", len(output)) != len(output)
                 or not valid_creator or metadata.get("Producer") != "Hancom PDF 1.3.0.550"):
             raise ValueError("Archived HWPX Print PDF size, product or page count differs")

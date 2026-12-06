@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_hwpx_job import ARCHIVE_KIND, SIDECARS
+from archived_hwpx_job import ARCHIVE_KIND, PALETTE, SIDECARS, records
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -202,6 +202,15 @@ class CloudPrintSite(unittest.TestCase):
                 write_json(additions, dict(packet, documents=[dict(registered, **{field: value})]))
                 with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
                     read_measurements(self.corpus, self.inventory)
+
+    def test_palette_uses_the_2020_receipt_for_the_2022_layout(self):
+        row = dict(input=self.source, input_sha256="3" * 64, pages=1)
+        report = {"conversions": [dict(row, pdf=f"pdf/control-{engine}.pdf", pdf_sha256=sha * 64,
+                                       job_id=engine, print_execution={"engine": engine})
+                                  for engine, sha in (("2020", "a"), ("2024", "b"))]}
+        found = list(records(PALETTE, report))
+        self.assertEqual(found, [(self.source, "pdf/control-2020.pdf", "3" * 64, "a" * 64, "2020",
+                                  {"engine": "2020", "pdf_page_count": 1})])
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()

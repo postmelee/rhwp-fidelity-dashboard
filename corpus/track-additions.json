@@ -5278,6 +5278,42 @@
           "job_id": "c3aab490-7906-4260-bcf8-7ea7c8409673"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8160/palette-reference-refresh.json",
+        "reference_evidence_sha256": "320e9d41919e0a51879cb4c4022baae966f60e733367f8fb679a6388ae67eb55",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-d2106ca6fca4d6f6",
+          "input": "pdf/issue7642-metafile-palette-visibility-20261017/bitmap-white-palette-controls.hwpx",
+          "source_sha256": "0460afdbe6ed8f9a4272cac1828645760038421a6aa03338c96d6e730a8cab55",
+          "pdf": "pdf/issue8160/bitmap-white-palette-controls-2020.pdf",
+          "pdf_sha256": "55b213c8164c59f4bdda482a4c7bd0756e5b1490db5df8d6f9f47a13af40a99c",
+          "pages": 1,
+          "pdf_bytes": 18818,
+          "job_id": "f18056ef-f258-47b5-a9a9-eb15ad481fef"
+        },
+        {
+          "id": "recovered-print-70a2a48521c4bc50",
+          "input": "pdf/issue7642-metafile-palette-visibility-20261017/bitmap-indexed-color-controls.hwpx",
+          "source_sha256": "b6e326a5a7b486a85cb49c599611ec80f39e516b3ac2c6a93efaf6241542e04b",
+          "pdf": "pdf/issue8160/bitmap-indexed-color-controls-2020.pdf",
+          "pdf_sha256": "40e2a63219f62a1bef22c229205e169261bdaeb2b070f2e29b4128ee51325859",
+          "pages": 1,
+          "pdf_bytes": 14687,
+          "job_id": "bb3dfe02-0aaf-4903-8893-9a4788d72267"
+        }
+      ]
     }
   ],
   "documents": [
