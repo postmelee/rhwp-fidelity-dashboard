@@ -11647,6 +11647,28 @@
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded",
       "job_id": "f4c76394-d428-4ed2-b3d1-9fa0470f3cfc"
+    },
+    {
+      "id": "archived-saved-db60d348586e4bee",
+      "input": "samples/issue1949_giant_cell_nested_tables_perf.hwp",
+      "compat": "2024",
+      "source_sha256": "ef10261cd29325116028e4f4f3e6be1a72c675eb771bddfd8484e7fe5aa94b4e",
+      "pdf": "pdf/issue1949-original-print-20261024/original-hwp-2024.pdf",
+      "pdf_sha256": "88706653cafe77001bcaa3f0ecfb4e64f08987c8d2caa08a66673822cc0fc52a",
+      "pages": 115,
+      "pdf_bytes": 985127,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/working/task_semanticist21_20261024_edit_frame_coordinate_space.md",
+      "reference_evidence_sha256": "be9a6c643f53e6766bb46de25b6205de0e3eca55085d37a0824a6a21034dd979",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": 0,
+      "print_mode": "frame_print_to_pdf_ex_one_up",
+      "input_preprocess": "scripts_disabled",
+      "job_id": "ae492a86-fbf1-403e-a0c9-4e07e3ec16cc",
+      "print_note": "mydocs/working/task_semanticist21_20261024_nested_saved_frame_owner.md",
+      "print_note_sha256": "f410306c68beeb12ecc1bf913bbd2b1465ea0f8f9953d0b2e2539668f5bb6ff8"
     }
   ]
 }

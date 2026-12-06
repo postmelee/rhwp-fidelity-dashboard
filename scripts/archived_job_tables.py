@@ -109,6 +109,9 @@ PASTE_JOBS = {
     "pr7508-internal-paste": "f4c76394-d428-4ed2-b3d1-9fa0470f3cfc",
     "pr7508-foreign-paste": "d00f95fe-f68a-44a9-8628-d4cfe80fb138",
 }
+GIANT_CELL_INPUT = "samples/issue1949_giant_cell_nested_tables_perf.hwp"
+GIANT_CELL_PDF = "pdf/issue1949-original-print-20261024/original-hwp-2024.pdf"
+GIANT_CELL_JOB = "ae492a86-fbf1-403e-a0c9-4e07e3ec16cc"
 TRANSFORM_PRINT_ROOT = "pdf/semanticist21-20261103"
 TRANSFORM_PRINT_REPORT = f"{TRANSFORM_PRINT_ROOT}/print-provenance.md"
 TRANSFORM_PRINTS = {
@@ -883,6 +886,38 @@ def verify_residual_2024_hwpx_print(doc, raw, source):
     verify_path_independent_hwpx(source)
 
 
+def giant_cell_print_report(report, source):
+    return report == NESTED_FRAME_REPORT and source == GIANT_CELL_INPUT
+
+
+def verify_giant_cell_print(doc, raw, source, read):
+    if (not giant_cell_print_report(doc["reference_evidence"], doc["input"])
+            or doc.get("print_note") != NESTED_FRAME_NOTE):
+        raise ValueError("Unexpected original or conditions note for the giant-cell Print")
+    actual = (doc["pdf"], doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["pages"],
+              doc["compat"], doc["input_preprocess"], doc.get("job_id"))
+    if (actual != (GIANT_CELL_PDF, "2024", "13.0.0.3901", "frame_print_to_pdf_ex_one_up",
+                   115, "2024", "scripts_disabled", GIANT_CELL_JOB)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("Archived giant-cell Print conditions differ")
+    pair = (f"`{GIANT_CELL_INPUT}`: SHA-256 `{doc['source_sha256']}`.\n"
+            f"  기준: [`original-hwp-2024.pdf`](../../{GIANT_CELL_PDF}),\n"
+            f"  SHA-256 `{doc['pdf_sha256']}`, engine 2024, 115쪽.\n  MCP job `{GIANT_CELL_JOB}`.")
+    if raw.decode().count(pair) != 1:
+        raise ValueError("The giant-cell Print archive does not identify the original and PDF")
+    revision = doc["reference_revision"]
+    note = checked_asset(read, revision, NESTED_FRAME_NOTE, doc["print_note_sha256"]).decode()
+    build = f"| HWP | 2024 `13.0.0.3901` | 115 | `{GIANT_CELL_JOB}` | `{doc['pdf_sha256']}` |"
+    settings = ("둘 다 PrintMethod 0이다. 2024는 `frame_print_to_pdf_ex_one_up`, 2020은\n"
+                "`hancom2020_pdf_driver_one_up`이다. HWP는 알려진 빈 스크립트 placeholder를\n"
+                "해시 대조한 후 비활성화했고, HWPX에는 스크립트가 없다. 원본은 변경하지 않았다.")
+    if note.splitlines().count(build) != 1 or note.count(settings) != 1:
+        raise ValueError("The giant-cell Print job lacks matching installed build or preprocessing evidence")
+    blanks = {stream: read(revision, f"src/parser/hwpx/blank2010_assets/{file}") for stream, file in BLANK_STREAMS.items()}
+    blanks["DocOptions/_LinkDoc"] = bytes(524)
+    verify_self_contained_hwp(source, blanks)
+
+
 def paste_print_report(report, source):
     path = PurePosixPath(source)
     return report == PASTE_PRINT and path.suffix == ".hwp" and str(path.parent) == PASTE_INPUTS and path.stem in PASTE_JOBS
@@ -1334,7 +1369,7 @@ def verify_archived_table_job(doc, raw, read):
         if doc["print_note"] != END_RUN_NOTE:
             raise ValueError("Unrecognized end-run fixture note")
         verify_end_run_report(doc, raw, checked_asset(read, revision, END_RUN_NOTE, doc["print_note_sha256"]))
-    elif report == NESTED_FRAME_REPORT:
+    elif report == NESTED_FRAME_REPORT and not giant_cell_print_report(report, doc["input"]):
         if doc["print_note"] != NESTED_FRAME_NOTE:
             raise ValueError("Unrecognized nested frame Print note")
         verify_original_nested_frame(doc, raw, checked_asset(read, revision, NESTED_FRAME_NOTE, doc["print_note_sha256"]))
@@ -1350,7 +1385,8 @@ def verify_archived_table_job(doc, raw, read):
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
-                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT, PASTE_PRINT,
+                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
+                        PASTE_PRINT, NESTED_FRAME_REPORT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1402,6 +1438,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_transform_print(doc, raw, source, read)
     if report == PASTE_PRINT:
         verify_paste_print(doc, raw, source, read)
+    if giant_cell_print_report(report, doc["input"]):
+        verify_giant_cell_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
