@@ -1,4 +1,5 @@
 """Recognize a restricted HWP5 package whose Print inputs do not depend on its path."""
+from hashlib import sha256
 from io import BytesIO
 import re
 from struct import unpack_from
@@ -39,7 +40,7 @@ def records(data):
         offset += size
 
 
-def verify_self_contained_hwp(raw, blank):
+def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None):
     import olefile
 
     try:
@@ -75,9 +76,16 @@ def verify_self_contained_hwp(raw, blank):
             if (len(image_records) != len(images)
                     or any(len(data) < 2 or data[0] & 15 != 1 for data in image_records)):
                 raise ValueError("HWP alias has an external or unknown binary resource")
+            local_fields = 0
             for path in sorted(body):
                 for tag, data in records(stream(path)):
-                    if tag == 84 or tag == 71 and (len(data) < 4 or data[3] == ord("%")):
+                    if tag == 71 and len(data) >= 4 and bytes(data[:4]) == b"klc%" and local_field_sha256:
+                        if sha256(data).hexdigest() != local_field_sha256:
+                            raise ValueError("HWP local ClickHere field differs from the archived fixture")
+                        local_fields += 1
+                    elif tag == 84 or tag == 71 and (len(data) < 4 or data[3] == ord("%")):
                         raise ValueError("HWP alias has a dynamic field or an embedded OLE object")
+            if local_field_sha256 and local_fields != 1:
+                raise ValueError("Expected one archived local ClickHere field")
     except (OSError, zlib.error) as error:
         raise ValueError("Malformed HWP alias package") from error
