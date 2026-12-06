@@ -5384,6 +5384,102 @@
           "pages": 1,
           "pdf_bytes": 10762,
           "job_id": "217dea1a-b514-4732-b207-c3725231eb3f"
+        },
+        {
+          "id": "static-hwpx-alias-f383982027132e4c",
+          "input": "tests/fixtures/pr8309/textbox-saved-bottom.hwpx",
+          "source_sha256": "5e21c5c7c4c137d25c068426b1d9c47c4b09ed84253ad3660cc1729a7287545d",
+          "pdf": "pdf/pr8309/textbox-reference-bottom-2024.pdf",
+          "pdf_sha256": "e11fdf106eed6da340c15ffb31a991c71831cb67c497f6143b9672afb4872d2e",
+          "pages": 1,
+          "pdf_bytes": 10762,
+          "job_id": "217dea1a-b514-4732-b207-c3725231eb3f",
+          "reference_alias_of": "recovered-print-cb1c75223d1aec6d",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-5a80c2a60cf12687",
+          "input": "tests/fixtures/pr8309/textbox-saved-center.hwpx",
+          "source_sha256": "d7e851d41bcb81073c30eb5bfce57fcd25fffefc477f3e294c00c4f0fa12d1f5",
+          "pdf": "pdf/pr8309/textbox-reference-center-2024.pdf",
+          "pdf_sha256": "3da851e606ebd990e9e6bd0a2975e8d362b74c62f81db9f06bc860f3a4303c92",
+          "pages": 1,
+          "pdf_bytes": 10761,
+          "job_id": "d5621eb9-72ec-403b-a5e6-3f81a6d20420",
+          "reference_alias_of": "recovered-print-7fdd7ce7ea74c7f5",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-c1b46e30c068003b",
+          "input": "tests/fixtures/pr8309/textbox-saved-default.hwpx",
+          "source_sha256": "1aa9243888fec3cfcffb9212e601957487f1fdcb648310be819b8ed932b87d8d",
+          "pdf": "pdf/pr8309/textbox-reference-top-2024.pdf",
+          "pdf_sha256": "752db14817204b90b7caca688e6e29da13676130b27cdec373fce6248c3fcf33",
+          "pages": 1,
+          "pdf_bytes": 10759,
+          "job_id": "7c00383b-bbda-475e-9e2e-9c397f860fa3",
+          "reference_alias_of": "recovered-print-a333629e4b5d4eb2",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-600c66852f41e13b",
+          "input": "tests/fixtures/pr8309/textbox-saved-top.hwpx",
+          "source_sha256": "1aa9243888fec3cfcffb9212e601957487f1fdcb648310be819b8ed932b87d8d",
+          "pdf": "pdf/pr8309/textbox-reference-top-2024.pdf",
+          "pdf_sha256": "752db14817204b90b7caca688e6e29da13676130b27cdec373fce6248c3fcf33",
+          "pages": 1,
+          "pdf_bytes": 10759,
+          "job_id": "7c00383b-bbda-475e-9e2e-9c397f860fa3",
+          "reference_alias_of": "recovered-print-a333629e4b5d4eb2",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-a3c5bb06f4183ddd",
+          "input": "tests/fixtures/pr8309-latest/textbox-saved-bottom.hwpx",
+          "source_sha256": "5e21c5c7c4c137d25c068426b1d9c47c4b09ed84253ad3660cc1729a7287545d",
+          "pdf": "pdf/pr8309/textbox-reference-bottom-2024.pdf",
+          "pdf_sha256": "e11fdf106eed6da340c15ffb31a991c71831cb67c497f6143b9672afb4872d2e",
+          "pages": 1,
+          "pdf_bytes": 10762,
+          "job_id": "217dea1a-b514-4732-b207-c3725231eb3f",
+          "reference_alias_of": "recovered-print-cb1c75223d1aec6d",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-a0946fd0434ce4d6",
+          "input": "tests/fixtures/pr8309-latest/textbox-saved-center.hwpx",
+          "source_sha256": "d7e851d41bcb81073c30eb5bfce57fcd25fffefc477f3e294c00c4f0fa12d1f5",
+          "pdf": "pdf/pr8309/textbox-reference-center-2024.pdf",
+          "pdf_sha256": "3da851e606ebd990e9e6bd0a2975e8d362b74c62f81db9f06bc860f3a4303c92",
+          "pages": 1,
+          "pdf_bytes": 10761,
+          "job_id": "d5621eb9-72ec-403b-a5e6-3f81a6d20420",
+          "reference_alias_of": "recovered-print-7fdd7ce7ea74c7f5",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-0b57427c5dee6718",
+          "input": "tests/fixtures/pr8309-latest/textbox-saved-default.hwpx",
+          "source_sha256": "1aa9243888fec3cfcffb9212e601957487f1fdcb648310be819b8ed932b87d8d",
+          "pdf": "pdf/pr8309/textbox-reference-top-2024.pdf",
+          "pdf_sha256": "752db14817204b90b7caca688e6e29da13676130b27cdec373fce6248c3fcf33",
+          "pages": 1,
+          "pdf_bytes": 10759,
+          "job_id": "7c00383b-bbda-475e-9e2e-9c397f860fa3",
+          "reference_alias_of": "recovered-print-a333629e4b5d4eb2",
+          "reference_alias_policy": "self-contained-hwpx-v1"
+        },
+        {
+          "id": "static-hwpx-alias-a449049b2566d101",
+          "input": "tests/fixtures/pr8309-latest/textbox-saved-top.hwpx",
+          "source_sha256": "1aa9243888fec3cfcffb9212e601957487f1fdcb648310be819b8ed932b87d8d",
+          "pdf": "pdf/pr8309/textbox-reference-top-2024.pdf",
+          "pdf_sha256": "752db14817204b90b7caca688e6e29da13676130b27cdec373fce6248c3fcf33",
+          "pages": 1,
+          "pdf_bytes": 10759,
+          "job_id": "7c00383b-bbda-475e-9e2e-9c397f860fa3",
+          "reference_alias_of": "recovered-print-a333629e4b5d4eb2",
+          "reference_alias_policy": "self-contained-hwpx-v1"
         }
       ]
     },
