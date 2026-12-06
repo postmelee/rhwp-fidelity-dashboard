@@ -7,7 +7,9 @@ import re
 from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
-from archived_job_tables import COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report
+from archived_job_tables import (
+    COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, title_page_print_report,
+)
 from archived_split_print import split_print_preprocess
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
@@ -144,7 +146,7 @@ def read_measurements(corpus, inventory):
         table_record = False
         method_verified = type(printed["method"]) is int and printed["method"] == 0
         saved_byte_report = source.endswith(".hwp") and receipt_path in SAVED_BYTE_REPORTS
-        blank_scripts_report = inert_hwp5_report(receipt_path, source)
+        blank_scripts_report = inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
         split_preprocess = split_print_preprocess(receipt_path, source)
         desktop_table = saved_byte_report or blank_scripts_report or split_preprocess is not None
         preprocessing = split_preprocess or ("not recorded" if saved_byte_report

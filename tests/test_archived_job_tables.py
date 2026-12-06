@@ -12,17 +12,53 @@ from archived_job_tables import (
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
     INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST,
     LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA, NESTED_EDGE_INPUTS, NESTED_EDGE_PRINT,
-    RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT,
+    RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT, TITLE_PAGE_PRINT,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_legacy_hwp3_print,
     verify_original_nested_frame,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
+    verify_title_page_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_title_page_print_binds_separate_jobs_and_requires_an_inert_saved_input(self):
+        source = b"title page fixture"
+        doc = dict(input="tests/fixtures/pr8144/nine-leading-empty.hwp",
+                   pdf="pdf/title_page_start/maintainer/nine-leading-empty-2024.pdf",
+                   source_sha256=sha256(source).hexdigest(), pdf_sha256="a" * 64, pages=1, pdf_bytes=10,
+                   hancom="2024", hancom_version="13.0.0.3901", print_mode="frame_print_to_pdf_ex_one_up",
+                   print_method=0, input_preprocess="scripts_disabled", compat="2024", job_id=self.job,
+                   reference_revision="fixed", reference_evidence=TITLE_PAGE_PRINT)
+        saved = {"target": "hwp", "status": "success", "job_id": "983a63a2-10ec-4219-95be-0b29b357e54f"}
+        printed = dict(job_id=self.job, input_filename="nine-leading-empty.hwp", target="pdf",
+                       mime_type="application/pdf", engine="2024", hancom_version="13.0.0.3901",
+                       pdf_print_method=0, pdf_output_mode=doc["print_mode"], input_preprocess="scripts_disabled",
+                       sha256=doc["pdf_sha256"], pdf_page_count=1, size=10, status="success",
+                       font_scope={"status": "verified"})
+
+        def archive(save, result):
+            return json.dumps({"hancom_outputs": [
+                {"path": doc["input"], "sha256": doc["source_sha256"], "job": save},
+                {"path": doc["pdf"], "sha256": doc["pdf_sha256"], "job": result},
+            ]}).encode()
+
+        def read_test_asset(_revision, _path):
+            return b"default asset"
+
+        with patch("archived_job_tables.layout_source", return_value="2024"), \
+                patch("archived_job_tables.verify_self_contained_hwp") as check_resources:
+            verify_title_page_print(doc, archive(saved, printed), source, read_test_asset)
+            self.assertEqual(check_resources.call_args.args[1]["DocOptions/_LinkDoc"], bytes(520) + bytes([1, 0, 0, 0]))
+            for changed in (dict(input_filename="same-host-full-row.hwp"), dict(pdf_print_method=False),
+                            dict(input_preprocess="none"), dict(pdf_page_count=2)):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    verify_title_page_print(doc, archive(saved, dict(printed, **changed)), source, read_test_asset)
+            with self.assertRaises(ValueError):
+                verify_title_page_print(doc, archive(dict(saved, job_id=self.job), printed), source, read_test_asset)
 
     def test_archived_hwp5_scripts_disabled_binds_the_saved_bytes_to_the_pdf(self):
         source = b"fixture"
