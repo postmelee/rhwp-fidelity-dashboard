@@ -7,7 +7,7 @@ import re
 from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
-from archived_job_tables import COLOR_PRINT_REPORT, SAVED_INPUT_REPORTS
+from archived_job_tables import COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from corpus_inventory import ROOTS
@@ -16,7 +16,7 @@ from preview_presentation import table
 from recovered_print_tables import MICROSOFT_ONE_UP, TITLE_DESKTOP
 
 
-SAVED_BYTE_REPORTS = {COLOR_PRINT_REPORT, *SAVED_INPUT_REPORTS}
+SAVED_BYTE_REPORTS = {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, *SAVED_INPUT_REPORTS}
 
 
 CANVAS_FAILURES = {
@@ -294,7 +294,10 @@ def build(corpus, out, inventory, *, packet=None):
             origin = case["receipt_origin"]
             url = f'https://github.com/edwardkim/rhwp/blob/{origin["revision"]}/{quote(origin["path"])}'
             archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
-            if case["source"].endswith(".hwp") and origin["path"] in SAVED_BYTE_REPORTS:
+            if origin["path"] == LEGACY_HWP3_PRINT:
+                archive_note = (f'<p>Original HWP 3.0 with 13 embedded pictures. Preprocessing was not recorded. '
+                                f'<a href="{escape(url)}">Archived Print evidence</a></p>')
+            elif case["source"].endswith(".hwp") and origin["path"] in SAVED_BYTE_REPORTS:
                 archive_note = (f'<p>Same saved input, with blank scripts and no external resources. Preprocessing was not recorded. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
             if "reused_print_from" in case:
