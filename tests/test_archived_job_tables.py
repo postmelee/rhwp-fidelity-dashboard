@@ -9,15 +9,37 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
+    LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA,
     RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
-    verify_archived_table_row, verify_end_run_report, verify_original_nested_frame, verify_restored_resource_print,
+    verify_archived_table_row, verify_end_run_report, verify_legacy_hwp3_print, verify_original_nested_frame,
+    verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_legacy_hwp3_print_is_bound_to_the_reviewed_format_and_resources(self):
+        source = b"HWP Document File V3.00"
+        row = dict(source=LEGACY_HWP3_INPUT, source_sha256=LEGACY_HWP3_SHA, pdf=LEGACY_HWP3_PDF,
+                   pdf_sha256="a" * 64, pages=36, job_id=self.job, engine="2020", hancom_version="11.0.0.9136",
+                   output_mode="hancom2020_pdf_driver_one_up", print_method=0)
+        raw = json.dumps(row).encode()
+        doc = dict(input=row["source"], source_sha256=row["source_sha256"], pdf=row["pdf"],
+                   pdf_sha256=row["pdf_sha256"], pages=36, job_id=self.job, hancom=row["engine"],
+                   hancom_version=row["hancom_version"], print_mode=row["output_mode"], print_method=0,
+                   compat="2022", input_preprocess="not recorded", reference_revision="b" * 40)
+        with patch("archived_job_tables.checked_asset") as test_evidence:
+            verify_legacy_hwp3_print(doc, raw, source, None)
+            test_evidence.assert_called_once_with(None, doc["reference_revision"], LEGACY_HWP3_RESOURCE_TEST,
+                                                  LEGACY_HWP3_RESOURCE_TEST_SHA)
+            with self.assertRaises(ValueError):
+                verify_legacy_hwp3_print(doc, raw, b"HWP Document File", None)
+            for changed in (dict(source_sha256="c" * 64), dict(pages=35), dict(input_preprocess="scripts_disabled")):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    verify_legacy_hwp3_print(dict(doc, **changed), raw, source, None)
 
     def test_saved_textbox_alias_requires_the_same_original_and_print_mode(self):
         source = b"stored HWP fixture"

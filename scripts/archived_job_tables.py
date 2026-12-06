@@ -43,6 +43,12 @@ COLOR_PRINT_STEMS = {"hancom-color-probe-2024", "hancom-color-probe-cross-2024",
 TEXTBOX_PRINT = "mydocs/pr/assets/pr8309-maintainer-20261102/saved-print-execution.json"
 NESTED_SAVED_PRINT = "mydocs/pr/assets/pr8300-maintainer-20261101/print-execution.json"
 SAVED_INPUT_REPORTS = {TEXTBOX_PRINT, NESTED_SAVED_PRINT}
+LEGACY_HWP3_PRINT = "mydocs/pr/assets/issue8219/sample4/evidence.json"
+LEGACY_HWP3_INPUT = "samples/hwp3-sample4.hwp"
+LEGACY_HWP3_PDF = "pdf/hwp3-sample4-2020.pdf"
+LEGACY_HWP3_SHA = "f25a3ec30f54e045a492e9a9c97efaac8628e3b5fde024418bee743e6fdcebc4"
+LEGACY_HWP3_RESOURCE_TEST = "tests/cases/issue_8218_hwp3_link_bindata_order.rs"
+LEGACY_HWP3_RESOURCE_TEST_SHA = "079c575f4bc0a2d148dcb00614261d68f15b383ac6fd08093b1ac86ef4d6aeb1"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -369,6 +375,24 @@ def verify_saved_input_print(doc, raw, source, read):
     verify_self_contained_hwp(source, blank)
 
 
+def verify_legacy_hwp3_print(doc, raw, source, read):
+    """Bind the legacy format to the reviewed source and embedded-picture regression."""
+    params = ("2020", "11.0.0.9136", MODES["2020"][1])
+    if ((doc["input"], doc["pdf"], doc["source_sha256"]) != (LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_SHA)
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"]) != params
+            or (doc["compat"], doc["input_preprocess"], doc["pages"]) != ("2022", "not recorded", 36)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or not source.startswith(b"HWP Document File V3.00") or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Archived legacy HWP3 Print conditions differ")
+    expected = dict(source=LEGACY_HWP3_INPUT, source_sha256=LEGACY_HWP3_SHA, pdf=LEGACY_HWP3_PDF,
+                    pdf_sha256=doc["pdf_sha256"], pages=36, job_id=doc["job_id"], engine=params[0],
+                    hancom_version=params[1], output_mode=params[2], print_method=0)
+    row = json.loads(raw)
+    if any(row.get(key) != value for key, value in expected.items()) or type(row["print_method"]) is not int:
+        raise ValueError("Legacy HWP3 Print receipt differs")
+    checked_asset(read, doc["reference_revision"], LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA)
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -392,13 +416,15 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report != COLOR_PRINT_REPORT and report not in SAVED_INPUT_REPORTS:
+    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
         verify_saved_color_print(doc, raw, source, read)
     if report in SAVED_INPUT_REPORTS:
         verify_saved_input_print(doc, raw, source, read)
+    if report == LEGACY_HWP3_PRINT:
+        verify_legacy_hwp3_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
