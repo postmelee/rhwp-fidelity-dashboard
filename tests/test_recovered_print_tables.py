@@ -6,10 +6,46 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from recovered_print_tables import MICROSOFT_ONE_UP, NOV3, TITLE_DESKTOP, check_source_and_conditions, verify_content
-from supplemental_print_notes import LINE, LINE_MODE, OUTLINE_PRINT, SCAFFOLD_PRINT, SCAFFOLD_WRAP
+from supplemental_print_notes import ARROW_PAIRS, ARROW_PRINT, LINE, LINE_MODE, OUTLINE_PRINT, SCAFFOLD_PRINT, SCAFFOLD_WRAP, TAC_EDIT_INPUTS, TAC_EDIT_PRINT
 
 
 class RecoveredPrintTables(unittest.TestCase):
+    def test_arrow_print_row_binds_both_relative_paths_and_digests(self):
+        source, pdf = next(iter(ARROW_PAIRS.items()))
+        source_sha, pdf_sha = "a" * 64, "b" * 64
+        doc = {"reference_evidence": ARROW_PRINT, "input": source, "pdf": pdf,
+               "source_sha256": source_sha, "pdf_sha256": pdf_sha, "pages": 1,
+               "hancom": "2020", "hancom_version": "11.0.0.9136", "print_mode": "hancom2020_pdf_driver_one_up",
+               "print_method": 0, "input_preprocess": "none", "compat": "2022"}
+        note = ("\n\n기존 samples 입력은 원래 경로를 재사용한다. 검증에 사용한 한컴 Print PDF와 바이트가 동일\n"
+                "\nHancom 2020 11.0.0.9136, `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`\n" + "\n" * 10
+                + f"| sizes-1 | [control-1.hwpx](arrow-controls/control-1.hwpx) | "
+                  f"[sizes-1-2020.pdf](reference/sizes-1-2020.pdf) | `{source_sha}` | `{pdf_sha}` |\n")
+        check_source_and_conditions(doc, note.encode())
+        swapped = note.replace("reference/sizes-1-2020.pdf", "reference/sizes-2-2020.pdf")
+        with self.assertRaisesRegex(ValueError, "exact paths and digests"):
+            check_source_and_conditions(doc, swapped.encode())
+
+    def test_original_tac_edit_cannot_use_the_edited_print_digest(self):
+        original, edited = TAC_EDIT_INPUTS
+        original_sha, edited_sha, original_pdf_sha, edited_pdf_sha = (digit * 64 for digit in "abcd")
+        original_job = TAC_EDIT_INPUTS[original][3]
+        edited_job = TAC_EDIT_INPUTS[edited][3]
+        doc = {"reference_evidence": TAC_EDIT_PRINT, "input": original,
+               "pdf": "mydocs/pr/assets/pr_8085/original_hancom2020_print.pdf",
+               "source_sha256": original_sha, "pdf_sha256": original_pdf_sha, "pages": 1,
+               "hancom": "2020", "hancom_version": "11.0.0.9136", "print_mode": "hancom2020_pdf_driver_one_up",
+               "print_method": 0, "input_preprocess": "none", "compat": "2022"}
+        note = ("\n" * 79 + f"원본 `{original_sha}`, 편집 HWPX `{edited_sha}`\n"
+                "실제 한컴 버전은 `11.0.0.9136`\n"
+                "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`\n"
+                "용지 재지정 없이 원본 A4, 전체 1쪽을 인쇄했다.\n"
+                f"| 원본 HWPX / `{original_job}` | `{original_pdf_sha}` | 1 |\n"
+                f"| 편집 HWPX / `{edited_job}` | `{edited_pdf_sha}` | 1 |\n")
+        check_source_and_conditions(doc, note.encode())
+        with self.assertRaisesRegex(ValueError, "exact original or edited input"):
+            check_source_and_conditions({**doc, "pdf_sha256": edited_pdf_sha}, note.encode())
+
     def test_scaffold_after_print_does_not_admit_before_digest(self):
         input_path = f"{SCAFFOLD_WRAP}/inputs/after/cellwrap.hwpx"
         pdf = "pdf/issue-8424/cellwrap-2024.pdf"
