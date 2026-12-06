@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_hwpx_job import (ALPHA_INPUTS, ALPHA_ORACLE, ARCHIVE_KIND, CELL_PICTURE, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS,
                                TEXTBOX_ORIGINAL, TITLE_EDITS, TITLE_EDIT_STEMS, TOPOLOGY_PRINTS, records,
                                verify_textbox_reuse)
+from archived_job_tables import MANUAL_MULTILINE_INPUTS, MANUAL_MULTILINE_PRINT
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -435,6 +436,39 @@ class CloudPrintSite(unittest.TestCase):
         self.save()
         with self.assertRaises(ValueError):
             read_measurements(self.corpus, self.inventory)
+
+    def test_manual_hancom_2022_keeps_its_product_and_unrecorded_mode(self):
+        source = min(MANUAL_MULTILINE_INPUTS)
+        revision = self.inventory["source_revision"]
+        intake = self.corpus / "print-acquisition.tsv"
+        intake.write_text(intake.read_text().replace(self.source, source))
+        self.case["source"] = source
+        self.case["print"].update(engine="2022", hancom_version="12.0.0.4605", method="not recorded",
+                                  mode="not recorded", input_preprocess="not recorded")
+        self.save()
+        with self.assertRaises(ValueError):
+            read_measurements(self.corpus, self.inventory)
+        note = MANUAL_MULTILINE_PRINT
+        self.case["receipt_origin"] = dict(revision=revision, path=note)
+        evidence = {key: "8" * 64 for key in ("build_sha256", "native_sha256", "wasm_sha256",
+                                              "javascript_sha256", "environment_sha256")}
+        self.case["evidence"] = dict(evidence, tsv_sha256=dict.fromkeys(("native", "wasm"), "9" * 64),
+                                     manifest_sha256=dict.fromkeys(("native", "wasm"), "a" * 64))
+        registered = dict(id="manual-form-2022", input=source, source_sha256=self.case["source_sha256"],
+                          pdf_sha256=self.case["pdf_sha256"], pages=1, compat="2022", hancom="2022",
+                          hancom_version="12.0.0.4605", input_preprocess="not recorded", print_mode="not recorded",
+                          print_method="not recorded", reference_archive="archived-desktop-job-table-v1",
+                          reference_revision=revision, reference_evidence=note,
+                          reference_evidence_sha256=self.case["receipt_sha256"])
+        write_json(self.corpus / "receipt-cohort.json", dict(corpus_sha=revision, documents=[]))
+        write_json(self.corpus / "track-additions.json", dict(corpus_sha=revision, registry="registry.json",
+                                                            documents=[registered]))
+        self.save()
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        html = (out / "cloud-print.html").read_text()
+        self.assertIn("Hancom 12.0.0.4605 · manual Print · mode not recorded", html)
+        self.assertNotIn("service profile 2022", html)
 
     def test_revision_counts_each_proven_path_once_across_environments(self):
         engine, inventory = self.case["engine_sha"], self.inventory["source_revision"]

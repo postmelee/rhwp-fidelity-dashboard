@@ -9,8 +9,8 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
-    caret_axis_print_report, manual_form_print_report, manual_hwp3_print_report, nested_boundary_print_report,
-    page_and_table_print_report,
+    caret_axis_print_report, manual_form_print_report, manual_hwp3_print_report, manual_multiline_print_report,
+    nested_boundary_print_report, page_and_table_print_report, point_supplier_print_report,
     successor_spacing_print_report,
     square_wrap_print_report, title_page_print_report,
 )
@@ -138,8 +138,11 @@ def read_measurements(corpus, inventory):
                     raise ValueError("Fixture receipt must be pinned beside its frozen source")
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         measurement = exact(case["measurement"], "protocol compat native wasm")
-        engine = match(re.compile(r"2020|2024"), printed["engine"])
-        major, mode = MODES[engine]
+        engine = match(re.compile(r"2020|2022|2024"), printed["engine"])
+        manual_multiline = manual_multiline_print_report(receipt_path, source)
+        if engine == "2022" and not manual_multiline:
+            raise ValueError("Hancom 2022 requires the reviewed manual Print archive")
+        major, mode = MODES.get(engine, ("12", "not recorded"))
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
         version = match(BUILD, printed["hancom_version"])
         pages = integer(printed["pages"], 100000)
@@ -154,7 +157,9 @@ def read_measurements(corpus, inventory):
                              or square_wrap_print_report(receipt_path, source)
                              or page_and_table_print_report(receipt_path, source)
                              or caret_axis_print_report(receipt_path, source)
+                             or point_supplier_print_report(receipt_path, source)
                              or manual_form_print_report(receipt_path, source)
+                             or manual_multiline
                              or manual_hwp3_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         blank_scripts_report = (inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
@@ -326,12 +331,16 @@ def build(corpus, out, inventory, *, packet=None):
             if "reused_print_from" in case:
                 archive_note = (f'<p>Reused independent Print from <code>{escape(case["reused_print_from"])}</code>. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
-        print_profile = ("Microsoft Print to PDF" if printed["mode"] == MICROSOFT_ONE_UP
-                         else f'service profile {printed["engine"]}')
+        if printed["engine"] == "2022":
+            print_profile = "manual Print · mode not recorded"
+        else:
+            driver = ("Microsoft Print to PDF" if printed["mode"] == MICROSOFT_ONE_UP
+                      else f'service profile {printed["engine"]}')
+            print_profile = f"{driver} · one-up Print"
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(case["source"])}</h3>'
             f'<p>rhwp <code>{sha}</code> · '
-            f'Hancom {printed["hancom_version"]} · {print_profile} · one-up Print · '
+            f'Hancom {printed["hancom_version"]} · {print_profile} · '
             f'Layout {measurement["compat"]} · 96 DPI</p>'
             f'{build_note}{archive_note}'
             f'<nav aria-label="Direct links to measured pages">{page_links}</nav>'
