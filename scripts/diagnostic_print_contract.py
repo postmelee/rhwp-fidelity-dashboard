@@ -1,6 +1,10 @@
 """Join archived diagnostic Print job records to explicit source/PDF digests."""
 
 import json
+from io import BytesIO
+from pathlib import PurePosixPath
+from struct import unpack_from
+from zipfile import ZipFile
 
 
 RASTER_ROOT = "mydocs/pr/assets/issue_8160/"
@@ -8,6 +12,65 @@ RASTER_INPUTS = RASTER_ROOT + "independent-inputs.json"
 STORED_TITLE = "mydocs/pr/assets/issue_1549/stored_title_contract/preservation.json"
 ITALIC_CONTRACT = "synthetic-italic-print-contract.json"
 ITALIC_SOURCE = "samples/issue8160/synthetic-italic-independent.hwpx"
+WMF_STAGE2 = "mydocs/working/task_m100_8160_stage2.md"
+WMF_STAGE3 = "mydocs/working/task_m100_8160_stage3.md"
+WMF_ROP = RASTER_ROOT + "wmf-source-rop-pair-contract.json"
+WMF_PROBES = ("wmf-fixed-face-dx", "wmf-nested-raster-unique", "wmf-polygon-order", "wmf-source-pair")
+WMF_INPUTS = {f"samples/issue8160/{stem}-independent.hwpx" for stem in WMF_PROBES}
+WMF_COMMANDS = {0x0000, 0x0102, 0x0103, 0x0107, 0x012d, 0x012e, 0x0209, 0x020b, 0x020c,
+                0x02fa, 0x02fb, 0x02fc, 0x0324, 0x061d, 0x0a32, 0x0b41}
+
+
+def verify_probe_metafiles(source):
+    from archived_job_tables import verify_path_independent_hwpx
+
+    verify_path_independent_hwpx(source)
+    with ZipFile(BytesIO(source)) as package:
+        entries = [name for name in package.namelist() if name.startswith("BinData/")]
+        if not entries or any(not PurePosixPath(name).name.endswith(".wmf") for name in entries):
+            raise ValueError("Unexpected embedded resource in a WMF Print probe")
+        for entry in entries:
+            body = package.read(entry)
+            position = 22 if body.startswith(bytes.fromhex("d7cdc69a")) else 0
+            if position + 18 > len(body):
+                raise ValueError("Truncated WMF header")
+            kind, header_size = unpack_from("<HH", body, position)
+            if kind not in (1, 2) or header_size != 9:
+                raise ValueError("Unexpected standard WMF header")
+            position += 18
+            last = None
+            while position < len(body):
+                if last == 0 or position + 6 > len(body):
+                    raise ValueError("Unexpected data after WMF EOF or truncated record")
+                length, last = unpack_from("<IH", body, position)
+                if length < 3 or last not in WMF_COMMANDS or position + length * 2 > len(body):
+                    raise ValueError("Unexpected embedded WMF command or record length")
+                position += length * 2
+            if last != 0:
+                raise ValueError("Missing WMF EOF")
+
+
+def wmf_probe_records(evidence, read):
+    for stem in WMF_PROBES:
+        source = f"samples/issue8160/{stem}-independent.hwpx"
+        pdf = f"pdf/issue8160/{stem}-independent-2020.pdf"
+        saved, = [row for row in evidence["files"] if row["path"] == source]
+        output, = [row for row in evidence["files"] if row["path"] == pdf]
+        job = output["mcp"]
+        result = job["result"]
+        if stem == "wmf-source-pair":
+            contract = json.loads(read(WMF_ROP))
+            pdfs = {str(row["engine"]): row["sha256"] for row in contract["independent_pdfs"]}
+            named_input = (contract["independent_input_sha256"], pdfs["2020"]) == (saved["sha256"], output["sha256"])
+        else:
+            note = read(WMF_STAGE3 if stem == "wmf-fixed-face-dx" else WMF_STAGE2).decode()
+            key = job["job_id"] if stem == "wmf-fixed-face-dx" else saved["sha256"]
+            section = note.index(PurePosixPath(source).name)
+            named_input = key in note[section:section + 420]
+        if (not named_input or (job["status"], job["engine"], result["input_format"], result["format"], result["bytes"])
+                != ("succeeded", "2020", "hwpx", "pdf", output["bytes"])):
+            raise ValueError("The WMF Print probe differs from the anchored input or terminal receipt")
+        yield source, pdf, saved["sha256"], output["sha256"], job["job_id"], dict(result, engine=job["engine"])
 
 
 def synthetic_italic_record(evidence, read):

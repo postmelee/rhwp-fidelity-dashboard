@@ -330,7 +330,10 @@ async function test(browser) {
     const lastPage = links.getByRole("link").last();
     const pageAnchor = await lastPage.getAttribute("href");
     await lastPage.focus();
-    await page.keyboard.press("Enter");
+    await Promise.all([
+        page.waitForURL(url => url.hash === pageAnchor),
+        page.keyboard.press("Enter"),
+    ]);
     assert.equal(new URL(page.url()).hash, pageAnchor);
     await page.reload();
     assert.equal(await page.locator(pageAnchor).count(), 1);

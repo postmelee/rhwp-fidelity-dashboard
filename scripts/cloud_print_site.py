@@ -24,6 +24,7 @@ from archived_split_print import split_print_preprocess
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from corpus_inventory import ROOTS
+from diagnostic_print_contract import RASTER_INPUTS, WMF_INPUTS
 from indexed_print import BUILD, DRIVER_2024, MODES, relative
 from preview_presentation import table
 from recovered_print_tables import MICROSOFT_ONE_UP, TITLE_DESKTOP
@@ -187,7 +188,8 @@ def read_measurements(corpus, inventory):
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
                          or control_7600_print_report(receipt_path, source) or hatch_review)
-        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review
+        original_wmf = receipt_path == RASTER_INPUTS and source in WMF_INPUTS
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
@@ -251,7 +253,7 @@ def read_measurements(corpus, inventory):
         elif (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
               or not method_verified
               or printed["input_preprocess"] != preprocessing
-              or desktop_table and "evidence" not in case):
+              or (desktop_table or original_wmf) and "evidence" not in case):
             raise ValueError("Unverified independent Print conditions")
 
         if measurement["protocol"] != PROTOCOL or measurement["compat"] not in ("2022", "2024"):
@@ -264,7 +266,7 @@ def read_measurements(corpus, inventory):
                 integer(score, 10000)
         if "evidence" in case:
             fields = "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256"
-            with_manifests = reuse is not None or desktop_table
+            with_manifests = reuse is not None or desktop_table or original_wmf
             evidence = exact(case["evidence"], fields + (" manifest_sha256" if with_manifests else ""))
             tsv = exact(evidence["tsv_sha256"], "native wasm")
             manifests = exact(evidence["manifest_sha256"], "native wasm") if with_manifests else {}
