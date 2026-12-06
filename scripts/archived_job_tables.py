@@ -1594,6 +1594,48 @@ def verify_line_seg_marker_print(doc, raw, read):
             raise ValueError("The historical Hancom PDF differs from its recorded one-page output")
 
 
+NEWSLETTER_PRINT_RECEIPTS = "mydocs/working/assets/review_integration_20261026/validation/safety-reference-prints.json"
+NEWSLETTER_PRINT_SOURCE = "samples/issue6712/중국어_2026년 8호 가정통신문_여름철 영유아 감염병 예방.hwp"
+NEWSLETTER_PRINT_SOURCE_SHA = "34a5964fa791ae662052cba8482efae682f13b45a0c0cd6ce633425566a2d5a9"
+NEWSLETTER_PRINT_JOB = "bad19d94-ee0a-4b09-a1bf-f528714ec5af"
+NEWSLETTER_UNUSED_IMAGES = {"BinData/BIN0001.JPG", "BinData/BIN0002.BMP", "BinData/BIN0003.PNG"}
+
+
+def newsletter_image_print_report(report, source):
+    return report == NEWSLETTER_PRINT_RECEIPTS and source == NEWSLETTER_PRINT_SOURCE
+
+
+def verify_newsletter_image_print(doc, raw, read):
+    source, revision = doc["input"], doc["reference_revision"]
+    mode = "frame_print_to_pdf_ex_one_up"
+    if (not newsletter_image_print_report(doc["reference_evidence"], source)
+            or (doc["source_sha256"], doc["job_id"], doc["pages"], doc["hancom"], doc["hancom_version"],
+                doc["print_mode"], doc["input_preprocess"]) != (NEWSLETTER_PRINT_SOURCE_SHA, NEWSLETTER_PRINT_JOB,
+                2, "2024", "13.0.0.3901", mode, "scripts_disabled")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("Historical newsletter Print conditions differ")
+    row, = [entry for entry in json.loads(raw) if entry["input"] == source]
+    result = row["actual_print_result"]
+    font_scope = result["font_scope"]
+    if (row["input_matches_committed_blob"] is not True
+            or (row["input_sha256"], row["pdf"], row["pdf_sha256"], row["pdf_bytes"], row["job_id"]) != (
+                doc["source_sha256"], doc["pdf"], doc["pdf_sha256"], doc["pdf_bytes"], doc["job_id"])
+            or type(result["pdf_print_method"]) is not int
+            or (result["job_id"], result["status"], result["engine"], result["hancom_version"], result["bytes"],
+                result["pdf_page_count"], result["pdf_print_method"], result["pdf_output_mode"], result["input_preprocess"],
+                font_scope["status"], font_scope["registered_font_count"], font_scope["failed_font_count"]) != (
+                doc["job_id"], "success", "2024", "13.0.0.3901", doc["pdf_bytes"], 2, 0, mode,
+                "scripts_disabled", "verified", 2, 0)):
+        raise ValueError("The newsletter receipt differs from the exact original or PDF")
+    data = checked_asset(read, revision, source, doc["source_sha256"])
+    if layout_source(data, doc) != doc["compat"]:
+        raise ValueError("The newsletter layout generation differs")
+    blanks = {name: read(revision, "src/parser/hwpx/blank2010_assets/" + filename)
+              for name, filename in BLANK_STREAMS.items()}
+    blanks["DocOptions/_LinkDoc"] = bytes(524)
+    verify_self_contained_hwp(data, blanks, unused_images=NEWSLETTER_UNUSED_IMAGES)
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -1629,7 +1671,7 @@ def verify_archived_table_job(doc, raw, read):
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
                         BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
                         PASTE_PRINT, NESTED_FRAME_REPORT, SAMPLE16_PRINT_TABLE,
-                        *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
+                        *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS} and not newsletter_image_print_report(report, doc["input"]):
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -1664,6 +1706,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_point_supplier_print(doc, raw, source, read)
     if report == MANUAL_MULTILINE_PRINT:
         verify_manual_multiline_print(doc, raw, source)
+    if newsletter_image_print_report(report, doc["input"]):
+        verify_newsletter_image_print(doc, raw, read)
     if report in {ADAPTER_PRINT, PARTIAL_TABLE_PRINT}:
         verify_archived_hwp_adapter_or_table(doc, raw, source, read)
     if report == CAPTION_LADDER_REPORT:

@@ -40,7 +40,24 @@ def records(data):
         offset += size
 
 
-def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None):
+def verify_embedded_image_references(image_records, images, unused_images):
+    referenced = set()
+    for entry in image_records:
+        if len(entry) < 6 or entry[0] & 15 != 1:
+            raise ValueError("HWP image record is not embedded")
+        storage_id, extension_size = unpack_from("<HH", entry, 2)
+        extension = str(bytes(entry[6:]), "utf-16le", errors="replace")
+        if len(entry) != 6 + extension_size * 2 or not re.fullmatch(r"(?i:bmp|gif|jpe?g|png)", extension):
+            raise ValueError("HWP embedded image record has an invalid extension")
+        referenced.add(f"BinData/BIN{storage_id:04X}.{extension}".casefold())
+    available = {image.casefold() for image in images}
+    unused = {image.casefold() for image in unused_images}
+    if (len(referenced) != len(image_records) or len(available) != len(images)
+            or referenced & unused or referenced | unused != available):
+        raise ValueError("HWP image references or expected unused streams differ")
+
+
+def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None, unused_images=()):
     import olefile
 
     try:
@@ -73,8 +90,10 @@ def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None):
             if any(path not in paths or doc.openstream(path).read(len(data) + 1) != data for path, data in blank.items()):
                 raise ValueError("HWP alias has nondefault links or scripts")
             image_records = [value for tag, value in records(stream("DocInfo")) if tag == 18]
-            if (len(image_records) != len(images)
-                    or any(len(data) < 2 or data[0] & 15 != 1 for data in image_records)):
+            if unused_images:
+                verify_embedded_image_references(image_records, images, unused_images)
+            elif (len(image_records) != len(images)
+                  or any(len(data) < 2 or data[0] & 15 != 1 for data in image_records)):
                 raise ValueError("HWP alias has an external or unknown binary resource")
             local_fields = 0
             for path in sorted(body):
