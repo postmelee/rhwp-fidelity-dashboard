@@ -120,6 +120,14 @@ SAMPLE16_PRINT_SHA = "6a3cdf2c148bf39f40ab06e847767e7f722543fce59e6ee4328ef44b83
 SAMPLE16_PRINT_PDF = "mydocs/pr/assets/pr_7600_control_print_20261006/input-17-hwp3-sample16-hwp5-2024.pdf"
 SAMPLE16_PRINT_JOB = "228402de-7723-4344-8823-9a71a65c2ead"
 SAMPLE16_ALIAS_POLICY = "reviewed-sample16-hwp-v1"
+CONTROL_7600_PRINTS = {
+    "samples/test-image.hwp": (18, 5, "0b39bf1a-dd27-4737-8e94-43e49bc9dbfc",
+                               "a854b822c3150d9731b8ba0687160b2120be1078fc5c91221566a15176de3e20"),
+    "samples/수식-문자처럼취급-아님.hwp": (19, 1, "17eb2cf2-ac78-444a-9367-5aaf5325b11a",
+                                          "52b883d8de746d260cc434d1511d460535d54200259a39ae096486439457fae9"),
+}
+CONTROL_7600_OPTIONS = ("모두 `pdf_print_method=0`·1-up 출력이며 입력 preprocessing은\n"
+                        "없다. engine 2020의 실제 빌드는 11.0.0.9136, engine 2024는 13.0.0.3901이다.")
 TRANSFORM_PRINT_ROOT = "pdf/semanticist21-20261103"
 TRANSFORM_PRINT_REPORT = f"{TRANSFORM_PRINT_ROOT}/print-provenance.md"
 TRANSFORM_PRINTS = {
@@ -902,6 +910,33 @@ def sample16_print_alias(report, source, donor, digest):
     return (sample16_print_report(report, donor) and source == SAMPLE16_PRINT_ALIAS and digest == SAMPLE16_PRINT_SHA)
 
 
+def control_7600_print_report(report, source):
+    return report == SAMPLE16_PRINT_TABLE and source in CONTROL_7600_PRINTS
+
+
+def verify_control_7600_print(doc, raw, source, read):
+    path = doc["input"]
+    number, pages, job, source_sha = CONTROL_7600_PRINTS[path]
+    name = f"input-{number}-{PurePosixPath(path).stem}-2024.pdf"
+    pdf_link = f"assets/pr_7600_control_print_20261006/{name}"
+    expected = (f"mydocs/pr/{pdf_link}", "2024", "13.0.0.3901", "one-up", pages, "2024", "none", job, source_sha)
+    actual = tuple(doc.get(key) for key in ("pdf", "hancom", "hancom_version", "print_mode", "pages",
+                                           "compat", "input_preprocess", "job_id", "source_sha256"))
+    if actual != expected or type(doc["print_method"]) is not int or doc["print_method"] != 0:
+        raise ValueError("Archived control Print conditions differ")
+    pair = (f"| `input-{number}` | [`{path}`](../../../{path}) | [2024 Print PDF](../{pdf_link}) | "
+            f"{pages} / {pages} | `{job}` | `{doc['pdf_sha256']}` |")
+    table = raw.decode()
+    if table.splitlines().count(pair) != 1 or table.count(CONTROL_7600_OPTIONS) != 1:
+        raise ValueError("The control Print archive does not identify the original and PDF")
+    revision = doc["reference_revision"]
+    blanks = {stream: read(revision, f"src/parser/hwpx/blank2010_assets/{file}") for stream, file in BLANK_STREAMS.items()}
+    blanks["DocOptions/_LinkDoc"] = bytes(524)
+    verify_self_contained_hwp(source, blanks)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The control Print original uses a different saved layout")
+
+
 def verify_sample16_original_print(doc, raw, source, read):
     if (not sample16_print_report(doc["reference_evidence"], doc["input"])
             or doc.get("print_note") != SAMPLE16_PRINT_NOTE or doc["source_sha256"] != SAMPLE16_PRINT_SHA):
@@ -914,10 +949,8 @@ def verify_sample16_original_print(doc, raw, source, read):
     pdf_link = SAMPLE16_PRINT_PDF.removeprefix("mydocs/pr/")
     pair = (f"| `input-17` | [`{SAMPLE16_PRINT_INPUT}`](../../../{SAMPLE16_PRINT_INPUT}) | "
             f"[2024 Print PDF](../{pdf_link}) | 65 / 64 | `{SAMPLE16_PRINT_JOB}` | `{doc['pdf_sha256']}` |")
-    options = ("모두 `pdf_print_method=0`·1-up 출력이며 입력 preprocessing은\n"
-               "없다. engine 2020의 실제 빌드는 11.0.0.9136, engine 2024는 13.0.0.3901이다.")
     table = raw.decode()
-    if table.splitlines().count(pair) != 1 or table.count(options) != 1:
+    if table.splitlines().count(pair) != 1 or table.count(CONTROL_7600_OPTIONS) != 1:
         raise ValueError("The sample16 HWP Print table does not identify the original and PDF")
     revision = doc["reference_revision"]
     note = checked_asset(read, revision, SAMPLE16_PRINT_NOTE, doc["print_note_sha256"]).decode()
@@ -1481,7 +1514,9 @@ def verify_archived_table_job(doc, raw, read):
         verify_paste_print(doc, raw, source, read)
     if giant_cell_print_report(report, doc["input"]):
         verify_giant_cell_print(doc, raw, source, read)
-    if report == SAMPLE16_PRINT_TABLE:
+    if control_7600_print_report(report, doc["input"]):
+        verify_control_7600_print(doc, raw, source, read)
+    elif report == SAMPLE16_PRINT_TABLE:
         verify_sample16_original_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)

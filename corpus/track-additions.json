@@ -11715,6 +11715,46 @@
       "print_note_sha256": "d1b25f7b2dfe538ea87d9e83352fcfb377591ba148679ece034f2ac477955a93",
       "reference_alias_of": "archived-saved-d2911264fe57f5fb",
       "reference_alias_policy": "reviewed-sample16-hwp-v1"
+    },
+    {
+      "id": "archived-saved-c3a7692629100699",
+      "input": "samples/test-image.hwp",
+      "compat": "2024",
+      "source_sha256": "a854b822c3150d9731b8ba0687160b2120be1078fc5c91221566a15176de3e20",
+      "pdf": "mydocs/pr/assets/pr_7600_control_print_20261006/input-18-test-image-2024.pdf",
+      "pdf_sha256": "c50cd5e6421d026385670aa631917c3d5b635c4539fa24cfadac8fcd75e88e3c",
+      "pages": 5,
+      "pdf_bytes": 15582,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7600_review_impl.md",
+      "reference_evidence_sha256": "4cdce606e07a15419603f62393d493396c64a86bedde778668c77937d71a1339",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": 0,
+      "print_mode": "one-up",
+      "input_preprocess": "none",
+      "job_id": "0b39bf1a-dd27-4737-8e94-43e49bc9dbfc"
+    },
+    {
+      "id": "archived-saved-591ac91e55e30e4b",
+      "input": "samples/수식-문자처럼취급-아님.hwp",
+      "compat": "2024",
+      "source_sha256": "52b883d8de746d260cc434d1511d460535d54200259a39ae096486439457fae9",
+      "pdf": "mydocs/pr/assets/pr_7600_control_print_20261006/input-19-수식-문자처럼취급-아님-2024.pdf",
+      "pdf_sha256": "a195e2377cc542a5611cd967aaa4f40b760aea4360c1873ff4028e6c85b6148c",
+      "pages": 1,
+      "pdf_bytes": 12065,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7600_review_impl.md",
+      "reference_evidence_sha256": "4cdce606e07a15419603f62393d493396c64a86bedde778668c77937d71a1339",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": 0,
+      "print_mode": "one-up",
+      "input_preprocess": "none",
+      "job_id": "17eb2cf2-ac78-444a-9367-5aaf5325b11a"
     }
   ]
 }
