@@ -14,7 +14,7 @@ from archived_job_tables import (
     ADAPTER_PRINT, ADAPTER_PRINT_INPUTS, PARTIAL_TABLE_INPUT, PARTIAL_TABLE_PDF, PARTIAL_TABLE_PRINT,
     CAPTION_LADDER_ARCHIVED_INPUT, CAPTION_LADDER_INPUT, CAPTION_LADDER_PDF, CAPTION_LADDER_REPORT,
     NUMBERING_PRINT_REPORT, NUMBERING_PRINT_ROOT,
-    RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT,
+    RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT, TRANSFORM_PRINT_REPORT, TRANSFORM_PRINT_ROOT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -34,7 +34,7 @@ from archived_job_tables import (
     verify_archived_hwp_adapter_or_table,
     verify_caption_ladder_print, verify_path_independent_hwpx,
     verify_numbering_print,
-    verify_residual_2024_hwpx_print,
+    verify_residual_2024_hwpx_print, verify_transform_print,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -47,6 +47,25 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_transform_receipt_binds_original_pdf_and_installed_version(self):
+        source = "tests/fixtures/hancom_rotated/rotated.hwp"
+        pdf = f"{TRANSFORM_PRINT_ROOT}/rotated-hwp-2024.pdf"
+        doc = dict(input=source, pdf=pdf, reference_evidence=TRANSFORM_PRINT_REPORT, reference_revision="a" * 40,
+                   source_sha256="b" * 64, pdf_sha256="c" * 64, hancom="2024", hancom_version="13.0.0.3901",
+                   compat="2022", pages=1, print_mode="frame_print_to_pdf_ex_one_up",
+                   print_method=0, input_preprocess="not recorded")
+        receipt = ("PDF를 실제 한컴 Print start/status/download로 확보했다. 용지·방향·100%·전쪽·1-up을 유지하고\n"
+                   f"| `{source}` | `{doc['source_sha256']}` | `{pdf}` | `{doc['pdf_sha256']}` | "
+                   "2024 (13.0.0.3901) / frame_print_to_pdf_ex_one_up method 0 / 1 |\n").encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_self_contained_hwp") as resources:
+            verify_transform_print(doc, receipt, b"fixed original", lambda revision, path: b"stock")
+        self.assertEqual(resources.call_args.args[1]["DocOptions/_LinkDoc"], bytes(524))
+        with self.assertRaisesRegex(ValueError, "Print conditions differ"):
+            verify_transform_print(dict(doc, hancom_version="13.0.0.4225"), receipt, b"", None)
+        with self.assertRaisesRegex(ValueError, "does not identify"):
+            verify_transform_print(dict(doc, pdf_sha256="d" * 64), receipt, b"", None)
 
     def test_versioned_2024_receipt_binds_the_original_and_preprocessing(self):
         name = "3232693_employment_support_criteria.hwpx"
