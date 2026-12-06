@@ -11507,6 +11507,46 @@
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded",
       "job_id": "42c8bb04-555a-4365-b391-3c2a6bcc2d2a"
+    },
+    {
+      "id": "archived-saved-bfa433885a1cf137",
+      "input": "samples/issue6025/3232693_employment_support_criteria.hwpx",
+      "compat": "2022",
+      "source_sha256": "b53e9a83a79903b9c7cf69521519dcdf7b128348ac26ec21e6ac7b8fc6c0e441",
+      "pdf": "pdf/issues7813_8100/7822-original-2024.pdf",
+      "pdf_sha256": "1ae214cf4c3b2a52e14086fe4a4099604d900a253bfb5df11b255b438091e44d",
+      "pages": 4,
+      "pdf_bytes": 105027,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2132bb25ff9336b481d871bef63be54b1f0be797",
+      "reference_evidence": "pdf/issues7813_8100/README.md",
+      "reference_evidence_sha256": "9cec895a8348ea3982e3e71da29acc98a40a8770dd87aba35ffaa9feec628e5a",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.4225",
+      "print_method": 0,
+      "print_mode": "one-up",
+      "input_preprocess": "none",
+      "job_id": "3f0e5753-eb04-4a10-8732-df095f6a30a7"
+    },
+    {
+      "id": "archived-saved-f956942f8106c5f5",
+      "input": "samples/issue6854/22037757-chuncheon-personnel-rule-annex13.hwpx",
+      "compat": "2022",
+      "source_sha256": "1d2ae7a559189f73d41f380da59b03aba41102511a69fbf67514141362cb962f",
+      "pdf": "pdf/issues7813_8100/7834-original-2024.pdf",
+      "pdf_sha256": "551c9c7463b8c85cbab19659336d8a19ed7a08a17310bd4ac375eaac9fdf1709",
+      "pages": 15,
+      "pdf_bytes": 146199,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2132bb25ff9336b481d871bef63be54b1f0be797",
+      "reference_evidence": "pdf/issues7813_8100/README.md",
+      "reference_evidence_sha256": "9cec895a8348ea3982e3e71da29acc98a40a8770dd87aba35ffaa9feec628e5a",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.4225",
+      "print_method": 0,
+      "print_mode": "one-up",
+      "input_preprocess": "none",
+      "job_id": "6041b211-89a9-4126-886d-99dc5cf71180"
     }
   ]
 }
