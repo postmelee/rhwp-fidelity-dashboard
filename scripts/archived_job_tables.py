@@ -37,6 +37,19 @@ ISSUE665_PRINT = f"{ISSUE665_NOTES}/print-provenance.json"
 ISSUE665_INPUTS = "tests/fixtures/issue665"
 ISSUE665_REFERENCES = {"above", "below", "between", "format-bmp", "format-gif", "format-jpg", "format-tif",
                        "inline", "mixed", "runs", "shared-boxed"}
+PAGE_IMAGE_REVIEW = "mydocs/pr/archives/pr_7661_review.md"
+PAGE_IMAGE_ROOT = "tests/fixtures/issue7661_backgrounds"
+PAGE_IMAGE_INPUT = f"{PAGE_IMAGE_ROOT}/verification/api-page-image.hwpx"
+PAGE_IMAGE_SCRIPTS = {
+    "Scripts/headerScripts.js": "f23abe459e32a899af2081e05752afe193fb00489405be94799b3658b7d5688f",
+    "Scripts/sourceScripts.js": "b183762f7dbf29e929380375746fa20260925f89cbfa284a29cf7ab611b8f77a",
+}
+EDIT_BOUNDARY_REVIEW = "mydocs/pr/assets/pr9063/evidence.md"
+EDIT_BOUNDARY_PRINTS = {
+    "samples/issue8660/picture_in_front_after_table_fits_6px.hwp": (1, "Hwp 2020 8824.32768.0.1986"),
+    "samples/issue8660/rect_top_and_bottom_over_12px.hwp": (2, "Hwp 2020 34.32768.0.0"),
+    "mydocs/pr/assets/pr9063/correction-inputs/wasm-hwpx-edit.hwp": (2, "Hwp 2020 2907.35480.0.0"),
+}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -545,6 +558,56 @@ def issue665_print_case(source):
     return None
 
 
+def page_and_table_print_report(report, source):
+    return (report == PAGE_IMAGE_REVIEW and source == PAGE_IMAGE_INPUT
+            or report == EDIT_BOUNDARY_REVIEW and source in EDIT_BOUNDARY_PRINTS)
+
+
+def verify_page_image_print(doc, raw, source, read):
+    note = raw.decode()
+    if (doc["input"] != PAGE_IMAGE_INPUT or doc["pdf"] != PAGE_IMAGE_INPUT.removesuffix(".hwpx") + "-2020.pdf"
+            or doc.get("job_id") is not None
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2020", "11.0.0.9166", "not recorded", "not recorded", "not recorded",
+                                                 "2022", 1)
+            or f"한컴 2020 11.0.0.9166 Print 1쪽이며 SHA-256 `{doc['pdf_sha256']}`다." not in note
+            or "자동 변환의 매크로 거절과 수동 정상 출력은 구분한다." not in note):
+        raise ValueError("The operator review does not identify this manual page-image Print")
+    inputs = json.loads(read(doc["reference_revision"], f"{PAGE_IMAGE_ROOT}/verification-inputs.json"))
+    matches = [row for row in inputs if row["key"] == "api-page-image"]
+    if len(matches) != 1 or tuple(matches[0][key] for key in ("input", "input_sha256", "pdf", "pdf_sha256")) != (
+            doc["input"], doc["source_sha256"], doc["pdf"], doc["pdf_sha256"]):
+        raise ValueError("Manual Print case differs from the reviewed input and PDF digests")
+    verify_content(source, PAGE_IMAGE_SCRIPTS)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Manual Print case has a different saved layout")
+
+
+def verify_edit_boundary_print(doc, raw, source, read):
+    path = doc["input"]
+    if (path not in EDIT_BOUNDARY_PRINTS or doc["pages"] != EDIT_BOUNDARY_PRINTS[path][0]
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"], doc["compat"])
+            != ("2020", "11.0.0.9136", MODES["2020"][1], "not recorded", "2022")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized #9063 Print case or conditions")
+    edited = path.startswith("mydocs/")
+    heading = "보정 검증의 독립 Print 원장" if edited else "독립 Desktop Print"
+    parts = raw.decode().split(f"\n## {heading}\n")
+    if len(parts) != 2:
+        raise ValueError("The edit-boundary archive has no unique Print table")
+    block = parts[1].split("\n## ", 1)[0]
+    attestation = ("engine 2020, 한컴 11.0.0.9136, Print method 0 및 one-up을 확인했다." if edited else
+                   "실제 한컴 `11.0.0.9136`, Print method `0`, mode `hancom2020_pdf_driver_one_up`.")
+    original = f"`{path}`" if edited else PurePosixPath(path).name
+    row = (f"| {original} | `{doc['source_sha256']}` | `{doc['job_id']}` | `{doc['pdf']}` | "
+           f"`{doc['pdf_sha256']}` | {doc['pdf_bytes']} |")
+    if attestation not in block or block.splitlines().count(row) != 1:
+        raise ValueError("The edit-boundary archive identifies a different Print or input")
+    verify_factory_hwp(doc, source, read)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Edit-boundary Print case has a different saved layout")
+
+
 def verify_issue665_print(doc, raw, source, read):
     """Bind the authored reference or the separately printed generated fixture to its own job."""
     name = issue665_print_case(doc["input"])
@@ -705,7 +768,7 @@ def verify_archived_table_job(doc, raw, read):
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
-                        ISSUE665_PRINT,
+                        ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -725,6 +788,10 @@ def verify_archived_table_job(doc, raw, read):
         verify_square_wrap_print(doc, raw, source, read)
     if report == ISSUE665_PRINT:
         verify_issue665_print(doc, raw, source, read)
+    if report == PAGE_IMAGE_REVIEW:
+        verify_page_image_print(doc, raw, source, read)
+    if report == EDIT_BOUNDARY_REVIEW:
+        verify_edit_boundary_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
@@ -733,6 +800,10 @@ def verify_archived_table_job(doc, raw, read):
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
     if report == PI2_REPORT:
         creator = "Hwp 2022 0.0.0.0"
+    if report == PAGE_IMAGE_REVIEW:
+        creator = "Hwp 2020 11.0.0.9166"
+    if report == EDIT_BOUNDARY_REVIEW:
+        creator = EDIT_BOUNDARY_PRINTS[doc["input"]][1]
     if report == NESTED_SAVED_PRINT and PurePosixPath(doc["input"]).name == "nested-mid.hwp":
         creator = "Hwp 2020 0.35840.4.0"
     if report == GROUP_GEOMETRY_PRINT and PurePosixPath(doc["input"]).name == "pr8041-case-3-base-2-before.hwp":
