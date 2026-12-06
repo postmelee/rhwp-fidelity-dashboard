@@ -92,6 +92,12 @@ INERT_HWP5_PRINT = "mydocs/pr/assets/all_open_prs_20261116/mcp-print-references.
 NESTED_EDGE_PRINT = "mydocs/pr/assets/pr8340-maintainer-20261101/print-execution.json"
 GROUP_GEOMETRY_PRINT = "mydocs/pr/assets/semanticist21_group_geometry_20261021/provenance.json"
 GROUP_GEOMETRY_FOLDER = str(PurePosixPath(GROUP_GEOMETRY_PRINT).parent)
+ACTIVE_FIELD_FOLDER = "mydocs/pr/assets/active_field_group_owner_20261021"
+ACTIVE_FIELD_PRINT = f"{ACTIVE_FIELD_FOLDER}/provenance.json"
+ACTIVE_FIELD_INPUTS = {
+    f"{ACTIVE_FIELD_FOLDER}/inputs/{action}-{phase}.hwp"
+    for action in ("group", "ungroup") for phase in ("before", "after")
+}
 LOCAL_FIELD_GEOMETRY = {
     f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr7588-pr8042-{action}-{angle}.hwp"
     for action in ("group", "ungroup") for angle in (0, 30)
@@ -101,7 +107,8 @@ LOCAL_FIELD_TEXTBOXES = {
     "mydocs/pr/assets/johndoekim-20261116/issue9058/field_end_slot_textbox_with_text.hwp",
     "samples/issue9082/textbox_filled_field_tac_tables.hwp",
 }
-INERT_HWP5_REPORTS = {INERT_HWP5_PRINT, NESTED_EDGE_PRINT, GROUP_GEOMETRY_PRINT}
+GROUP_PRINT_FOLDERS = {GROUP_GEOMETRY_PRINT: GROUP_GEOMETRY_FOLDER, ACTIVE_FIELD_PRINT: ACTIVE_FIELD_FOLDER}
+INERT_HWP5_REPORTS = {INERT_HWP5_PRINT, NESTED_EDGE_PRINT, *GROUP_PRINT_FOLDERS}
 INERT_HWP5_INPUTS = {
     "samples/approval_cell/approval-cell-stamp-rows.hwp",
     "samples/photo_caption_rows/photo-caption-rows-page-end.hwp",
@@ -398,6 +405,9 @@ def verify_factory_hwp(doc, source, read):
     if doc.get("reference_evidence") == GROUP_GEOMETRY_PRINT and doc["input"] in LOCAL_FIELD_GEOMETRY:
         return verify_self_contained_hwp(source, blank, local_field_sha256=
                                          "0c7a976f03fe133275dea863a30550d74f2959f30c6a402d7833183727356aa7")
+    if doc.get("reference_evidence") == ACTIVE_FIELD_PRINT and doc["input"] in ACTIVE_FIELD_INPUTS:
+        return verify_self_contained_hwp(source, blank, local_field_sha256=
+                                         "c7a039afac83d3035338b5f5fbaaabbdfe30674279c124d11c3e2c97ba4436c7")
     if doc.get("reference_evidence") == INERT_HWP5_PRINT and doc["input"] in LOCAL_FIELD_TEXTBOXES:
         import olefile
 
@@ -484,6 +494,8 @@ def inert_hwp5_report(report, path):
     if report == GROUP_GEOMETRY_PRINT:
         return path in LOCAL_FIELD_GEOMETRY or (
             path.startswith(f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr8041-case-") and path.endswith(".hwp"))
+    if report == ACTIVE_FIELD_PRINT:
+        return path in ACTIVE_FIELD_INPUTS
     if report == INERT_HWP5_PRINT:
         return path in INERT_HWP5_INPUTS or path in LOCAL_FIELD_TEXTBOXES or (path.endswith(".hwp") and path.startswith((
             "samples/textbox_stored_table/textbox_stored_", "samples/textbox_tb_table/textbox_tb_table_")))
@@ -496,18 +508,21 @@ def verify_inert_hwp5_print(doc, raw, source, read):
     if report == NESTED_EDGE_PRINT:
         engine, version, pages_field = "2024", "13.0.0.3901", "pdf_page_count"
         records = collection
-    elif report == GROUP_GEOMETRY_PRINT:
+    elif report in GROUP_PRINT_FOLDERS:
         engine, version, pages_field = "2020", "11.0.0.9136", "pages"
+        folder = GROUP_PRINT_FOLDERS[report]
         records = []
         for entry in collection["cases"].values():
-            input_path = f"{GROUP_GEOMETRY_FOLDER}/{entry['input']}"
+            input_path = f"{folder}/{entry['input']}"
             if not inert_hwp5_report(report, input_path):
                 continue
             pages = entry["backends"]["native"]["whole_pages"]
             if pages != entry["backends"]["wasm"]["whole_pages"]:
                 raise ValueError("The archived geometry page counts disagree")
-            records.append(dict(entry["print"], input=input_path, input_sha256=entry["input_sha256"],
-                                pdf=f"{GROUP_GEOMETRY_FOLDER}/{entry['pdf']}", pdf_sha256=entry["pdf_sha256"], pages=pages))
+            printed = entry["print"]
+            job = entry["job_id"] if report == ACTIVE_FIELD_PRINT else printed["job_id"]
+            records.append(dict(printed, input=input_path, input_sha256=entry["input_sha256"], job_id=job,
+                                pdf=f"{folder}/{entry['pdf']}", pdf_sha256=entry["pdf_sha256"], pages=pages))
     else:
         engine, version, pages_field = "2020", "11.0.0.9136", "pages"
         records = collection["records"]
@@ -523,7 +538,7 @@ def verify_inert_hwp5_print(doc, raw, source, read):
                     pdf_sha256=doc["pdf_sha256"], job_id=doc["job_id"], engine=engine,
                     hancom_version=version, pdf_output_mode=mode, input_preprocess="scripts_disabled",
                     pdf_print_method=0)
-    if report != GROUP_GEOMETRY_PRINT:
+    if report not in GROUP_PRINT_FOLDERS:
         expected["bytes"] = doc["pdf_bytes"]
     expected[pages_field] = doc["pages"]
     if (len(rows) != 1 or any(rows[0].get(key) != value for key, value in expected.items())
