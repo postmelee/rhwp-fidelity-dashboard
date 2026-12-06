@@ -8,6 +8,7 @@ from urllib.parse import unquote
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
+from core import digest
 from indexed_print import MODES, checked_asset, relative
 from supplemental_print_notes import SUPPLEMENTAL_NOTES, check_supplemental_note
 
@@ -146,7 +147,7 @@ def check_source_and_conditions(doc, raw):
         raise ValueError("Recovered Print does not match its reference conditions or layout generation")
 
 
-def verify_content(data):
+def verify_content(data, inert_script_hashes=None):
     """Identify non-equation scripts and external binary resources in a held original."""
     try:
         with ZipFile(BytesIO(data)) as package:
@@ -155,6 +156,9 @@ def verify_content(data):
                 raise ValueError("Recovered HWPX has ambiguous package paths")
             for part in package.infolist():
                 if "script" in part.filename.lower():
+                    if (inert_script_hashes and part.filename in inert_script_hashes and part.file_size <= 256
+                            and digest(package.read(part)) == inert_script_hashes[part.filename]):
+                        continue
                     raise ValueError("Recovered HWPX has a script package part")
                 if not part.filename.lower().endswith((".xml", ".hpf")):
                     continue

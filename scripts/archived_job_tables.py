@@ -6,6 +6,7 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
+from archived_split_print import split_print_preprocess, verify_split_print
 from indexed_print import JOB, MODES, checked_asset, layout_source, relative
 from recovered_print_tables import RECOVERED_NOTES, verify_content, verify_recovered_print
 
@@ -473,6 +474,8 @@ def verify_archived_table_job(doc, raw, read):
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if split_print_preprocess(report, doc["input"]) is not None:
+        return verify_split_print(doc, raw, read)
     if report in RECOVERED_NOTES:
         return verify_recovered_print(doc, raw, read)
     if report == END_RUN_REPORT:
