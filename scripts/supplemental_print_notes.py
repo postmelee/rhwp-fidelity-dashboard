@@ -64,6 +64,10 @@ SUPPLEMENTAL = [
      "mydocs/working/task_m100_7642_stage2127.md", "2024", 1, ((67, 75),),
      ("그 **새 입력 자체**를 MCP `target=pdf`, `engine=2024`, PrintMethod 0으로", "실제 제품 13.0.0.3901",
       "출력 모드 `frame_print_to_pdf_ex_one_up`을 확인했다. 독립 PDF는 1쪽이다.")),
+    ("pdf/issue8687/font_list_name_fallback.hwpx", "pdf/issue8687/font_list_name_fallback-2024.pdf",
+     "mydocs/plans/issue_8687_font_fallback_names.md", "2024", 1, ((50, 61),),
+     ("2024 engine을 명시했다.", "`62fcb88a-a642-4462-b593-ec03a329c7ab`",
+      "`13.0.0.3901`", "`pdf_print_method=0`, `pdf_output_mode=frame_print_to_pdf_ex_one_up`, 1쪽이다.")),
     *((f"tests/fixtures/{name}.hwpx", f"{NOV5_PDF}/{pdf}-2020.pdf", NOV5_ORIGINALS, "2020", pages,
        ((2, 8), (line - 1, line)), ("Mac 저장 입력은 변경하지 않았다.", "실제 실행 engine: **2020**, 한컴 **11.0.0.9136**.",
                                   "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`", f"`tests/fixtures/{name}.hwpx`"))

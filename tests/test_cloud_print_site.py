@@ -1,5 +1,5 @@
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,6 +10,7 @@ from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECA
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
+from diagnostic_print_contract import raster_records
 
 
 class CloudPrintSite(unittest.TestCase):
@@ -100,6 +101,22 @@ class CloudPrintSite(unittest.TestCase):
             write_json(self.corpus / "cloud-print-measurements.json", packet)
             with self.subTest(pages=pages), self.assertRaisesRegex(ValueError, "comparison scope disagree"):
                 read_measurements(self.corpus, self.inventory)
+
+    def test_canvas_decode_failure_keeps_native_page_scores_out_of_paired_coverage(self):
+        row = {name: self.case[name] for name in ("source", "source_blob", "source_sha256",
+                                                  "pdf_sha256", "receipt_sha256", "engine_sha")}
+        row.update(pdf_pages=2, compat="2022",
+                   native=dict(outcome="complete", rendered_pages=2, scores=[502, 505], manifest_sha256="a" * 64),
+                   wasm=dict(outcome="canvas_image_decode_failed", rendered_pages=None, scores=[], manifest_sha256="b" * 64),
+                   evidence={name: "c" * 64 for name in ("native_sha256", "wasm_sha256", "javascript_sha256")})
+        packet = {"inventory_revision": self.inventory["source_revision"], "cases": [], "observations": [row]}
+        write_json(self.corpus / "cloud-print-measurements.json", packet)
+        out = self.corpus / "out"
+        build(self.corpus, out, self.inventory)
+        html = (out / "cloud-print.html").read_text()
+        for marker in ("Canvas image decoding failed", "Available page scores", "5.02%", "5.05%"):
+            self.assertIn(marker, html)
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [])
 
     def test_publishes_frozen_fixture_with_pinned_archived_print_evidence(self):
         source = "mydocs/pr/assets/first-party/control.hwpx"
@@ -221,6 +238,32 @@ class CloudPrintSite(unittest.TestCase):
                       dict(row, receipt=dict(receipt, engine="2024"))]
         self.assertEqual(list(records(LEGAL, {"references": references})),
                          [(LEGAL_INPUT, "pdf/law.pdf", "3" * 64, "a" * 64, "law", dict(receipt, bytes=1900))])
+
+    def test_raster_archive_requires_a_digest_binding_and_matching_job(self):
+        import json
+
+        original = {"path": "samples/issue8160/example.hwpx", "sha256": "a" * 64}
+        files = [original]
+        bindings = []
+        for year, sha, mode in (("2024", "c", "frame_print_to_pdf_ex_one_up"),
+                                ("2020", "b", "hancom2020_pdf_driver_one_up")):
+            files.append(dict(path=f"pdf/issue8160/example-{year}.pdf", sha256=sha * 64, bytes=1700,
+                              mcp=dict(job_id=year, status="succeeded", engine=year,
+                                       result=dict(input_format="hwpx", format="pdf", bytes=1700, pdf_output_mode=mode))))
+            bindings.append(dict(input_sha256=original["sha256"], pdf_sha256=sha * 64, job_id=year,
+                                 engine=year, print_mode=mode))
+        evidence = dict(files=files)
+        companions = {"print-raster-transfer-contract.json": dict(independent_specimens=bindings),
+                      "print-raster-frame-contract.json": dict(independent_comparisons=[]),
+                      "wmf-gdi-text-contract.json": dict(independent_source_sha256="x", independent_pdf_sha256="y",
+                                                       mcp_job_id="unused", engine="2020", pdf_output_mode="unused")}
+        def read(path):
+            return json.dumps(companions[PurePosixPath(path).name]).encode()
+
+        self.assertEqual([row[1] for row in raster_records(evidence, read)], ["pdf/issue8160/example-2020.pdf"])
+        bindings[-1]["job_id"] = "wrong job"
+        with self.assertRaisesRegex(ValueError, "does not match its source binding"):
+            list(raster_records(evidence, read))
 
     def test_textbox_reuse_checks_origin_and_print_conditions(self):
         import json

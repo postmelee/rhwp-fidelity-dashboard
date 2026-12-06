@@ -14,6 +14,12 @@ from indexed_print import BUILD, DRIVER_2024, MODES, relative
 from preview_presentation import table
 
 
+CANVAS_FAILURES = {
+    "canvas_metric_invalid_style": "Canvas metrics: InvalidStyle",
+    "canvas_image_decode_failed": "Canvas image decoding failed",
+}
+
+
 def frozen_source(case, sources):
     source = relative(case["source"], {".hwp", ".hwpx"}, ROOTS)
     lookup = sources.get(source)
@@ -49,13 +55,13 @@ def read_observations(rows, sources):
             exact(result, fields + (" compared_pages" if sampled else ""))
             match(HASH, result["manifest_sha256"])
             outcome = result["outcome"]
-            if outcome not in ("complete", "page_count_mismatch", "canvas_metric_invalid_style"):
+            if outcome not in ("complete", "page_count_mismatch") and outcome not in CANVAS_FAILURES:
                 raise ValueError("Unknown Print observation outcome")
             outcomes.add(outcome)
             scores = result["scores"]
             if type(scores) is not list:
                 raise ValueError("Expected ordinal comparison scores")
-            if outcome == "canvas_metric_invalid_style":
+            if outcome in CANVAS_FAILURES:
                 if backend != "wasm" or result["rendered_pages"] is not None or scores or sampled:
                     raise ValueError("Invalid Canvas2D failure observation")
                 continue
@@ -171,8 +177,8 @@ def read_measurements(corpus, inventory):
 def observed_scope(result, pdf_pages):
     rendered = result["rendered_pages"]
     compared = len(result["scores"])
-    if result["outcome"] == "canvas_metric_invalid_style":
-        return "Unavailable", "None", "Canvas metrics: InvalidStyle"
+    if result["outcome"] in CANVAS_FAILURES:
+        return "Unavailable", "None", CANVAS_FAILURES[result["outcome"]]
     if "compared_pages" in result:
         delta = abs(rendered - pdf_pages)
         difference = "fewer" if rendered < pdf_pages else "extra"
@@ -199,6 +205,10 @@ def build_observations(rows):
         counts = [[label, *observed_scope(row[backend], pages)]
                   for backend, label in (("native", "Native Skia"), ("wasm", "WASM Canvas2D"))]
         sampled_pages = sorted({number for backend in BACKENDS for number in row[backend].get("compared_pages", [])})
+        score_title = "Sampled page scores"
+        if row["wasm"]["outcome"] == "canvas_image_decode_failed":
+            sampled_pages = list(range(1, len(row["native"]["scores"]) + 1))
+            score_title = "Available page scores"
         details = ""
         if sampled_pages:
             by_page = {}
@@ -209,7 +219,7 @@ def build_observations(rows):
             scores = [[number, *(f"{by_page[backend][number] / 100:.2f}%"
                                  if number in by_page[backend] else "Unavailable" for backend in BACKENDS)]
                       for number in sampled_pages]
-            details = table("Sampled page scores", ["Page", "Native Skia", "WASM Canvas2D"], scores,
+            details = table(score_title, ["Page", "Native Skia", "WASM Canvas2D"], scores,
                             row_ids=[f"{anchor}-page-{number}" for number in sampled_pages])
         sections.append(
             f'<h3 class="cloud-print-case-title" id="{anchor}">{escape(source)}</h3>'
