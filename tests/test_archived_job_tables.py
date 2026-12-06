@@ -17,6 +17,7 @@ from archived_job_tables import (
     RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT, TRANSFORM_PRINT_REPORT, TRANSFORM_PRINT_ROOT,
     PASTE_INPUTS, PASTE_JOBS, PASTE_PDFS, PASTE_PRINT,
     HATCH_REVIEW_MODE, HATCH_REVIEW_REPORT, verify_hatch_review_print,
+    LINE_SEG_MARKER_RECEIPTS, LINE_SEG_PRINTED_REVISION, LINE_SEG_MARKER_PATHS, verify_line_seg_marker_print,
     SAMPLE16_PRINT_INPUT, SAMPLE16_PRINT_SHA, SAMPLE16_PRINT_TABLE, sample16_print_alias,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
@@ -50,6 +51,19 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_marker_archival_binding_requires_printed_input_identity(self):
+        source = sorted(LINE_SEG_MARKER_PATHS)[0]
+        doc = {"input": source, "reference_revision": "a" * 40, "reference_evidence": LINE_SEG_MARKER_RECEIPTS,
+               "printed_source_revision": LINE_SEG_PRINTED_REVISION, "printed_source_sha256": "b" * 64,
+               "hancom": "2020", "hancom_version": "11.0.0.9136", "print_mode": "hancom2020_pdf_driver_one_up",
+               "input_preprocess": "scripts_disabled", "compat": "2022", "pages": 1, "print_method": 0,
+               "pdf": "pdf/original.pdf", "pdf_sha256": "c" * 64, "pdf_bytes": 64, "job_id": self.job}
+        raw = json.dumps({"outputs": [{"input": source, "input_sha256": "d" * 64, "pdf": doc["pdf"],
+                                      "pdf_sha256": doc["pdf_sha256"], "bytes": 64, "job_id": self.job,
+                                      "result": {"pdf_print_method": 0}}]})
+        with self.assertRaisesRegex(ValueError, "does not match the submitted predecessor"):
+            verify_line_seg_marker_print(doc, raw, lambda *_: self.fail("Unexpected asset read"))
 
     def test_sample16_legacy_names_use_only_the_reviewed_original_print(self):
         for path in ("samples/hwp3-sample16-hwp5-2010.hwp",

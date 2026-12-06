@@ -8,6 +8,7 @@ import re
 from pathlib import PurePosixPath
 from xml.etree import ElementTree
 from zipfile import ZipFile
+import zlib
 
 from archived_split_print import split_print_preprocess, verify_split_print
 from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
@@ -1531,11 +1532,75 @@ def verify_hatch_review_print(doc, raw, read):
             raise ValueError("The hatch PDF differs from its one-page desktop Print receipt")
 
 
+LINE_SEG_MARKER_RECEIPTS = "mydocs/working/assets/review_integration_20261026/hancom_print_inputs.json"
+LINE_SEG_PRINTED_REVISION = "4a988974738f4e4ea747d0273fb994688ea4da51"
+LINE_SEG_MARKER_PATHS = {
+    "samples/issue8168/multiline_tac_picture_para_topandbottom_offset_above.hwp",
+    "samples/issue8168/multiline_tac_picture_para_topandbottom_offset_below.hwp",
+    "samples/issue8168/tac_picture_with_page_relative_topandbottom_textbox.hwp",
+}
+
+
+def line_seg_marker_print_report(report, source):
+    return report == LINE_SEG_MARKER_RECEIPTS and source in LINE_SEG_MARKER_PATHS
+
+
+def verify_line_seg_marker_print(doc, raw, read):
+    source, revision = doc["input"], doc["reference_revision"]
+    mode = MODES["2020"][1]
+    if (not line_seg_marker_print_report(doc["reference_evidence"], source)
+            or doc["printed_source_revision"] != LINE_SEG_PRINTED_REVISION
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2020", "11.0.0.9136", mode, "scripts_disabled", "2022", 1)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("Unexpected historical Print conditions for a rhwp line-segment marker")
+    row, = [entry for entry in json.loads(raw)["outputs"] if entry["input"] == source]
+    result = row["result"]
+    if (type(result["pdf_print_method"]) is not int
+            or (row["input_sha256"], row["pdf"], row["pdf_sha256"], row["job_id"], row["bytes"]) != (
+            doc["printed_source_sha256"], doc["pdf"], doc["pdf_sha256"], doc["job_id"], doc["pdf_bytes"])
+            or (result["job_id"], result["status"], result["format"], result["engine"], result["hancom_version"],
+                result["pdf_print_method"], result["pdf_output_mode"], result["input_preprocess"],
+                result["pdf_page_count"], result["bytes"]) != (
+                    doc["job_id"], "success", "pdf", "2020", "11.0.0.9136", 0, mode,
+                    "scripts_disabled", 1, doc["pdf_bytes"])):
+        raise ValueError("Historical Print receipt does not match the submitted predecessor and PDF")
+    printed = checked_asset(read, doc["printed_source_revision"], source, doc["printed_source_sha256"])
+    fixed = checked_asset(read, revision, source, doc["source_sha256"])
+    if layout_source(fixed, doc) != doc["compat"]:
+        raise ValueError("Saved layout differs from the measured frozen input")
+
+    import olefile
+    import pypdfium2
+
+    # The private rhwp stream attests to an unchanged BodyText section. Hancom's streams must be identical.
+    def streams(data):
+        with olefile.OleFileIO(BytesIO(data), raise_defects=olefile.DEFECT_INCORRECT) as compound:
+            return {"/".join(parts): compound.openstream(parts).read() for parts in compound.listdir()}
+
+    old, current = streams(printed), streams(fixed)
+    marker = current.pop("RhwpLineSegTags", b"")
+    if (current != old or len(marker) != 40 or marker[:8] != b"RHWPLT01"
+            or sha256(marker).hexdigest() != doc["marker_sha256"]):
+        raise ValueError("The fixed HWP differs from the printed input beyond the rhwp marker")
+    verify_factory_hwp(doc, fixed, read)
+    bodies = {sha256(zlib.decompress(data, -15)).digest() for name, data in old.items() if name.startswith("BodyText/")}
+    if marker[8:] not in bodies:
+        raise ValueError("The rhwp marker does not identify a preserved BodyText section")
+    pdf = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    with pypdfium2.PdfDocument(pdf) as document:
+        if (len(pdf), len(document), document.get_metadata_value("Creator"), document.get_metadata_value("Producer")) != (
+                doc["pdf_bytes"], 1, "Hwp 2020 0.0.0.0", "Hancom PDF 1.3.0.550"):
+            raise ValueError("The historical Hancom PDF differs from its recorded one-page output")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if line_seg_marker_print_report(report, doc["input"]):
+        return verify_line_seg_marker_print(doc, raw, read)
     if report == HATCH_REVIEW_RECEIPTS:
         return verify_hatch_review_print(doc, raw, read)
     if split_print_preprocess(report, doc["input"]) is not None:
