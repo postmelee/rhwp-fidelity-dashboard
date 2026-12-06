@@ -6,10 +6,31 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from recovered_print_tables import MICROSOFT_ONE_UP, NOV3, TITLE_DESKTOP, check_source_and_conditions, verify_content
-from supplemental_print_notes import ARROW_PAIRS, ARROW_PRINT, LINE, LINE_MODE, OUTLINE_PRINT, SCAFFOLD_PRINT, SCAFFOLD_WRAP, TAC_EDIT_INPUTS, TAC_EDIT_PRINT
+from supplemental_print_notes import (ARROW_PAIRS, ARROW_PRINT, LINE, LINE_MODE, OUTLINE_PRINT, SCAFFOLD_PRINT,
+                                      SCAFFOLD_WRAP, STORAGE_JOBS, STORAGE_PRINT, STORAGE_ROOT, TAC_EDIT_INPUTS,
+                                      TAC_EDIT_PRINT)
 
 
 class RecoveredPrintTables(unittest.TestCase):
+    def test_stored_child_line_print_cannot_swap_jobs_for_equal_rasters(self):
+        stem, other = STORAGE_JOBS
+        source_sha, pdf_sha = "a" * 64, "b" * 64
+        pdf_name = f"{stem}-print-2024.pdf"
+        doc = {"reference_evidence": STORAGE_PRINT, "input": f"{STORAGE_ROOT}/{stem}.hwpx",
+               "pdf": f"pdf/issue7419/{pdf_name}", "job_id": STORAGE_JOBS[stem],
+               "source_sha256": source_sha, "pdf_sha256": pdf_sha, "pages": 2,
+               "hancom": "2024", "hancom_version": "13.0.0.3901", "print_mode": "frame_print_to_pdf_ex_one_up",
+               "print_method": 0, "input_preprocess": "none", "compat": "2024"}
+        note = ("\n" * 8 + "한컴2024 13.0.0.3901\n"
+                "각 최종 입력을 한컴2024의 PrintMethod0, `frame_print_to_pdf_ex_one_up`으로 직접 출력했다.\n"
+                f"Print job은 각각 `{STORAGE_JOBS[stem]}`, `{STORAGE_JOBS[other]}`다.\n두 PDF는 각각2쪽\n"
+                f"| {stem}.hwpx | 20 | `{source_sha}` |\n| {pdf_name} | 30 | `{pdf_sha}` |\n")
+        check_source_and_conditions(doc, note.encode())
+        with self.assertRaisesRegex(ValueError, "job does not match"):
+            check_source_and_conditions({**doc, "job_id": STORAGE_JOBS[other]}, note.encode())
+        with self.assertRaisesRegex(ValueError, "hashes do not match"):
+            check_source_and_conditions(doc, note.replace(pdf_name, f"{other}-print-2024.pdf").encode())
+
     def test_arrow_print_row_binds_both_relative_paths_and_digests(self):
         source, pdf = next(iter(ARROW_PAIRS.items()))
         source_sha, pdf_sha = "a" * 64, "b" * 64

@@ -47,6 +47,10 @@ ARROW_PRINT = f"{ARROW_ROOT}/README.md"
 ARROW_PAIRS = {f"{ARROW_ROOT}/arrow-controls/control-{control}.hwpx": f"{ARROW_ROOT}/reference/{output}-2020.pdf"
                for control, output in (("1", "sizes-1"), ("2", "sizes-2"), ("3", "widths"),
                                        ("short", "short"), ("compound", "compound"))}
+STORAGE_ROOT = "tests/fixtures/issue7419-boundaries"
+STORAGE_PRINT = f"{STORAGE_ROOT}/README.md"
+STORAGE_JOBS = {"mixed-child-storage": "d98accb7-7e02-4387-90c7-06ff11afa887",
+                "no-child-storage": "ba87fd38-33b3-4a3d-9c95-c447e1bb74da"}
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
 # attestation lines in each pinned note. Some notes describe multiple inputs.
@@ -179,6 +183,13 @@ BY_PAIR.update({
                                  "Hancom 2020 11.0.0.9136, `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`"))
     for source, pdf in ARROW_PAIRS.items()
 })
+BY_PAIR.update({
+    (f"{STORAGE_ROOT}/{stem}.hwpx", f"pdf/issue7419/{stem}-print-2024.pdf", STORAGE_PRINT):
+    ("2024", 2, ((8, 29),), ("한컴2024 13.0.0.3901",
+                              "각 최종 입력을 한컴2024의 PrintMethod0, `frame_print_to_pdf_ex_one_up`으로 직접 출력했다.",
+                              "두 PDF는 각각2쪽"))
+    for stem in STORAGE_JOBS
+})
 SUPPLEMENTAL_NOTES = {note for _, _, note in BY_PAIR}
 
 
@@ -216,6 +227,14 @@ def check_supplemental_note(doc, source, pdf, lines):
         expected = [f"[{source_ref.name}]({source_ref})", f"[{pdf_ref.name}]({pdf_ref})", source_sha, pdf_sha]
         if not any([cell.strip() for cell in line.split("|")[2:6]] == expected for line in selected):
             raise ValueError("Archived arrow Print does not bind the exact paths and digests on one row")
+    elif note == STORAGE_PRINT:
+        stem = PurePosixPath(source).stem
+        jobs = ", ".join(f"`{job}`" for job in STORAGE_JOBS.values())
+        for name, sha in ((PurePosixPath(source).name, source_sha), (PurePosixPath(pdf).name, pdf_sha)):
+            if sum(line.startswith(f"| {name} |") and line.endswith(f"| {sha} |") for line in selected) != 1:
+                raise ValueError("Stored child-line Print hashes do not match the selected input and PDF")
+        if doc.get("job_id") != STORAGE_JOBS[stem] or f"Print job은 각각 {jobs}다." not in evidence:
+            raise ValueError("Stored child-line Print job does not match the selected input")
     elif note in {INLINE_PRINT, SCAFFOLD_PRINT}:
         stem = PurePosixPath(source).stem
         source_row = f"| `{stem}.hwpx` |" if note == INLINE_PRINT else f"| {stem} |"

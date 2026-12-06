@@ -25,6 +25,9 @@ STORED_TAIL_REVIEW = "mydocs/plans/pr_review_planet6897_20261018.md"
 CONFLICT_PRINTS = "pdf/issue7998/retained-border-structure/print/conflict-provenance.json"
 TOPOLOGY_PRINTS = "pdf/issue7998/cell-regions/topology/provenance.json"
 APPROVAL_PRINT = "mydocs/pr/assets/planet6897_clean19_20261110/pr8839/maintainer/validation.json"
+TITLE_EDITS = "mydocs/pr/assets/pr_8144/provenance.json"
+TITLE_EDIT_NOTE = "mydocs/pr/assets/pr_8144/README.md"
+TITLE_EDIT_STEMS = ("same-host-edited", "title-body-edited", "title-leading-edited")
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -33,7 +36,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
 REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES, RASTER_INPUTS, STORED_TITLE,
-           STORED_TAIL, CONFLICT_PRINTS, TOPOLOGY_PRINTS, APPROVAL_PRINT} | SIDECARS
+           STORED_TAIL, CONFLICT_PRINTS, TOPOLOGY_PRINTS, APPROVAL_PRINT, TITLE_EDITS} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -110,6 +113,27 @@ def records(report, evidence, read_companion=None):
                evidence["print_job"], dict(engine=evidence["print_engine"], hancom_version=evidence["hancom_version"],
                                           pdf_print_method=evidence["pdf_print_method"],
                                           pdf_output_mode=evidence["pdf_output_mode"]))
+    elif report == TITLE_EDITS:
+        note = read_companion(TITLE_EDIT_NOTE).decode()
+        attestation = "독립 PDF는 정확히 그 저장 바이트를 한컴 2024 `PrintMethod=0`, `frame_print_to_pdf_ex_one_up`으로 인쇄했다."
+        if attestation not in note:
+            raise ValueError("Archived title edit Print does not identify the saved input edition")
+        for stem in TITLE_EDIT_STEMS:
+            source = f"tests/fixtures/pr8144/{stem}.hwpx"
+            pdf = f"pdf/title_page_start/maintainer/{stem}-2024.pdf"
+            sources = [row for row in evidence["validation_files"] if row["path"] == source]
+            outputs = [row for row in evidence["validation_files"] if row["path"] == pdf]
+            receipts = [row for row in evidence["hancom_outputs"] if row["path"] == pdf]
+            if (len(sources), len(outputs), len(receipts)) != (1, 1, 1):
+                raise ValueError("Expected a unique saved input, PDF and job for the title edit")
+            output, receipt = outputs[0], receipts[0]
+            driver = receipt["job"]
+            if (driver["status"] != "success" or driver["target"] != "pdf" or driver["input_preprocess"] != "none"
+                    or driver["output_filename"] != PurePosixPath(pdf).name
+                    or receipt["sha256"] != output["sha256"] or driver["sha256"] != output["sha256"]
+                    or driver["size"] != output["bytes"]):
+                raise ValueError("Archived title edit Print job differs from the saved PDF")
+            yield source, pdf, sources[0]["sha256"], output["sha256"], driver["job_id"], dict(driver, bytes=output["bytes"])
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],

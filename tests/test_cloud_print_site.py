@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, TEXTBOX_ORIGINAL, TOPOLOGY_PRINTS,
-                               records, verify_textbox_reuse)
+from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, TEXTBOX_ORIGINAL, TITLE_EDITS,
+                               TITLE_EDIT_STEMS, TOPOLOGY_PRINTS, records, verify_textbox_reuse)
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -220,6 +220,35 @@ class CloudPrintSite(unittest.TestCase):
                 write_json(additions, dict(packet, documents=[dict(registered, **{field: value})]))
                 with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
                     read_measurements(self.corpus, self.inventory)
+
+    def test_title_edits_use_their_own_unprocessed_print_jobs(self):
+        def companion(_):
+            return ("독립 PDF는 정확히 그 저장 바이트를 한컴 2024 `PrintMethod=0`, "
+                    "`frame_print_to_pdf_ex_one_up`으로 인쇄했다.").encode()
+
+        hashed = []
+        receipts = []
+        for number, stem in enumerate(TITLE_EDIT_STEMS, 1):
+            source = f"tests/fixtures/pr8144/{stem}.hwpx"
+            pdf = f"pdf/title_page_start/maintainer/{stem}-2024.pdf"
+            input_sha, pdf_sha = str(number) * 64, str(number + 3) * 64
+            hashed.extend((dict(path=source, sha256=input_sha, bytes=30), dict(path=pdf, sha256=pdf_sha, bytes=42)))
+            driver = dict(job_id=f"0000000{number}-abcd-abcd-abcd-0123456789ab", status="success", target="pdf",
+                          input_preprocess="none", output_filename=PurePosixPath(pdf).name, sha256=pdf_sha, size=42)
+            receipts.append(dict(path=pdf, sha256=pdf_sha, job=driver))
+        evidence = dict(validation_files=hashed, hancom_outputs=receipts)
+        rows = list(records(TITLE_EDITS, evidence, companion))
+        self.assertEqual([row[:4] for row in rows], [(hashed[i]["path"], hashed[i + 1]["path"],
+                                                    hashed[i]["sha256"], hashed[i + 1]["sha256"])
+                                                   for i in range(0, len(hashed), 2)])
+        driver = receipts[0]["job"]
+        driver["input_preprocess"] = "scripts_disabled"
+        with self.assertRaisesRegex(ValueError, "differs from the saved PDF"):
+            list(records(TITLE_EDITS, evidence, companion))
+        driver["input_preprocess"] = "none"
+        driver["output_filename"] = receipts[1]["job"]["output_filename"]
+        with self.assertRaisesRegex(ValueError, "differs from the saved PDF"):
+            list(records(TITLE_EDITS, evidence, companion))
 
     def test_topology_records_keep_distinct_prints_for_identical_inputs(self):
         parent = PurePosixPath(TOPOLOGY_PRINTS).parent

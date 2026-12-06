@@ -6438,6 +6438,88 @@
           "pdf_bytes": 19395
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "tests/fixtures/issue7419-boundaries/README.md",
+        "reference_evidence_sha256": "8129bf1924c412b10d62016fd17a4d3ee35d247623188dbf74614f3a734bab94",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-b23338204269cbfe",
+          "input": "tests/fixtures/issue7419-boundaries/mixed-child-storage.hwpx",
+          "source_sha256": "8758c38c662d09ccca949a4551a645aeef31a639e8f3c09b78ae2321513d53a4",
+          "pdf": "pdf/issue7419/mixed-child-storage-print-2024.pdf",
+          "pdf_sha256": "5516c3b313cf2b9e78563e7ec2620cc498ecbfcb3cfc6eeb37f777fddb454668",
+          "pages": 2,
+          "pdf_bytes": 14039,
+          "job_id": "d98accb7-7e02-4387-90c7-06ff11afa887"
+        },
+        {
+          "id": "recovered-print-3335cd8f0d1c3978",
+          "input": "tests/fixtures/issue7419-boundaries/no-child-storage.hwpx",
+          "source_sha256": "d323de426683eb052e5715015f11d41597d22308a23ef8e739e64db5893f2018",
+          "pdf": "pdf/issue7419/no-child-storage-print-2024.pdf",
+          "pdf_sha256": "fc6966e6066793f917808cdae4f990ca461e7ae9cbe1fd0c77c28c054d7c202c",
+          "pages": 2,
+          "pdf_bytes": 14038,
+          "job_id": "ba87fd38-33b3-4a3d-9c95-c447e1bb74da"
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/pr_8144/provenance.json",
+        "reference_evidence_sha256": "031bfc9b9fbcd4e61d0ce38401d3b9fb1cd35e92fd021ca70e8079724f0d1c43",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-122ab44e1870a859",
+          "input": "tests/fixtures/pr8144/same-host-edited.hwpx",
+          "source_sha256": "561e08eefb42a195a20438b852b4b3f227b82f7d9efa9cdc8735119b6c92aefe",
+          "pdf": "pdf/title_page_start/maintainer/same-host-edited-2024.pdf",
+          "pdf_sha256": "32c1d03e428d0a6201e9e54c675de667dde646285aabf715e8a772b75aaebb15",
+          "pages": 1,
+          "pdf_bytes": 22803,
+          "job_id": "a21f083c-4548-439f-ac32-f658102766df"
+        },
+        {
+          "id": "recovered-print-28acaeadc43e2ed5",
+          "input": "tests/fixtures/pr8144/title-body-edited.hwpx",
+          "source_sha256": "4c139c07202ff7f8cf1129e9193b0827f7c7b7e13bfc428a296f9a5af4cef903",
+          "pdf": "pdf/title_page_start/maintainer/title-body-edited-2024.pdf",
+          "pdf_sha256": "88bac88f9c9a37e6d1bdcd39abb2ab23db326baa79c8e126e78cfe432be3c5a8",
+          "pages": 1,
+          "pdf_bytes": 22741,
+          "job_id": "ab4b55bf-e82d-4789-b8cd-c3138c56814a"
+        },
+        {
+          "id": "recovered-print-2038f00fd71b82a3",
+          "input": "tests/fixtures/pr8144/title-leading-edited.hwpx",
+          "source_sha256": "81bd158a0a455117794a23213aa8c01223643d5725462e7d79566c779736f95d",
+          "pdf": "pdf/title_page_start/maintainer/title-leading-edited-2024.pdf",
+          "pdf_sha256": "da10d4440b948e201efc79d06b5bc55ff065ef9bb678d4cda7bb5ce7841b3723",
+          "pages": 1,
+          "pdf_bytes": 22797,
+          "job_id": "58934f91-708f-47db-9d79-8e3420cd9489"
+        }
+      ]
     }
   ],
   "documents": [
