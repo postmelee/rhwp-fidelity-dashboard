@@ -11755,6 +11755,46 @@
       "print_mode": "one-up",
       "input_preprocess": "none",
       "job_id": "17eb2cf2-ac78-444a-9367-5aaf5325b11a"
+    },
+    {
+      "id": "archived-saved-f306041a14a65925",
+      "input": "samples/3-09월_교육_통합_2022.hwpx",
+      "compat": "2024",
+      "source_sha256": "b3ed3d5c4f0f95f9a8990b17720da3bef566b5a36174153aa3def28fd46e6029",
+      "pdf": "mydocs/pr/assets/pr_7600_control_print_20261006/input-02-3-09월_교육_통합_2022-2024.pdf",
+      "pdf_sha256": "052f390b36e53a2374b3883a82c96164802784497259f1e7d5e3fe06b9a163f6",
+      "pages": 23,
+      "pdf_bytes": 1286094,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7600_review_impl.md",
+      "reference_evidence_sha256": "4cdce606e07a15419603f62393d493396c64a86bedde778668c77937d71a1339",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": 0,
+      "print_mode": "one-up",
+      "input_preprocess": "none",
+      "job_id": "7fb180e8-77a5-47bc-bb39-4bad74738062"
+    },
+    {
+      "id": "archived-saved-b3087d8764f797f1",
+      "input": "samples/3-09월_교육_통합_2024-구분선아래20구분선위20.hwpx",
+      "compat": "2024",
+      "source_sha256": "7225b57700091542b12e8a3b9930e6a87c33420235221f367caddad13b330a3b",
+      "pdf": "mydocs/pr/assets/pr_7600_control_print_20261006/input-06-3-09월_교육_통합_2024-구분선아래20구분선위20-2024.pdf",
+      "pdf_sha256": "56e352f4aa3748b952460176c6bdb1d2d1bcae242e00a214ac9084c5826d2fc3",
+      "pages": 23,
+      "pdf_bytes": 1286240,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7600_review_impl.md",
+      "reference_evidence_sha256": "4cdce606e07a15419603f62393d493396c64a86bedde778668c77937d71a1339",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": 0,
+      "print_mode": "one-up",
+      "input_preprocess": "none",
+      "job_id": "ec29c101-6145-48a8-a5c5-b1044659f4d5"
     }
   ]
 }
