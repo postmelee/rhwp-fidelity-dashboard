@@ -6,10 +6,25 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from recovered_print_tables import NOV3, check_source_and_conditions, verify_content
-from supplemental_print_notes import LINE, LINE_MODE
+from supplemental_print_notes import LINE, LINE_MODE, OUTLINE_PRINT
 
 
 class RecoveredPrintTables(unittest.TestCase):
+    def test_outline_provenance_requires_both_digests_on_one_table_row(self):
+        doc = {"reference_evidence": OUTLINE_PRINT,
+               "input": "mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_a.hwpx",
+               "pdf": "pdf/issue8540/scaffold_outline_a-2024.pdf", "source_sha256": "a" * 64,
+               "pdf_sha256": "b" * 64, "pages": 1, "hancom": "2024", "hancom_version": "13.0.0.3901",
+               "print_mode": "frame_print_to_pdf_ex_one_up", "print_method": 0,
+               "input_preprocess": "none", "compat": "2024"}
+        statements = ("\n\nHWPX를 수정하지 않고 HWP 2024 MCP\n두 작업 모두 `succeeded`\n"
+                      "`13.0.0.3901`, `pdf_print_method: 0`\n`pdf_output_mode: frame_print_to_pdf_ex_one_up`, 전체 1쪽\n")
+        matching = statements + f"| A | `{doc['source_sha256']}` | `{doc['pdf_sha256']}` |\n"
+        check_source_and_conditions(doc, matching.encode())
+        split = statements + f"| A | `{doc['source_sha256']}` | `{'c' * 64}` |\n| B | `{'d' * 64}` | `{doc['pdf_sha256']}` |\n"
+        with self.assertRaisesRegex(ValueError, "does not bind these source and PDF digests"):
+            check_source_and_conditions(doc, split.encode())
+
     def test_desktop_2024_table_binds_paths_and_layout(self):
         doc = {"reference_evidence": NOV3, "input": "tests/fixtures/example/picture.hwpx",
                "pdf": "pdf/verification/picture-2024.pdf", "source_sha256": "a" * 64,

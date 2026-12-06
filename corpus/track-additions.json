@@ -5737,6 +5737,115 @@
           "pdf_bytes": 12546
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/issue_8540/print-provenance.md",
+        "reference_evidence_sha256": "b20d82621eba2dab68d7753fb08c8e64407d0e38bf5354045158e00dbe673c58",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-a3cdb373a691de04",
+          "input": "mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_a.hwpx",
+          "source_sha256": "7dc0e7f41aec968c6510bf2c430dd50cee67590c15bd5f3cc0628a02c883f751",
+          "pdf": "pdf/issue8540/scaffold_outline_a-2024.pdf",
+          "pdf_sha256": "20536ee5ac4bdd6dc52cc5f0caf246d07713664e6ca1e46be945358e2c92e12a",
+          "pages": 1,
+          "pdf_bytes": 17764
+        },
+        {
+          "id": "recovered-print-bdd3fe0c93a281cb",
+          "input": "mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_b.hwpx",
+          "source_sha256": "bdd247054116d4fb181f86a843376ccc9318914a2207bc8fd9802392b00d5eba",
+          "pdf": "pdf/issue8540/scaffold_outline_b-2024.pdf",
+          "pdf_sha256": "8f4a28a633bcdac9d7dc99edd68cf0705c2e7eadecf9547541763b7f99440325",
+          "pages": 1,
+          "pdf_bytes": 18097
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue6469/README.md",
+        "reference_evidence_sha256": "5c91091dc21b19fa7cc01188d697516f113a91be41e1e47db1fb19e604116110",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-46833bf39b814524",
+          "input": "samples/issue6469/wmf_fill_shapes.hwpx",
+          "source_sha256": "3834193d41c41a0bc71c68cae51194e3fc40b913b2de9461253653d42afb7648",
+          "pdf": "pdf/issue6469/wmf_fill_shapes-2020.pdf",
+          "pdf_sha256": "4270352ba27bbf885a8aca6289f6e147ff419665dd2bbf2f7eee77f3ce548e4f",
+          "pages": 15,
+          "pdf_bytes": 787660
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue6812-multiple-square-pictures-print/README.md",
+        "reference_evidence_sha256": "ae4efcd312637ce2610666a94d99a56316162d067be16e13acc66a794c67039c",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-7475b835a86919e4",
+          "input": "pdf/issue6812-multiple-square-pictures-print/multiple-square-pictures.hwpx",
+          "source_sha256": "b7d308b604380836b663a0708d324d2367343de813a789ec8870df809824a31f",
+          "pdf": "pdf/issue6812-multiple-square-pictures-print/multiple-square-pictures-2020.pdf",
+          "pdf_sha256": "4acdcedd336fb4864196769f149291f88925a419ee5e51b69b9a9bd0b40853b2",
+          "pages": 11,
+          "pdf_bytes": 533258
+        }
+      ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/issue7642-line-pattern-probe-20261012/README.md",
+        "reference_evidence_sha256": "888bb23197b381c0580fc20a29d312a7e044686473a28fcbcc76fd1b265c1f60",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.3901",
+        "print_mode": "frame_print_to_pdf_ex_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-c38bcedf4cae18ca",
+          "input": "pdf/issue7642-line-pattern-probe-20261012/line-pattern-probe.hwpx",
+          "source_sha256": "9351843971ff25a19e261825a235046952a6f2d1bb3f17087803aea9a49b0314",
+          "pdf": "pdf/issue7642-line-pattern-probe-20261012/line-pattern-probe-2024.pdf",
+          "pdf_sha256": "a8ffdd0b15417e60864ad57eed381b61b973ca857b717c0f85f52853aaabb1aa",
+          "pages": 1,
+          "pdf_bytes": 74521
+        }
+      ]
     }
   ],
   "documents": [

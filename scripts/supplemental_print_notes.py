@@ -18,6 +18,9 @@ NOV5_PDF = "pdf/semanticist21-20261105-next10"
 HFT_ASCII = "mydocs/pr/assets/issue7445/completed-20261009/regression-policy-20261015/hft-ascii-bold-20261018"
 PEN = "pdf/issue7642-metafile-palette-visibility-20261017"
 LINE_MODE = "한컴 Office 2024 MCP PrintMethod=0, `frame_print_to_pdf_ex_one_up` 경로로 출력했다."
+OUTLINE_PRINT = "mydocs/pr/assets/issue_8540/print-provenance.md"
+PICTURE_LAYOUT = "pdf/issue6812-multiple-square-pictures-print"
+LINE_PATTERN = "pdf/issue7642-line-pattern-probe-20261012"
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
 # attestation lines in each pinned note. Some notes describe multiple inputs.
@@ -68,6 +71,21 @@ SUPPLEMENTAL = [
      "mydocs/plans/issue_8687_font_fallback_names.md", "2024", 1, ((50, 61),),
      ("2024 engine을 명시했다.", "`62fcb88a-a642-4462-b593-ec03a329c7ab`",
       "`13.0.0.3901`", "`pdf_print_method=0`, `pdf_output_mode=frame_print_to_pdf_ex_one_up`, 1쪽이다.")),
+    *((f"mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_{name}.hwpx",
+       f"pdf/issue8540/scaffold_outline_{name}-2024.pdf", OUTLINE_PRINT, "2024", 1, ((2, 15),),
+       ("HWPX를 수정하지 않고 HWP 2024 MCP", "두 작업 모두 `succeeded`", "`13.0.0.3901`, `pdf_print_method: 0`",
+        "`pdf_output_mode: frame_print_to_pdf_ex_one_up`, 전체 1쪽")) for name in ("a", "b")),
+    ("samples/issue6469/wmf_fill_shapes.hwpx", "pdf/issue6469/wmf_fill_shapes-2020.pdf", "pdf/issue6469/README.md",
+     "2020", 15, ((4, 13),), ("전체 15쪽을 내용 변경 없이 직접 Print했다.", "`11.0.0.9136`",
+                            "Print method: `0`, `hancom2020_pdf_driver_one_up`", "원본 용지·방향·1-up 유지")),
+    (f"{PICTURE_LAYOUT}/multiple-square-pictures.hwpx", f"{PICTURE_LAYOUT}/multiple-square-pictures-2020.pdf",
+     f"{PICTURE_LAYOUT}/README.md", "2020", 11, ((2, 13),),
+     ("그림 id/instid를 새 값으로 분리했으며 다른 내용을 바꾸지 않았다.", "한컴 2020 MCP job:",
+      "`11.0.0.9136`, engine `2020`, PrintMethod `0`, `hancom2020_pdf_driver_one_up`, 11쪽")),
+    (f"{LINE_PATTERN}/line-pattern-probe.hwpx", f"{LINE_PATTERN}/line-pattern-probe-2024.pdf",
+     f"{LINE_PATTERN}/README.md", "2024", 1, ((4, 17),),
+     ("`line-pattern-probe.hwpx`", "한컴 MCP의 실제 2024 Print로 전체 1쪽을 출력했다.",
+      "버전 13.0.0.3901, PrintMethod=0, 출력 모드 `frame_print_to_pdf_ex_one_up`")),
     *((f"tests/fixtures/{name}.hwpx", f"{NOV5_PDF}/{pdf}-2020.pdf", NOV5_ORIGINALS, "2020", pages,
        ((2, 8), (line - 1, line)), ("Mac 저장 입력은 변경하지 않았다.", "실제 실행 engine: **2020**, 한컴 **11.0.0.9136**.",
                                   "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`", f"`tests/fixtures/{name}.hwpx`"))
@@ -96,13 +114,22 @@ SUPPLEMENTAL_NOTES = {note for _, _, note in BY_PAIR}
 
 
 def check_supplemental_note(doc, source, pdf, lines):
-    spec = BY_PAIR.get((source, pdf, doc["reference_evidence"]))
+    note = doc["reference_evidence"]
+    spec = BY_PAIR.get((source, pdf, note))
     if spec is None:
         raise ValueError("Recovered Print note does not identify this source and PDF pair")
     engine, pages, ranges, conditions = spec
     version, layout = ("13.0.0.3901", "2024") if engine == "2024" else ("11.0.0.9136", "2022")
-    evidence = " ".join(" ".join(line for first, last in ranges for line in lines[first:last]).split())
-    required = (*conditions, PurePosixPath(pdf).name, f"`{doc['source_sha256']}`", f"`{doc['pdf_sha256']}`")
+    selected = [line for first, last in ranges for line in lines[first:last]]
+    evidence = " ".join(" ".join(selected).split())
+    source_sha = f"`{doc['source_sha256']}`"
+    pdf_sha = f"`{doc['pdf_sha256']}`"
+    required = (*conditions, source_sha, pdf_sha)
+    if note == OUTLINE_PRINT:
+        if not any(line.startswith("|") and source_sha in line and pdf_sha in line for line in selected):
+            raise ValueError("Archived outline Print table does not bind these source and PDF digests")
+    elif note not in {f"{PICTURE_LAYOUT}/README.md", f"{LINE_PATTERN}/README.md"}:
+        required += (PurePosixPath(pdf).name,)
     if ((doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
          doc["input_preprocess"], doc["pages"], doc["compat"])
             != (engine, version, MODES[engine][1], 0, "none", pages, layout)

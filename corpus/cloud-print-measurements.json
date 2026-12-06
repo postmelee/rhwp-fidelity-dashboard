@@ -7639,6 +7639,259 @@
           "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
         }
       }
+    },
+    {
+      "source": "mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_a.hwpx",
+      "source_blob": "3bef5d78f7214eb5b8f62bfe7cfc1d4d3fb2751f",
+      "source_sha256": "7dc0e7f41aec968c6510bf2c430dd50cee67590c15bd5f3cc0628a02c883f751",
+      "pdf_sha256": "20536ee5ac4bdd6dc52cc5f0caf246d07713664e6ca1e46be945358e2c92e12a",
+      "receipt_sha256": "b20d82621eba2dab68d7753fb08c8e64407d0e38bf5354045158e00dbe673c58",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue_8540/print-provenance.md"
+      },
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 1
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ],
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024"
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "1e25d291ec2c0be230de8151fc1f4c1545c2992b4a49fec5555cce4ce3251bf5",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/scaffold_outline_numbering/scaffold_outline_b.hwpx",
+      "source_blob": "ec3347db8d8d2f21d9614cb29e71f2ee1370b424",
+      "source_sha256": "bdd247054116d4fb181f86a843376ccc9318914a2207bc8fd9802392b00d5eba",
+      "pdf_sha256": "8f4a28a633bcdac9d7dc99edd68cf0705c2e7eadecf9547541763b7f99440325",
+      "receipt_sha256": "b20d82621eba2dab68d7753fb08c8e64407d0e38bf5354045158e00dbe673c58",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue_8540/print-provenance.md"
+      },
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 1
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ],
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024"
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "1e25d291ec2c0be230de8151fc1f4c1545c2992b4a49fec5555cce4ce3251bf5",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        }
+      }
+    },
+    {
+      "source": "samples/issue6469/wmf_fill_shapes.hwpx",
+      "source_blob": "851e872d2a9c8320d109f17c4484cf228e2ead9a",
+      "source_sha256": "3834193d41c41a0bc71c68cae51194e3fc40b913b2de9461253653d42afb7648",
+      "pdf_sha256": "4270352ba27bbf885a8aca6289f6e147ff419665dd2bbf2f7eee77f3ce548e4f",
+      "receipt_sha256": "5c91091dc21b19fa7cc01188d697516f113a91be41e1e47db1fb19e604116110",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue6469/README.md"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "hancom2020_pdf_driver_one_up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 15
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "native": [
+          9611,
+          8750,
+          9346,
+          9966,
+          9998,
+          9552,
+          9889,
+          9422,
+          9540,
+          9744,
+          9860,
+          9808,
+          9897,
+          9907,
+          9942
+        ],
+        "wasm": [
+          9617,
+          8706,
+          9348,
+          9964,
+          9999,
+          9636,
+          9983,
+          9574,
+          9654,
+          9785,
+          9996,
+          9837,
+          9938,
+          9997,
+          9998
+        ],
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022"
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "1e25d291ec2c0be230de8151fc1f4c1545c2992b4a49fec5555cce4ce3251bf5",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "4dd01da6b1fc4d07cec23379806e2fd4b426a0dc5092330a679f0096a4659c29",
+          "wasm": "7dc41da5d69740a925a7fb9bc5604a3bc92aae91da4633e71cdb927cb8f395ae"
+        }
+      }
+    },
+    {
+      "source": "pdf/issue6812-multiple-square-pictures-print/multiple-square-pictures.hwpx",
+      "source_blob": "c380f597aed9d8d74b30135db24f477b73165867",
+      "source_sha256": "b7d308b604380836b663a0708d324d2367343de813a789ec8870df809824a31f",
+      "pdf_sha256": "4acdcedd336fb4864196769f149291f88925a419ee5e51b69b9a9bd0b40853b2",
+      "receipt_sha256": "ae4efcd312637ce2610666a94d99a56316162d067be16e13acc66a794c67039c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue6812-multiple-square-pictures-print/README.md"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "hancom2020_pdf_driver_one_up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 11
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "native": [
+          9915,
+          9900,
+          9923,
+          9951,
+          9986,
+          9963,
+          9961,
+          9938,
+          9937,
+          9935,
+          9934
+        ],
+        "wasm": [
+          9956,
+          9966,
+          9975,
+          9989,
+          9993,
+          9970,
+          9961,
+          9949,
+          9985,
+          9996,
+          9995
+        ],
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022"
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "1e25d291ec2c0be230de8151fc1f4c1545c2992b4a49fec5555cce4ce3251bf5",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "72f1e90797ec7cd81c29b230d89a989b520a387b323435b0e585297f92428f5e",
+          "wasm": "21deac683386f8aeb886219efe2ec6b0486143a72d3551dcebc7fb891be28420"
+        }
+      }
+    },
+    {
+      "source": "pdf/issue7642-line-pattern-probe-20261012/line-pattern-probe.hwpx",
+      "source_blob": "91579acba74fad379459a676da82f51eba3ab19a",
+      "source_sha256": "9351843971ff25a19e261825a235046952a6f2d1bb3f17087803aea9a49b0314",
+      "pdf_sha256": "a8ffdd0b15417e60864ad57eed381b61b973ca857b717c0f85f52853aaabb1aa",
+      "receipt_sha256": "888bb23197b381c0580fc20a29d312a7e044686473a28fcbcc76fd1b265c1f60",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue7642-line-pattern-probe-20261012/README.md"
+      },
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 1
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "measurement": {
+        "native": [
+          8027
+        ],
+        "wasm": [
+          7996
+        ],
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024"
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e25f7f2cd61889a131dc9f89fd3e79a262bcf23072dcb04739c5d1bb646b3cc5",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "environment_sha256": "1e25d291ec2c0be230de8151fc1f4c1545c2992b4a49fec5555cce4ce3251bf5",
+        "build_sha256": "9669638ae52a3e75fc3041bd56cd824f8d6d8d321185cc0ba3e7151936ead7e8",
+        "tsv_sha256": {
+          "native": "001976871ab5ca2ac4e18a802b2395ebf8ad7764eaa9e25448e8931ed9c77f2d",
+          "wasm": "3640754d39e1528251976bbe22276a4aadbab9791bea8117be95ffb9866d1401"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
