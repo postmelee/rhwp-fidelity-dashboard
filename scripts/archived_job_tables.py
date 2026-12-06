@@ -102,6 +102,14 @@ NUMBERING_PRINT_ROOT = "mydocs/pr/assets/semanticist21_20261105/validation-r6"
 NUMBERING_PRINT_REPORT = f"{NUMBERING_PRINT_ROOT}/print-sources.md"
 RESIDUAL_2024_PRINT_ROOT = "pdf/issues7813_8100"
 RESIDUAL_2024_PRINT_REPORT = f"{RESIDUAL_2024_PRINT_ROOT}/README.md"
+TRANSFORM_PRINT_ROOT = "pdf/semanticist21-20261103"
+TRANSFORM_PRINT_REPORT = f"{TRANSFORM_PRINT_ROOT}/print-provenance.md"
+TRANSFORM_PRINTS = {
+    "tests/fixtures/header_overflow/header-overflow.hwp": (
+        "header-overflow-hwp-2020.pdf", "2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up"),
+    "tests/fixtures/hancom_rotated/rotated.hwp": (
+        "rotated-hwp-2024.pdf", "2024", "13.0.0.3901", "frame_print_to_pdf_ex_one_up"),
+}
 RESIDUAL_2024_HWPX = {
     "samples/issue6025/3232693_employment_support_criteria.hwpx": (7822, 4),
     "samples/issue6854/22037757-chuncheon-personnel-rule-annex13.hwpx": (7834, 15),
@@ -868,6 +876,39 @@ def verify_residual_2024_hwpx_print(doc, raw, source):
     verify_path_independent_hwpx(source)
 
 
+def transform_print_report(report, source):
+    return report == TRANSFORM_PRINT_REPORT and source in TRANSFORM_PRINTS
+
+
+def verify_transform_print(doc, raw, source, read):
+    path = doc["input"]
+    if not transform_print_report(doc["reference_evidence"], path):
+        raise ValueError("Unexpected original in the transform Print archive")
+    name, engine, version, mode = TRANSFORM_PRINTS[path]
+    pdf = f"{TRANSFORM_PRINT_ROOT}/{name}"
+    conditions = (doc["pdf"], doc["hancom"], doc["hancom_version"], doc["print_mode"],
+                  doc["pages"], doc["compat"], doc["input_preprocess"])
+    if (conditions != (pdf, engine, version, mode, 1, "2022", "not recorded")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or doc.get("job_id") is not None):
+        raise ValueError("Archived transform Print conditions differ")
+    item = (f"| `{path}` | `{doc['source_sha256']}` | `{pdf}` | `{doc['pdf_sha256']}` | "
+            f"{engine} ({version}) / {mode} method 0 / 1 |")
+    note = raw.decode()
+    if (note.splitlines().count(item) != 1
+            or "실제 한컴 Print start/status/download로 확보했다." not in note
+            or "용지·방향·100%·전쪽·1-up을 유지하고" not in note):
+        raise ValueError("The transform Print receipt does not identify the original and PDF")
+    revision = doc["reference_revision"]
+    blanks = {stream: read(revision, f"src/parser/hwpx/blank2010_assets/{filename}")
+              for stream, filename in BLANK_STREAMS.items()}
+    if name == "rotated-hwp-2024.pdf":
+        # This archived fixture stores an empty LinkDoc stream in a different encoding.
+        blanks["DocOptions/_LinkDoc"] = bytes(524)
+    verify_self_contained_hwp(source, blanks)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The transform Print original uses a different saved layout")
+
+
 def verify_numbering_print(doc, raw, source, read):
     path = doc["input"]
     if not numbering_print_report(doc["reference_evidence"], path):
@@ -1249,7 +1290,7 @@ def verify_archived_table_job(doc, raw, read):
     report = doc["reference_evidence"]
     if split_print_preprocess(report, doc["input"]) is not None:
         return verify_split_print(doc, raw, read)
-    if report in RECOVERED_NOTES:
+    if report in RECOVERED_NOTES and not transform_print_report(report, doc["input"]):
         return verify_recovered_print(doc, raw, read)
     if report == END_RUN_REPORT:
         if doc["print_note"] != END_RUN_NOTE:
@@ -1271,7 +1312,7 @@ def verify_archived_table_job(doc, raw, read):
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
-                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT,
+                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1319,6 +1360,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_numbering_print(doc, raw, source, read)
     if report == RESIDUAL_2024_PRINT_REPORT:
         verify_residual_2024_hwpx_print(doc, raw, source)
+    if report == TRANSFORM_PRINT_REPORT:
+        verify_transform_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:

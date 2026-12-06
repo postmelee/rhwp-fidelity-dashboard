@@ -14,7 +14,7 @@ from archived_job_tables import (
     manual_multiline_print_report, nested_boundary_print_report, numbering_print_report, page_and_table_print_report,
     partial_table_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
     successor_spacing_print_report,
-    square_wrap_print_report, title_page_print_report,
+    square_wrap_print_report, title_page_print_report, transform_print_report,
 )
 from archived_split_print import split_print_preprocess
 from cohort_site import page
@@ -125,7 +125,7 @@ def read_measurements(corpus, inventory):
         match(HASH, case["receipt_sha256"])
         archived_fixture = False
         receipt_path = ""
-        reuse = relative(case["reused_print_from"], {".hwp"}, ROOTS) if "reused_print_from" in case else None
+        reuse = relative(case["reused_print_from"], {".hwp", ".hwpx"}, ROOTS) if "reused_print_from" in case else None
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
@@ -164,6 +164,7 @@ def read_measurements(corpus, inventory):
                              or caption_ladder_print_report(receipt_path, source)
                              or bitmap_palette_print_report(receipt_path, source)
                              or numbering_print_report(receipt_path, source)
+                             or transform_print_report(receipt_path, source)
                              or manual_form_print_report(receipt_path, source)
                              or manual_2022
                              or manual_hwp3_print_report(receipt_path, source)
@@ -209,13 +210,22 @@ def read_measurements(corpus, inventory):
                     "reference_evidence_sha256", "hancom", "hancom_version", "pages", "compat")
             expected = (case["source_sha256"], case["pdf_sha256"], case.get("receipt_origin", {}).get("revision"),
                         receipt_path, case["receipt_sha256"], engine, version, pages, measurement["compat"])
+            hwp_reuse = (reuse.endswith(".hwp") and alias.get("reference_alias_policy") == "self-contained-hwp-v1"
+                         and donor.get("reference_archive") in REVIEWED_ALIAS_ARCHIVES
+                         and standard and printed["input_preprocess"] == "not recorded")
+            hwpx_reuse = (source.endswith(".hwpx") and residual_2024_hwpx_print_report(receipt_path, reuse)
+                          and PurePosixPath(source).name == PurePosixPath(reuse).name
+                          and alias.get("reference_alias_policy") == "self-contained-hwpx-v1"
+                          and donor.get("reference_archive") == "archived-desktop-job-table-v1"
+                          and tuple(printed[name] for name in ("engine", "hancom_version", "mode", "input_preprocess"))
+                          == ("2024", "13.0.0.4225", "one-up", "none")
+                          and all(row.get("print_method") == 0 and row.get("print_mode") == "one-up"
+                                  and row.get("input_preprocess") == "none" for row in (alias, donor)))
             if (reuse == source or not donor or donor.get("reference_alias_of") is not None
                     or alias.get("reference_alias_of") != donor["id"]
-                    or alias.get("reference_alias_policy") != "self-contained-hwp-v1"
-                    or donor.get("reference_archive") not in REVIEWED_ALIAS_ARCHIVES
+                    or not (hwp_reuse or hwpx_reuse)
                     or not all(tuple(row.get(field) for field in keys) == expected for row in (alias, donor))
-                    or not method_verified or not standard or not pages
-                    or printed["input_preprocess"] != "not recorded" or "evidence" not in case):
+                    or not method_verified or not pages or "evidence" not in case):
                 raise ValueError("Unverified reused Print conditions")
             frozen_source(dict(case, source=reuse), sources)
         elif (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
