@@ -32,6 +32,9 @@ SAVED_FONT_STAGE3 = "mydocs/pr/assets/issue_8109/stage3/inputs.tsv"
 SAVED_FONT_REVIEW = "mydocs/working/task_m100_8109_stage3.md"
 SAVED_FONT_INPUTS = "tests/fixtures/issue_8109_saved_fonts"
 SAVED_FONT_PDFS = "pdf/issue8109/print"
+RESOURCE_RESTORED = "mydocs/pr/assets/issue_7998/submission-20261021"
+RESOURCE_RESTORED_NOTE = f"{RESOURCE_RESTORED}/README.md"
+RESOURCE_RESTORED_RECEIPTS = f"{RESOURCE_RESTORED}/hancom-print.tsv"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -243,6 +246,31 @@ def verify_saved_font_print(doc, raw, read):
         raise ValueError("Saved-font input and PDF do not match both archived Print tables")
 
 
+def verify_restored_resource_print(doc, raw, read):
+    source, pdf = "resource-restored.hwp", "resource-restored-hwp-hancom2024.pdf"
+    expected_print = ("2024", "13.0.0.3901", "0", MODES["2024"][1], "none", "162")
+    fields = ("hancom", "hancom_version", "print_method", "print_mode", "input_preprocess", "pages")
+    report = " ".join(raw.decode().split())
+    if ((doc["input"], doc["pdf"], doc["print_note"], doc["compat"]) !=
+            (f"{RESOURCE_RESTORED}/{source}", f"{RESOURCE_RESTORED}/{pdf}", RESOURCE_RESTORED_RECEIPTS, "2024")
+            or tuple(str(doc[field]) for field in fields) != expected_print
+            or "여기의 `resource-restored.*`와 Print는 **실제 편집 복원본**이다." not in report
+            or f"[HWP]({source}) | [한컴2024 PDF]({pdf})" not in report):
+        raise ValueError("Review does not attest the exact saved HWP Print")
+    rev = doc["reference_revision"]
+    receipt = checked_asset(read, rev, RESOURCE_RESTORED_RECEIPTS, doc["print_note_sha256"])
+    candidates = [row for row in csv.DictReader(StringIO(receipt.decode()), delimiter="\t") if row["input_format"] == "hwp"]
+    receipt_fields = ("engine", "hancom_version", "pdf_print_method", "pdf_output_mode", "input_preprocess", "pages")
+    if (len(candidates) != 1 or not JOB.fullmatch(doc["job_id"]) or candidates[0]["job_id"] != doc["job_id"]
+            or tuple(candidates[0][field] for field in receipt_fields) != expected_print):
+        raise ValueError("Saved HWP Print receipt differs")
+    file_rows = list(csv.DictReader(StringIO(read(rev, f"{RESOURCE_RESTORED}/files.tsv").decode()), delimiter="\t"))
+    for file, sha in ((source, doc["source_sha256"]), (pdf, doc["pdf_sha256"])):
+        records = [row for row in file_rows if row["file"] == file]
+        if len(records) != 1 or records[0]["sha256"] != sha or (file == pdf and int(records[0]["bytes"]) != doc["pdf_bytes"]):
+            raise ValueError("Saved HWP Print file table differs")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -264,6 +292,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_table_original_report(doc, raw)
     elif report == SAVED_FONT_REPORT:
         verify_saved_font_print(doc, raw, read)
+    elif report == RESOURCE_RESTORED_NOTE:
+        verify_restored_resource_print(doc, raw, read)
     else:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])

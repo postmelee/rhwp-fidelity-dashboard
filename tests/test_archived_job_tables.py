@@ -7,13 +7,35 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
+    RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
-    verify_archived_table_row, verify_end_run_report, verify_original_nested_frame, verify_saved_font_print,
+    verify_archived_table_row, verify_end_run_report, verify_original_nested_frame, verify_restored_resource_print,
+    verify_saved_font_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_restored_resource_preserves_the_hwp_receipt_and_file_hashes(self):
+        source, pdf = "resource-restored.hwp", "resource-restored-hwp-hancom2024.pdf"
+        receipt = ("input_format\tjob_id\tengine\thancom_version\tinput_preprocess\tpdf_print_method\tpdf_output_mode\tpages\n"
+                   f"hwp\t{self.job}\t2024\t13.0.0.3901\tnone\t0\tframe_print_to_pdf_ex_one_up\t162\n").encode()
+        input_sha, pdf_sha = "a" * 64, "b" * 64
+        files = {RESOURCE_RESTORED_RECEIPTS: receipt, f"{RESOURCE_RESTORED}/files.tsv": (
+            f"file\trole\tbytes\tsha256\n{source}\tinput\t12\t{input_sha}\n{pdf}\tPrint\t32\t{pdf_sha}\n").encode()}
+        doc = dict(input=f"{RESOURCE_RESTORED}/{source}", pdf=f"{RESOURCE_RESTORED}/{pdf}", source_sha256=input_sha,
+                   pdf_sha256=pdf_sha, pdf_bytes=32, compat="2024", hancom="2024", hancom_version="13.0.0.3901",
+                   print_method=0, print_mode="frame_print_to_pdf_ex_one_up", input_preprocess="none", pages=162,
+                   reference_revision="1" * 40, print_note=RESOURCE_RESTORED_RECEIPTS,
+                   print_note_sha256=sha256(receipt).hexdigest(), job_id=self.job)
+        note = (f"여기의 `resource-restored.*`와 Print는 **실제 편집 복원본**이다. "
+                f"| [HWP]({source}) | [한컴2024 PDF]({pdf}) |").encode()
+        verify_restored_resource_print(doc, note, lambda _, path: files[path])
+        for field, value in (("input", f"{RESOURCE_RESTORED}/resource-restored.hwpx"),
+                             ("job_id", "24fd08eb-4746-41b2-bc8f-d382235d7011"), ("pdf_sha256", "c" * 64)):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                verify_restored_resource_print(dict(doc, **{field: value}), note, lambda _, path: files[path])
 
     def test_saved_fonts_require_exact_pairs_in_both_archived_tables(self):
         source = f"{SAVED_FONT_INPUTS}/body-list-typed-hwpx.hwpx"
