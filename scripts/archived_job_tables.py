@@ -93,6 +93,11 @@ CAPTION_LADDER_REPORT = "mydocs/pr/archives/pr_9214_review.md"
 CAPTION_LADDER_INPUT = "samples/issue6044/156513948.hwpx"
 CAPTION_LADDER_ARCHIVED_INPUT = "samples/issue9213/labor-survey-2022h1-caption-ladder.hwpx"
 CAPTION_LADDER_PDF = "pdf/issue9213/labor-survey-2022h1-caption-ladder-2024.pdf"
+REFLOWED_CELL_REPORT = "mydocs/pr/archives/pr_9004_review.md"
+REFLOWED_CELL_INPUT = "samples/issue8995/reflowed_cell_tac_after_spaces.hwpx"
+REFLOWED_CELL_PDF = "pdf/issue8995/reflowed_cell_tac_after_spaces-2020.pdf"
+BITMAP_PALETTE_REPORT = "mydocs/pr/assets/issue7642/bitmap_visible_palette_20261019/README.md"
+BITMAP_PALETTE_ROOT = "pdf/issue7642-bitmap-crop-palette-print-20261019/bitmap-crop-palette-controls"
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -712,7 +717,7 @@ def caption_ladder_print_report(report, source):
     return report == CAPTION_LADDER_REPORT and source == CAPTION_LADDER_INPUT
 
 
-def verify_caption_ladder_resources(source):
+def verify_path_independent_hwpx(source):
     """Check that the archived HWPX does not depend on its original path."""
     verify_content(source)
     with ZipFile(BytesIO(source)) as package:
@@ -720,21 +725,21 @@ def verify_caption_ladder_resources(source):
             if not part.lower().endswith((".xml", ".hpf", ".rdf")):
                 continue
             if package.getinfo(part).file_size > 32 * 1024 * 1024:
-                raise ValueError("Caption-ladder package has an oversized metadata part")
+                raise ValueError("Archived HWPX has an oversized metadata part")
             try:
                 root = ElementTree.fromstring(package.read(part))
             except ElementTree.ParseError as error:
-                raise ValueError("Caption-ladder package has malformed metadata") from error
+                raise ValueError("Archived HWPX has malformed metadata") from error
             for node in root.iter():
                 tag = node.tag.lower().rsplit("}", 1)[-1]
                 if any(kind in tag for kind in ("field", "hyperlink", "ole")):
-                    raise ValueError("Caption-ladder source contains context-dependent objects")
+                    raise ValueError("Archived HWPX contains context-dependent objects")
                 if tag == "linkinfo" and (node.get("path") != "" or len(node) or (node.text or "").strip()
                                           or node.attrib.keys() - {"path", "pageInherit", "footnoteInherit"}):
-                    raise ValueError("Caption-ladder source links another document")
+                    raise ValueError("Archived HWPX links another document")
                 if any(key.rsplit("}", 1)[-1].lower() in {"documentpath", "filename", "externalpath"} and value
                        for key, value in node.attrib.items()):
-                    raise ValueError("Caption-ladder source depends on a named document")
+                    raise ValueError("Archived HWPX depends on a named document")
 
 
 def verify_caption_ladder_print(doc, raw, source, read):
@@ -753,7 +758,52 @@ def verify_caption_ladder_print(doc, raw, source, read):
     archived = checked_asset(read, doc["reference_revision"], CAPTION_LADDER_ARCHIVED_INPUT, doc["source_sha256"])
     if archived != source or layout_source(source, doc) != doc["compat"]:
         raise ValueError("Frozen and archived caption-ladder originals differ")
-    verify_caption_ladder_resources(source)
+    verify_path_independent_hwpx(source)
+
+
+def reflowed_cell_print_report(report, source):
+    return report == REFLOWED_CELL_REPORT and source == REFLOWED_CELL_INPUT
+
+
+def bitmap_palette_print_report(report, source):
+    return report == BITMAP_PALETTE_REPORT and source == BITMAP_PALETTE_ROOT + ".hwpx"
+
+
+def verify_reflowed_cell_print(doc, raw, source):
+    expected = ("2022", "12.0.0.4547", "not recorded", "not recorded", "not recorded", "2022", 1)
+    if (not reflowed_cell_print_report(doc["reference_evidence"], doc["input"]) or doc["pdf"] != REFLOWED_CELL_PDF
+            or doc.get("job_id") is not None or tuple(doc[name] for name in (
+                "hancom", "hancom_version", "print_mode", "print_method", "input_preprocess", "compat", "pages")) != expected):
+        raise ValueError("Reflowed-cell desktop Print conditions differ")
+    review = raw.decode()
+    rows = [line for line in review.splitlines() if line.startswith("- `pr9004` 입력 ")]
+    expected_text = (doc["input"], doc["pdf"], f"`{doc['source_sha256']}`", f"`{doc['pdf_sha256']}`",
+                     "Hwp 2022 12.0.0.4547", "Hancom PDF 1.3.0.547")
+    if (len(rows) != 1 or not all(text in rows[0] for text in expected_text)
+            or "입력과 PDF는 검토 commit의 파일과 실제 실행 바이트를 대조했다. 기존의 유효한 데스크톱 한컴 Print를 재사용했으며" not in review):
+        raise ValueError("Reflowed-cell report does not identify the original and independent Print")
+    verify_path_independent_hwpx(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Reflowed-cell saved layout differs")
+
+
+def verify_bitmap_palette_print(doc, raw, source):
+    expected = ("2024", "13.0.0.3901", "one-up", "not recorded", "not recorded", "2022", 1)
+    if (not bitmap_palette_print_report(doc["reference_evidence"], doc["input"])
+            or doc["pdf"] != BITMAP_PALETTE_ROOT + "-2024.pdf" or doc.get("job_id") is not None
+            or tuple(doc[name] for name in (
+                "hancom", "hancom_version", "print_mode", "print_method", "input_preprocess", "compat", "pages")) != expected):
+        raise ValueError("Bitmap palette Print conditions differ")
+    note = raw.decode()
+    references = (f"`{doc['input']}`, SHA-256 `{doc['source_sha256']}`.",
+                  f"독립 Print `{doc['pdf']}`, SHA-256 `{doc['pdf_sha256']}`.",
+                  "팔레트 대조군은 같은512×512 BMP를 다섯 원본 control로 넣고",
+                  "한컴2024(13.0.0.3901) MCP Print1-up이며")
+    if not all(note.count(reference) == 1 for reference in references):
+        raise ValueError("Bitmap palette report does not identify the original and independent Print")
+    verify_path_independent_hwpx(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Bitmap palette saved layout differs")
 
 
 def verify_archived_hwp_adapter_or_table(doc, raw, source, read):
@@ -1114,7 +1164,7 @@ def verify_archived_table_job(doc, raw, read):
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
-                        ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT,
+                        ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT, BITMAP_PALETTE_REPORT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1154,12 +1204,19 @@ def verify_archived_table_job(doc, raw, read):
         verify_archived_hwp_adapter_or_table(doc, raw, source, read)
     if report == CAPTION_LADDER_REPORT:
         verify_caption_ladder_print(doc, raw, source, read)
+    if report == REFLOWED_CELL_REPORT:
+        verify_reflowed_cell_print(doc, raw, source)
+    if report == BITMAP_PALETTE_REPORT:
+        verify_bitmap_palette_print(doc, raw, source)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
         raise ValueError("Archived input has a different saved layout generation")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
+    producer = "Hancom PDF 1.3.0.550"
+    if report == REFLOWED_CELL_REPORT:
+        creator, producer = "Hwp 2022 12.0.0.4547", "Hancom PDF 1.3.0.547"
     if report == PI2_REPORT:
         creator = "Hwp 2022 0.0.0.0"
     if report in {PAGE_IMAGE_REVIEW, MANUAL_HWP3_PRINT}:
@@ -1181,5 +1238,5 @@ def verify_archived_table_job(doc, raw, read):
     with pypdfium2.PdfDocument(data) as pdf:
         meta = pdf.get_metadata_dict()
         if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or
-                meta.get("Creator") != creator or meta.get("Producer") != "Hancom PDF 1.3.0.550"):
+                meta.get("Creator") != creator or meta.get("Producer") != producer):
             raise ValueError("Held PDF differs from the reviewed desktop output")

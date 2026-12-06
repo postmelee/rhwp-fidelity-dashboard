@@ -30,7 +30,7 @@ from archived_job_tables import (
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_caret_axis_print,
     verify_archived_hwp_adapter_or_table,
-    verify_caption_ladder_print, verify_caption_ladder_resources,
+    verify_caption_ladder_print, verify_path_independent_hwpx,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -54,7 +54,7 @@ class ArchivedJobTables(unittest.TestCase):
                "- 한컴 2024 13.0.0.3901 Hancom PDF Print · 32쪽\n"
                f"  `{CAPTION_LADDER_PDF}` · SHA-256 `{doc['pdf_sha256']}`").encode()
         with patch("archived_job_tables.layout_source", return_value="2022"), \
-                patch("archived_job_tables.verify_caption_ladder_resources") as verify_resources:
+                patch("archived_job_tables.verify_path_independent_hwpx") as verify_resources:
             verify_caption_ladder_print(doc, raw, source, lambda _revision, _path: source)
             verify_resources.assert_called_once_with(source)
             with self.assertRaisesRegex(ValueError, "SHA-256|hash|digest"):
@@ -71,9 +71,9 @@ class ArchivedJobTables(unittest.TestCase):
                     package.writestr("Contents/header.xml", xml)
                 if error:
                     with self.assertRaisesRegex(ValueError, error):
-                        verify_caption_ladder_resources(data.getvalue())
+                        verify_path_independent_hwpx(data.getvalue())
                 else:
-                    verify_caption_ladder_resources(data.getvalue())
+                    verify_path_independent_hwpx(data.getvalue())
 
     def test_adapter_and_partial_table_prints_cannot_mix_archive_conditions(self):
         source = b"archived HWP"

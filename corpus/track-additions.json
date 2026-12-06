@@ -11209,6 +11209,44 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-70243dccf23b9bc1",
+      "input": "samples/issue8995/reflowed_cell_tac_after_spaces.hwpx",
+      "compat": "2022",
+      "source_sha256": "bab55a32bb1a4b5e248bda6d11d77d4c0ed31f42a0174a1a0cdcb23d5e915ac8",
+      "pdf": "pdf/issue8995/reflowed_cell_tac_after_spaces-2020.pdf",
+      "pdf_sha256": "b7f4292e735594a310fab692420378ba29844f6ffe168a89478c83e67923ad07",
+      "pages": 1,
+      "pdf_bytes": 97414,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_9004_review.md",
+      "reference_evidence_sha256": "c9b47bba5c693001caddaaf26dea8b88388cd84b25f678f744f99f2328fb0992",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.4547",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-7fd85d87d76b0d97",
+      "input": "pdf/issue7642-bitmap-crop-palette-print-20261019/bitmap-crop-palette-controls.hwpx",
+      "compat": "2022",
+      "source_sha256": "d60a1a891c4235330ed0950d63ca3dac921c06892bb8b19b3951bbbadb64ba51",
+      "pdf": "pdf/issue7642-bitmap-crop-palette-print-20261019/bitmap-crop-palette-controls-2024.pdf",
+      "pdf_sha256": "2480817b897f7e8bbcd0db5e14de0668ddcf0d71786fc93b89d97442a202469e",
+      "pages": 1,
+      "pdf_bytes": 17235,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue7642/bitmap_visible_palette_20261019/README.md",
+      "reference_evidence_sha256": "8e200e29e30c1c0161e5f9838c32c65a9255ed78401cbc3c672902906489c2be",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": "not recorded",
+      "print_mode": "one-up",
+      "input_preprocess": "not recorded"
     }
   ]
 }
