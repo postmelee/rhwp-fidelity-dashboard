@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_hwpx_job import ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, records
+from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, TEXTBOX_ORIGINAL,
+                               records, verify_textbox_reuse)
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -220,6 +221,25 @@ class CloudPrintSite(unittest.TestCase):
                       dict(row, receipt=dict(receipt, engine="2024"))]
         self.assertEqual(list(records(LEGAL, {"references": references})),
                          [(LEGAL_INPUT, "pdf/law.pdf", "3" * 64, "a" * 64, "law", dict(receipt, bytes=1900))])
+
+    def test_textbox_reuse_checks_origin_and_print_conditions(self):
+        import json
+
+        pdf = "pdf/box.pdf"
+        original = dict(input=self.source, pdf=pdf, input_sha256=digest(b"source"), pdf_sha256=digest(b"pdf"),
+                        job_id="textbox", status="succeeded", terminal=True, engine="2024", hancom_version="13.0.0.3901",
+                        pdf_print_method=0, pdf_output_mode="frame_print_to_pdf_ex_one_up")
+        alias = dict(original, input="samples/copy.hwpx", pdf="pdf/copy.pdf", reused_input=self.source, reused_pdf=pdf,
+                     reused_independent_print=True, same_input_sha256_verified=True)
+        files = {TEXTBOX_ORIGINAL: json.dumps([original]).encode(), self.source: b"source", pdf: b"pdf"}
+        read = lambda revision, filename: files[filename]
+        verify_textbox_reuse(alias, "1" * 40, read)
+        for change in (dict(job_id="unrelated"), dict(pdf_print_method=1), dict(same_input_sha256_verified=False)):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Archived textbox alias"):
+                verify_textbox_reuse(dict(alias, **change), "1" * 40, read)
+        files[self.source] = b"different source"
+        with self.assertRaisesRegex(ValueError, "asset_hash_mismatch"):
+            verify_textbox_reuse(alias, "1" * 40, read)
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()

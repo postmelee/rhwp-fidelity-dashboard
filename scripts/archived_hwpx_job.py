@@ -16,6 +16,8 @@ NESTED = "mydocs/pr/assets/pr8300-maintainer-20261101/print-execution.json"
 PALETTE = "mydocs/pr/assets/issue_8160/palette-reference-refresh.json"
 LEGAL = "mydocs/pr/assets/integration_open_prs_20261120/official-print-references.json"
 LEGAL_INPUT = "mydocs/pr/assets/legal_hwpx_cellsz_host_line/input/jongbu_law.hwpx"
+TEXTBOX_ORIGINAL = "mydocs/pr/assets/pr8309-maintainer-20261102/print-execution.json"
+TEXTBOX_REUSED = "mydocs/pr/assets/pr8309-latestbase-20261102/reference-print-execution.json"
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -23,7 +25,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
-REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL} | SIDECARS
+REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -51,10 +53,29 @@ def records(report, evidence):
                     and row["pages"] == receipt["pdf_page_count"]):
                 yield (row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], receipt["job_id"],
                        dict(receipt, bytes=row["bytes"]))
+    elif report in {TEXTBOX_ORIGINAL, TEXTBOX_REUSED}:
+        for row in evidence:
+            if row["status"] == "succeeded" and row["terminal"] is True and row["engine"] == "2024":
+                yield row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], row["job_id"], row
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
                evidence["pdf_sha256"], evidence["job_id"], evidence["result"])
+
+
+def verify_textbox_reuse(row, revision, read):
+    source = relative(row["reused_input"], {".hwpx"})
+    pdf = relative(row["reused_pdf"], {".pdf"})
+    original_records = records(TEXTBOX_ORIGINAL, json.loads(read(revision, TEXTBOX_ORIGINAL)))
+    originals = [item for item in original_records if item[0] == source or item[4] == row["job_id"]]
+    if (row.get("reused_independent_print") is not True or row.get("same_input_sha256_verified") is not True
+            or len(originals) != 1 or originals[0][:5] != (source, pdf, row["input_sha256"], row["pdf_sha256"], row["job_id"])):
+        raise ValueError("Archived textbox alias is not bound to the original Print")
+    fields = ("engine", "hancom_version", "pdf_print_method", "pdf_output_mode", "input_preprocess", "preprocess")
+    if any(row.get(field) != originals[0][5].get(field) for field in fields):
+        raise ValueError("Archived textbox alias changed Print conditions")
+    checked_asset(read, revision, source, row["input_sha256"])
+    checked_asset(read, revision, pdf, row["pdf_sha256"])
 
 
 def verify_archived_hwpx_job(doc, raw, read):
@@ -82,6 +103,8 @@ def verify_archived_hwpx_job(doc, raw, read):
             != (engine, VERSIONS[engine], MODES[engine][1], 0, "2024" if engine == "2024" else "2022")):
         raise ValueError("Archived HWPX Print driver or layout conditions differ")
     revision = doc["reference_revision"]
+    if report == TEXTBOX_REUSED:
+        verify_textbox_reuse(driver, revision, read)
     verify_content(checked_asset(read, revision, source, input_sha))
     data = checked_asset(read, revision, pdf, pdf_sha)
     with pypdfium2.PdfDocument(data) as output:
