@@ -16,6 +16,7 @@ from archived_job_tables import (
     NUMBERING_PRINT_REPORT, NUMBERING_PRINT_ROOT,
     RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT, TRANSFORM_PRINT_REPORT, TRANSFORM_PRINT_ROOT,
     PASTE_INPUTS, PASTE_JOBS, PASTE_PDFS, PASTE_PRINT,
+    HATCH_REVIEW_MODE, HATCH_REVIEW_REPORT, verify_hatch_review_print,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -48,6 +49,20 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_hatch_review_does_not_transfer_the_other_format_pdf(self):
+        source = "samples/issue8978/fill-patterns-0-6.hwp"
+        reference = "pdf/issue8978/hancom-print/fill-patterns-0-6-2024.pdf"
+        receipt = {"key": "hatch-hwp", "pr": 9964, "hwp": {"path": source, "sha256": "a" * 64},
+                   "pdf": {"path": reference, "sha256": "b" * 64}, "Creator": "Hwp 2024 13.0.0.4225",
+                   "Producer": "Hancom PDF 1.3.0.550", "Pages": "1", "Page size": "595 x 841 pts (A4)"}
+        document = {"input": source, "reference_revision": "c" * 40, "source_sha256": "a" * 64,
+                    "pdf": "pdf/issue8978/hancom-print/fill-patterns-0-6.hancom2024-2024.pdf", "pdf_sha256": "d" * 64,
+                    "hancom": "2024", "hancom_version": "13.0.0.4225", "print_mode": HATCH_REVIEW_MODE,
+                    "print_method": "not recorded", "input_preprocess": "not recorded", "pages": 1,
+                    "print_note": HATCH_REVIEW_REPORT}
+        with self.assertRaisesRegex(ValueError, "different original or desktop PDF"):
+            verify_hatch_review_print(document, json.dumps([receipt]), lambda *_: self.fail("Unexpected asset read"))
 
     def test_paste_print_does_not_transfer_the_other_fixture_pdf_or_job(self):
         name = "pr7508-internal-paste"

@@ -1480,11 +1480,62 @@ def verify_title_page_print(doc, raw, source, read):
         raise ValueError("Title-page saved layout differs")
 
 
+HATCH_REVIEW_RECEIPTS = "mydocs/pr/assets/arcsolver_seo_rii_20261207/claims/input-receipts.json"
+HATCH_REVIEW_REPORT = "mydocs/pr/archives/pr_9964_review.md"
+HATCH_REVIEW_MODE = "desktop Hancom PDF Print, A4"
+HATCH_REVIEW_INPUTS = {"samples/issue8978/fill-patterns-0-6.hwp": "hatch-hwp",
+                       "samples/issue8978/fill-patterns-0-6.hancom2024.hwpx": "hatch-hwpx"}
+
+
+def hatch_review_print_report(report, source):
+    return report == HATCH_REVIEW_RECEIPTS and source in HATCH_REVIEW_INPUTS
+
+
+def verify_hatch_review_print(doc, raw, read):
+    import pypdfium2
+
+    source_path, revision = doc["input"], doc["reference_revision"]
+    if (source_path not in HATCH_REVIEW_INPUTS or doc.get("job_id") is not None
+            or doc.get("print_note") != HATCH_REVIEW_REPORT
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                doc["input_preprocess"], doc["pages"]) != (
+                    "2024", "13.0.0.4225", HATCH_REVIEW_MODE, "not recorded", "not recorded", 1)):
+        raise ValueError("Conditions differ from the reviewed hatch desktop Print")
+    receipt, = [row for row in json.loads(raw) if row.get("key") == HATCH_REVIEW_INPUTS[source_path]]
+    if (receipt["pr"], receipt["hwp"], receipt["pdf"], receipt["Creator"], receipt["Producer"],
+            receipt["Pages"], receipt["Page size"]) != (
+            9964, {"path": source_path, "sha256": doc["source_sha256"]},
+            {"path": doc["pdf"], "sha256": doc["pdf_sha256"]}, "Hwp 2024 13.0.0.4225",
+            "Hancom PDF 1.3.0.550", "1", "595 x 841 pts (A4)"):
+        raise ValueError("The hatch review identifies a different original or desktop PDF")
+    report = checked_asset(read, revision, HATCH_REVIEW_REPORT, doc["print_note_sha256"])
+    if b"13.0.0.4225" not in report or b"Hancom PDF 1.3.0.550 Print" not in report:
+        raise ValueError("The hatch review does not attest the recorded Print build")
+    source = checked_asset(read, revision, source_path, doc["source_sha256"])
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The hatch sample has a different saved layout")
+    if source_path.endswith(".hwpx"):
+        verify_path_independent_hwpx(source)
+    else:
+        blanks = {stream: read(revision, "src/parser/hwpx/blank2010_assets/" + filename)
+                  for stream, filename in BLANK_STREAMS.items()}
+        verify_self_contained_hwp(source, blanks)
+    data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
+    with pypdfium2.PdfDocument(data) as pdf:
+        if (len(pdf) != 1 or len(data) != doc["pdf_bytes"]
+                or tuple(round(value) for value in pdf[0].get_size()) != (595, 841)
+                or pdf.get_metadata_value("Creator") != receipt["Creator"]
+                or pdf.get_metadata_value("Producer") != receipt["Producer"]):
+            raise ValueError("The hatch PDF differs from its one-page desktop Print receipt")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if report == HATCH_REVIEW_RECEIPTS:
+        return verify_hatch_review_print(doc, raw, read)
     if split_print_preprocess(report, doc["input"]) is not None:
         return verify_split_print(doc, raw, read)
     if report in RECOVERED_NOTES and not transform_print_report(report, doc["input"]):

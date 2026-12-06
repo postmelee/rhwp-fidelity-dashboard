@@ -20668,6 +20668,96 @@
           "wasm": "05d4af354e699412a7e1d023ef82f5d543017bd2095eee5e61783a42029fd3ca"
         }
       }
+    },
+    {
+      "source": "samples/issue8978/fill-patterns-0-6.hancom2024.hwpx",
+      "source_blob": "864ab45bf2db87e9ba2ea38dd2e900effa02fa75",
+      "source_sha256": "4733e537608f22f6c9b6a144f97830baae998705bd610d0338807cf668075429",
+      "pdf_sha256": "c559cee88d443d8b90307652a10206a8238bce99c55768e8abbf0ea309bbe18c",
+      "receipt_sha256": "bb9736aa9a540a247ade31b01843bf646598b4189e3f14a2d137eb0146093240",
+      "receipt_origin": {
+        "revision": "eada9623a7c011ce1b9070a5081d5bc412441023",
+        "path": "mydocs/pr/assets/arcsolver_seo_rii_20261207/claims/input-receipts.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.4225",
+        "mode": "desktop Hancom PDF Print, A4",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "eefa90ff1096da66b9f7f232726e245aadbb9847eb3ac20fef36c2012a6d3266",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "d61526163a78be205073e835e29f673c0e66c7412ab3eee7a4a9c5d717694565",
+          "wasm": "eefc2e86ac64a4af4c911ea562b846f063157e8f22c74e3695540a82438d4af0"
+        }
+      }
+    },
+    {
+      "source": "samples/issue8978/fill-patterns-0-6.hwp",
+      "source_blob": "e5cdd5731d600efa1b0c7b72a6d714f49cd985e4",
+      "source_sha256": "26062124ea6184245e967b0dbba5a2ee129a076188a0a1d8e6ff65ece5321b2b",
+      "pdf_sha256": "cfc4ea14a30644d41ca70041598d852e5d6a1d94f5391d64cc901a0879d32cc6",
+      "receipt_sha256": "bb9736aa9a540a247ade31b01843bf646598b4189e3f14a2d137eb0146093240",
+      "receipt_origin": {
+        "revision": "eada9623a7c011ce1b9070a5081d5bc412441023",
+        "path": "mydocs/pr/assets/arcsolver_seo_rii_20261207/claims/input-receipts.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.4225",
+        "mode": "desktop Hancom PDF Print, A4",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "a9aad50f876976502821d573b9ad1f4f059874f2af341af574d7100b491f67e8",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "72223b00a2eeac8baaf396eca2c1f9d35d971c74ab14186cf6123b40f74bc93e",
+          "wasm": "49687815f68999865a5c4dcef0206de5b74379d2af6b22edbf6bf0ced1e9aa47"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
