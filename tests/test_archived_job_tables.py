@@ -19,6 +19,7 @@ from archived_job_tables import (
     LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA, NESTED_EDGE_INPUTS, NESTED_EDGE_PRINT,
     NESTED_BOUNDARY_PRINT, RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT, TITLE_PAGE_PRINT,
     SQUARE_WRAP_JOBS, SQUARE_WRAP_PRINT, SQUARE_WRAP_REVIEW,
+    SUCCESSOR_FOLDER, SUCCESSOR_INPUTS, SUCCESSOR_REPORT,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_legacy_hwp3_print,
@@ -26,11 +27,45 @@ from archived_job_tables import (
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
     verify_nested_boundary_print, verify_square_wrap_print, verify_title_page_print,
+    verify_successor_spacing_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_successor_spacing_requires_same_saved_input_and_archived_print_job(self):
+        stem = "split-successor-before-0-hwpx"
+        path = f"{SUCCESSOR_FOLDER}/inputs/{stem}.hwpx"
+        pdf = f"pdf/computed-successor-spacing/{stem}-2020.pdf"
+        source = b"saved HWPX fixture"
+        doc = dict(input=path, pdf=pdf, source_sha256=sha256(source).hexdigest(), pdf_sha256="b" * 64,
+                   hancom="2020", hancom_version="11.0.0.9136", compat="2022", print_method=0,
+                   print_mode="hancom2020_pdf_driver_one_up", input_preprocess="scripts_disabled",
+                   reference_revision="fixed", reference_evidence=SUCCESSOR_REPORT, pages=SUCCESSOR_INPUTS[path],
+                   job_id=self.job)
+        note = ("각 입력 자체를 MCP의 **한컴 2020 11.0.0.9136**, `PrintMethod=0`, 1-up으로\n"
+                "인쇄했다. PDF는 `pdf/computed-successor-spacing/`에 보존한다. 인쇄 경로는\n"
+                "`hancom2020_pdf_driver_one_up`이며 입력 전처리는 `scripts_disabled`다.\n")
+        row = f"| `{stem}` | 2 | `{self.job}` | `{doc['source_sha256']}` | `{doc['pdf_sha256']}` |"
+        archived = dict(input=path, input_sha256=doc["source_sha256"], pdf=pdf,
+                        pdf_sha256=doc["pdf_sha256"], page_count=2)
+
+        def read(revision, location):
+            self.assertEqual((revision, location), ("fixed", f"{SUCCESSOR_FOLDER}/spacing_coordinates.json"))
+            return json.dumps({stem: archived}).encode()
+
+        raw = (note + row).encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_content") as check_resources:
+            verify_successor_spacing_print(doc, raw, source, read)
+            check_resources.assert_called_once_with(source)
+            for changes in ({"input_preprocess": "none"}, {"print_method": False}, {"pdf_sha256": "a" * 64}):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    verify_successor_spacing_print(dict(doc, **changes), raw, source, read)
+            archived["page_count"] = 3
+            with self.assertRaises(ValueError):
+                verify_successor_spacing_print(doc, raw, source, read)
 
     def test_manual_hwp3_print_requires_the_exact_generated_specimen(self):
         source = b"HWP Document File V3.00"

@@ -57,6 +57,14 @@ EDIT_BOUNDARY_PRINTS = {
     "samples/issue8660/rect_top_and_bottom_over_12px.hwp": (2, "Hwp 2020 34.32768.0.0"),
     "mydocs/pr/assets/pr9063/correction-inputs/wasm-hwpx-edit.hwp": (2, "Hwp 2020 2907.35480.0.0"),
 }
+SUCCESSOR_FOLDER = "mydocs/pr/assets/computed_successor_spacing_20261025"
+SUCCESSOR_REPORT = f"{SUCCESSOR_FOLDER}/README.md"
+SUCCESSOR_INPUTS = {
+    f"{SUCCESSOR_FOLDER}/inputs/split-successor-{spacing}-{fmt}.{fmt}": pages
+    for spacing, pages in (("before-0", 2), ("before-30000", 2), ("before-105000", 2),
+                           ("multiline-before-105000", 3))
+    for fmt in ("hwp", "hwpx")
+}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -623,6 +631,41 @@ def manual_form_print_report(report, source):
     return report == MANUAL_FORM_REVIEW and source in MANUAL_FORM_INPUTS
 
 
+def successor_spacing_print_report(report, source):
+    return report == SUCCESSOR_REPORT and source in SUCCESSOR_INPUTS
+
+
+def verify_successor_spacing_print(doc, raw, source, read):
+    path = doc["input"]
+    stem = PurePosixPath(path).stem
+    pdf = f"pdf/computed-successor-spacing/{stem}-2020.pdf"
+    params = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"], doc["compat"])
+    if (path not in SUCCESSOR_INPUTS or doc["pdf"] != pdf or doc["pages"] != SUCCESSOR_INPUTS[path]
+            or params != ("2020", "11.0.0.9136", MODES["2020"][1], "scripts_disabled", "2022")
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized successor spacing Print case or conditions")
+    note = raw.decode()
+    statement = ("각 입력 자체를 MCP의 **한컴 2020 11.0.0.9136**, `PrintMethod=0`, 1-up으로 "
+                 "인쇄했다. PDF는 `pdf/computed-successor-spacing/`에 보존한다. 인쇄 경로는 "
+                 "`hancom2020_pdf_driver_one_up`이며 입력 전처리는 `scripts_disabled`다.")
+    row = (f"| `{stem}` | {doc['pages']} | `{doc['job_id']}` | "
+           f"`{doc['source_sha256']}` | `{doc['pdf_sha256']}` |")
+    if statement not in " ".join(note.split()) or note.splitlines().count(row) != 1:
+        raise ValueError("Successor spacing Print table differs from the frozen input or job")
+    coordinates = "multiline" if doc["pages"] == 3 else "spacing"
+    archived = json.loads(read(doc["reference_revision"], f"{SUCCESSOR_FOLDER}/{coordinates}_coordinates.json"))[stem]
+    recorded_pages = len(archived["pages"]) if coordinates == "multiline" else archived["page_count"]
+    expected = (path, doc["source_sha256"], pdf, doc["pdf_sha256"], doc["pages"])
+    if (archived["input"], archived["input_sha256"], archived["pdf"], archived["pdf_sha256"], recorded_pages) != expected:
+        raise ValueError("Successor spacing coordinate evidence used different input or PDF bytes")
+    if path.endswith(".hwp"):
+        verify_factory_hwp(doc, source, read)
+    else:
+        verify_content(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Successor spacing document uses a different saved layout")
+
+
 def verify_manual_form_print(doc, raw, source):
     path = doc["input"]
     pdf = path.removesuffix(".hwpx") + "-2024.pdf"
@@ -850,6 +893,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
+                        SUCCESSOR_REPORT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -877,6 +921,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_edit_boundary_print(doc, raw, source, read)
     if report == MANUAL_FORM_REVIEW:
         verify_manual_form_print(doc, raw, source)
+    if report == SUCCESSOR_REPORT:
+        verify_successor_spacing_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
