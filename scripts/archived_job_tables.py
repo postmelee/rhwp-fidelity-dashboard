@@ -81,6 +81,12 @@ CARET_AXIS_PDF_CREATORS = {
 POINT_SUPPLIER_FOLDER = "mydocs/pr/assets/verified_point_suppliers_20261025"
 POINT_SUPPLIER_PRINT = f"{POINT_SUPPLIER_FOLDER}/README.md"
 POINT_SUPPLIER_STEMS = {"arial", "gulim", "hcr-batang"}
+ADAPTER_FOLDER = "mydocs/pr/assets/computed_empty_host_line_20261020/public_api_originals"
+ADAPTER_PRINT = f"{ADAPTER_FOLDER}/provenance.json"
+ADAPTER_PRINT_INPUTS = {f"{ADAPTER_FOLDER}/inputs/{part}-adapter-hwp.hwp" for part in ("offset", "padding")}
+PARTIAL_TABLE_PRINT = "mydocs/pr/assets/hyunmyungjanelee-20261106/desktop-reference-results.json"
+PARTIAL_TABLE_INPUT = "samples/issue8579/partial_table_control_only_para.hwp"
+PARTIAL_TABLE_PDF = "pdf/issue8579/partial_table_control_only_para-2020.pdf"
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -688,6 +694,60 @@ def point_supplier_print_report(report, source):
             and path.suffix == ".hwpx" and path.stem in POINT_SUPPLIER_STEMS)
 
 
+def adapter_print_report(report, source):
+    return report == ADAPTER_PRINT and source in ADAPTER_PRINT_INPUTS
+
+
+def partial_table_print_report(report, source):
+    return report == PARTIAL_TABLE_PRINT and source == PARTIAL_TABLE_INPUT
+
+
+def verify_archived_hwp_adapter_or_table(doc, raw, source, read):
+    path, report = doc["input"], doc["reference_evidence"]
+    adapter = adapter_print_report(report, path)
+    mode = MODES["2020"][1]
+    build = "11.0.0.9136"
+    expected = dict(engine="2020", hancom_version=build, pdf_output_mode=mode, pdf_print_method=0)
+    preprocessing = "scripts_disabled" if adapter else "not recorded"
+    pdf = f"pdf/pr7559_review/{PurePosixPath(path).stem}-2020.pdf" if adapter else PARTIAL_TABLE_PDF
+    if ((not adapter and not partial_table_print_report(report, path)) or doc["pdf"] != pdf
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2020", build, mode, preprocessing, "2022", 1 if adapter else 2)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized archived adapter or partial table Print conditions")
+    archive = json.loads(raw)
+    if adapter:
+        if archive["byte_copies_only"] is not True or archive["new_document_generation"] != 0:
+            raise ValueError("Adapter archive does not identify byte copies of the original sources")
+        rows = [row for row in archive["records"] if row["input"]["path"] == path
+                or row["print"]["job_id"] == doc["job_id"]]
+        if len(rows) != 1:
+            raise ValueError("Adapter archive does not bind a unique Print job")
+        row, = rows
+        original, paper, receipt = row["input"], row["pdf"], row["print"]
+        pair = (original["path"], original["sha256"], original["bytes"], paper["path"], paper["sha256"], paper["bytes"])
+        if pair != (path, doc["source_sha256"], len(source), pdf, doc["pdf_sha256"], doc["pdf_bytes"]):
+            raise ValueError("Adapter Print source or PDF bytes differ")
+        expected.update(job_id=doc["job_id"], input_preprocess=preprocessing, pdf_page_count=1,
+                        backend="hwp-managed-direct-dll-host")
+    else:
+        rows = [row for row in archive if row["input"] == path or row["job_id"] == doc["job_id"]]
+        if len(rows) != 1:
+            raise ValueError("Partial table archive does not bind a unique Print job")
+        row, = rows
+        if tuple(row[key] for key in ("input", "input_sha256", "pdf_sha256", "job_id", "status", "engine")) != (
+                path, doc["source_sha256"], doc["pdf_sha256"], doc["job_id"], "succeeded", "2020"):
+            raise ValueError("Partial table's terminal receipt differs")
+        receipt = row["result"]
+        expected["bytes"] = doc["pdf_bytes"]
+    if (any(receipt.get(key) != value for key, value in expected.items())
+            or type(receipt["pdf_print_method"]) is not int):
+        raise ValueError("Archived adapter or partial table Print receipt conditions differ")
+    verify_factory_hwp(doc, source, read)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Adapter or partial table saved layout differs")
+
+
 def verify_point_supplier_print(doc, raw, source, read):
     path = doc["input"]
     stem = PurePosixPath(path).stem
@@ -1000,6 +1060,7 @@ def verify_archived_table_job(doc, raw, read):
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
+                        ADAPTER_PRINT, PARTIAL_TABLE_PRINT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1035,6 +1096,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_point_supplier_print(doc, raw, source, read)
     if report == MANUAL_MULTILINE_PRINT:
         verify_manual_multiline_print(doc, raw, source)
+    if report in {ADAPTER_PRINT, PARTIAL_TABLE_PRINT}:
+        verify_archived_hwp_adapter_or_table(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:

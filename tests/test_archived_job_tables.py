@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
+    ADAPTER_PRINT, ADAPTER_PRINT_INPUTS, PARTIAL_TABLE_INPUT, PARTIAL_TABLE_PDF, PARTIAL_TABLE_PRINT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -25,6 +26,7 @@ from archived_job_tables import (
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_caret_axis_print,
+    verify_archived_hwp_adapter_or_table,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -37,6 +39,38 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_adapter_and_partial_table_prints_cannot_mix_archive_conditions(self):
+        source = b"archived HWP"
+        path = min(ADAPTER_PRINT_INPUTS)
+        pdf = f"pdf/pr7559_review/{Path(path).stem}-2020.pdf"
+        params = dict(source_sha256=sha256(source).hexdigest(), pdf_sha256="b" * 64, pdf_bytes=12, job_id=self.job,
+                      hancom="2020", hancom_version="11.0.0.9136", print_mode="hancom2020_pdf_driver_one_up",
+                      print_method=0, compat="2022")
+        printed = dict(engine="2020", hancom_version=params["hancom_version"], pdf_output_mode=params["print_mode"],
+                       pdf_print_method=0)
+        adapter = dict(params, input=path, pdf=pdf, reference_evidence=ADAPTER_PRINT, pages=1,
+                       input_preprocess="scripts_disabled")
+        row = dict(input=dict(path=path, sha256=params["source_sha256"], bytes=len(source)),
+                   pdf=dict(path=pdf, sha256=params["pdf_sha256"], bytes=params["pdf_bytes"]),
+                   print=dict(printed, job_id=self.job, input_preprocess="scripts_disabled", pdf_page_count=1,
+                              backend="hwp-managed-direct-dll-host"))
+        archive = dict(byte_copies_only=True, new_document_generation=0, records=[row])
+        table = dict(params, input=PARTIAL_TABLE_INPUT, pdf=PARTIAL_TABLE_PDF, reference_evidence=PARTIAL_TABLE_PRINT,
+                     pages=2, input_preprocess="not recorded")
+        receipt = dict(input=table["input"], input_sha256=params["source_sha256"], pdf_sha256=params["pdf_sha256"],
+                       job_id=self.job, status="succeeded", engine="2020", result=dict(printed, bytes=params["pdf_bytes"]))
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_factory_hwp") as resources:
+            verify_archived_hwp_adapter_or_table(adapter, json.dumps(archive).encode(), source, None)
+            verify_archived_hwp_adapter_or_table(table, json.dumps([receipt]).encode(), source, None)
+            self.assertEqual(resources.call_count, 2)
+            with self.assertRaises(ValueError):
+                verify_archived_hwp_adapter_or_table(dict(table, input_preprocess="scripts_disabled"),
+                                                     json.dumps([receipt]).encode(), source, None)
+            row["print"]["pdf_print_method"] = False
+            with self.assertRaises(ValueError):
+                verify_archived_hwp_adapter_or_table(adapter, json.dumps(archive).encode(), source, None)
 
     def test_manual_multiline_print_uses_the_2022_metadata_despite_the_pdf_filename(self):
         path = min(MANUAL_MULTILINE_INPUTS)
