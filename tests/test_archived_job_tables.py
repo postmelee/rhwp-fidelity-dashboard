@@ -3,19 +3,46 @@ from hashlib import sha256
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
-    CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
+    CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     verify_archived_table_row, verify_end_run_report, verify_original_nested_frame, verify_restored_resource_print,
-    verify_saved_font_print,
+    verify_saved_color_print, verify_saved_font_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_saved_color_print_attestation_is_exact_and_uses_blank_stream_check(self):
+        source = b"stored document"
+        stem = "hancom-color-probe-2024"
+        doc = dict(reference_revision="1" * 40, input=f"{COLOR_CONTROLS}/{stem}.hwp", pdf=f"pdf/issue7751/{stem}.pdf",
+                   source_sha256=sha256(source).hexdigest(), pdf_sha256="b" * 64, pdf_bytes=32, pages=1, compat="2024",
+                   hancom="2024", hancom_version="13.0.0.3901", print_method=0, print_mode="frame_print_to_pdf_ex_one_up",
+                   input_preprocess="not recorded", job_id=self.job)
+        row = (f"| `{stem}` | [{len(source)}bytes](../../{doc['input']}) / `{doc['source_sha256']}` | "
+               f"[32bytes]({stem}.pdf) / `{doc['pdf_sha256']}` | `24fd08eb-4746-41b2-bc8f-d382235d7011` | `{self.job}` |\n")
+        note = ("한컴2024 `13.0.0.3901`, `PrintMethod=0`,\n`frame_print_to_pdf_ex_one_up`, 각1쪽.\n"
+                "**그 저장된 바이트**를 독립 Print PDF로 인쇄했다.\n\n"
+                "| 이름 | 입력 HWP / SHA-256 | Print PDF / SHA-256 | 한컴 저장 job | 한컴 인쇄 job |\n"
+                "| --- | --- | --- | --- | --- |\n" + row)
+        read = lambda _rev, filename: filename.encode()
+        with patch("archived_job_tables.layout_source", return_value="2024"), \
+             patch("hwp_print_alias.verify_self_contained_hwp") as verify:
+            verify_saved_color_print(doc, note.encode(), source, read)
+            self.assertEqual(verify.call_args.args[0], source)
+            self.assertEqual(verify.call_args.args[1]["DocOptions/_LinkDoc"], bytes(524))
+            for invalid in (note + row, note.replace("PrintMethod=0", "PrintMethod=1"),
+                            note.replace("[32bytes]", "[33bytes]")):
+                with self.assertRaises(ValueError):
+                    verify_saved_color_print(doc, invalid.encode(), source, read)
+            with self.assertRaises(ValueError):
+                verify_saved_color_print(dict(doc, input_preprocess="none"), note.encode(), source, read)
 
     def test_restored_resource_preserves_the_hwp_receipt_and_file_hashes(self):
         source, pdf = "resource-restored.hwp", "resource-restored-hwp-hancom2024.pdf"

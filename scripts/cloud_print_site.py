@@ -7,6 +7,7 @@ import re
 from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
+from archived_job_tables import COLOR_PRINT_REPORT
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from corpus_inventory import ROOTS
@@ -179,7 +180,9 @@ def read_measurements(corpus, inventory):
                 raise ValueError("Unverified reused Print conditions")
             frozen_source(dict(case, source=reuse), sources)
         elif (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
-              or not method_verified or printed["input_preprocess"] != "none"):
+              or not method_verified
+              or printed["input_preprocess"] != ("not recorded" if receipt_path == COLOR_PRINT_REPORT else "none")
+              or receipt_path == COLOR_PRINT_REPORT and "evidence" not in case):
             raise ValueError("Unverified independent Print conditions")
 
         if measurement["protocol"] != PROTOCOL or measurement["compat"] not in ("2022", "2024"):
@@ -192,9 +195,10 @@ def read_measurements(corpus, inventory):
                 integer(score, 10000)
         if "evidence" in case:
             fields = "build_sha256 native_sha256 wasm_sha256 javascript_sha256 environment_sha256 tsv_sha256"
-            evidence = exact(case["evidence"], fields + (" manifest_sha256" if reuse is not None else ""))
+            with_manifests = reuse is not None or receipt_path == COLOR_PRINT_REPORT
+            evidence = exact(case["evidence"], fields + (" manifest_sha256" if with_manifests else ""))
             tsv = exact(evidence["tsv_sha256"], "native wasm")
-            manifests = exact(evidence["manifest_sha256"], "native wasm") if reuse is not None else {}
+            manifests = exact(evidence["manifest_sha256"], "native wasm") if with_manifests else {}
             for value in (evidence["build_sha256"], evidence["native_sha256"], evidence["wasm_sha256"], evidence["javascript_sha256"],
                           evidence["environment_sha256"], *tsv.values(), *manifests.values()):
                 match(HASH, value)
@@ -284,6 +288,9 @@ def build(corpus, out, inventory, *, packet=None):
             origin = case["receipt_origin"]
             url = f'https://github.com/edwardkim/rhwp/blob/{origin["revision"]}/{quote(origin["path"])}'
             archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
+            if origin["path"] == COLOR_PRINT_REPORT:
+                archive_note = (f'<p>Same saved input, with blank scripts and no external resources. Preprocessing was not recorded. '
+                                f'<a href="{escape(url)}">Archived Print evidence</a></p>')
             if "reused_print_from" in case:
                 archive_note = (f'<p>Reused independent Print from <code>{escape(case["reused_print_from"])}</code>. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
