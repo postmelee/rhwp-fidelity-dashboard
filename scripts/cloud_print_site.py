@@ -9,7 +9,7 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
-    adapter_print_report, caret_axis_print_report, manual_form_print_report, manual_hwp3_print_report,
+    adapter_print_report, caption_ladder_print_report, caret_axis_print_report, manual_form_print_report, manual_hwp3_print_report,
     manual_multiline_print_report, nested_boundary_print_report, page_and_table_print_report,
     partial_table_print_report, point_supplier_print_report,
     successor_spacing_print_report,
@@ -160,6 +160,7 @@ def read_measurements(corpus, inventory):
                              or caret_axis_print_report(receipt_path, source)
                              or point_supplier_print_report(receipt_path, source)
                              or partial_table_print_report(receipt_path, source)
+                             or caption_ladder_print_report(receipt_path, source)
                              or manual_form_print_report(receipt_path, source)
                              or manual_multiline
                              or manual_hwp3_print_report(receipt_path, source)

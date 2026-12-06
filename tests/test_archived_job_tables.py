@@ -1,15 +1,18 @@
 """A job ID and matching file names cannot transfer a Print run to a different original."""
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
     ADAPTER_PRINT, ADAPTER_PRINT_INPUTS, PARTIAL_TABLE_INPUT, PARTIAL_TABLE_PDF, PARTIAL_TABLE_PRINT,
+    CAPTION_LADDER_ARCHIVED_INPUT, CAPTION_LADDER_INPUT, CAPTION_LADDER_PDF, CAPTION_LADDER_REPORT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -27,6 +30,7 @@ from archived_job_tables import (
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_caret_axis_print,
     verify_archived_hwp_adapter_or_table,
+    verify_caption_ladder_print, verify_caption_ladder_resources,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -39,6 +43,37 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_caption_ladder_print_requires_the_same_archived_original(self):
+        source = b"frozen bytes"
+        doc = dict(input=CAPTION_LADDER_INPUT, pdf=CAPTION_LADDER_PDF, reference_evidence=CAPTION_LADDER_REPORT,
+                   reference_revision="a" * 40, source_sha256=sha256(source).hexdigest(), pdf_sha256="b" * 64,
+                   pages=32, hancom="2024", hancom_version="13.0.0.3901", compat="2022",
+                   print_method="not recorded", print_mode="not recorded", input_preprocess="not recorded")
+        raw = (f"- 원본 `{CAPTION_LADDER_ARCHIVED_INPUT}` · SHA-256 `{doc['source_sha256']}`\n"
+               "- 한컴 2024 13.0.0.3901 Hancom PDF Print · 32쪽\n"
+               f"  `{CAPTION_LADDER_PDF}` · SHA-256 `{doc['pdf_sha256']}`").encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_caption_ladder_resources") as verify_resources:
+            verify_caption_ladder_print(doc, raw, source, lambda _revision, _path: source)
+            verify_resources.assert_called_once_with(source)
+            with self.assertRaisesRegex(ValueError, "SHA-256|hash|digest"):
+                verify_caption_ladder_print(doc, raw, source, lambda _revision, _path: b"other bytes")
+
+    def test_caption_ladder_rejects_document_links_and_filename_fields(self):
+        for xml, error in (('<root><linkinfo path="another.hwpx"/></root>', "links another document"),
+                           ('<root><fieldBegin type="FILE_NAME"/></root>', "context-dependent objects"),
+                           ('<root><page filename="original.hwpx"/></root>', "named document"),
+                           ('<root><linkinfo path=""/></root>', None)):
+            with self.subTest(xml=xml):
+                data = BytesIO()
+                with ZipFile(data, "w") as package:
+                    package.writestr("Contents/header.xml", xml)
+                if error:
+                    with self.assertRaisesRegex(ValueError, error):
+                        verify_caption_ladder_resources(data.getvalue())
+                else:
+                    verify_caption_ladder_resources(data.getvalue())
 
     def test_adapter_and_partial_table_prints_cannot_mix_archive_conditions(self):
         source = b"archived HWP"
