@@ -10,12 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
+    ISSUE665_INPUTS, ISSUE665_NOTES, ISSUE665_PRINT,
     INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST,
     LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA, NESTED_EDGE_INPUTS, NESTED_EDGE_PRINT,
     NESTED_BOUNDARY_PRINT, RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT, TITLE_PAGE_PRINT,
     SQUARE_WRAP_JOBS, SQUARE_WRAP_PRINT, SQUARE_WRAP_REVIEW,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
-    verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_legacy_hwp3_print,
+    issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
+    verify_legacy_hwp3_print,
     verify_original_nested_frame,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
@@ -25,6 +27,39 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_issue665_generated_fixture_requires_its_own_print(self):
+        source = b"generated test fixture"
+        name = "shared-boxed-generated"
+        mode = "frame_print_to_pdf_ex_one_up"
+        doc = dict(input=f"{ISSUE665_INPUTS}/generated/shared-boxed.hwpx", pdf=f"pdf/issue665/{name}-2024.pdf",
+                   source_sha256=sha256(source).hexdigest(), pdf_sha256="a" * 64, pdf_bytes=95, pages=1,
+                   hancom="2024", hancom_version="13.0.0.3901", print_mode=mode, print_method=0,
+                   input_preprocess="not recorded", compat="2024", job_id=self.job,
+                   reference_revision="fixed", reference_evidence=ISSUE665_PRINT)
+        jobs = {name: dict(engine="2024", status="succeeded", job_id=self.job,
+                           result=dict(engine="2024", hancom_version="13.0.0.3901", pdf_print_method=0,
+                                       pdf_output_mode=mode, sha256=None, output_bytes=None, page_count=None),
+                           local_pdf=dict(sha256=doc["pdf_sha256"], bytes=95, pages=1))}
+        note = ("독립 기준 HWPX는 새 builder 출력에서 복사하지 않고\n"
+                "측정일 2026-11-02, 96 DPI, Print profile, compat 2024")
+        hashes = f"{doc['source_sha256']}  {doc['input']}\n{doc['pdf_sha256']}  {doc['pdf']}\n"
+        paired = [dict(case=name, input=doc["input"], input_sha256=doc["source_sha256"],
+                       pdf=doc["pdf"], pdf_sha256=doc["pdf_sha256"], backend=b) for b in ("native", "wasm")]
+
+        def read_companion(revision, path):
+            self.assertEqual(revision, "fixed")
+            return {f"{ISSUE665_NOTES}/README.md": note, f"{ISSUE665_NOTES}/inputs.sha256": hashes,
+                    f"{ISSUE665_NOTES}/devel-comparison.json": json.dumps({"runs": paired})}[path].encode()
+
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_content") as verify_resources:
+            verify_issue665_print(doc, json.dumps(jobs).encode(), source, read_companion)
+            verify_resources.assert_called_once_with(source)
+            paired[0]["input_sha256"] = "b" * 64
+            with self.assertRaisesRegex(ValueError, "original review links a different Print"):
+                verify_issue665_print(doc, json.dumps(jobs).encode(), source, read_companion)
+        self.assertIsNone(issue665_print_case(f"{ISSUE665_INPUTS}/generated/runs-roundtrip.hwpx"))
 
     def test_square_wrap_print_requires_the_original_job_and_reviewed_source(self):
         stem = "tac_picture_square_textbox"

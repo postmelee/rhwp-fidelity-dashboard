@@ -32,6 +32,11 @@ SQUARE_WRAP_JOBS = {
     "tac_picture_square_textbox_overlap": "792e6191-8725-434c-b8b1-1d938269b8a4",
     "tac_picture_square_picture_overlap": "925eabc3-9c0d-44b5-8d09-f65deb34a884",
 }
+ISSUE665_NOTES = "mydocs/tech/investigations/issue-665"
+ISSUE665_PRINT = f"{ISSUE665_NOTES}/print-provenance.json"
+ISSUE665_INPUTS = "tests/fixtures/issue665"
+ISSUE665_REFERENCES = {"above", "below", "between", "format-bmp", "format-gif", "format-jpg", "format-tif",
+                       "inline", "mixed", "runs", "shared-boxed"}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -531,6 +536,57 @@ def square_wrap_print_report(report, source):
             and source == f"samples/issue8282/{stem}.hwpx")
 
 
+def issue665_print_case(source):
+    if source == f"{ISSUE665_INPUTS}/generated/shared-boxed.hwpx":
+        return "shared-boxed-generated"
+    name = PurePosixPath(source).name.removesuffix("-reference.hwpx")
+    if name in ISSUE665_REFERENCES and source == f"{ISSUE665_INPUTS}/references/{name}-reference.hwpx":
+        return name
+    return None
+
+
+def verify_issue665_print(doc, raw, source, read):
+    """Bind the authored reference or the separately printed generated fixture to its own job."""
+    name = issue665_print_case(doc["input"])
+    mode = MODES["2024"][1]
+    if (not name or doc["pdf"] != f"pdf/issue665/{name}-2024.pdf"
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2024", "13.0.0.3901", mode, "not recorded", "2024", 1)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized #665 Print case or conditions")
+    job = json.loads(raw).get(name, {})
+    result, local_pdf = job.get("result", {}), job.get("local_pdf", {})
+    if ((job.get("engine"), job.get("status"), job.get("job_id")) != ("2024", "succeeded", doc["job_id"])
+            or (result.get("engine"), result.get("hancom_version"), result.get("pdf_print_method"),
+                result.get("pdf_output_mode")) != ("2024", "13.0.0.3901", 0, mode)
+            or result.get("input_preprocess") is not None
+            or result.get("sha256") not in (None, doc["pdf_sha256"])
+            or result.get("output_bytes") not in (None, doc["pdf_bytes"])
+            or result.get("page_count") not in (None, 1)
+            or (local_pdf.get("sha256"), local_pdf.get("bytes"), local_pdf.get("pages"))
+            != (doc["pdf_sha256"], doc["pdf_bytes"], 1)):
+        raise ValueError("#665 terminal Print or its downloaded PDF differs")
+
+    revision = doc["reference_revision"]
+    note = " ".join(read(revision, f"{ISSUE665_NOTES}/README.md").decode().split())
+    if ("독립 기준 HWPX는 새 builder 출력에서 복사하지 않고" not in note
+            or "측정일 2026-11-02, 96 DPI, Print profile, compat 2024" not in note):
+        raise ValueError("#665 review omits the independent inputs or selected compatibility")
+    hashes = read(revision, f"{ISSUE665_NOTES}/inputs.sha256").decode().splitlines()
+    for path, value in ((doc["input"], doc["source_sha256"]), (doc["pdf"], doc["pdf_sha256"])):
+        if hashes.count(f"{value}  {path}") != 1:
+            raise ValueError("#665 fixture or downloaded PDF differs from the original review hashes")
+    comparison = json.loads(read(revision, f"{ISSUE665_NOTES}/devel-comparison.json"))["runs"]
+    paired = [row for row in comparison if row["case"] == name and row["pdf"] == doc["pdf"]
+              and row["pdf_sha256"] == doc["pdf_sha256"] and (name != "shared-boxed-generated" or
+              (row["input"], row["input_sha256"]) == (doc["input"], doc["source_sha256"]))]
+    if len(paired) != 2 or {row["backend"] for row in paired} != {"native", "wasm"}:
+        raise ValueError("#665 original review links a different Print PDF or generated input")
+    verify_content(source)
+    if layout_source(source, doc) != "2022":
+        raise ValueError("#665 fixture has a different saved layout generation")
+
+
 def verify_square_wrap_print(doc, raw, source, read):
     stem = PurePosixPath(doc["input"]).stem
     if (not square_wrap_print_report(doc["reference_evidence"], doc["input"])
@@ -649,6 +705,7 @@ def verify_archived_table_job(doc, raw, read):
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
+                        ISSUE665_PRINT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -666,6 +723,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_nested_boundary_print(doc, raw, source, read)
     if report == SQUARE_WRAP_PRINT:
         verify_square_wrap_print(doc, raw, source, read)
+    if report == ISSUE665_PRINT:
+        verify_issue665_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
