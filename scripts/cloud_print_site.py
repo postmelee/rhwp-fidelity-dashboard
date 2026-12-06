@@ -9,9 +9,10 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
-    adapter_print_report, caption_ladder_print_report, caret_axis_print_report, manual_form_print_report, manual_hwp3_print_report,
+    adapter_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
+    manual_form_print_report, manual_hwp3_print_report,
     manual_multiline_print_report, nested_boundary_print_report, page_and_table_print_report,
-    partial_table_print_report, point_supplier_print_report,
+    partial_table_print_report, point_supplier_print_report, reflowed_cell_print_report,
     successor_spacing_print_report,
     square_wrap_print_report, title_page_print_report,
 )
@@ -140,8 +141,8 @@ def read_measurements(corpus, inventory):
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         measurement = exact(case["measurement"], "protocol compat native wasm")
         engine = match(re.compile(r"2020|2022|2024"), printed["engine"])
-        manual_multiline = manual_multiline_print_report(receipt_path, source)
-        if engine == "2022" and not manual_multiline:
+        manual_2022 = manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
+        if engine == "2022" and not manual_2022:
             raise ValueError("Hancom 2022 requires the reviewed manual Print archive")
         major, mode = MODES.get(engine, ("12", "not recorded"))
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
@@ -161,8 +162,9 @@ def read_measurements(corpus, inventory):
                              or point_supplier_print_report(receipt_path, source)
                              or partial_table_print_report(receipt_path, source)
                              or caption_ladder_print_report(receipt_path, source)
+                             or bitmap_palette_print_report(receipt_path, source)
                              or manual_form_print_report(receipt_path, source)
-                             or manual_multiline
+                             or manual_2022
                              or manual_hwp3_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         blank_scripts_report = (inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
