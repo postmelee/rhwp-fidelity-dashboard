@@ -12,6 +12,7 @@ from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
     ISSUE665_INPUTS, ISSUE665_NOTES, ISSUE665_PRINT,
+    MANUAL_FORM_SCRIPTS,
     PAGE_IMAGE_INPUT, PAGE_IMAGE_ROOT, PAGE_IMAGE_SCRIPTS,
     INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST,
     LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA, NESTED_EDGE_INPUTS, NESTED_EDGE_PRINT,
@@ -20,7 +21,7 @@ from archived_job_tables import (
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_legacy_hwp3_print,
-    verify_original_nested_frame, verify_page_image_print,
+    verify_manual_form_print, verify_original_nested_frame, verify_page_image_print,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
     verify_nested_boundary_print, verify_square_wrap_print, verify_title_page_print,
@@ -29,6 +30,29 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_manual_form_print_requires_exact_human_attestation(self):
+        path = "samples/hwpx/form-01.hwpx"
+        pdf = "samples/hwpx/form-01-2024.pdf"
+        doc = dict(input=path, pdf=pdf, source_sha256="a" * 64, pdf_sha256="b" * 64, pages=1,
+                   hancom="2024", hancom_version="13.0.0.3901", print_mode="not recorded",
+                   print_method="not recorded", input_preprocess="not recorded", compat="2022")
+        manual = "한컴 파일 → 인쇄(Print) → PDF 출력본이라고 확인했다."
+        report = (
+            f"# Review\n\n## 수동 기준 PDF의 Print 출처 확인 — 2026-10-05\n\n{manual}\n"
+            f"- `{pdf}` SHA-256 `{doc['pdf_sha256']}`.\n\n## Final comparison\n"
+            f"- [form-01.hwpx](../../../{path}), SHA-256 `{doc['source_sha256']}` → "
+            f"[독립 Print PDF](../../../{pdf}), SHA-256 `{doc['pdf_sha256']}`.\n"
+        )
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_content") as check_resources:
+            verify_manual_form_print(doc, report.encode(), b"fixture")
+            check_resources.assert_called_once_with(b"fixture", MANUAL_FORM_SCRIPTS, max_script_bytes=1024)
+            for change in ({"source_sha256": "c" * 64}, {"print_method": 0}, {"job_id": self.job}):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    verify_manual_form_print(dict(doc, **change), report.encode(), b"fixture")
+            with self.assertRaises(ValueError):
+                verify_manual_form_print(doc, report.replace(manual, "PDF comparison").encode(), b"fixture")
 
     def test_page_image_requires_the_attested_input_and_manual_print(self):
         source = b"page-image fixture"
