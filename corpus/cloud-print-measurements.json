@@ -10931,6 +10931,231 @@
           "wasm": "4341be84c2cff87778fad7c416e27689653a9ae72c71243f97498052d5f01a98"
         }
       }
+    },
+    {
+      "source": "tests/fixtures/issue_7751_color_controls/hancom-blackwhite-axis-probe-2024.hwp",
+      "source_blob": "0a247543daf406c75855cae5ebf6258ad00e228c",
+      "source_sha256": "e45bf1d4e57802a39496f3b993495bbb1400ac965df19250237d2c943b6ee464",
+      "pdf_sha256": "9c84d7ca1f199d213f71cb74420bd6017d1970e7fe769c27f5d71880c3c60a08",
+      "receipt_sha256": "6bc1b3fa36fe27c1b2598702e31e9bc0f235145e6f4884df9306076128978d8c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue7751/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "5266e5872dcc3be036b73940fd60471718959254add5dec4deb5a91f5c485c40",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "84eb15f01447f6ac42bb55fd5dfaaefdc6989ad7afb595e5bf92711590cb46fc",
+          "wasm": "390cfd2f66a689e36853f153af6acd1ce895d241570d706932e53140f7b0d65e"
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/issue_7751_color_controls/hancom-blackwhite-zero-2024.hwp",
+      "source_blob": "80c819db0d6c64b43a7a24f3944aaeba67ca74ab",
+      "source_sha256": "58c10239a1185abe20b3655c661b13f73977ede222bef918ac33c4ce331e166d",
+      "pdf_sha256": "73d64173e0d8e106929adfc0fd9d3c8ab393ceea981872eed6329e63c513c69b",
+      "receipt_sha256": "6bc1b3fa36fe27c1b2598702e31e9bc0f235145e6f4884df9306076128978d8c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue7751/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "5266e5872dcc3be036b73940fd60471718959254add5dec4deb5a91f5c485c40",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "904e739620565b9766551c52de16c15d8ffd6bba05f2e006c185b3b27fcda1b0",
+          "wasm": "c0e4f661b221e00465ffcb5ac7b169b04231bba739f928fd79138545fdb5ef9a"
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/issue_7751_color_controls/hancom-color-probe-2024.hwp",
+      "source_blob": "9cb1cb6e725dd1d1e82b980fd023021cc8ec6d4a",
+      "source_sha256": "e85d3a4b22ac9ce0515a2bf5702aafbc2259a3562e086fd523b7a05b005dd015",
+      "pdf_sha256": "8b4420d8caa04c822f47e67fc9edff4b3e447d64c15cac487b4bbd26e1ea6269",
+      "receipt_sha256": "6bc1b3fa36fe27c1b2598702e31e9bc0f235145e6f4884df9306076128978d8c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue7751/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "5266e5872dcc3be036b73940fd60471718959254add5dec4deb5a91f5c485c40",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "60f40d2f70418e5ab0bd819511a7f7b354f7558ebecc73793ef0060156d72575",
+          "wasm": "a6c0805a4bf38ae56655ee0fafa42d43170f8e8380fb032037367e06eff4fea3"
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/issue_7751_color_controls/hancom-color-probe-boundary-2024.hwp",
+      "source_blob": "1d9b6a7e61dd2f5e50cf540e809ea0d9f31ed190",
+      "source_sha256": "e40cfacea9220e44e1281e3a3841648f92d6b6098d20040cfce4497c3f369375",
+      "pdf_sha256": "2ead7978b7f7210d8050d737f7ae318d9a74897b0395a4d162c5413e21c4af3e",
+      "receipt_sha256": "6bc1b3fa36fe27c1b2598702e31e9bc0f235145e6f4884df9306076128978d8c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue7751/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "5266e5872dcc3be036b73940fd60471718959254add5dec4deb5a91f5c485c40",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "c65544b41dbfe793fccebef169d1fa7c4565ba09f42f2587cf4767076a5a5311",
+          "wasm": "c4a4b3f09cce1da7c71acaa39c158027038b4ced020132affe36d29c3663b7c9"
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/issue_7751_color_controls/hancom-color-probe-cross-2024.hwp",
+      "source_blob": "9f6ae545e0cb606878be6db7e5c4aad639a4bd08",
+      "source_sha256": "89a16e13e967b8ad9145cf99367f79af8c5014d4e3e09e9689f19c6ffba5655c",
+      "pdf_sha256": "c74563caae874002ceb0976db9af136f00bcbce8ba38a295113ce9d6d5f2b967",
+      "receipt_sha256": "6bc1b3fa36fe27c1b2598702e31e9bc0f235145e6f4884df9306076128978d8c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "pdf/issue7751/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "5266e5872dcc3be036b73940fd60471718959254add5dec4deb5a91f5c485c40",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "2f619ba220873db0172c75488768bf1a846446d610b817be2f106570af135ce5",
+          "wasm": "37e1fcc688846ff2796050bf4c1f46f087385d64687e302b2b6b8c00f0d08a01"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

@@ -35,6 +35,10 @@ SAVED_FONT_PDFS = "pdf/issue8109/print"
 RESOURCE_RESTORED = "mydocs/pr/assets/issue_7998/submission-20261021"
 RESOURCE_RESTORED_NOTE = f"{RESOURCE_RESTORED}/README.md"
 RESOURCE_RESTORED_RECEIPTS = f"{RESOURCE_RESTORED}/hancom-print.tsv"
+COLOR_CONTROLS = "tests/fixtures/issue_7751_color_controls"
+COLOR_PRINT_REPORT = "pdf/issue7751/README.md"
+COLOR_PRINT_STEMS = {"hancom-color-probe-2024", "hancom-color-probe-cross-2024", "hancom-color-probe-boundary-2024",
+                     "hancom-blackwhite-zero-2024", "hancom-blackwhite-axis-probe-2024"}
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -271,6 +275,44 @@ def verify_restored_resource_print(doc, raw, read):
             raise ValueError("Saved HWP Print file table differs")
 
 
+def verify_saved_color_print(doc, raw, source, read):
+    """Check the original saved input in the published independent Print report."""
+    from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
+
+    path = PurePosixPath(relative(doc["input"], {".hwp"}, (COLOR_CONTROLS,)))
+    pdf = relative(doc["pdf"], {".pdf"}, ("pdf/issue7751",))
+    if (str(path.parent) != COLOR_CONTROLS or path.stem not in COLOR_PRINT_STEMS
+            or pdf != f"pdf/issue7751/{path.stem}.pdf"
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2024", "13.0.0.3901", MODES["2024"][1], "not recorded", "2024", 1)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or not JOB.fullmatch(doc["job_id"]) or layout_source(source, doc) != doc["compat"]):
+        raise ValueError("Archived color fixture Print conditions differ")
+    header = "| 이름 | 입력 HWP / SHA-256 | Print PDF / SHA-256 | 한컴 저장 job | 한컴 인쇄 job |"
+    text = raw.decode("utf-8")
+    evidence, marker, table = text.partition("\n" + header + "\n")
+    conditions = ("한컴2024 `13.0.0.3901`, `PrintMethod=0`, `frame_print_to_pdf_ex_one_up`, 각1쪽.",
+                  "**그 저장된 바이트**를 독립 Print PDF로 인쇄했다.")
+    if not marker or not all(s in " ".join(evidence.split()) for s in conditions):
+        raise ValueError("Missing archived same-input color Print attestation")
+    directory = str(PurePosixPath(COLOR_PRINT_REPORT).parent)
+    columns = [f"`{path.stem}`", f"[{len(source)}bytes]({posixpath.relpath(str(path), directory)}) / `{doc['source_sha256']}`",
+               f"[{doc['pdf_bytes']}bytes]({posixpath.relpath(pdf, directory)}) / `{doc['pdf_sha256']}`"]
+    job = f"`{doc['job_id']}`"
+    rows = [[part.strip() for part in line.strip("|").split("|")]
+            for line in table.partition("\n\n")[0].splitlines()[1:]]
+    matches = [row for row in rows if row and (row[0] == columns[0] or job in row)]
+    if (len(matches) != 1 or len(matches[0]) != 5 or matches[0][:3] != columns or matches[0][4] != job
+            or matches[0][3] == job or not re.fullmatch(r"`" + JOB.pattern + r"`", matches[0][3])):
+        raise ValueError("Archived color Print receipt does not match the saved file and PDF")
+    # The old report did not record preprocessing. This input has the empty
+    # default script programs and Hancom 2024's zero-filled link stream.
+    blank = {stream: (bytes(524) if stream == "DocOptions/_LinkDoc" else
+                      read(doc["reference_revision"], "src/parser/hwpx/blank2010_assets/" + filename))
+             for stream, filename in BLANK_STREAMS.items()}
+    verify_self_contained_hwp(source, blank)
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -294,9 +336,11 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    else:
+    elif report != COLOR_PRINT_REPORT:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    if report == COLOR_PRINT_REPORT:
+        verify_saved_color_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:

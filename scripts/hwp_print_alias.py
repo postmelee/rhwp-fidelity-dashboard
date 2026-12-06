@@ -63,7 +63,7 @@ def verify_self_contained_hwp(raw, blank):
 
             paths = {"/".join(parts) for parts in doc.listdir()}
             body = {p for p in paths if re.fullmatch(r"BodyText/Section[0-9]+", p)}
-            images = {p for p in paths if re.fullmatch(r"BinData/BIN[0-9A-Fa-f]{4}[.](?:bmp|gif|jpe?g|png)", p)}
+            images = {p for p in paths if re.fullmatch(r"BinData/BIN[0-9A-Fa-f]{4}[.](?i:bmp|gif|jpe?g|png)", p)}
             if not body or paths - STATIC_STREAMS - body - images:
                 raise ValueError("Unsupported HWP alias streams")
             if any(path not in paths or doc.openstream(path).read(len(data) + 1) != data for path, data in blank.items()):
