@@ -9,7 +9,7 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
-    adapter_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
+    adapter_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report, giant_cell_print_report,
     manual_form_print_report, manual_hwp3_print_report,
     manual_multiline_print_report, nested_boundary_print_report, numbering_print_report, page_and_table_print_report,
     partial_table_print_report, paste_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
@@ -172,7 +172,8 @@ def read_measurements(corpus, inventory):
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         blank_scripts_report = (inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
                                 or adapter_print_report(receipt_path, source)
-                                or successor_spacing_print_report(receipt_path, source))
+                                or successor_spacing_print_report(receipt_path, source)
+                                or giant_cell_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
         desktop_table = (saved_byte_report or blank_scripts_report or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source))
