@@ -17,6 +17,7 @@ from archived_job_tables import (
     RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT, TRANSFORM_PRINT_REPORT, TRANSFORM_PRINT_ROOT,
     PASTE_INPUTS, PASTE_JOBS, PASTE_PDFS, PASTE_PRINT,
     HATCH_REVIEW_MODE, HATCH_REVIEW_REPORT, verify_hatch_review_print,
+    SAMPLE16_PRINT_INPUT, SAMPLE16_PRINT_SHA, SAMPLE16_PRINT_TABLE, sample16_print_alias,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -49,6 +50,15 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_sample16_legacy_names_use_only_the_reviewed_original_print(self):
+        for path in ("samples/hwp3-sample16-hwp5-2010.hwp",
+                     "mydocs/pr/assets/issue7445/hwp3-sample16-hwp5-2010.hwp"):
+            with self.subTest(path=path):
+                self.assertTrue(sample16_print_alias(SAMPLE16_PRINT_TABLE, path, SAMPLE16_PRINT_INPUT, SAMPLE16_PRINT_SHA))
+                self.assertFalse(sample16_print_alias(SAMPLE16_PRINT_TABLE, path, SAMPLE16_PRINT_INPUT, "0" * 64))
+        self.assertFalse(sample16_print_alias(SAMPLE16_PRINT_TABLE, "samples/copy.hwp",
+                                              SAMPLE16_PRINT_INPUT, SAMPLE16_PRINT_SHA))
 
     def test_hatch_review_does_not_transfer_the_other_format_pdf(self):
         source = "samples/issue8978/fill-patterns-0-6.hwp"

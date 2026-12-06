@@ -116,6 +116,8 @@ SAMPLE16_PRINT_TABLE = "mydocs/pr/archives/pr_7600_review_impl.md"
 SAMPLE16_PRINT_NOTE = "mydocs/pr/assets/stored_shape_host_frame_20261020/README.md"
 SAMPLE16_PRINT_INPUT = "samples/hwp3-sample16-hwp5.hwp"
 SAMPLE16_PRINT_ALIAS = "mydocs/pr/assets/issue7445/hwp3-sample16-hwp5.hwp"
+SAMPLE16_PRINT_ALIASES = (SAMPLE16_PRINT_ALIAS, "samples/hwp3-sample16-hwp5-2010.hwp",
+                          "mydocs/pr/assets/issue7445/hwp3-sample16-hwp5-2010.hwp")
 SAMPLE16_PRINT_SHA = "6a3cdf2c148bf39f40ab06e847767e7f722543fce59e6ee4328ef44b835f3f45"
 SAMPLE16_PRINT_PDF = "mydocs/pr/assets/pr_7600_control_print_20261006/input-17-hwp3-sample16-hwp5-2024.pdf"
 SAMPLE16_PRINT_JOB = "228402de-7723-4344-8823-9a71a65c2ead"
@@ -943,7 +945,7 @@ def sample16_print_report(report, source):
 
 
 def sample16_print_alias(report, source, donor, digest):
-    return (sample16_print_report(report, donor) and source == SAMPLE16_PRINT_ALIAS and digest == SAMPLE16_PRINT_SHA)
+    return (sample16_print_report(report, donor) and source in SAMPLE16_PRINT_ALIASES and digest == SAMPLE16_PRINT_SHA)
 
 
 def control_7600_print_report(report, source):
