@@ -6520,6 +6520,87 @@
           "job_id": "58934f91-708f-47db-9d79-8e3420cd9489"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/working/task_m100_8109_stage2.md",
+        "reference_evidence_sha256": "c1a088a75a5794d8f9afeace00b6cd68ac8fc0b5ec4bfd08378bc4cedccd72cd",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "print_note": "mydocs/pr/assets/issue_8109/stage3/inputs.tsv",
+        "print_note_sha256": "1736685145f30e5ff9dfcd14b762bca60a9ff20261eb7d840b2089640aa644d5",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-ab060fbbf5117810",
+          "input": "tests/fixtures/issue_8109_saved_fonts/body-list-restored-hwpx.hwpx",
+          "source_sha256": "3e240b2c14a74c089e34cf545effa173c9532be029aec8ae243a6ce08dd8c18f",
+          "pdf": "pdf/issue8109/print/body-list-restored-hwpx-2020.pdf",
+          "pdf_sha256": "c2516fec777c0a2bcdc5163f4ec27155f1d73de24df3ecbf8463956403c9d25f",
+          "pages": 1,
+          "pdf_bytes": 19112
+        },
+        {
+          "id": "recovered-print-e1f6e5cfcd9fd01b",
+          "input": "tests/fixtures/issue_8109_saved_fonts/body-list-typed-hwpx.hwpx",
+          "source_sha256": "c2fb92d32951e55deeb277fcd687dfd4ed093f0e80aab3b37099fb20bae5d9de",
+          "pdf": "pdf/issue8109/print/body-list-typed-hwpx-2020.pdf",
+          "pdf_sha256": "bc843064ce969a0d5ce56ab178169fa391dceb73f276d53aa73f197081d73dd4",
+          "pages": 1,
+          "pdf_bytes": 19110
+        },
+        {
+          "id": "recovered-print-6a829ef8e861d5dd",
+          "input": "tests/fixtures/issue_8109_saved_fonts/control-absent-hwpx.hwpx",
+          "source_sha256": "8e6b97c5e21f80a165e38fbf212398a6c69c8dfe986aff4d337ff7ce322e28d3",
+          "pdf": "pdf/issue8109/print/control-absent-hwpx-2020.pdf",
+          "pdf_sha256": "115580bdbb2fcba58f4e039e82db32ecb71dc40ddf18d2601fef8692507c63e5",
+          "pages": 1,
+          "pdf_bytes": 15821
+        },
+        {
+          "id": "recovered-print-7bfb4b7cf9d3119a",
+          "input": "tests/fixtures/issue_8109_saved_fonts/control-form-scopes-hwpx.hwpx",
+          "source_sha256": "4621941eee7c15ebc7e6bf04bd0622a3bf8a8760f2769659146b8e216899c143",
+          "pdf": "pdf/issue8109/print/control-form-scopes-hwpx-2020.pdf",
+          "pdf_sha256": "44fe10d297947573a86dba956d109ca49765e3f0b331c9885b3e05b98bdf015c",
+          "pages": 1,
+          "pdf_bytes": 15806
+        },
+        {
+          "id": "recovered-print-703629602b3a3e80",
+          "input": "tests/fixtures/issue_8109_saved_fonts/control-styles-hwpx.hwpx",
+          "source_sha256": "413584d2d72fd4dda4625b425efcf810039e845381c48c75871d43af13c4f380",
+          "pdf": "pdf/issue8109/print/control-styles-hwpx-2020.pdf",
+          "pdf_sha256": "5782077bdcee21e5cf281fa67f95a0fbe83c09b078d5076c2e84a74499f149d1",
+          "pages": 1,
+          "pdf_bytes": 43664
+        },
+        {
+          "id": "recovered-print-5e22298fb0a9dd88",
+          "input": "tests/fixtures/issue_8109_saved_fonts/studio-hwp-restored-hwpx.hwpx",
+          "source_sha256": "5e6f33ad2b2e039b19fa98bd96768f7354c92f923992986e0fbc041ae821c3b3",
+          "pdf": "pdf/issue8109/print/studio-hwp-restored-hwpx-2020.pdf",
+          "pdf_sha256": "a611c8f70a7eb0dc37b27f4a613a646fd110d0c90ce75dbb6b2d84346b4029af",
+          "pages": 1,
+          "pdf_bytes": 19112
+        },
+        {
+          "id": "recovered-print-d51ab24de96a5763",
+          "input": "tests/fixtures/issue_8109_saved_fonts/subst-arial-hwp-reopened-hwpx.hwpx",
+          "source_sha256": "bd32e83a6bc7a37b1eeac5488b0af85a1255bfefe4b01519b5c9d48716963481",
+          "pdf": "pdf/issue8109/print/subst-arial-hwp-reopened-hwpx-2020.pdf",
+          "pdf_sha256": "c9aad6636c3c69e5f210188b9fd774652832eddcfa75911dc9b1dfdb7ae2fd49",
+          "pages": 1,
+          "pdf_bytes": 19112
+        }
+      ]
     }
   ],
   "documents": [

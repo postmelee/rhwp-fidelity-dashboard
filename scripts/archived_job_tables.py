@@ -1,10 +1,12 @@
 """Authenticate original paths and desktop Print conditions in archived reviews."""
+import csv
+from io import StringIO
 import posixpath
 import re
 from pathlib import PurePosixPath
 
-from indexed_print import JOB, checked_asset, layout_source, relative
-from recovered_print_tables import RECOVERED_NOTES, verify_recovered_print
+from indexed_print import JOB, MODES, checked_asset, layout_source, relative
+from recovered_print_tables import RECOVERED_NOTES, verify_content, verify_recovered_print
 
 
 CAPTIONS = "tests/fixtures/issue1470_authored_caption_numbering/README.md"
@@ -24,6 +26,12 @@ PI2_REPORT = "mydocs/working/task_m100_3587_stage18.md"
 TABLE_ORIGINAL_REPORT = "samples/issue6639/README.md"
 NESTED_FRAME_REPORT = "mydocs/working/task_semanticist21_20261024_edit_frame_coordinate_space.md"
 NESTED_FRAME_NOTE = "mydocs/working/task_semanticist21_20261024_nested_saved_frame_owner.md"
+SAVED_FONT_REPORT = "mydocs/working/task_m100_8109_stage2.md"
+SAVED_FONT_STAGE2 = "mydocs/pr/assets/issue_8109/stage2/inputs.tsv"
+SAVED_FONT_STAGE3 = "mydocs/pr/assets/issue_8109/stage3/inputs.tsv"
+SAVED_FONT_REVIEW = "mydocs/working/task_m100_8109_stage3.md"
+SAVED_FONT_INPUTS = "tests/fixtures/issue_8109_saved_fonts"
+SAVED_FONT_PDFS = "pdf/issue8109/print"
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -205,6 +213,36 @@ def verify_original_nested_frame(doc, raw, note):
         raise ValueError("Nested frame archive does not attest the original HWPX Print")
 
 
+def verify_saved_font_print(doc, raw, read):
+    source, pdf = (PurePosixPath(doc[field]) for field in ("input", "pdf"))
+    if (source.parent.as_posix() != SAVED_FONT_INPUTS or source.suffix != ".hwpx"
+            or pdf.as_posix() != f"{SAVED_FONT_PDFS}/{source.stem}-2020.pdf" or doc["print_note"] != SAVED_FONT_STAGE3
+            or (doc["hancom"], doc["hancom_version"], doc["print_method"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2020", "11.0.0.9136", 0, MODES["2020"][1], "none", "2022", 1)):
+        raise ValueError("Saved-font original HWPX Print conditions differ")
+    conditions = " ".join(raw.decode().split())
+    assertions = ("변경한 실제 Native 저장본과 Studio 편집·undo/redo 뒤 저장본을 각각 Hancom2020 Print했다.",
+                  "바이트가 같은 입력만 SHA-256으로 alias 처리했다.",
+                  "actual engine2020, Hancom `11.0.0.9136`, `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`을 확인했다.")
+    revision = doc["reference_revision"]
+    review = " ".join(read(revision, SAVED_FONT_REVIEW).decode().split())
+    if (not all(phrase in conditions for phrase in assertions)
+            or "최종 저장본18개는 2단계 독립 Print 입력과 SHA-256이 같아 Print를 재사용했다." not in review):
+        raise ValueError("Saved-font Print review does not attest the matching saved inputs")
+    first = csv.DictReader(StringIO(read(revision, SAVED_FONT_STAGE2).decode()), delimiter="\t")
+    second = csv.DictReader(StringIO(checked_asset(read, revision, SAVED_FONT_STAGE3, doc["print_note_sha256"]).decode()),
+                            delimiter="\t")
+    hashes = doc["source_sha256"], doc["pdf_sha256"]
+    backends = ("native", "wasm")
+    prior = {(row["backend"], row["reference_sha256"]) for row in first
+             if row["group"] == "candidate-prints" and row["input_sha256"] == hashes[0]}
+    later = {(row["backend"], row["reference_repository_path"], row["input_sha256"], row["reference_sha256"])
+             for row in second if row["rasterizer"] == "png" and row["input_repository_path"] == str(source)}
+    if prior != {(backend, hashes[1]) for backend in backends} or later != {
+            (backend, str(pdf), *hashes) for backend in backends}:
+        raise ValueError("Saved-font input and PDF do not match both archived Print tables")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -224,9 +262,13 @@ def verify_archived_table_job(doc, raw, read):
         verify_pi2_report(doc, raw)
     elif report == TABLE_ORIGINAL_REPORT:
         verify_table_original_report(doc, raw)
+    elif report == SAVED_FONT_REPORT:
+        verify_saved_font_print(doc, raw, read)
     else:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
+    if report == SAVED_FONT_REPORT:
+        verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
         raise ValueError("Archived input has a different saved layout generation")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
