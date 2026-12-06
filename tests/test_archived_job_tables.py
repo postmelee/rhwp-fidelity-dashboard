@@ -14,6 +14,7 @@ from archived_job_tables import (
     ADAPTER_PRINT, ADAPTER_PRINT_INPUTS, PARTIAL_TABLE_INPUT, PARTIAL_TABLE_PDF, PARTIAL_TABLE_PRINT,
     CAPTION_LADDER_ARCHIVED_INPUT, CAPTION_LADDER_INPUT, CAPTION_LADDER_PDF, CAPTION_LADDER_REPORT,
     NUMBERING_PRINT_REPORT, NUMBERING_PRINT_ROOT,
+    RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -33,6 +34,7 @@ from archived_job_tables import (
     verify_archived_hwp_adapter_or_table,
     verify_caption_ladder_print, verify_path_independent_hwpx,
     verify_numbering_print,
+    verify_residual_2024_hwpx_print,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -45,6 +47,25 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_versioned_2024_receipt_binds_the_original_and_preprocessing(self):
+        name = "3232693_employment_support_criteria.hwpx"
+        path = f"samples/issue6025/{name}"
+        pdf = "7822-original-2024.pdf"
+        doc = dict(input=path, pdf=f"{RESIDUAL_2024_PRINT_ROOT}/{pdf}", reference_evidence=RESIDUAL_2024_PRINT_REPORT,
+                   source_sha256="a" * 64, pdf_sha256="b" * 64, hancom="2024", hancom_version="13.0.0.4225",
+                   compat="2022", pages=4, print_mode="one-up", print_method=0, input_preprocess="none", job_id=self.job)
+        receipt = (f"쪽당 한 장씩 출력했다. 인쇄 방식은 모두 `0`이다.\n"
+                   f"| #7822 HWPX | [{name}](../../{path}) `{doc['source_sha256']}` | "
+                   f"[{pdf}]({pdf}) `{doc['pdf_sha256']}` | 4 | 13.0.0.4225 · `none` | {self.job} |\n").encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_path_independent_hwpx") as resources:
+            verify_residual_2024_hwpx_print(doc, receipt, b"fixed original")
+        resources.assert_called_once_with(b"fixed original")
+        with self.assertRaisesRegex(ValueError, "receipt does not identify"):
+            verify_residual_2024_hwpx_print(dict(doc, pdf_sha256="c" * 64), receipt, b"fixed original")
+        with self.assertRaisesRegex(ValueError, "Print conditions differ"):
+            verify_residual_2024_hwpx_print(dict(doc, input_preprocess="scripts_disabled"), receipt, b"fixed original")
 
     def test_numbering_print_requires_review_to_match_the_receipt_pair(self):
         source = "tests/fixtures/numbering_levels/levels.hwpx"

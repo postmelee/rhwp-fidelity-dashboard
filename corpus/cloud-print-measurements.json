@@ -18218,6 +18218,130 @@
           "wasm": "f355ef50efe9c1e2ee7251fbeb274997399afaa6edd164b71d4248fbfc258cc3"
         }
       }
+    },
+    {
+      "source": "samples/issue6025/3232693_employment_support_criteria.hwpx",
+      "source_blob": "892efd4118209f423522ee26ab19d018b361849e",
+      "source_sha256": "b53e9a83a79903b9c7cf69521519dcdf7b128348ac26ec21e6ac7b8fc6c0e441",
+      "pdf_sha256": "1ae214cf4c3b2a52e14086fe4a4099604d900a253bfb5df11b255b438091e44d",
+      "receipt_sha256": "9cec895a8348ea3982e3e71da29acc98a40a8770dd87aba35ffaa9feec628e5a",
+      "receipt_origin": {
+        "revision": "2132bb25ff9336b481d871bef63be54b1f0be797",
+        "path": "pdf/issues7813_8100/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.4225",
+        "mode": "one-up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 4
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9959,
+          9968,
+          9987,
+          9999
+        ],
+        "wasm": [
+          9922,
+          9951,
+          9981,
+          9978
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "59c45a6a8afffefd8fdb52f10290a075ccb47f4d9fd9c19f2d34b1542d4b4f92",
+        "tsv_sha256": {
+          "native": "54d082140325104b3f2dd6f8dee802432f0710c49e1867e3c63df4f919afb165",
+          "wasm": "cb423da42156e1f34ad50e565b2b0a693ed8f956278adbd1de6b9d3c95260102"
+        },
+        "manifest_sha256": {
+          "native": "24b808a59b8155f15ef9528febf8bc524d0d0bb08719a06b6cf15f8d47f9e21f",
+          "wasm": "0860ef251d18d8ac24a8c897693fbc5d3bec9f94d5d905c4144dd6dcf0bf2cf7"
+        }
+      }
+    },
+    {
+      "source": "samples/issue6854/22037757-chuncheon-personnel-rule-annex13.hwpx",
+      "source_blob": "22129d5da6807b21556f8658f5715a49cce111d0",
+      "source_sha256": "1d2ae7a559189f73d41f380da59b03aba41102511a69fbf67514141362cb962f",
+      "pdf_sha256": "551c9c7463b8c85cbab19659336d8a19ed7a08a17310bd4ac375eaac9fdf1709",
+      "receipt_sha256": "9cec895a8348ea3982e3e71da29acc98a40a8770dd87aba35ffaa9feec628e5a",
+      "receipt_origin": {
+        "revision": "2132bb25ff9336b481d871bef63be54b1f0be797",
+        "path": "pdf/issues7813_8100/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.4225",
+        "mode": "one-up",
+        "method": 0,
+        "input_preprocess": "none",
+        "pages": 15
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9990,
+          9371,
+          9843,
+          6717,
+          9382,
+          4516,
+          6105,
+          4636,
+          4053,
+          9997,
+          9996,
+          9994,
+          9996,
+          9995,
+          9995
+        ],
+        "wasm": [
+          9995,
+          9365,
+          9733,
+          6836,
+          9297,
+          4598,
+          6233,
+          4703,
+          4091,
+          9997,
+          9994,
+          9991,
+          9995,
+          9995,
+          9994
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "7af1be44f298102811a0c797ec9805feb2c193a1fa822772fb9c44880d2bf79b",
+        "tsv_sha256": {
+          "native": "69d0b51e62ba74f1e57c1b018465b31cc3b6bcacacfeecbb55175a67a07a0e42",
+          "wasm": "9f75cfb19fed511f8f907b7e3c6f1169465eb6b8ff83ba452c59cb6724a100d2"
+        },
+        "manifest_sha256": {
+          "native": "a28bd45cdfd52cc6ee7be7ce1f5752ab92c85b8de79814670f6fef53595df0a4",
+          "wasm": "30dd16c7a2d1e6676efa4c8de71ce3d3d2dbe1194db8e4c57512d509c72dc319"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

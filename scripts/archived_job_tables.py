@@ -100,6 +100,12 @@ BITMAP_PALETTE_REPORT = "mydocs/pr/assets/issue7642/bitmap_visible_palette_20261
 BITMAP_PALETTE_ROOT = "pdf/issue7642-bitmap-crop-palette-print-20261019/bitmap-crop-palette-controls"
 NUMBERING_PRINT_ROOT = "mydocs/pr/assets/semanticist21_20261105/validation-r6"
 NUMBERING_PRINT_REPORT = f"{NUMBERING_PRINT_ROOT}/print-sources.md"
+RESIDUAL_2024_PRINT_ROOT = "pdf/issues7813_8100"
+RESIDUAL_2024_PRINT_REPORT = f"{RESIDUAL_2024_PRINT_ROOT}/README.md"
+RESIDUAL_2024_HWPX = {
+    "samples/issue6025/3232693_employment_support_criteria.hwpx": (7822, 4),
+    "samples/issue6854/22037757-chuncheon-personnel-rule-annex13.hwpx": (7834, 15),
+}
 NUMBERING_PRINT_CASES = {
     "tests/fixtures/numbering_levels/levels.hwp": 8527,
     "tests/fixtures/numbering_levels/levels.hwpx": 8527,
@@ -827,6 +833,41 @@ def numbering_print_report(report, source):
     return report == NUMBERING_PRINT_REPORT and source in NUMBERING_PRINT_CASES
 
 
+def residual_2024_hwpx_print_report(report, source):
+    return report == RESIDUAL_2024_PRINT_REPORT and source in RESIDUAL_2024_HWPX
+
+
+def verify_residual_2024_hwpx_print(doc, raw, source):
+    path = doc["input"]
+    if not residual_2024_hwpx_print_report(doc["reference_evidence"], path):
+        raise ValueError("Unexpected original in the 2024 residual Print archive")
+    issue, pages = RESIDUAL_2024_HWPX[path]
+    pdf_name = f"{issue}-original-2024.pdf"
+    if (doc["pdf"], doc["pages"], doc["compat"], doc["hancom"], doc["hancom_version"], doc["print_mode"],
+            doc["print_method"], doc["input_preprocess"]) != (
+                f"{RESIDUAL_2024_PRINT_ROOT}/{pdf_name}", pages, "2022", "2024", "13.0.0.4225", "one-up", 0, "none"):
+        raise ValueError("Archived 2024 Print conditions differ")
+    note = raw.decode()
+    expected = [
+        f"#{issue} HWPX",
+        f"[{PurePosixPath(path).name}](../../{path}) `{doc['source_sha256']}`",
+        f"[{pdf_name}]({pdf_name}) `{doc['pdf_sha256']}`",
+        str(pages),
+        "13.0.0.4225 · `none`",
+        doc["job_id"],
+    ]
+    rows = [[field.strip() for field in line.strip("|").split("|")]
+            for line in note.splitlines() if line.startswith("| #")]
+    matches = [row for row in rows if row[0] == expected[0] or row[-1].strip("`") == expected[-1]]
+    if (len(matches) != 1 or matches[0][:-1] != expected[:-1] or matches[0][-1].strip("`") != expected[-1]
+            or not JOB.fullmatch(expected[-1]) or type(doc["print_method"]) is not int
+            or "쪽당 한 장씩 출력했다. 인쇄 방식은 모두 `0`이다." not in note):
+        raise ValueError("The 2024 Print receipt does not identify the exact original and PDF")
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The 2024 Print original uses a different saved layout")
+    verify_path_independent_hwpx(source)
+
+
 def verify_numbering_print(doc, raw, source, read):
     path = doc["input"]
     if not numbering_print_report(doc["reference_evidence"], path):
@@ -1230,7 +1271,7 @@ def verify_archived_table_job(doc, raw, read):
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
-                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT,
+                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1276,6 +1317,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_bitmap_palette_print(doc, raw, source)
     if report == NUMBERING_PRINT_REPORT:
         verify_numbering_print(doc, raw, source, read)
+    if report == RESIDUAL_2024_PRINT_REPORT:
+        verify_residual_2024_hwpx_print(doc, raw, source)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
@@ -1287,6 +1330,8 @@ def verify_archived_table_job(doc, raw, read):
         creator, producer = "Hwp 2022 12.0.0.4547", "Hancom PDF 1.3.0.547"
     if report == NUMBERING_PRINT_REPORT and doc["input"] == "tests/fixtures/numbering_char_shape/follow-end-20pt.hwp":
         creator = "Hwp 2020 528.0.0.0"
+    if report == RESIDUAL_2024_PRINT_REPORT:
+        creator = "Hwp 2024 13.0.0.4225"
     if report == PI2_REPORT:
         creator = "Hwp 2022 0.0.0.0"
     if report in {PAGE_IMAGE_REVIEW, MANUAL_HWP3_PRINT}:
