@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_hwpx_job import (ALPHA_INPUTS, ALPHA_ORACLE, ARCHIVE_KIND, CELL_PICTURE, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS,
                                TEXTBOX_ORIGINAL, TITLE_EDITS, TITLE_EDIT_STEMS, TOPOLOGY_PRINTS, records,
-                               verify_textbox_reuse)
+                               verify_archived_hwpx_job, verify_textbox_reuse)
 from archived_job_tables import MANUAL_MULTILINE_INPUTS, MANUAL_MULTILINE_PRINT
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
@@ -404,6 +404,24 @@ class CloudPrintSite(unittest.TestCase):
         files[self.source] = b"different source"
         with self.assertRaisesRegex(ValueError, "asset_hash_mismatch"):
             verify_textbox_reuse(alias, "1" * 40, read)
+
+    def test_archived_print_rejects_boolean_declared_method(self):
+        import json
+
+        source, pdf = self.source, "pdf/box.pdf"
+        original = dict(input=source, pdf=pdf, input_sha256=digest(b"source"), pdf_sha256=digest(b"pdf"),
+                        job_id="01234567-0123-4567-abcd-0123456789ab", status="succeeded", terminal=True,
+                        engine="2024", hancom_version="13.0.0.3901", pdf_print_method=0,
+                        pdf_output_mode="frame_print_to_pdf_ex_one_up")
+        raw = json.dumps([original]).encode()
+        document = dict(input=source, pdf=pdf, source_sha256=original["input_sha256"],
+                        pdf_sha256=original["pdf_sha256"], job_id=original["job_id"],
+                        reference_evidence=TEXTBOX_ORIGINAL, reference_evidence_sha256=digest(raw),
+                        reference_revision="1" * 40, input_preprocess="none", hancom="2024",
+                        hancom_version=original["hancom_version"], print_mode=original["pdf_output_mode"],
+                        print_method=False, compat="2024")
+        with self.assertRaisesRegex(ValueError, "driver or layout conditions differ"):
+            verify_archived_hwpx_job(document, raw, lambda revision, path: b"")
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()

@@ -199,8 +199,6 @@ def verify_textbox_reuse(row, revision, read):
 
 
 def verify_archived_hwpx_job(doc, raw, read):
-    import pypdfium2
-
     report = doc["reference_evidence"]
     source = relative(doc["input"], {".hwpx"})
     pdf = relative(doc["pdf"], {".pdf"})
@@ -230,7 +228,8 @@ def verify_archived_hwpx_job(doc, raw, read):
     preprocessing = "not recorded" if original_wmf else "none"
     if (engine not in MODES or VERSIONS[engine] != driver["hancom_version"]
             or driver["pdf_output_mode"] != MODES[engine][1] or type(driver["pdf_print_method"]) is not int
-            or driver["pdf_print_method"] != 0 or doc["input_preprocess"] != preprocessing
+            or driver["pdf_print_method"] != 0 or type(doc["print_method"]) is not int
+            or doc["input_preprocess"] != preprocessing
             or any(driver.get(field) not in (None, "none") for field in ("input_preprocess", "preprocess"))
             or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"], doc["compat"])
             != (engine, VERSIONS[engine], MODES[engine][1], 0, "2024" if engine == "2024" else "2022")):
@@ -243,6 +242,8 @@ def verify_archived_hwpx_job(doc, raw, read):
     else:
         verify_content(raw_source)
     data = checked_asset(read, revision, pdf, pdf_sha)
+    import pypdfium2
+
     with pypdfium2.PdfDocument(data) as output:
         metadata = output.get_metadata_dict()
         creator = metadata.get("Creator", "")
