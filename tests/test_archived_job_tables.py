@@ -13,6 +13,7 @@ from archived_job_tables import (
     ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
     ADAPTER_PRINT, ADAPTER_PRINT_INPUTS, PARTIAL_TABLE_INPUT, PARTIAL_TABLE_PDF, PARTIAL_TABLE_PRINT,
     CAPTION_LADDER_ARCHIVED_INPUT, CAPTION_LADDER_INPUT, CAPTION_LADDER_PDF, CAPTION_LADDER_REPORT,
+    NUMBERING_PRINT_REPORT, NUMBERING_PRINT_ROOT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -31,6 +32,7 @@ from archived_job_tables import (
     verify_caret_axis_print,
     verify_archived_hwp_adapter_or_table,
     verify_caption_ladder_print, verify_path_independent_hwpx,
+    verify_numbering_print,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -43,6 +45,33 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_numbering_print_requires_review_to_match_the_receipt_pair(self):
+        source = "tests/fixtures/numbering_levels/levels.hwpx"
+        pdf = "pdf/semanticist21-20261105/pr8527/levels-hwpx-2020.pdf"
+        label = "8527-levels-hwpx-2022"
+        mode = "hancom2020_pdf_driver_one_up"
+        doc = dict(input=source, pdf=pdf, print_mode=mode, print_method=0, job_id=self.job,
+                   hancom="2020", hancom_version="11.0.0.9136", input_preprocess="not recorded",
+                   source_sha256="a" * 64, pdf_sha256="b" * 64, compat="2022", pages=1,
+                   reference_evidence=NUMBERING_PRINT_REPORT, reference_revision="3" * 40)
+        receipt = f"| {pdf} | `{doc['pdf_sha256']}` | 2020 / 11.0.0.9136 | 0 / {mode} | `{self.job}` |\n"
+        measured = (f"### {label}\n\n- 원본: [{source}]({source}), SHA-256 `{doc['source_sha256']}`.\n"
+                    f"- 독립 Print PDF: [{pdf}]({pdf}), SHA-256 `{doc['pdf_sha256']}`.\n")
+        review = f"| [source](../../../{source}) | 1 | [{label}](scores.tsv) | — | [PDF](../../../{pdf}) |\n"
+        inventory = {f"{NUMBERING_PRINT_ROOT}/measurements.md": measured,
+                     "mydocs/pr/archives/pr_8527_review.md": review}
+
+        def read(_revision, path):
+            return inventory[path].encode()
+
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_path_independent_hwpx") as verify_resources:
+            verify_numbering_print(doc, receipt.encode(), b"source", read)
+            verify_resources.assert_called_once_with(b"source")
+            inventory["mydocs/pr/archives/pr_8527_review.md"] = review.replace("levels-hwpx-2020.pdf", "different.pdf")
+            with self.assertRaisesRegex(ValueError, "does not attest the same original and PDF"):
+                verify_numbering_print(doc, receipt.encode(), b"source", read)
 
     def test_caption_ladder_print_requires_the_same_archived_original(self):
         source = b"frozen bytes"
