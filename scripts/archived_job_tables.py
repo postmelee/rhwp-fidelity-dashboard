@@ -102,6 +102,13 @@ NUMBERING_PRINT_ROOT = "mydocs/pr/assets/semanticist21_20261105/validation-r6"
 NUMBERING_PRINT_REPORT = f"{NUMBERING_PRINT_ROOT}/print-sources.md"
 RESIDUAL_2024_PRINT_ROOT = "pdf/issues7813_8100"
 RESIDUAL_2024_PRINT_REPORT = f"{RESIDUAL_2024_PRINT_ROOT}/README.md"
+PASTE_PRINT = "mydocs/pr/archives/pr_7508_review_20261005.md"
+PASTE_INPUTS = "mydocs/pr/assets/semanticist21-20261005/pr7508"
+PASTE_PDFS = "pdf/semanticist21-20261005/pr7508/mcp"
+PASTE_JOBS = {
+    "pr7508-internal-paste": "f4c76394-d428-4ed2-b3d1-9fa0470f3cfc",
+    "pr7508-foreign-paste": "d00f95fe-f68a-44a9-8628-d4cfe80fb138",
+}
 TRANSFORM_PRINT_ROOT = "pdf/semanticist21-20261103"
 TRANSFORM_PRINT_REPORT = f"{TRANSFORM_PRINT_ROOT}/print-provenance.md"
 TRANSFORM_PRINTS = {
@@ -876,6 +883,37 @@ def verify_residual_2024_hwpx_print(doc, raw, source):
     verify_path_independent_hwpx(source)
 
 
+def paste_print_report(report, source):
+    path = PurePosixPath(source)
+    return report == PASTE_PRINT and path.suffix == ".hwp" and str(path.parent) == PASTE_INPUTS and path.stem in PASTE_JOBS
+
+
+def verify_paste_print(doc, raw, source, read):
+    path = doc["input"]
+    if not paste_print_report(doc["reference_evidence"], path):
+        raise ValueError("Unexpected original in the archived paste Print")
+    stem = PurePosixPath(path).stem
+    pdf = f"{PASTE_PDFS}/{stem}-2020.pdf"
+    conditions = (doc["pdf"], doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["pages"],
+                  doc["compat"], doc["input_preprocess"], doc.get("job_id"))
+    if (conditions != (pdf, "2020", "11.0.0.9136", "hancom2020_pdf_driver_one_up",
+                       1, "2022", "not recorded", PASTE_JOBS[stem])
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("Archived paste Print conditions differ")
+    expected_pair = (f"- [{stem}.hwp](../../../{path}), SHA-256 `{doc['source_sha256']}` → "
+                     f"[독립 Print PDF](../../../{pdf}), SHA-256 `{doc['pdf_sha256']}`.")
+    options = "`engine=2020`, 실제 한컴11.0.0.9136, `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`"
+    jobs = ", ".join(f"`{job}`" for job in PASTE_JOBS.values())
+    note = raw.decode()
+    if note.splitlines().count(expected_pair) != 1 or note.count(f"{options}; job {jobs}이다.") != 1:
+        raise ValueError("The paste Print archive does not identify this original and PDF")
+    revision = doc["reference_revision"]
+    blanks = {stream: read(revision, f"src/parser/hwpx/blank2010_assets/{file}") for stream, file in BLANK_STREAMS.items()}
+    verify_self_contained_hwp(source, blanks)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The paste Print original uses a different saved layout")
+
+
 def transform_print_report(report, source):
     return report == TRANSFORM_PRINT_REPORT and source in TRANSFORM_PRINTS
 
@@ -1312,7 +1350,7 @@ def verify_archived_table_job(doc, raw, read):
                         ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         SUCCESSOR_REPORT, CARET_AXIS_REPORT, POINT_SUPPLIER_PRINT, MANUAL_MULTILINE_PRINT,
                         ADAPTER_PRINT, PARTIAL_TABLE_PRINT, CAPTION_LADDER_REPORT, REFLOWED_CELL_REPORT,
-                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
+                        BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT, PASTE_PRINT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -1362,6 +1400,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_residual_2024_hwpx_print(doc, raw, source)
     if report == TRANSFORM_PRINT_REPORT:
         verify_transform_print(doc, raw, source, read)
+    if report == PASTE_PRINT:
+        verify_paste_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:

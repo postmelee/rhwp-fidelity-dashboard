@@ -11607,6 +11607,46 @@
       "print_method": 0,
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-4ede813f7f193568",
+      "input": "mydocs/pr/assets/semanticist21-20261005/pr7508/pr7508-foreign-paste.hwp",
+      "compat": "2022",
+      "source_sha256": "38497551f6707bb7633a18e691e5ce264a4554538c05e391999834f94a36cc98",
+      "pdf": "pdf/semanticist21-20261005/pr7508/mcp/pr7508-foreign-paste-2020.pdf",
+      "pdf_sha256": "03c6dfe89b657b24a789247a245eb2a96559ad8c60e768e40c5dfcfc1afc7aa4",
+      "pages": 1,
+      "pdf_bytes": 10377,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7508_review_20261005.md",
+      "reference_evidence_sha256": "bd092364e128ff3ae84c6a093e84f52579071da6410bfaec1e34c0b71c5c2efd",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "not recorded",
+      "job_id": "d00f95fe-f68a-44a9-8628-d4cfe80fb138"
+    },
+    {
+      "id": "archived-saved-50325b47117598bf",
+      "input": "mydocs/pr/assets/semanticist21-20261005/pr7508/pr7508-internal-paste.hwp",
+      "compat": "2022",
+      "source_sha256": "bbaf0b7749d37181c70f02b0351c33032ac6572deffff000f9cd08123f427c98",
+      "pdf": "pdf/semanticist21-20261005/pr7508/mcp/pr7508-internal-paste-2020.pdf",
+      "pdf_sha256": "4d526a8e53d6068357d8a54a5820ff9adde7cc5785750d49e992212ce3287cfa",
+      "pages": 1,
+      "pdf_bytes": 13016,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7508_review_20261005.md",
+      "reference_evidence_sha256": "bd092364e128ff3ae84c6a093e84f52579071da6410bfaec1e34c0b71c5c2efd",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "not recorded",
+      "job_id": "f4c76394-d428-4ed2-b3d1-9fa0470f3cfc"
     }
   ]
 }
