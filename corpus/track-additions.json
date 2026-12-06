@@ -12075,6 +12075,48 @@
       "print_mode": "one-up",
       "input_preprocess": "none",
       "job_id": "4ae4bd30-54bc-433b-9728-a1f5d9fc0717"
+    },
+    {
+      "id": "archived-saved-e7410ab95bcda16f",
+      "input": "samples/issue8978/fill-patterns-0-6.hancom2024.hwpx",
+      "compat": "2024",
+      "source_sha256": "4733e537608f22f6c9b6a144f97830baae998705bd610d0338807cf668075429",
+      "pdf": "pdf/issue8978/hancom-print/fill-patterns-0-6.hancom2024-2024.pdf",
+      "pdf_sha256": "c559cee88d443d8b90307652a10206a8238bce99c55768e8abbf0ea309bbe18c",
+      "pages": 1,
+      "pdf_bytes": 16233,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "eada9623a7c011ce1b9070a5081d5bc412441023",
+      "reference_evidence": "mydocs/pr/assets/arcsolver_seo_rii_20261207/claims/input-receipts.json",
+      "reference_evidence_sha256": "bb9736aa9a540a247ade31b01843bf646598b4189e3f14a2d137eb0146093240",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.4225",
+      "print_method": "not recorded",
+      "print_mode": "desktop Hancom PDF Print, A4",
+      "input_preprocess": "not recorded",
+      "print_note": "mydocs/pr/archives/pr_9964_review.md",
+      "print_note_sha256": "b05439eabbf71c53d80366e3133b50f8488cc7357ec5b236fdcbd4afe6b9c4fd"
+    },
+    {
+      "id": "archived-saved-ef5e009d01f9702c",
+      "input": "samples/issue8978/fill-patterns-0-6.hwp",
+      "compat": "2022",
+      "source_sha256": "26062124ea6184245e967b0dbba5a2ee129a076188a0a1d8e6ff65ece5321b2b",
+      "pdf": "pdf/issue8978/hancom-print/fill-patterns-0-6-2024.pdf",
+      "pdf_sha256": "cfc4ea14a30644d41ca70041598d852e5d6a1d94f5391d64cc901a0879d32cc6",
+      "pages": 1,
+      "pdf_bytes": 16233,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "eada9623a7c011ce1b9070a5081d5bc412441023",
+      "reference_evidence": "mydocs/pr/assets/arcsolver_seo_rii_20261207/claims/input-receipts.json",
+      "reference_evidence_sha256": "bb9736aa9a540a247ade31b01843bf646598b4189e3f14a2d137eb0146093240",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.4225",
+      "print_method": "not recorded",
+      "print_mode": "desktop Hancom PDF Print, A4",
+      "input_preprocess": "not recorded",
+      "print_note": "mydocs/pr/archives/pr_9964_review.md",
+      "print_note_sha256": "b05439eabbf71c53d80366e3133b50f8488cc7357ec5b236fdcbd4afe6b9c4fd"
     }
   ]
 }

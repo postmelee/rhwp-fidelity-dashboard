@@ -10,7 +10,7 @@ from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
     adapter_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
-    control_7600_print_report, giant_cell_print_report,
+    control_7600_print_report, giant_cell_print_report, HATCH_REVIEW_MODE, hatch_review_print_report,
     manual_form_print_report, manual_hwp3_print_report,
     manual_multiline_print_report, nested_boundary_print_report, numbering_print_report, page_and_table_print_report,
     partial_table_print_report, paste_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
@@ -172,6 +172,7 @@ def read_measurements(corpus, inventory):
                              or manual_2022
                              or manual_hwp3_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
+        hatch_review = hatch_review_print_report(receipt_path, source)
         blank_scripts_report = (inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
                                 or adapter_print_report(receipt_path, source)
                                 or successor_spacing_print_report(receipt_path, source)
@@ -180,12 +181,13 @@ def read_measurements(corpus, inventory):
         desktop_table = (saved_byte_report or blank_scripts_report or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
-                         or control_7600_print_report(receipt_path, source))
-        preprocessing = split_preprocess or ("not recorded" if saved_byte_report
+                         or control_7600_print_report(receipt_path, source) or hatch_review)
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
         if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print
+                or (hatch_review and printed["mode"] == HATCH_REVIEW_MODE)
                 or printed["mode"] in ("not recorded", "one-up"))):
             if archived_prints is None:
                 from track_cohort import tracked_config
