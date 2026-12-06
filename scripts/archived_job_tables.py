@@ -24,6 +24,14 @@ TITLE_PAGE_CONTROLS = {
 NESTED_BOUNDARY_PRINT = "mydocs/working/task_m100_7419_stage7.md"
 NESTED_BOUNDARY_INPUTS = "mydocs/pr/assets/pr8286_8226_integration/resync/inputs-commit-verification.json"
 NESTED_BOUNDARY_PAGES = {"page-height-28000": 3, "partial-nested-width-wrap": 2, "partial-nested-wrapper": 2}
+SQUARE_WRAP_PRINT = "mydocs/pr/assets/issue_8282/integration-planet6897/README.md"
+# PR #8402's Print evidence names these jobs and the exact 2020 one-up conditions.
+SQUARE_WRAP_REVIEW = "1990cf5db31d8ecf7ea512000076c5c119e8aa64"
+SQUARE_WRAP_JOBS = {
+    "tac_picture_square_textbox": "c4a2d004-d8fa-4cd4-8284-850a30ba3e4a",
+    "tac_picture_square_textbox_overlap": "792e6191-8725-434c-b8b1-1d938269b8a4",
+    "tac_picture_square_picture_overlap": "925eabc3-9c0d-44b5-8d09-f65deb34a884",
+}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -517,6 +525,31 @@ def nested_boundary_print_report(report, source):
             and source == f"tests/fixtures/issue7419-boundaries/{stem}.hwpx")
 
 
+def square_wrap_print_report(report, source):
+    stem = PurePosixPath(source).stem
+    return (report == SQUARE_WRAP_PRINT and stem in SQUARE_WRAP_JOBS
+            and source == f"samples/issue8282/{stem}.hwpx")
+
+
+def verify_square_wrap_print(doc, raw, source, read):
+    stem = PurePosixPath(doc["input"]).stem
+    if (not square_wrap_print_report(doc["reference_evidence"], doc["input"])
+            or doc["pdf"] != f"pdf/issue8282/{stem}-2020.pdf" or doc["job_id"] != SQUARE_WRAP_JOBS[stem]
+            or (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"],
+                doc["compat"], doc["pages"]) != ("2020", "11.0.0.9136", MODES["2020"][1], "not recorded", "2022", 1)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("Unrecognized square-wrap Print conditions")
+    report = raw.decode()
+    row = f"| `{stem}` | `{doc['source_sha256']}` | `{doc['pdf_sha256']}` |"
+    if report.count(row) != 1 or "한컴 2020 Print PDF" not in report:
+        raise ValueError("Square-wrap Print archive does not bind the input and PDF")
+    if source != checked_asset(read, SQUARE_WRAP_REVIEW, doc["input"], doc["source_sha256"]):
+        raise ValueError("Square-wrap review used different input bytes")
+    verify_content(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Square-wrap saved layout differs")
+
+
 def verify_nested_boundary_print(doc, raw, source, read):
     """Check the three author-attested repeat Prints against the fixed source bytes."""
     stem = PurePosixPath(doc["input"]).stem
@@ -615,7 +648,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT,
+    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -631,6 +664,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_title_page_print(doc, raw, source, read)
     if report == NESTED_BOUNDARY_PRINT:
         verify_nested_boundary_print(doc, raw, source, read)
+    if report == SQUARE_WRAP_PRINT:
+        verify_square_wrap_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:

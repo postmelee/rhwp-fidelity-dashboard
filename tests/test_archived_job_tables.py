@@ -13,17 +13,41 @@ from archived_job_tables import (
     INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST,
     LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA, NESTED_EDGE_INPUTS, NESTED_EDGE_PRINT,
     NESTED_BOUNDARY_PRINT, RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT, TITLE_PAGE_PRINT,
+    SQUARE_WRAP_JOBS, SQUARE_WRAP_PRINT, SQUARE_WRAP_REVIEW,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_legacy_hwp3_print,
     verify_original_nested_frame,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
-    verify_nested_boundary_print, verify_title_page_print,
+    verify_nested_boundary_print, verify_square_wrap_print, verify_title_page_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_square_wrap_print_requires_the_original_job_and_reviewed_source(self):
+        stem = "tac_picture_square_textbox"
+        source = b"square-wrap fixture"
+        doc = dict(input=f"samples/issue8282/{stem}.hwpx", pdf=f"pdf/issue8282/{stem}-2020.pdf",
+                   source_sha256=sha256(source).hexdigest(), pdf_sha256="a" * 64, pages=1,
+                   hancom="2020", hancom_version="11.0.0.9136", print_mode="hancom2020_pdf_driver_one_up",
+                   print_method=0, input_preprocess="not recorded", compat="2022", job_id=SQUARE_WRAP_JOBS[stem],
+                   reference_evidence=SQUARE_WRAP_PRINT)
+        note = (f"한컴 2020 Print PDF\n| `{stem}` | `{doc['source_sha256']}` | `{doc['pdf_sha256']}` |\n").encode()
+
+        def read_original(revision, path):
+            self.assertEqual((revision, path), (SQUARE_WRAP_REVIEW, doc["input"]))
+            return source
+
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_content") as verify_resources:
+            verify_square_wrap_print(doc, note, source, read_original)
+            verify_resources.assert_called_once_with(source)
+            with self.assertRaisesRegex(ValueError, "Unrecognized square-wrap Print conditions"):
+                verify_square_wrap_print(dict(doc, job_id=self.job), note, source, read_original)
+            with self.assertRaises(ValueError):
+                verify_square_wrap_print(doc, note, source, lambda *_: b"different original")
 
     def test_nested_boundary_print_requires_the_archived_job_and_both_source_hashes(self):
         source = b"synthetic nested table"
