@@ -1,5 +1,6 @@
 """Authenticate original paths and desktop Print conditions in archived reviews."""
 import csv
+import json
 from io import StringIO
 import posixpath
 import re
@@ -39,6 +40,9 @@ COLOR_CONTROLS = "tests/fixtures/issue_7751_color_controls"
 COLOR_PRINT_REPORT = "pdf/issue7751/README.md"
 COLOR_PRINT_STEMS = {"hancom-color-probe-2024", "hancom-color-probe-cross-2024", "hancom-color-probe-boundary-2024",
                      "hancom-blackwhite-zero-2024", "hancom-blackwhite-axis-probe-2024"}
+TEXTBOX_PRINT = "mydocs/pr/assets/pr8309-maintainer-20261102/saved-print-execution.json"
+NESTED_SAVED_PRINT = "mydocs/pr/assets/pr8300-maintainer-20261101/print-execution.json"
+SAVED_INPUT_REPORTS = {TEXTBOX_PRINT, NESTED_SAVED_PRINT}
 
 # The mode and preprocessing strings below are limited to the corresponding table's evidence.
 TABLES = {
@@ -313,6 +317,58 @@ def verify_saved_color_print(doc, raw, source, read):
     verify_self_contained_hwp(source, blank)
 
 
+def verify_saved_input_print(doc, raw, source, read):
+    from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
+
+    path = PurePosixPath(relative(doc["input"], {".hwp"}))
+    if doc["reference_evidence"] == TEXTBOX_PRINT:
+        match = re.fullmatch(r"textbox-saved-(default|top|center|bottom)", path.stem)
+        if str(path.parent) not in {"tests/fixtures/pr8309", "tests/fixtures/pr8309-latest"} or not match:
+            raise ValueError("Unknown archived textbox input")
+        case = "default" if match[1] == "top" else match[1]
+        original = f"tests/fixtures/pr8309/textbox-saved-{case}.hwp"
+        pdf = f"pdf/pr8309/textbox-saved-{case}-2024.pdf"
+        candidates = [row for row in json.loads(raw) if row["input"] == original or row["job_id"] == doc["job_id"]]
+        expected_engine = "2024"
+    else:
+        parent = PurePosixPath(NESTED_SAVED_PRINT).parent / "created"
+        if path.parent != parent or path.stem not in {"nested-empty", "nested-mid"}:
+            raise ValueError("Unknown archived nested saved input")
+        original = str(path)
+        pdf = f"pdf/issue8262/{path.stem}-hwp-2020.pdf"
+        candidates = []
+        for row in json.loads(raw):
+            if row["input"] != original and row["jobId"] != doc["job_id"]:
+                continue
+            if row["studioSavedSha256"] != row["inputSha256"] or row["downloaded"] is not True:
+                raise ValueError("Nested Print used different saved bytes")
+            candidates.append({"input": row["input"], "input_sha256": row["inputSha256"],
+                               "pdf": row["pdf"], "pdf_sha256": row["pdfSha256"],
+                               "job_id": row["jobId"], "status": row["status"], **row["printExecution"]})
+        expected_engine = "2020"
+
+    condition = (expected_engine, "13.0.0.3901" if expected_engine == "2024" else "11.0.0.9136",
+                 MODES[expected_engine][1], "not recorded", 1)
+    if ((doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["input_preprocess"], doc["pages"])
+            != condition or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or doc["pdf"] != pdf or layout_source(source, doc) != doc["compat"]
+            or not JOB.fullmatch(doc["job_id"]) or len(candidates) != 1):
+        raise ValueError("Archived saved-input Print conditions differ")
+    row, = candidates
+    expected = {"input": original, "input_sha256": doc["source_sha256"], "pdf": pdf,
+                "pdf_sha256": doc["pdf_sha256"], "job_id": doc["job_id"], "status": "succeeded",
+                "engine": expected_engine, "hancom_version": condition[1], "pdf_output_mode": condition[2],
+                "pdf_print_method": 0}
+    if (any(row.get(key) != value for key, value in expected.items())
+            or type(row["pdf_print_method"]) is not int
+            or checked_asset(read, doc["reference_revision"], original, doc["source_sha256"]) != source):
+        raise ValueError("Archived original saved input or receipt differs")
+    # These inputs use empty factory scripts, an inert link stream, and embed every resource.
+    blank = {stream: read(doc["reference_revision"], "src/parser/hwpx/blank2010_assets/" + filename)
+             for stream, filename in BLANK_STREAMS.items()}
+    verify_self_contained_hwp(source, blank)
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -336,11 +392,13 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report != COLOR_PRINT_REPORT:
+    elif report != COLOR_PRINT_REPORT and report not in SAVED_INPUT_REPORTS:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
         verify_saved_color_print(doc, raw, source, read)
+    if report in SAVED_INPUT_REPORTS:
+        verify_saved_input_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
@@ -349,6 +407,8 @@ def verify_archived_table_job(doc, raw, read):
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
     if report == PI2_REPORT:
         creator = "Hwp 2022 0.0.0.0"
+    if report == NESTED_SAVED_PRINT and PurePosixPath(doc["input"]).name == "nested-mid.hwp":
+        creator = "Hwp 2020 0.35840.4.0"
     with pypdfium2.PdfDocument(data) as pdf:
         meta = pdf.get_metadata_dict()
         if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or

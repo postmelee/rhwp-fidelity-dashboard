@@ -1,5 +1,6 @@
 """A job ID and matching file names cannot transfer a Print run to a different original."""
 from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -8,15 +9,44 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_job_tables import (
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
-    RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS,
+    RESOURCE_RESTORED, RESOURCE_RESTORED_RECEIPTS, TEXTBOX_PRINT,
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     verify_archived_table_row, verify_end_run_report, verify_original_nested_frame, verify_restored_resource_print,
-    verify_saved_color_print, verify_saved_font_print,
+    verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
 )
 
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_saved_textbox_alias_requires_the_same_original_and_print_mode(self):
+        source = b"stored HWP fixture"
+        original = "tests/fixtures/pr8309/textbox-saved-default.hwp"
+        pdf = "pdf/pr8309/textbox-saved-default-2024.pdf"
+        row = dict(input=original, input_sha256=sha256(source).hexdigest(), pdf=pdf, pdf_sha256="b" * 64,
+                   job_id=self.job, status="succeeded", engine="2024", hancom_version="13.0.0.3901",
+                   pdf_print_method=0, pdf_output_mode="frame_print_to_pdf_ex_one_up")
+        doc = dict(reference_evidence=TEXTBOX_PRINT, reference_revision="a" * 40,
+                   input="tests/fixtures/pr8309-latest/textbox-saved-top.hwp", source_sha256=row["input_sha256"],
+                   pdf=pdf, pdf_sha256=row["pdf_sha256"], job_id=self.job, pages=1, compat="2024",
+                   hancom=row["engine"], hancom_version=row["hancom_version"], print_method=0,
+                   print_mode=row["pdf_output_mode"], input_preprocess="not recorded")
+
+        def read(_revision, path):
+            return source if path == original else b"factory blank snippet"
+
+        with patch("archived_job_tables.layout_source", return_value="2024"), \
+                patch("hwp_print_alias.verify_self_contained_hwp") as check_resources:
+            verify_saved_input_print(doc, json.dumps([row]).encode(), source, read)
+            self.assertTrue(check_resources.called)
+            for changed in (dict(input=original.replace("default", "center")), dict(pdf_sha256="c" * 64),
+                            dict(print_method=False), dict(input_preprocess="none")):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    verify_saved_input_print(dict(doc, **changed), json.dumps([row]).encode(), source, read)
+            with self.assertRaises(ValueError):
+                verify_saved_input_print(doc, json.dumps([row, row]).encode(), source, read)
+            with self.assertRaises(ValueError):
+                verify_saved_input_print(doc, json.dumps([row]).encode(), source, lambda *_: b"changed")
 
     def test_saved_color_print_attestation_is_exact_and_uses_blank_stream_check(self):
         source = b"stored document"
