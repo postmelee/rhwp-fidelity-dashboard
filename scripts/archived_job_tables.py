@@ -121,10 +121,24 @@ SAMPLE16_PRINT_PDF = "mydocs/pr/assets/pr_7600_control_print_20261006/input-17-h
 SAMPLE16_PRINT_JOB = "228402de-7723-4344-8823-9a71a65c2ead"
 SAMPLE16_ALIAS_POLICY = "reviewed-sample16-hwp-v1"
 CONTROL_7600_PRINTS = {
+    "samples/3-09월_교육_통합_2022.hwp": (
+        1, 23, 23, "40c81c4e-94c4-4949-9139-840389147099", "d451ffbc72e8c84433f380c0cbcc8472f23286d53dce4b793a4bbb82f8715108"),
     "samples/3-09월_교육_통합_2022.hwpx": (2, 23, 23, "7fb180e8-77a5-47bc-bb39-4bad74738062",
                                              "b3ed3d5c4f0f95f9a8990b17720da3bef566b5a36174153aa3def28fd46e6029"),
+    "samples/3-09월_교육_통합_2023.hwp": (
+        3, 20, 20, "ec4e2d74-ad11-4f59-9b20-e84df82dbb38", "47a503ea0e92a63ee58b552e661fbde27f8a611afffd67e822be5928319e3c87"),
+    "samples/3-09월_교육_통합_2024-구분선아래20.hwp": (
+        4, 23, 23, "ef0fc6d0-23f4-4741-9deb-4c30a6e50263", "ea72a6875ad512e90cac8a6b84e18c1af45290c7212adbbad2e9bad04468fc7e"),
+    "samples/3-09월_교육_통합_2024-구분선아래20구분선위20.hwp": (
+        5, 23, 23, "8f6a8721-a89f-457a-a61f-8615637e2591", "d190d0fdbc974028b02c7cb4f3c3476880e512184698168fc497cee653d1327e"),
     "samples/3-09월_교육_통합_2024-구분선아래20구분선위20.hwpx": (6, 23, 23, "ec29c101-6145-48a8-a5c5-b1044659f4d5",
                                                               "7225b57700091542b12e8a3b9930e6a87c33420235221f367caddad13b330a3b"),
+    "samples/3-09월_교육_통합_2024-미주사이20.hwp": (
+        7, 24, 24, "b17db545-d449-442b-a8f7-1d27d9950dcc", "d306a1025776e56766227e1c2f53d0deda9f1b7ec1ff314dbdfdd323bb800d3e"),
+    "samples/3-10월_교육_통합_2022.hwp": (
+        8, 18, 18, "15b90e11-d4b7-45f6-847a-baf3d0a67891", "5197fc670bb1783edd859a0fdfcddddd2a421aeb819cabae5887f47827942d55"),
+    "samples/3-11월_실전_통합_2022.hwp": (
+        9, 21, 21, "cc8b4953-2dbd-4bfd-b46a-4a3db2d8fc30", "bc8bccbb954c337d813d1af96f4e3047242124c2f2939163e282634eb721accd"),
     "samples/3-11월_실전_통합_2024-구분선없음구분선위20미주사이20구분선아래20.hwp": (
         10, 23, 22, "6ecebecb-7e6f-418a-8964-f126c12897cb", "58edc88128ce8703d64c9dd21f996e1eb270e1da597f891f02988eb58f693bee"),
     "samples/3-11월_실전_통합_2024-구분선위0미주사이0구분선아래0.hwp": (
@@ -137,6 +151,8 @@ CONTROL_7600_PRINTS = {
         14, 21, 21, "09e82f65-e333-4bb7-a2a6-2cc68fbb2e38", "edc5f4329f54bd97ee3702a8d56f3a5cf75f202949353490741e85a779ff6835"),
     "samples/3-11월_실전_통합_2024-구분선위20미주사이7구분선아래2.hwp": (
         15, 21, 21, "7c995fc0-505b-4fec-b76b-e5109db308ea", "b37d336c226abfbbd0728af36739492512df2aeab450f265f89431c39d9f9907"),
+    "samples/3-11월_실전_통합_2024-구분선위9미주사이8구분선아래7.hwp": (
+        16, 21, 21, "4ae4bd30-54bc-433b-9728-a1f5d9fc0717", "e253973c09aab7d533a492cb2c51d4b799245a8cf1220d69a985e23c4f30bac2"),
     "samples/test-image.hwp": (18, 5, 5, "0b39bf1a-dd27-4737-8e94-43e49bc9dbfc",
                                "a854b822c3150d9731b8ba0687160b2120be1078fc5c91221566a15176de3e20"),
     "samples/수식-문자처럼취급-아님.hwp": (19, 1, 1, "17eb2cf2-ac78-444a-9367-5aaf5325b11a",
@@ -144,6 +160,10 @@ CONTROL_7600_PRINTS = {
 }
 CONTROL_7600_OPTIONS = ("모두 `pdf_print_method=0`·1-up 출력이며 입력 preprocessing은\n"
                         "없다. engine 2020의 실제 빌드는 11.0.0.9136, engine 2024는 13.0.0.3901이다.")
+CONTROL_7600_HANCOM_2020 = {1, 3, 8, 9}
+# These exact default templates contain document bindings and, in the first variant, an empty New handler.
+CONTROL_7600_SCRIPTS = dict.fromkeys(CONTROL_7600_HANCOM_2020, "1aa01fb10197cfd3ef4406d62e34b98717d4793e9e756c9e0cf32a1c055612c9")
+CONTROL_7600_SCRIPTS.update(dict.fromkeys({4, 5, 7, 16}, "63bd6cef5092b8a28754c36955fdc9e753fa6b7d5fe4a323d20609d31e7c5dc0"))
 TRANSFORM_PRINT_ROOT = "pdf/semanticist21-20261103"
 TRANSFORM_PRINT_REPORT = f"{TRANSFORM_PRINT_ROOT}/print-provenance.md"
 TRANSFORM_PRINTS = {
@@ -933,14 +953,16 @@ def control_7600_print_report(report, source):
 def verify_control_7600_print(doc, raw, source, read):
     path = doc["input"]
     number, reviewed_pages, pages, job, source_sha = CONTROL_7600_PRINTS[path]
-    name = f"input-{number:02d}-{PurePosixPath(path).stem}-2024.pdf"
+    engine, version, compat = ("2020", "11.0.0.9136", "2022") if number in CONTROL_7600_HANCOM_2020 else (
+        "2024", "13.0.0.3901", "2024")
+    name = f"input-{number:02d}-{PurePosixPath(path).stem}-{engine}.pdf"
     pdf_link = f"assets/pr_7600_control_print_20261006/{name}"
-    expected = (f"mydocs/pr/{pdf_link}", "2024", "13.0.0.3901", "one-up", pages, "2024", "none", job, source_sha)
+    expected = (f"mydocs/pr/{pdf_link}", engine, version, "one-up", pages, compat, "none", job, source_sha)
     actual = tuple(doc.get(key) for key in ("pdf", "hancom", "hancom_version", "print_mode", "pages",
                                            "compat", "input_preprocess", "job_id", "source_sha256"))
     if actual != expected or type(doc["print_method"]) is not int or doc["print_method"] != 0:
         raise ValueError("Archived control Print conditions differ")
-    pair = (f"| `input-{number:02d}` | [`{path}`](../../../{path}) | [2024 Print PDF](../{pdf_link}) | "
+    pair = (f"| `input-{number:02d}` | [`{path}`](../../../{path}) | [{engine} Print PDF](../{pdf_link}) | "
             f"{reviewed_pages} / {pages} | `{job}` | `{doc['pdf_sha256']}` |")
     table = raw.decode()
     if table.splitlines().count(pair) != 1 or table.count(CONTROL_7600_OPTIONS) != 1:
@@ -952,6 +974,14 @@ def verify_control_7600_print(doc, raw, source, read):
         blanks = {stream: read(revision, f"src/parser/hwpx/blank2010_assets/{file}") for stream, file in BLANK_STREAMS.items()}
         # The education fixtures use the same path-free sentinel as the reviewed stock Hancom controls.
         blanks["DocOptions/_LinkDoc"] = bytes(520) + b"\x01" + bytes(3) if number < 18 else bytes(524)
+        if number in CONTROL_7600_SCRIPTS:
+            import olefile
+
+            with olefile.OleFileIO(BytesIO(source), raise_defects=olefile.DEFECT_INCORRECT) as document:
+                script = document.openstream("Scripts/DefaultJScript").read(257)
+            if len(script) > 256 or sha256(script).hexdigest() != CONTROL_7600_SCRIPTS[number]:
+                raise ValueError("The approved inert Hancom script template differs")
+            blanks["Scripts/DefaultJScript"] = script
         verify_self_contained_hwp(source, blanks)
     if layout_source(source, doc) != doc["compat"]:
         raise ValueError("The control Print original uses a different saved layout")
@@ -1551,6 +1581,8 @@ def verify_archived_table_job(doc, raw, read):
         creator = "Hwp 2020 528.0.0.0"
     if report == RESIDUAL_2024_PRINT_REPORT:
         creator = "Hwp 2024 13.0.0.4225"
+    if control_7600_print_report(report, doc["input"]) and CONTROL_7600_PRINTS[doc["input"]][0] == 1:
+        creator = "Hwp 2020 34.34816.0.0"
     if report == PI2_REPORT:
         creator = "Hwp 2022 0.0.0.0"
     if report in {PAGE_IMAGE_REVIEW, MANUAL_HWP3_PRINT}:
