@@ -14,6 +14,8 @@ ARCHIVE_KIND = "archived-original-hwpx-job-v1"
 CAPTIONS = "mydocs/pr/assets/caption_autonumber_projection_20261021/provenance.json"
 NESTED = "mydocs/pr/assets/pr8300-maintainer-20261101/print-execution.json"
 PALETTE = "mydocs/pr/assets/issue_8160/palette-reference-refresh.json"
+LEGAL = "mydocs/pr/assets/integration_open_prs_20261120/official-print-references.json"
+LEGAL_INPUT = "mydocs/pr/assets/legal_hwpx_cellsz_host_line/input/jongbu_law.hwpx"
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -21,7 +23,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
-REPORTS = {CAPTIONS, NESTED, PALETTE} | SIDECARS
+REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -42,6 +44,13 @@ def records(report, evidence):
             if execution["engine"] == "2020":
                 yield (row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], row["job_id"],
                        dict(execution, pdf_page_count=row["pages"]))
+    elif report == LEGAL:
+        for row in evidence["references"]:
+            receipt = row["receipt"]
+            if (row["key"] == "issue7905" and row["input"] == LEGAL_INPUT and receipt["engine"] == "2020"
+                    and row["pages"] == receipt["pdf_page_count"]):
+                yield (row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], receipt["job_id"],
+                       dict(receipt, bytes=row["bytes"]))
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],

@@ -5314,6 +5314,32 @@
           "job_id": "bb3dfe02-0aaf-4903-8893-9a4788d72267"
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "mydocs/pr/assets/integration_open_prs_20261120/official-print-references.json",
+        "reference_evidence_sha256": "ce757294c81f9660a372ae8df480a1b90373017ff380e1279becd9b2b46c2ee1",
+        "reference_archive": "archived-original-hwpx-job-v1",
+        "hancom": "2020",
+        "hancom_version": "11.0.0.9136",
+        "print_mode": "hancom2020_pdf_driver_one_up",
+        "print_method": 0,
+        "input_preprocess": "none",
+        "compat": "2022"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-b462c76e0572a11f",
+          "input": "mydocs/pr/assets/legal_hwpx_cellsz_host_line/input/jongbu_law.hwpx",
+          "source_sha256": "63c5669a5fbf99bed259bb6040b3a1ec17b218e7115b867c32bd545dbb623cc1",
+          "pdf": "pdf/issue7905/jongbu_law-hancom-2020.pdf",
+          "pdf_sha256": "0354393927f9d995a9c85f5ace21f5192fad756b8d922f350710d040e0d66cb2",
+          "pages": 6,
+          "pdf_bytes": 285887,
+          "job_id": "3ceffa87-5f92-4013-8e83-aaf3196c444a"
+        }
+      ]
     }
   ],
   "documents": [

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_hwpx_job import ARCHIVE_KIND, PALETTE, SIDECARS, records
+from archived_hwpx_job import ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, records
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -211,6 +211,15 @@ class CloudPrintSite(unittest.TestCase):
         found = list(records(PALETTE, report))
         self.assertEqual(found, [(self.source, "pdf/control-2020.pdf", "3" * 64, "a" * 64, "2020",
                                   {"engine": "2020", "pdf_page_count": 1})])
+
+    def test_legal_archive_binds_only_the_six_page_2020_receipt(self):
+        receipt = dict(engine="2020", pdf_page_count=6, job_id="law")
+        row = dict(key="issue7905", input=LEGAL_INPUT, input_sha256="3" * 64, pdf="pdf/law.pdf",
+                   pdf_sha256="a" * 64, pages=6, bytes=1900, receipt=receipt)
+        references = [row, dict(row, key="other"), dict(row, pages=5), dict(row, input=self.source),
+                      dict(row, receipt=dict(receipt, engine="2024"))]
+        self.assertEqual(list(records(LEGAL, {"references": references})),
+                         [(LEGAL_INPUT, "pdf/law.pdf", "3" * 64, "a" * 64, "law", dict(receipt, bytes=1900))])
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()
