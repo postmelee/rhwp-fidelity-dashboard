@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from hwp_print_alias import HWPX_ORIGIN_STREAM, verify_self_contained_hwp
+from hwp_print_alias import HWPX_ORIGIN_STREAM, verify_embedded_image_references, verify_self_contained_hwp
 
 
 class HwpPrintAlias(unittest.TestCase):
@@ -37,6 +37,16 @@ class HwpPrintAlias(unittest.TestCase):
 
     def test_previously_registered_alias_stream_is_still_accepted(self):
         self.check(b"1", "XhwpHwpxOrigin")
+
+    def test_unused_images_must_be_separate_from_all_embedded_references(self):
+        embedded_image = pack("<HHH", 1, 4, 3) + "png".encode("utf-16le")
+        images = {"BinData/BIN0004.png", "BinData/BIN0001.JPG"}
+        verify_embedded_image_references([embedded_image], images, {"BinData/BIN0001.JPG"})
+        for unused in (set(), {"BinData/BIN0004.png"}, {"BinData/BIN0002.JPG"}):
+            with self.subTest(unused=unused), self.assertRaisesRegex(ValueError, "references or expected unused"):
+                verify_embedded_image_references([embedded_image], images, unused)
+        with self.assertRaisesRegex(ValueError, "not embedded"):
+            verify_embedded_image_references([bytes(2)], images, {"BinData/BIN0001.JPG"})
 
     def test_only_one_exact_local_click_here_field_is_admitted(self):
         click_here = b"klc%stored title field"

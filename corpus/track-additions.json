@@ -12234,6 +12234,26 @@
       "printed_source_revision": "4a988974738f4e4ea747d0273fb994688ea4da51",
       "printed_source_sha256": "a035e1d4bf9e97c285a0e3c608fe37e589f108f70f72e8617ca3120037ffd474",
       "marker_sha256": "c819714c1e153288ea7288455ddccf98688d66bbd81f60dc140b7fb90457995c"
+    },
+    {
+      "id": "archived-saved-42c53e4d325952e2",
+      "input": "samples/issue6712/중국어_2026년 8호 가정통신문_여름철 영유아 감염병 예방.hwp",
+      "compat": "2024",
+      "source_sha256": "34a5964fa791ae662052cba8482efae682f13b45a0c0cd6ce633425566a2d5a9",
+      "pdf": "pdf/review-integration-20261026/newsletter-chinese-2024.pdf",
+      "pdf_sha256": "93cd11ba2e4c256a9bc22da58942afd551f28cfe6ace16ca13c76d650cb3e360",
+      "pages": 2,
+      "pdf_bytes": 279197,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/working/assets/review_integration_20261026/validation/safety-reference-prints.json",
+      "reference_evidence_sha256": "0d5690dbb7b046d59bc2e3c374b15401e7c7681eb2d958a6009e0f8fa27a426e",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_method": 0,
+      "print_mode": "frame_print_to_pdf_ex_one_up",
+      "input_preprocess": "scripts_disabled",
+      "job_id": "bad19d94-ee0a-4b09-a1bf-f528714ec5af"
     }
   ]
 }

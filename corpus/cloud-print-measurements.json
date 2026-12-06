@@ -21237,6 +21237,53 @@
           "wasm": "02c13798c1fc7ee2d5218ec2a79f994301f2aa76eff1ed55fbef2ac3e1e51043"
         }
       }
+    },
+    {
+      "source": "samples/issue6712/중국어_2026년 8호 가정통신문_여름철 영유아 감염병 예방.hwp",
+      "source_blob": "b8937178cc462aab63a2fa91f072f74780f826cf",
+      "source_sha256": "34a5964fa791ae662052cba8482efae682f13b45a0c0cd6ce633425566a2d5a9",
+      "pdf_sha256": "93cd11ba2e4c256a9bc22da58942afd551f28cfe6ace16ca13c76d650cb3e360",
+      "receipt_sha256": "0d5690dbb7b046d59bc2e3c374b15401e7c7681eb2d958a6009e0f8fa27a426e",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/assets/review_integration_20261026/validation/safety-reference-prints.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "13.0.0.3901",
+        "mode": "frame_print_to_pdf_ex_one_up",
+        "method": 0,
+        "input_preprocess": "scripts_disabled",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          9813,
+          9256
+        ],
+        "wasm": [
+          9790,
+          9386
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "f695502e8afacd2893db984a2bebe93b043c8165fe5c13612c3acb53ef44e5f3",
+        "tsv_sha256": {
+          "native": "27a0734aac0acc7d42f0668a483560c94508ae7fa46eb9c43dc9e0457bc9f336",
+          "wasm": "1cb9df775258df724b8a1566b3f8632103f605b9f9d0e0f5fffabda57a962a16"
+        },
+        "manifest_sha256": {
+          "native": "a7a970a1fbee79f204163b7bd6f7c52c777b2a8bb033b234833e29dd74c757fb",
+          "wasm": "af604d3a8ac0feefc65904511e65045f9d1e8aedec3fb4a7f2552eba39877cc1"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
