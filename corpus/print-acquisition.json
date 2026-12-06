@@ -4,15 +4,15 @@
   "reference_revision": "da166daca6031c7ee6f3f939cdb61bcbd504d7fd",
   "source_revision": "02979c5c511dc61e930262bb6753df1921dc4d57",
   "state_counts": {
-    "check_local_print_preflight": 337,
+    "check_local_print_preflight": 336,
     "check_other_reference_sources": 660,
     "new_hold": 34,
     "new_needs_print": 540,
     "new_reuse": 1,
-    "ready": 797,
+    "ready": 799,
     "review_deferral": 44,
     "review_existing_pdf": 748,
-    "review_paired_files": 514,
+    "review_paired_files": 513,
     "review_pdf_name_leads": 657,
     "review_print_table": 42,
     "review_same_bytes_reference": 1
