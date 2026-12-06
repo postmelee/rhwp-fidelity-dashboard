@@ -15,6 +15,7 @@ from archived_job_tables import (
     CAPTION_LADDER_ARCHIVED_INPUT, CAPTION_LADDER_INPUT, CAPTION_LADDER_PDF, CAPTION_LADDER_REPORT,
     NUMBERING_PRINT_REPORT, NUMBERING_PRINT_ROOT,
     RESIDUAL_2024_PRINT_REPORT, RESIDUAL_2024_PRINT_ROOT, TRANSFORM_PRINT_REPORT, TRANSFORM_PRINT_ROOT,
+    PASTE_INPUTS, PASTE_JOBS, PASTE_PDFS, PASTE_PRINT,
     CAPTIONS, CELL_CONTROLS, CELL_ORIGINALS, COLOR_CONTROLS, CROP_INPUTS, CROP_REPORT, SAVED, TABLES,
     CARET_AXIS_FOLDER, CARET_AXIS_REPORT, CARET_AXIS_TABLE,
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
@@ -34,7 +35,7 @@ from archived_job_tables import (
     verify_archived_hwp_adapter_or_table,
     verify_caption_ladder_print, verify_path_independent_hwpx,
     verify_numbering_print,
-    verify_residual_2024_hwpx_print, verify_transform_print,
+    verify_residual_2024_hwpx_print, verify_transform_print, verify_paste_print,
     verify_legacy_hwp3_print,
     verify_manual_form_print, verify_manual_hwp3_print, verify_manual_multiline_print, verify_original_nested_frame,
     verify_page_image_print,
@@ -47,6 +48,28 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_paste_print_does_not_transfer_the_other_fixture_pdf_or_job(self):
+        name = "pr7508-internal-paste"
+        source = f"{PASTE_INPUTS}/{name}.hwp"
+        pdf = f"{PASTE_PDFS}/{name}-2020.pdf"
+        doc = dict(input=source, pdf=pdf, reference_evidence=PASTE_PRINT, reference_revision="a" * 40,
+                   source_sha256="b" * 64, pdf_sha256="c" * 64, hancom="2020", hancom_version="11.0.0.9136",
+                   compat="2022", pages=1, print_mode="hancom2020_pdf_driver_one_up",
+                   print_method=0, input_preprocess="not recorded", job_id=PASTE_JOBS[name])
+        jobs = ", ".join(f"`{job}`" for job in PASTE_JOBS.values())
+        receipt = (f"- [{name}.hwp](../../../{source}), SHA-256 `{doc['source_sha256']}` → "
+                   f"[독립 Print PDF](../../../{pdf}), SHA-256 `{doc['pdf_sha256']}`.\n"
+                   "`engine=2020`, 실제 한컴11.0.0.9136, `pdf_print_method=0`, `hancom2020_pdf_driver_one_up`"
+                   f"; job {jobs}이다.\n").encode()
+        with patch("archived_job_tables.layout_source", return_value="2022"), \
+                patch("archived_job_tables.verify_self_contained_hwp") as resources:
+            verify_paste_print(doc, receipt, b"archived original", lambda rev, path: b"stock")
+        resources.assert_called_once()
+        with self.assertRaisesRegex(ValueError, "conditions differ"):
+            verify_paste_print(dict(doc, job_id=PASTE_JOBS["pr7508-foreign-paste"]), receipt, b"", None)
+        with self.assertRaisesRegex(ValueError, "does not identify"):
+            verify_paste_print(dict(doc, pdf_sha256="d" * 64), receipt, b"", None)
 
     def test_transform_receipt_binds_original_pdf_and_installed_version(self):
         source = "tests/fixtures/hancom_rotated/rotated.hwp"

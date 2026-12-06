@@ -12,7 +12,7 @@ from archived_job_tables import (
     adapter_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
     manual_form_print_report, manual_hwp3_print_report,
     manual_multiline_print_report, nested_boundary_print_report, numbering_print_report, page_and_table_print_report,
-    partial_table_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
+    partial_table_print_report, paste_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
     successor_spacing_print_report,
     square_wrap_print_report, title_page_print_report, transform_print_report,
 )
@@ -165,6 +165,7 @@ def read_measurements(corpus, inventory):
                              or bitmap_palette_print_report(receipt_path, source)
                              or numbering_print_report(receipt_path, source)
                              or transform_print_report(receipt_path, source)
+                             or paste_print_report(receipt_path, source)
                              or manual_form_print_report(receipt_path, source)
                              or manual_2022
                              or manual_hwp3_print_report(receipt_path, source)
