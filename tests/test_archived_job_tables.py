@@ -13,6 +13,7 @@ from archived_job_tables import (
     GROUP_GEOMETRY_FOLDER, GROUP_GEOMETRY_PRINT,
     ISSUE665_INPUTS, ISSUE665_NOTES, ISSUE665_PRINT,
     MANUAL_FORM_SCRIPTS,
+    MANUAL_HWP3_FOLDER, MANUAL_HWP3_GENERATOR_SHA, MANUAL_HWP3_INPUT, MANUAL_HWP3_PDF, MANUAL_HWP3_SHA,
     PAGE_IMAGE_INPUT, PAGE_IMAGE_ROOT, PAGE_IMAGE_SCRIPTS,
     INERT_HWP5_INPUTS, INERT_HWP5_PRINT, LEGACY_HWP3_INPUT, LEGACY_HWP3_PDF, LEGACY_HWP3_RESOURCE_TEST,
     LEGACY_HWP3_RESOURCE_TEST_SHA, LEGACY_HWP3_SHA, NESTED_EDGE_INPUTS, NESTED_EDGE_PRINT,
@@ -21,7 +22,7 @@ from archived_job_tables import (
     SAVED_FONT_INPUTS, SAVED_FONT_PDFS, SAVED_FONT_REVIEW, SAVED_FONT_STAGE2, SAVED_FONT_STAGE3,
     issue665_print_case, verify_archived_table_row, verify_end_run_report, verify_inert_hwp5_print, verify_issue665_print,
     verify_legacy_hwp3_print,
-    verify_manual_form_print, verify_original_nested_frame, verify_page_image_print,
+    verify_manual_form_print, verify_manual_hwp3_print, verify_original_nested_frame, verify_page_image_print,
     verify_restored_resource_print,
     verify_saved_color_print, verify_saved_font_print, verify_saved_input_print,
     verify_nested_boundary_print, verify_square_wrap_print, verify_title_page_print,
@@ -30,6 +31,35 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_manual_hwp3_print_requires_the_exact_generated_specimen(self):
+        source = b"HWP Document File V3.00"
+        doc = dict(input=MANUAL_HWP3_INPUT, source_sha256=MANUAL_HWP3_SHA, pdf=MANUAL_HWP3_PDF,
+                   pdf_sha256="b" * 64, pdf_bytes=10, pages=1, hancom="2020", hancom_version="11.0.0.9166",
+                   compat="2022", print_mode="not recorded", print_method="not recorded",
+                   input_preprocess="not recorded", reference_revision="fixed")
+        receipt = dict(kind="independent Hancom Print supplied by maintainer",
+                       attestation="User reports normal manual document open and direct PDF printing",
+                       input=doc["input"], inputSHA256=doc["source_sha256"], referencePdf=doc["pdf"],
+                       pdfSHA256=doc["pdf_sha256"], pageCount=1, pdfBytes=10,
+                       creator="Hwp 2020 11.0.0.9166", producer="Hancom PDF 1.3.0.550")
+        manifest = dict(input=doc["input"], sha256=doc["source_sha256"], bytes=len(source))
+
+        def read(revision, path):
+            self.assertEqual((revision, path), ("fixed", f"{MANUAL_HWP3_FOLDER}/specimen-source.json"))
+            return json.dumps(manifest).encode()
+
+        raw = json.dumps(receipt).encode()
+        with patch("archived_job_tables.checked_asset") as generator:
+            verify_manual_hwp3_print(doc, raw, source, read)
+            generator.assert_called_once_with(read, "fixed", f"{MANUAL_HWP3_FOLDER}/create-specimen.py",
+                                              MANUAL_HWP3_GENERATOR_SHA)
+            for change in ({"hancom_version": "11.0.0.9136"}, {"print_method": 0}, {"job_id": self.job}):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    verify_manual_hwp3_print(dict(doc, **change), raw, source, read)
+            manifest["bytes"] += 1
+            with self.assertRaises(ValueError):
+                verify_manual_hwp3_print(doc, raw, source, read)
 
     def test_manual_form_print_requires_exact_human_attestation(self):
         path = "samples/hwpx/form-01.hwpx"
