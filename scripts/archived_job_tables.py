@@ -7,11 +7,19 @@ import re
 from pathlib import PurePosixPath
 
 from archived_split_print import split_print_preprocess, verify_split_print
+from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
 from indexed_print import JOB, MODES, checked_asset, layout_source, relative
 from recovered_print_tables import RECOVERED_NOTES, verify_content, verify_recovered_print
 
 
 CAPTIONS = "tests/fixtures/issue1470_authored_caption_numbering/README.md"
+TITLE_PAGE_PRINT = "mydocs/pr/assets/pr_8144/provenance.json"
+TITLE_PAGE_CONTROLS = {
+    "nine-leading-empty-page-break": 2,
+    "nine-leading-empty": 1,
+    "same-host-full-row": 1,
+    "same-host-with-spare-width": 1,
+}
 CELL_CONTROLS = "mydocs/pr/assets/pr_7833_cell_axis_diagnostic_20261025/README.md"
 CELL_ORIGINALS = {
     str(PurePosixPath(CELL_CONTROLS).parent / "inputs" / f"flat-{flat}-tables-true-format-2.hwpx"): label
@@ -469,6 +477,54 @@ def verify_inert_hwp5_print(doc, raw, source, read):
     verify_factory_hwp(doc, source, read)
 
 
+def title_page_print_report(report, source):
+    stem = PurePosixPath(source).stem
+    return report == TITLE_PAGE_PRINT and stem in TITLE_PAGE_CONTROLS and source == f"tests/fixtures/pr8144/{stem}.hwp"
+
+
+def verify_title_page_print(doc, raw, source, read):
+    """Bind the four public title-page controls to their own method-0 Print receipts."""
+    stem = PurePosixPath(doc["input"]).stem
+    mode = "frame_print_to_pdf_ex_one_up"
+    build = "13.0.0.3901"
+    if (not title_page_print_report(doc["reference_evidence"], doc["input"])
+            or doc["pdf"] != f"pdf/title_page_start/maintainer/{stem}-2024.pdf"
+            or doc["pages"] != TITLE_PAGE_CONTROLS[stem] or doc["hancom"] != "2024"
+            or doc["hancom_version"] != build or doc["print_mode"] != mode
+            or doc["input_preprocess"] != "scripts_disabled" or type(doc["print_method"]) is not int
+            or doc["print_method"] != 0 or not JOB.fullmatch(doc["job_id"])):
+        raise ValueError("Unrecognized title-page Print conditions")
+
+    records = json.loads(raw)["hancom_outputs"]
+    originals = [row for row in records if row["path"] == doc["input"]]
+    outputs = [row for row in records if row["path"] == doc["pdf"]]
+    if len(originals) != 1 or len(outputs) != 1:
+        raise ValueError("Expected one original snapshot and one PDF in the title-page archive")
+    original, output = originals[0], outputs[0]
+    saved, printed = original["job"], output["job"]
+    if (original["sha256"] != doc["source_sha256"] or output["sha256"] != doc["pdf_sha256"]
+            or saved.get("target", saved.get("format")) != "hwp" or saved.get("status") != "success"
+            or not JOB.fullmatch(saved["job_id"]) or saved["job_id"] == doc["job_id"]):
+        raise ValueError("Title-page original and PDF must be bound to separate successful jobs")
+    expected = {"job_id": doc["job_id"], "input_filename": f"{stem}.hwp", "target": "pdf",
+                "mime_type": "application/pdf", "engine": "2024", "hancom_version": build,
+                "pdf_print_method": 0, "pdf_output_mode": mode, "input_preprocess": "scripts_disabled",
+                "sha256": doc["pdf_sha256"], "pdf_page_count": doc["pages"], "size": doc["pdf_bytes"],
+                "status": "success"}
+    if (any(printed.get(key) != value for key, value in expected.items())
+            or type(printed["pdf_print_method"]) is not int or printed["font_scope"].get("status") != "verified"):
+        raise ValueError("Title-page terminal Print receipt differs")
+
+    revision = doc["reference_revision"]
+    blank = {stream: read(revision, "src/parser/hwpx/blank2010_assets/" + filename)
+             for stream, filename in BLANK_STREAMS.items()}
+    # Hancom 2024 stores an empty UTF-16 path followed by a DWORD marker of one.
+    blank["DocOptions/_LinkDoc"] = bytes(520) + b"\x01\x00\x00\x00"
+    verify_self_contained_hwp(source, blank)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("Title-page saved layout differs")
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -494,7 +550,7 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_font_print(doc, raw, read)
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
-    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
+    elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -505,6 +561,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_legacy_hwp3_print(doc, raw, source, read)
     if report in INERT_HWP5_REPORTS:
         verify_inert_hwp5_print(doc, raw, source, read)
+    if report == TITLE_PAGE_PRINT:
+        verify_title_page_print(doc, raw, source, read)
     if report == SAVED_FONT_REPORT:
         verify_content(source)
     if report in {CROP_REPORT, END_RUN_REPORT, PI2_REPORT, NESTED_FRAME_REPORT} and layout_source(source, doc) != doc["compat"]:
