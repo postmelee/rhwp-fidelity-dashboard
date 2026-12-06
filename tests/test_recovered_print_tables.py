@@ -6,10 +6,28 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from recovered_print_tables import MICROSOFT_ONE_UP, NOV3, TITLE_DESKTOP, check_source_and_conditions, verify_content
-from supplemental_print_notes import LINE, LINE_MODE, OUTLINE_PRINT
+from supplemental_print_notes import LINE, LINE_MODE, OUTLINE_PRINT, SCAFFOLD_PRINT, SCAFFOLD_WRAP
 
 
 class RecoveredPrintTables(unittest.TestCase):
+    def test_scaffold_after_print_does_not_admit_before_digest(self):
+        input_path = f"{SCAFFOLD_WRAP}/inputs/after/cellwrap.hwpx"
+        pdf = "pdf/issue-8424/cellwrap-2024.pdf"
+        printed_sha, before_sha, pdf_sha = (digit * 64 for digit in "abc")
+        doc = {"reference_evidence": SCAFFOLD_PRINT, "input": input_path, "pdf": pdf,
+               "source_sha256": printed_sha, "pdf_sha256": pdf_sha, "pages": 1,
+               "hancom": "2024", "hancom_version": "13.0.0.3901", "print_mode": "frame_print_to_pdf_ex_one_up",
+               "print_method": 0, "input_preprocess": "none", "compat": "2024"}
+        note = ("\n" * 11 + f"| cellwrap | `scaffold` | `{printed_sha}` | `{before_sha}` |\n"
+                "독립 기준은 **수정 후 HWPX**를 한컴오피스 2024 `13.0.0.3901`에서\n"
+                "`pdf_print_method: 0`, `pdf_output_mode: frame_print_to_pdf_ex_one_up`\n"
+                f"| `{pdf}` | `{pdf_sha}` | 1 |\n")
+        check_source_and_conditions(doc, note.encode())
+        with self.assertRaisesRegex(ValueError, "printed source edition"):
+            check_source_and_conditions({**doc, "source_sha256": before_sha}, note.encode())
+        with self.assertRaisesRegex(ValueError, "does not identify this source"):
+            check_source_and_conditions({**doc, "input": input_path.replace("/after/", "/before/")}, note.encode())
+
     def test_title_desktop_print_requires_pinned_driver_and_exact_input_row(self):
         source = "samples/title-table-then-inline-table.hwpx"
         pdf = "pdf/title_page_start/title-table-then-inline-table-hwpx-2024.pdf"

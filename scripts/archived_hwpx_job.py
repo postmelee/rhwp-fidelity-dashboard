@@ -6,7 +6,7 @@ import posixpath
 import re
 
 from core import digest
-from diagnostic_print_contract import RASTER_INPUTS, STORED_TITLE, raster_records
+from diagnostic_print_contract import ITALIC_SOURCE, RASTER_INPUTS, STORED_TITLE, raster_records, synthetic_italic_record
 from indexed_print import JOB, MODES, checked_asset, relative
 from recovered_print_tables import verify_content
 
@@ -99,7 +99,13 @@ def verify_archived_hwpx_job(doc, raw, read):
             or not isinstance(job, str) or not JOB.fullmatch(job)):
         raise ValueError("Archived original HWPX Print report changed")
     revision = doc["reference_revision"]
-    candidates = records(report, json.loads(raw), lambda path: read(revision, path))
+    def read_companion(path):
+        return read(revision, path)
+    evidence = json.loads(raw)
+    if report == RASTER_INPUTS and source == ITALIC_SOURCE:
+        candidates = [synthetic_italic_record(evidence, read_companion)]
+    else:
+        candidates = records(report, evidence, read_companion)
     matches = [row for row in candidates if row[0] == source or row[4] == job]
     if len(matches) != 1:
         raise ValueError("Expected one original HWPX Print job for this input")

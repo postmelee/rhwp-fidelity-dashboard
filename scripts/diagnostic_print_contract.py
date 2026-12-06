@@ -6,6 +6,25 @@ import json
 RASTER_ROOT = "mydocs/pr/assets/issue_8160/"
 RASTER_INPUTS = RASTER_ROOT + "independent-inputs.json"
 STORED_TITLE = "mydocs/pr/assets/issue_1549/stored_title_contract/preservation.json"
+ITALIC_CONTRACT = "synthetic-italic-print-contract.json"
+ITALIC_SOURCE = "samples/issue8160/synthetic-italic-independent.hwpx"
+
+
+def synthetic_italic_record(evidence, read):
+    contract = json.loads(read(RASTER_ROOT + ITALIC_CONTRACT))
+    italic_print = contract["engines"]["2024"]
+    source = ITALIC_SOURCE
+    pdf = "pdf/issue8160/synthetic-italic-independent-2024.pdf"
+    source_row, = [row for row in evidence["files"] if row["path"] == source]
+    output, = [row for row in evidence["files"] if row["path"] == pdf]
+    job = output["mcp"]
+    result = job["result"]
+    if (source_row["sha256"] != contract["input_sha256"] or output["sha256"] != italic_print["pdf_sha256"]
+            or ITALIC_CONTRACT not in output["proofs"] or job["job_id"] != italic_print["job_id"]
+            or (job["status"], job["engine"], result["input_format"], result["format"], result["bytes"])
+            != ("succeeded", "2024", "hwpx", "pdf", output["bytes"])):
+        raise ValueError("Archived synthetic italic Print does not match its source binding")
+    return source, pdf, source_row["sha256"], output["sha256"], job["job_id"], dict(result, engine=job["engine"])
 
 
 def raster_records(evidence, read):
