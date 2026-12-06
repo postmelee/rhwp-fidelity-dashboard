@@ -61,6 +61,8 @@ def contract(config=None, *, font_corpus=None):
 
         if row.get("reference_alias_policy") == "self-contained-hwpx-v1":
             print_provenance += " (verified identical self-contained HWPX source)"
+        elif row.get("reference_alias_policy") == "self-contained-hwp-v1":
+            print_provenance += " (reused Print for verified identical self-contained HWP source)"
         source = asset(row["input"], row["source_sha256"], "Public upstream verification input", base)
         if (row.get("reference_archive") in {"preserved-input-print-v1", "linked-print-measured-cases-v1",
                                              "linked-print-source-contract-v1"} or
@@ -184,7 +186,10 @@ def verify_reference_aliases(config, *, read=None):
     """Bind an alias to an already verified reference and identical input conditions."""
     from indexed_print import checked_asset, relative
 
+    from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
+
     excluded = {"id", "input", "reference_alias_of", "reference_alias_policy"}
+    blank_hwp_streams = None
     source_docs = {r["id"]: r for r in config["documents"] if "reference_alias_of" not in r}
     for alias in config["documents"]:
         if "reference_alias_of" not in alias:
@@ -202,16 +207,23 @@ def verify_reference_aliases(config, *, read=None):
             if Path(alias["input"]).name != Path(original["input"]).name:
                 raise ValueError("Alias must use the same basename or a verified HWPX package")
             continue
-        if policy != "self-contained-hwpx-v1" or read is None:
-            raise ValueError("Missing HWPX alias verification")
+        extensions = {"self-contained-hwpx-v1": ".hwpx", "self-contained-hwp-v1": ".hwp"}
+        if policy not in extensions or read is None:
+            raise ValueError("Missing self-contained alias verification")
         pinned = config["corpus_sha"]
-        source_path = relative(original["input"], {".hwpx"})
-        alias_path = relative(alias["input"], {".hwpx"})
+        source_path = relative(original["input"], {extensions[policy]})
+        alias_path = relative(alias["input"], {extensions[policy]})
         source_bytes = checked_asset(read, pinned, source_path, original["source_sha256"])
         alias_bytes = checked_asset(read, pinned, alias_path, alias["source_sha256"])
         if alias_bytes != source_bytes:
-            raise ValueError("HWPX alias bytes differ from the Print input")
-        verify_self_contained_hwpx(alias_bytes)
+            raise ValueError("Alias bytes differ from the Print input")
+        if policy == "self-contained-hwpx-v1":
+            verify_self_contained_hwpx(alias_bytes)
+            continue
+        if blank_hwp_streams is None:
+            blank_hwp_streams = {stream: read(pinned, "src/parser/hwpx/blank2010_assets/" + filename)
+                                 for stream, filename in BLANK_STREAMS.items()}
+        verify_self_contained_hwp(alias_bytes, blank_hwp_streams)
 
 
 def verify_archived_print(doc, archive):
