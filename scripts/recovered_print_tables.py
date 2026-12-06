@@ -22,9 +22,10 @@ ROW_BOUNDARY = "tests/fixtures/issue7642_complete_plain_row_boundary/README.md"
 FORM = "tests/fixtures/pr8093_form_caret/README.md"
 SOFT_HYPHEN = "mydocs/plans/pr_review_planet6897_20261018.md"
 TITLE_DESKTOP = "pdf/title_page_start/README.md"
+PAPER_FOOTER = "pdf/issue1950-paper-fixed-footer/README.md"
 MICROSOFT_ONE_UP = "microsoft_print_to_pdf_one_up"
 RECOVERED_NOTES = {NOV3, NOV5, CAPTIONS, PREP, NESTED, NOTE_FIELDS, ROW_BOUNDARY, FORM, SOFT_HYPHEN,
-                   TITLE_DESKTOP} | SUPPLEMENTAL_NOTES
+                   TITLE_DESKTOP, PAPER_FOOTER} | SUPPLEMENTAL_NOTES
 CAPTION_HWP = "tests/fixtures/issue265_object_number_ownership/old-none-hwp.hwp"
 HWPX_PARAGRAPH = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 RESOURCE_SCHEME = re.compile(r"^(?:[a-z][a-z0-9+-]*:|/|\\\\)", re.I)
@@ -49,6 +50,10 @@ NOTE_ATTESTATIONS = {
     TITLE_DESKTOP: ("한글 2024 `13.0.0.711`, 자동화(`HWPFrame.HwpObject`)의 `Print` 액션",
                     "프린터 `Microsoft Print to PDF`, 파일로 인쇄, 전체 범위, 1부, 한 장에 한 쪽 100%.",
                     "각 PDF는 아래 표본 파일 바이트 그대로를 연 출력이다."),
+    PAPER_FOOTER: ("`samples/issue1950_hwp3_tab_charoffset.hwp`이며 재저장·내용 변경 없이 한컴 2020 MCP에서 PDF로 인쇄했다.",
+                   "`2020` / `11.0.0.9136`", "`pdf_print_method: 0`, `pdf_output_mode: hancom2020_pdf_driver_one_up`",
+                   "원본 용지·방향 유지, 한 쪽씩 인쇄(1-up)", "56,022 / 1쪽",
+                   "`f0c2dfa2-3620-4cd0-9f1f-ab7f7fa7b0df`"),
 }
 
 
@@ -77,6 +82,16 @@ def check_source_and_conditions(doc, raw):
     flattened = " ".join(text.split())
     if not all(attest in flattened for attest in NOTE_ATTESTATIONS[note]):
         raise ValueError("Recovered archive does not attest these desktop Print conditions")
+    if note == PAPER_FOOTER:
+        conditions = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                      doc["input_preprocess"], doc["pages"], doc["compat"], doc["pdf_bytes"])
+        if ((source, pdf) != ("samples/issue1950_hwp3_tab_charoffset.hwp",
+                              "pdf/issue1950-paper-fixed-footer/issue1950_hwp3_tab_charoffset-2020.pdf")
+                or conditions != ("2020", "11.0.0.9136", MODES["2020"][1], 0, "none", 1, "2022", 56022)
+                or f"| 원본 SHA-256 | `{doc['source_sha256']}` |" not in lines
+                or f"| PDF SHA-256 | `{doc['pdf_sha256']}` |" not in lines):
+            raise ValueError("Original HWP3 footer Print evidence differs")
+        return
     if not source.endswith(".hwpx") and (note, source) != (CAPTIONS, CAPTION_HWP):
         raise ValueError("Recovered Print is not an admitted original input format")
     if note == TITLE_DESKTOP:
@@ -172,6 +187,8 @@ def verify_recovered_print(doc, raw, read):
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if doc["input"].endswith(".hwpx"):
         verify_content(source)
+    if doc["reference_evidence"] == PAPER_FOOTER and not source.startswith(b"HWP Document File V3.00 \x1a\x01\x02\x03\x04\x05"):
+        raise ValueError("Expected the original HWP3 footer document")
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     with pypdfium2.PdfDocument(data) as pdf:
         metadata = pdf.get_metadata_dict()
