@@ -10435,6 +10435,25 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-3753766d236505ae",
+      "input": "samples/pr9070/hwp3-linechar-specimen.hwp",
+      "compat": "2022",
+      "source_sha256": "a20917ea3e4b0d27f3b041078dfae3a2050d0606058bada6fe48fc6a876061a2",
+      "pdf": "pdf/pr9070/hwp3-linechar-specimen-2020.pdf",
+      "pdf_sha256": "6aaac8dd100a1267060056cee39533f7da1f6d629a6afd7992a81d776b873d0f",
+      "pages": 1,
+      "pdf_bytes": 18695,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/pr9070/manual-print-provenance.json",
+      "reference_evidence_sha256": "18590a254a060f05afe03f9f803267a8fdf7f9ca73654c6a31a6d35f79afcd54",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9166",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

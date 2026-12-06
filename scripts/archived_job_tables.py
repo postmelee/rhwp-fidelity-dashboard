@@ -95,6 +95,12 @@ LEGACY_HWP3_PDF = "pdf/hwp3-sample4-2020.pdf"
 LEGACY_HWP3_SHA = "f25a3ec30f54e045a492e9a9c97efaac8628e3b5fde024418bee743e6fdcebc4"
 LEGACY_HWP3_RESOURCE_TEST = "tests/cases/issue_8218_hwp3_link_bindata_order.rs"
 LEGACY_HWP3_RESOURCE_TEST_SHA = "079c575f4bc0a2d148dcb00614261d68f15b383ac6fd08093b1ac86ef4d6aeb1"
+MANUAL_HWP3_FOLDER = "mydocs/pr/assets/pr9070"
+MANUAL_HWP3_PRINT = f"{MANUAL_HWP3_FOLDER}/manual-print-provenance.json"
+MANUAL_HWP3_INPUT = "samples/pr9070/hwp3-linechar-specimen.hwp"
+MANUAL_HWP3_SHA = "a20917ea3e4b0d27f3b041078dfae3a2050d0606058bada6fe48fc6a876061a2"
+MANUAL_HWP3_PDF = "pdf/pr9070/hwp3-linechar-specimen-2020.pdf"
+MANUAL_HWP3_GENERATOR_SHA = "1ffa4ca742cf08d3134e5e11425097d03d3c150a49eff3e86f222f04cba1acb6"
 INERT_HWP5_PRINT = "mydocs/pr/assets/all_open_prs_20261116/mcp-print-references.json"
 NESTED_EDGE_PRINT = "mydocs/pr/assets/pr8340-maintainer-20261101/print-execution.json"
 GROUP_GEOMETRY_PRINT = "mydocs/pr/assets/semanticist21_group_geometry_20261021/provenance.json"
@@ -495,6 +501,34 @@ def verify_legacy_hwp3_print(doc, raw, source, read):
     checked_asset(read, doc["reference_revision"], LEGACY_HWP3_RESOURCE_TEST, LEGACY_HWP3_RESOURCE_TEST_SHA)
 
 
+def manual_hwp3_print_report(report, source):
+    return report == MANUAL_HWP3_PRINT and source == MANUAL_HWP3_INPUT
+
+
+def verify_manual_hwp3_print(doc, raw, source, read):
+    if ((doc["input"], doc["pdf"], doc["source_sha256"]) != (MANUAL_HWP3_INPUT, MANUAL_HWP3_PDF, MANUAL_HWP3_SHA)
+            or (doc["hancom"], doc["hancom_version"], doc["compat"], doc["pages"]) != ("2020", "11.0.0.9166", "2022", 1)
+            or any(doc[key] != "not recorded" for key in ("print_mode", "print_method", "input_preprocess"))
+            or doc.get("job_id") is not None or not source.startswith(b"HWP Document File V3.00")):
+        raise ValueError("Unrecognized manual HWP3 Print case or conditions")
+    expected = {
+        "kind": "independent Hancom Print supplied by maintainer",
+        "attestation": "User reports normal manual document open and direct PDF printing",
+        "input": doc["input"], "inputSHA256": doc["source_sha256"], "referencePdf": doc["pdf"],
+        "pdfSHA256": doc["pdf_sha256"], "pageCount": 1, "pdfBytes": doc["pdf_bytes"],
+        "creator": "Hwp 2020 11.0.0.9166", "producer": "Hancom PDF 1.3.0.550",
+    }
+    receipt = json.loads(raw)
+    if any(receipt.get(key) != value for key, value in expected.items()) or type(receipt["pageCount"]) is not int:
+        raise ValueError("The operator's HWP3 Print does not match the frozen input and PDF")
+    revision = doc["reference_revision"]
+    # The generator builds the reviewed standalone specimen from literal glyph records.
+    checked_asset(read, revision, f"{MANUAL_HWP3_FOLDER}/create-specimen.py", MANUAL_HWP3_GENERATOR_SHA)
+    specimen = json.loads(read(revision, f"{MANUAL_HWP3_FOLDER}/specimen-source.json"))
+    if (specimen["input"], specimen["sha256"], specimen["bytes"]) != (doc["input"], MANUAL_HWP3_SHA, len(source)):
+        raise ValueError("The standalone synthetic specimen manifest differs")
+
+
 def inert_hwp5_report(report, path):
     if report == NESTED_EDGE_PRINT:
         return path in NESTED_EDGE_INPUTS
@@ -815,7 +849,7 @@ def verify_archived_table_job(doc, raw, read):
     elif report == RESOURCE_RESTORED_NOTE:
         verify_restored_resource_print(doc, raw, read)
     elif report not in {COLOR_PRINT_REPORT, LEGACY_HWP3_PRINT, TITLE_PAGE_PRINT, NESTED_BOUNDARY_PRINT, SQUARE_WRAP_PRINT,
-                        ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW,
+                        ISSUE665_PRINT, PAGE_IMAGE_REVIEW, EDIT_BOUNDARY_REVIEW, MANUAL_FORM_REVIEW, MANUAL_HWP3_PRINT,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS}:
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
@@ -825,6 +859,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_saved_input_print(doc, raw, source, read)
     if report == LEGACY_HWP3_PRINT:
         verify_legacy_hwp3_print(doc, raw, source, read)
+    if report == MANUAL_HWP3_PRINT:
+        verify_manual_hwp3_print(doc, raw, source, read)
     if report in INERT_HWP5_REPORTS:
         verify_inert_hwp5_print(doc, raw, source, read)
     if report == TITLE_PAGE_PRINT:
@@ -849,7 +885,7 @@ def verify_archived_table_job(doc, raw, read):
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
     if report == PI2_REPORT:
         creator = "Hwp 2022 0.0.0.0"
-    if report == PAGE_IMAGE_REVIEW:
+    if report in {PAGE_IMAGE_REVIEW, MANUAL_HWP3_PRINT}:
         creator = "Hwp 2020 11.0.0.9166"
     if report == MANUAL_FORM_REVIEW:
         creator = "Hwp 2024 13.0.0.3901"

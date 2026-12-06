@@ -9,7 +9,7 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
-    manual_form_print_report, nested_boundary_print_report, page_and_table_print_report,
+    manual_form_print_report, manual_hwp3_print_report, nested_boundary_print_report, page_and_table_print_report,
     square_wrap_print_report, title_page_print_report,
 )
 from archived_split_print import split_print_preprocess
@@ -152,6 +152,7 @@ def read_measurements(corpus, inventory):
                              or square_wrap_print_report(receipt_path, source)
                              or page_and_table_print_report(receipt_path, source)
                              or manual_form_print_report(receipt_path, source)
+                             or manual_hwp3_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         blank_scripts_report = inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
         split_preprocess = split_print_preprocess(receipt_path, source)
