@@ -12393,6 +12393,25 @@
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "scripts_disabled",
       "job_id": "1854ec0f-d56e-4b02-b76b-ff450575a721"
+    },
+    {
+      "id": "archived-saved-5343805efafa01b5",
+      "input": "samples/issue7874/omitted-spacing-after.hwpx",
+      "compat": "2024",
+      "source_sha256": "b1905e369c93f4086047e3c68b77474eab0468491fae7da97bcbd4d944ac0cbf",
+      "pdf": "pdf/issue7874/omitted-spacing-after-2024.pdf",
+      "pdf_sha256": "8a15a05c3f7c7f43e999e4bfa75971255a1892e03643f54f0ffc7cf848da2bce",
+      "pages": 2,
+      "pdf_bytes": 21782,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/report/7874-omitted-spacing-after-v2/README.md",
+      "reference_evidence_sha256": "3c4e6819d5d8dcc6a58df4bbb6dffdc1d8299b785bab400e2b8b922d9896cca3",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.564",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

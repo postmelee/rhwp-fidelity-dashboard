@@ -16,7 +16,7 @@ from archived_job_tables import (
     manual_multiline_print_report, nested_boundary_print_report, nested_source_print_report,
     numbering_print_report, original_italic_print_report, page_and_table_print_report,
     partial_table_print_report, paste_print_report, point_supplier_print_report, reflowed_cell_print_report, residual_2024_hwpx_print_report,
-    successor_spacing_print_report,
+    spacing_ladder_print_report, successor_spacing_print_report,
     SAMPLE16_ALIAS_POLICY, sample16_print_alias, sample16_print_report, square_wrap_print_report,
     title_page_print_report, transform_print_report,
 )
@@ -175,6 +175,7 @@ def read_measurements(corpus, inventory):
                              or manual_form_print_report(receipt_path, source)
                              or manual_2022
                              or manual_hwp3_print_report(receipt_path, source)
+                             or spacing_ladder_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         hatch_review = hatch_review_print_report(receipt_path, source)
         blank_scripts_report = (inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)

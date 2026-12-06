@@ -1673,6 +1673,9 @@ ORIGINAL_ITALIC_REPORT = "mydocs/pr/assets/issue5874_synthetic_italic_20261025/e
 ORIGINAL_ITALIC_INPUT = "samples/issue5874/italic-repro.hwpx"
 FORM_DEFAULTS_REPORT = "mydocs/pr/assets/semanticist21_final_20261026/provenance.json"
 FORM_DEFAULTS_INPUT = "tests/fixtures/pr8096_form_defaults/form-only-defaults-hwp.hwp"
+SPACING_LADDER_REPORT = "mydocs/report/7874-omitted-spacing-after-v2/README.md"
+SPACING_LADDER_INPUT = "samples/issue7874/omitted-spacing-after.hwpx"
+SPACING_LADDER_PDF = "pdf/issue7874/omitted-spacing-after-2024.pdf"
 
 
 def original_italic_print_report(report, source):
@@ -1681,6 +1684,10 @@ def original_italic_print_report(report, source):
 
 def form_defaults_print_report(report, source):
     return (report, source) == (FORM_DEFAULTS_REPORT, FORM_DEFAULTS_INPUT)
+
+
+def spacing_ladder_print_report(report, source):
+    return (report, source) == (SPACING_LADDER_REPORT, SPACING_LADDER_INPUT)
 
 
 def verify_italic_print(doc, raw, source):
@@ -1730,6 +1737,21 @@ def verify_form_defaults_print(doc, raw, source, read):
     verify_factory_hwp(doc, source, read)
 
 
+def verify_spacing_ladder_print(doc, raw, source):
+    conditions = tuple(doc[key] for key in ("hancom", "hancom_version", "print_mode", "print_method",
+                                            "input_preprocess", "compat", "pages"))
+    if (doc["pdf"] != SPACING_LADDER_PDF or doc.get("job_id") is not None
+            or conditions != ("2024", "13.0.0.564", "not recorded", "not recorded", "not recorded", "2024", 2)):
+        raise ValueError("The #7874 original Print conditions differ")
+    note = raw.decode()
+    input_binding = f"`{doc['input']}` (SHA-256 `{doc['source_sha256']}`)"
+    print_binding = f"`{doc['pdf']}` (한/글 2024 Print, 2쪽, SHA-256 `{doc['pdf_sha256']}`)"
+    if any(fragment not in note for fragment in (input_binding, print_binding, "96dpi, `--compat 2024`",
+                                                  "head Native | 2/2", "head fresh WASM | 2/2")):
+        raise ValueError("The #7874 report does not bind the original Print and comparison lane")
+    verify_path_independent_hwpx(source)
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -1744,6 +1766,7 @@ def verify_archived_table_job(doc, raw, read):
     nested_source = nested_source_print_report(report, doc["input"])
     original_italic = original_italic_print_report(report, doc["input"])
     form_defaults = form_defaults_print_report(report, doc["input"])
+    spacing_ladder = spacing_ladder_print_report(report, doc["input"])
     if report in RECOVERED_NOTES and not (transform_print_report(report, doc["input"])
                                           or nested_source or original_italic or form_defaults):
         return verify_recovered_print(doc, raw, read)
@@ -1771,7 +1794,7 @@ def verify_archived_table_job(doc, raw, read):
                         PASTE_PRINT, NESTED_FRAME_REPORT, SAMPLE16_PRINT_TABLE,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS} and not (
                             newsletter_image_print_report(report, doc["input"]) or nested_source
-                            or original_italic or form_defaults):
+                            or original_italic or form_defaults or spacing_ladder):
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -1814,6 +1837,8 @@ def verify_archived_table_job(doc, raw, read):
         verify_italic_print(doc, raw, source)
     if form_defaults:
         verify_form_defaults_print(doc, raw, source, read)
+    if spacing_ladder:
+        verify_spacing_ladder_print(doc, raw, source)
     if report in {ADAPTER_PRINT, PARTIAL_TABLE_PRINT}:
         verify_archived_hwp_adapter_or_table(doc, raw, source, read)
     if report == CAPTION_LADDER_REPORT:
@@ -1845,6 +1870,8 @@ def verify_archived_table_job(doc, raw, read):
     producer = "Hancom PDF 1.3.0.550"
     if form_defaults:
         creator = "Hwp 2020 32768.27922.0.998"
+    if spacing_ladder:
+        creator, producer = "Hwp 2024 13.0.0.564", "Hancom PDF 1.3.0.547"
     if report == REFLOWED_CELL_REPORT:
         creator, producer = "Hwp 2022 12.0.0.4547", "Hancom PDF 1.3.0.547"
     if report == NUMBERING_PRINT_REPORT and doc["input"] == "tests/fixtures/numbering_char_shape/follow-end-20pt.hwp":
