@@ -18,6 +18,7 @@ LEGAL = "mydocs/pr/assets/integration_open_prs_20261120/official-print-reference
 LEGAL_INPUT = "mydocs/pr/assets/legal_hwpx_cellsz_host_line/input/jongbu_law.hwpx"
 TEXTBOX_ORIGINAL = "mydocs/pr/assets/pr8309-maintainer-20261102/print-execution.json"
 TEXTBOX_REUSED = "mydocs/pr/assets/pr8309-latestbase-20261102/reference-print-execution.json"
+TALL_LINES = "mydocs/pr/assets/pr8036_print_contract_20261026/provenance.json"
 SIDECARS = {
     "pdf/issue8513/textbox_floating_table_following_control-2020.provenance.json",
     "pdf/issue8513/textbox_floating_table_offset-2020.provenance.json",
@@ -25,7 +26,7 @@ SIDECARS = {
     "pdf/issue8584/short_row_grid_r21-2024.provenance.json",
     "pdf/issue8584/short_row_grid_r4-2024.provenance.json",
 }
-REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED} | SIDECARS
+REPORTS = {CAPTIONS, NESTED, PALETTE, LEGAL, TEXTBOX_ORIGINAL, TEXTBOX_REUSED, TALL_LINES} | SIDECARS
 VERSIONS = {"2020": "11.0.0.9136", "2024": "13.0.0.3901"}
 
 
@@ -57,6 +58,9 @@ def records(report, evidence):
         for row in evidence:
             if row["status"] == "succeeded" and row["terminal"] is True and row["engine"] == "2024":
                 yield row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], row["job_id"], row
+    elif report == TALL_LINES:
+        for row in evidence["inputs"]:
+            yield row["input"], row["pdf"], row["input_sha256"], row["pdf_sha256"], row["mcp_job_id"], row
     elif (report in SIDECARS and evidence["status"] == "succeeded"
           and evidence["engine"] == evidence["result"]["engine"]):
         yield (evidence["input"], report.removesuffix(".provenance.json") + ".pdf", evidence["input_sha256"],
