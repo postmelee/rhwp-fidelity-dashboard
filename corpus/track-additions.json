@@ -12354,6 +12354,45 @@
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded",
       "job_id": "6f61f0f2-3a41-4981-9ce3-726a36f54932"
+    },
+    {
+      "id": "archived-saved-306525f9c77a2691",
+      "input": "samples/issue5874/italic-repro.hwpx",
+      "compat": "2022",
+      "source_sha256": "cc03b646e5ba294575d8d254de00368b7a085bb51f1abbbdedcd3b2608f81dc5",
+      "pdf": "pdf/issue5874/italic-repro-hancom2020-print.pdf",
+      "pdf_sha256": "4a02cd3410ab1824c2d556ad4b050468d458a345af2b5e8f196c2399ce9a4e8f",
+      "pages": 1,
+      "pdf_bytes": 18760,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue5874_synthetic_italic_20261025/evidence.json",
+      "reference_evidence_sha256": "a2e18deea87fe95110dd023eb8d5697989950b02c1c8c8d94c259952e1844bf9",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "not recorded",
+      "input_preprocess": "none"
+    },
+    {
+      "id": "archived-saved-dcfc4d0ee76afb21",
+      "input": "tests/fixtures/pr8096_form_defaults/form-only-defaults-hwp.hwp",
+      "compat": "2022",
+      "source_sha256": "632304f59845fb9ee96fa5a38f3b5ff3772c33c64bc2d8e2c982a6bfec5a6770",
+      "pdf": "pdf/semanticist21_source_contracts_20261026/form-only-defaults-hwp-2020.pdf",
+      "pdf_sha256": "b4cf67a62ed693803bab19bcd20443c7a8b8157655ae257b1a5c52b4182333ae",
+      "pages": 1,
+      "pdf_bytes": 19398,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/semanticist21_final_20261026/provenance.json",
+      "reference_evidence_sha256": "0ab37d23d211cd376f9479a00414f32528a2b92420d8523ac794e57f0cf57737",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "scripts_disabled",
+      "job_id": "1854ec0f-d56e-4b02-b76b-ff450575a721"
     }
   ]
 }

@@ -1669,6 +1669,67 @@ def verify_nested_source_print(doc, raw, source, read):
         raise ValueError("The #7833 HWP saved layout differs")
 
 
+ORIGINAL_ITALIC_REPORT = "mydocs/pr/assets/issue5874_synthetic_italic_20261025/evidence.json"
+ORIGINAL_ITALIC_INPUT = "samples/issue5874/italic-repro.hwpx"
+FORM_DEFAULTS_REPORT = "mydocs/pr/assets/semanticist21_final_20261026/provenance.json"
+FORM_DEFAULTS_INPUT = "tests/fixtures/pr8096_form_defaults/form-only-defaults-hwp.hwp"
+
+
+def original_italic_print_report(report, source):
+    return (report, source) == (ORIGINAL_ITALIC_REPORT, ORIGINAL_ITALIC_INPUT)
+
+
+def form_defaults_print_report(report, source):
+    return (report, source) == (FORM_DEFAULTS_REPORT, FORM_DEFAULTS_INPUT)
+
+
+def verify_italic_print(doc, raw, source):
+    proof = json.loads(raw)
+    conditions = proof["print_contract"]
+    if (proof["input"], proof["pdf"], proof["input_sha256"], proof["pdf_sha256"]) != (
+            doc["input"], doc["pdf"], doc["source_sha256"], doc["pdf_sha256"]):
+        raise ValueError("The #5874 original or independent Print differs from the archive")
+    if (conditions["engine"], conditions["build"], conditions["preprocess"], conditions["pages"],
+        type(conditions["method"]), conditions["method"]) != (
+            "2020", "11.0.0.9136", "none", 1, int, 0):
+        raise ValueError("The #5874 archived Print conditions differ")
+    if (doc["pdf"] != "pdf/issue5874/italic-repro-hancom2020-print.pdf" or doc.get("job_id") is not None
+            or (doc["hancom"], doc["hancom_version"], doc["input_preprocess"], doc["print_mode"], doc["compat"], doc["pages"])
+            != ("2020", "11.0.0.9136", "none", "not recorded", "2022", 1)
+            or type(doc["print_method"]) is not int or doc["print_method"] != 0):
+        raise ValueError("The #5874 registered Print conditions differ")
+    runs = proof["qualification"]
+    if len(runs) != 2 or {item["backend"] for item in runs} != {"native", "wasm"}:
+        raise ValueError("The archived comparison lane does not cover both backends")
+    for item in runs:
+        command = item["command"]
+        if (command[command.index("--compat") + 1], command[command.index("--dpi") + 1], item["pages"]) != ("2022", "96", 1):
+            raise ValueError("The original #5874 comparison layout differs")
+    verify_path_independent_hwpx(source)
+
+
+def verify_form_defaults_print(doc, raw, source, read):
+    proof = json.loads(raw)
+    entry, = [row for row in proof["records"] if row["input"] == doc["input"]]
+    attempt, = [row for row in proof["source_contract_print_provenance"] if row["key"] == entry["key"]]
+    printed = attempt["print"]
+    if (entry["pdf"], entry["input_sha256"], entry["pdf_sha256"], entry["whole_pages"], attempt["input_sha256"],
+        attempt["pdf_sha256"], attempt["job_id"]) != (
+            doc["pdf"], doc["source_sha256"], doc["pdf_sha256"], 1, doc["source_sha256"], doc["pdf_sha256"], doc["job_id"]):
+        raise ValueError("The #8096 original Form HWP does not match its terminal Print")
+    expected = ("2020", "11.0.0.9136", "scripts_disabled", MODES["2020"][1], 1)
+    if (doc["pdf"] != "pdf/semanticist21_source_contracts_20261026/form-only-defaults-hwp-2020.pdf"
+            or not JOB.fullmatch(doc["job_id"]) or type(doc["print_method"]) is not int or doc["print_method"] != 0
+            or (doc["hancom"], doc["hancom_version"], doc["input_preprocess"], doc["print_mode"], doc["pages"]) != expected
+            or (printed["engine"], printed["hancom_version"], printed["input_preprocess"], printed["pdf_output_mode"],
+                printed["pdf_page_count"]) != expected
+            or (printed["input_format"], printed["format"], type(printed["pdf_print_method"]), printed["pdf_print_method"])
+            != ("hwp", "pdf", int, 0)
+            or doc["compat"] != layout_source(source, doc)):
+        raise ValueError("The #8096 original Form Print conditions differ")
+    verify_factory_hwp(doc, source, read)
+
+
 def verify_archived_table_job(doc, raw, read):
     import pypdfium2
 
@@ -1681,7 +1742,10 @@ def verify_archived_table_job(doc, raw, read):
     if split_print_preprocess(report, doc["input"]) is not None:
         return verify_split_print(doc, raw, read)
     nested_source = nested_source_print_report(report, doc["input"])
-    if report in RECOVERED_NOTES and not transform_print_report(report, doc["input"]) and not nested_source:
+    original_italic = original_italic_print_report(report, doc["input"])
+    form_defaults = form_defaults_print_report(report, doc["input"])
+    if report in RECOVERED_NOTES and not (transform_print_report(report, doc["input"])
+                                          or nested_source or original_italic or form_defaults):
         return verify_recovered_print(doc, raw, read)
     if report == END_RUN_REPORT:
         if doc["print_note"] != END_RUN_NOTE:
@@ -1706,7 +1770,8 @@ def verify_archived_table_job(doc, raw, read):
                         BITMAP_PALETTE_REPORT, NUMBERING_PRINT_REPORT, RESIDUAL_2024_PRINT_REPORT, TRANSFORM_PRINT_REPORT,
                         PASTE_PRINT, NESTED_FRAME_REPORT, SAMPLE16_PRINT_TABLE,
                         *INERT_HWP5_REPORTS, *SAVED_INPUT_REPORTS} and not (
-                            newsletter_image_print_report(report, doc["input"]) or nested_source):
+                            newsletter_image_print_report(report, doc["input"]) or nested_source
+                            or original_italic or form_defaults):
         verify_archived_table_row(doc, raw)
     source = checked_asset(read, revision, doc["input"], doc["source_sha256"])
     if report == COLOR_PRINT_REPORT:
@@ -1745,6 +1810,10 @@ def verify_archived_table_job(doc, raw, read):
         verify_newsletter_image_print(doc, raw, read)
     if nested_source:
         verify_nested_source_print(doc, raw, source, read)
+    if original_italic:
+        verify_italic_print(doc, raw, source)
+    if form_defaults:
+        verify_form_defaults_print(doc, raw, source, read)
     if report in {ADAPTER_PRINT, PARTIAL_TABLE_PRINT}:
         verify_archived_hwp_adapter_or_table(doc, raw, source, read)
     if report == CAPTION_LADDER_REPORT:
@@ -1774,6 +1843,8 @@ def verify_archived_table_job(doc, raw, read):
     data = checked_asset(read, revision, doc["pdf"], doc["pdf_sha256"])
     creator = "Hwp 2020 0.0.0.0" if doc["hancom"] == "2020" else "Hancom PDF 1.3.0.550"
     producer = "Hancom PDF 1.3.0.550"
+    if form_defaults:
+        creator = "Hwp 2020 32768.27922.0.998"
     if report == REFLOWED_CELL_REPORT:
         creator, producer = "Hwp 2022 12.0.0.4547", "Hancom PDF 1.3.0.547"
     if report == NUMBERING_PRINT_REPORT and doc["input"] == "tests/fixtures/numbering_char_shape/follow-end-20pt.hwp":
