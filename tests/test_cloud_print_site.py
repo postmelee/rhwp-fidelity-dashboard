@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from archived_hwpx_job import ARCHIVE_KIND, SIDECARS
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
 from core import PROTOCOL, digest, write_json
@@ -178,6 +179,29 @@ class CloudPrintSite(unittest.TestCase):
                           reference_evidence_sha256=self.case["receipt_sha256"])
         write_json(additions, dict(corpus_sha=revision, registry="registry.json", documents=[registered]))
         self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
+
+    def test_archived_hwpx_job_requires_matching_registered_json_record(self):
+        revision = self.inventory["source_revision"]
+        note = min(SIDECARS)
+        self.case["receipt_origin"] = {"revision": revision, "path": note}
+        print_conditions = self.case["print"]
+        registered = dict(id="archive-job", input=self.source, source_sha256=self.case["source_sha256"],
+                          pdf_sha256=self.case["pdf_sha256"], pages=1, compat="2022", hancom="2020",
+                          hancom_version=print_conditions["hancom_version"], input_preprocess="none",
+                          print_mode=print_conditions["mode"], reference_archive=ARCHIVE_KIND,
+                          reference_revision=revision, reference_evidence=note,
+                          reference_evidence_sha256=self.case["receipt_sha256"])
+        write_json(self.corpus / "receipt-cohort.json", dict(corpus_sha=revision, documents=[]))
+        additions = self.corpus / "track-additions.json"
+        packet = dict(corpus_sha=revision, registry="registry.json", documents=[registered])
+        write_json(additions, packet)
+        self.save()
+        self.assertEqual(read_measurements(self.corpus, self.inventory)["cases"], [self.case])
+        for field, value in (("pdf_sha256", "a" * 64), ("reference_archive", "archived-desktop-job-table-v1")):
+            with self.subTest(field=field):
+                write_json(additions, dict(packet, documents=[dict(registered, **{field: value})]))
+                with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
+                    read_measurements(self.corpus, self.inventory)
 
     def test_overview_counts_only_disjoint_paths_from_matching_engine_and_inventory(self):
         self.save()

@@ -48,6 +48,9 @@ def contract(config=None, *, font_corpus=None):
                                             "reviewed-desktop-download-v1", "reviewed-desktop-saved-table-v1"}:
             method = "reviewed method 0, one-up" if "job_id" in row else "operator-confirmed Windows Print"
             print_provenance += f" {row['hancom_version']} ({method}, preprocessing not recorded)"
+        elif row.get("reference_archive") == "archived-original-hwpx-job-v1":
+            print_provenance += (f" {row['hancom_version']} (method {row['print_method']}, mode {row['print_mode']}, "
+                                 "verified original HWPX package without scripts or external binary resources)")
         elif row.get("reference_archive") in {"archived-desktop-job-table-v1", "linked-print-reviewed-pair-v1"}:
             print_provenance += (f" {row['hancom_version']} (method {row.get('print_method', 0)}, mode {row['print_mode']}, "
                                  f"preprocessing {row['input_preprocess']})")
@@ -475,6 +478,9 @@ def verify_later_registered(documents):
             elif doc["reference_archive"] == "archived-desktop-job-table-v1":
                 from archived_job_tables import verify_archived_table_job
                 verify_archived_table_job(doc, raw, evidence)
+            elif doc["reference_archive"] == "archived-original-hwpx-job-v1":
+                from archived_hwpx_job import verify_archived_hwpx_job
+                verify_archived_hwpx_job(doc, raw, evidence)
             elif doc["reference_archive"] == "documented-print-table-v1":
                 verify_documented_print_table(doc, raw, evidence)
             elif doc["reference_archive"] in {"reviewed-desktop-table-v1", "reviewed-desktop-download-v1", "reviewed-desktop-saved-table-v1"}:

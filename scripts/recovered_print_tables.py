@@ -9,6 +9,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 from indexed_print import MODES, checked_asset, relative
+from supplemental_print_notes import SUPPLEMENTAL_NOTES, check_supplemental_note
 
 
 NOV3 = "pdf/semanticist21-20261103/print-provenance.md"
@@ -20,7 +21,7 @@ NOTE_FIELDS = "mydocs/pr/assets/semanticist21_20261022/inline_note_page_fields/R
 ROW_BOUNDARY = "tests/fixtures/issue7642_complete_plain_row_boundary/README.md"
 FORM = "tests/fixtures/pr8093_form_caret/README.md"
 SOFT_HYPHEN = "mydocs/plans/pr_review_planet6897_20261018.md"
-RECOVERED_NOTES = {NOV3, NOV5, CAPTIONS, PREP, NESTED, NOTE_FIELDS, ROW_BOUNDARY, FORM, SOFT_HYPHEN}
+RECOVERED_NOTES = {NOV3, NOV5, CAPTIONS, PREP, NESTED, NOTE_FIELDS, ROW_BOUNDARY, FORM, SOFT_HYPHEN} | SUPPLEMENTAL_NOTES
 CAPTION_HWP = "tests/fixtures/issue265_object_number_ownership/old-none-hwp.hwp"
 HWPX_PARAGRAPH = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 RESOURCE_SCHEME = re.compile(r"^(?:[a-z][a-z0-9+-]*:|/|\\\\)", re.I)
@@ -65,6 +66,8 @@ def check_source_and_conditions(doc, raw):
     hashes = {f"`{doc['source_sha256']}`", f"`{doc['pdf_sha256']}`"}
     text = raw.decode()
     lines = text.splitlines()
+    if note in SUPPLEMENTAL_NOTES:
+        return check_supplemental_note(doc, source, pdf, lines)
     flattened = " ".join(text.split())
     if not all(attest in flattened for attest in NOTE_ATTESTATIONS[note]):
         raise ValueError("Recovered archive does not attest these desktop Print conditions")

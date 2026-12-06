@@ -6,6 +6,7 @@ from pathlib import PurePosixPath
 import re
 from urllib.parse import quote
 
+from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from cohort_site import page
 from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, read_json, write_json
 from corpus_inventory import ROOTS
@@ -106,7 +107,7 @@ def read_measurements(corpus, inventory):
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
             receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures", "samples", "pdf"))
-            if receipt_path.startswith(("samples/", "pdf/")) and not receipt_path.endswith(".md"):
+            if receipt_path.startswith(("samples/", "pdf/")) and not (receipt_path.endswith(".md") or receipt_path in REPORTS):
                 raise ValueError("Print reports in samples or PDF directories must use a registered Markdown archive")
             if receipt_path.startswith("tests/fixtures/") and receipt_path.endswith(".json"):
                 archived_fixture = (
@@ -128,12 +129,13 @@ def read_measurements(corpus, inventory):
                                 and printed["mode"] == "frame_print_to_pdf_ex_one_up")
         table_record = False
         method_verified = type(printed["method"]) is int and printed["method"] == 0
-        if receipt_path.endswith(".md") and (standard or service_profile_2022 or printed["mode"] in ("not recorded", "one-up")):
+        registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS
+        if registered_archive and (standard or service_profile_2022 or printed["mode"] in ("not recorded", "one-up")):
             if archived_prints is None:
                 from track_cohort import tracked_config
                 archived_prints = {row["input"]: row for row in tracked_config(
                     config_path=corpus / "receipt-cohort.json")["documents"]
-                    if row.get("reference_archive") == "archived-desktop-job-table-v1"}
+                    if row.get("reference_archive") in {"archived-desktop-job-table-v1", ARCHIVE_KIND}}
             record = archived_prints.get(source, {})
             fields = ("reference_revision", "reference_evidence", "reference_evidence_sha256", "source_sha256",
                       "pdf_sha256", "hancom", "hancom_version", "print_mode", "input_preprocess", "pages", "compat")
@@ -141,8 +143,10 @@ def read_measurements(corpus, inventory):
                 origin["revision"], receipt_path, case["receipt_sha256"], case["source_sha256"], case["pdf_sha256"],
                 engine, version, printed["mode"], printed["input_preprocess"], pages, measurement["compat"]
             ) and record.get("print_method", 0) == printed["method"]
+            if receipt_path in REPORTS and record.get("reference_archive") != ARCHIVE_KIND:
+                table_record = False
             method_verified |= table_record and printed["method"] == "not recorded"
-        if (not pages or not (table_record if receipt_path.endswith(".md") else standard or (archived_fixture and service_profile_2022))
+        if (not pages or not (table_record if registered_archive else standard or (archived_fixture and service_profile_2022))
                 or not method_verified or printed["input_preprocess"] != "none"):
             raise ValueError("Unverified independent Print conditions")
 
