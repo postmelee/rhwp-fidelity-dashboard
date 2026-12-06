@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, TEXTBOX_ORIGINAL,
+from archived_hwpx_job import (ARCHIVE_KIND, LEGAL, LEGAL_INPUT, PALETTE, SIDECARS, TEXTBOX_ORIGINAL, TOPOLOGY_PRINTS,
                                records, verify_textbox_reuse)
 from cloud_print_site import build, read_measurements
 from cohort_site import add_revision_coverage, additional_cloud_coverage
@@ -220,6 +220,23 @@ class CloudPrintSite(unittest.TestCase):
                 write_json(additions, dict(packet, documents=[dict(registered, **{field: value})]))
                 with self.assertRaisesRegex(ValueError, "Unverified independent Print conditions"):
                     read_measurements(self.corpus, self.inventory)
+
+    def test_topology_records_keep_distinct_prints_for_identical_inputs(self):
+        parent = PurePosixPath(TOPOLOGY_PRINTS).parent
+        shared = "1" * 64
+        generated = [dict(input=f"edited/{name}.hwpx", sha256=shared, reproducedSha256=shared, identical=True)
+                     for name in ("into", "split")]
+        prints = [dict(printedInput=str(parent / f"edited/{name}.hwpx"), printedInputSha256=shared,
+                       pdf=str(parent / f"print/{name}.pdf"), sha256=digit * 64, pageCount=1, bytes=42,
+                       source="automated Hancom Print", engine="2020", hancomVersion="11.0.0.9136",
+                       printMethod=0, outputMode="hancom2020_pdf_driver_one_up")
+                  for name, digit in (("into", "2"), ("split", "3"))]
+        report = dict(generatedInputs=generated, independentPrints=prints)
+        actual = [(source, pdf, pdf_hash, job) for source, pdf, _, pdf_hash, job, _ in records(TOPOLOGY_PRINTS, report)]
+        self.assertEqual(actual, [(row["printedInput"], row["pdf"], row["sha256"], None) for row in prints])
+        prints[1]["printedInputSha256"] = "4" * 64
+        with self.assertRaisesRegex(ValueError, "exact generated input"):
+            list(records(TOPOLOGY_PRINTS, report))
 
     def test_palette_uses_the_2020_receipt_for_the_2022_layout(self):
         row = dict(input=self.source, input_sha256="3" * 64, pages=1)
