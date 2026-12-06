@@ -21,6 +21,10 @@ LINE_MODE = "한컴 Office 2024 MCP PrintMethod=0, `frame_print_to_pdf_ex_one_up
 OUTLINE_PRINT = "mydocs/pr/assets/issue_8540/print-provenance.md"
 PICTURE_LAYOUT = "pdf/issue6812-multiple-square-pictures-print"
 LINE_PATTERN = "pdf/issue7642-line-pattern-probe-20261012"
+BORDER_OWNER = "pdf/issue7642-border-owner-probe-20261015"
+BORDER_OWNER_NOTE = "mydocs/working/task_m100_7642_stage1250.md"
+EQUATION_CACHE = "pdf/issue7642-stored-equation-print-recheck-20261017"
+EQUATION_NOTE = f"{EQUATION_CACHE}/PRINTED_EQUATION_ALIGNMENT.md"
 
 # Register the exact source/PDF pair, the expected Print conditions, and the
 # attestation lines in each pinned note. Some notes describe multiple inputs.
@@ -86,6 +90,15 @@ SUPPLEMENTAL = [
      f"{LINE_PATTERN}/README.md", "2024", 1, ((4, 17),),
      ("`line-pattern-probe.hwpx`", "한컴 MCP의 실제 2024 Print로 전체 1쪽을 출력했다.",
       "버전 13.0.0.3901, PrintMethod=0, 출력 모드 `frame_print_to_pdf_ex_one_up`")),
+    (f"{BORDER_OWNER}/border-owner-probe.hwpx", f"{BORDER_OWNER}/border-owner-probe-2020.pdf",
+     BORDER_OWNER_NOTE, "2020", 2, ((57, 60),),
+     ("한컴 2020 `11.0.0.9136`", "`f88995b4-667b-42fc-aaac-7d418ac5add0`",
+      "method 0 / `hancom2020_pdf_driver_one_up`으로 2쪽 Print 출력했다.")),
+    *((f"{EQUATION_CACHE}/calibrated-equation-cache-{offset}.hwpx",
+       f"{EQUATION_CACHE}/calibrated-equation-cache-{offset}-2020.pdf", EQUATION_NOTE, "2020", 1, ((32, 41),),
+       ("한컴 `11.0.0.9136`", "`pdf_print_method=0`",
+        "`pdf_output_mode=hancom2020_pdf_driver_one_up`으로 PDF에 직접 Print했다.", "각각 1쪽이다."))
+      for offset in (0, 6000)),
     *((f"tests/fixtures/{name}.hwpx", f"{NOV5_PDF}/{pdf}-2020.pdf", NOV5_ORIGINALS, "2020", pages,
        ((2, 8), (line - 1, line)), ("Mac 저장 입력은 변경하지 않았다.", "실제 실행 engine: **2020**, 한컴 **11.0.0.9136**.",
                                   "`pdf_print_method=0`, `pdf_output_mode=hancom2020_pdf_driver_one_up`", f"`tests/fixtures/{name}.hwpx`"))
@@ -125,10 +138,10 @@ def check_supplemental_note(doc, source, pdf, lines):
     source_sha = f"`{doc['source_sha256']}`"
     pdf_sha = f"`{doc['pdf_sha256']}`"
     required = (*conditions, source_sha, pdf_sha)
-    if note == OUTLINE_PRINT:
+    if note in {OUTLINE_PRINT, EQUATION_NOTE}:
         if not any(line.startswith("|") and source_sha in line and pdf_sha in line for line in selected):
-            raise ValueError("Archived outline Print table does not bind these source and PDF digests")
-    elif note not in {f"{PICTURE_LAYOUT}/README.md", f"{LINE_PATTERN}/README.md"}:
+            raise ValueError("Archived Print table does not bind these source and PDF digests")
+    elif note not in {f"{PICTURE_LAYOUT}/README.md", f"{LINE_PATTERN}/README.md", BORDER_OWNER_NOTE}:
         required += (PurePosixPath(pdf).name,)
     if ((doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
          doc["input_preprocess"], doc["pages"], doc["compat"])
