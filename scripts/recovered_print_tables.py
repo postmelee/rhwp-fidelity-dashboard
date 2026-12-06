@@ -21,7 +21,10 @@ NOTE_FIELDS = "mydocs/pr/assets/semanticist21_20261022/inline_note_page_fields/R
 ROW_BOUNDARY = "tests/fixtures/issue7642_complete_plain_row_boundary/README.md"
 FORM = "tests/fixtures/pr8093_form_caret/README.md"
 SOFT_HYPHEN = "mydocs/plans/pr_review_planet6897_20261018.md"
-RECOVERED_NOTES = {NOV3, NOV5, CAPTIONS, PREP, NESTED, NOTE_FIELDS, ROW_BOUNDARY, FORM, SOFT_HYPHEN} | SUPPLEMENTAL_NOTES
+TITLE_DESKTOP = "pdf/title_page_start/README.md"
+MICROSOFT_ONE_UP = "microsoft_print_to_pdf_one_up"
+RECOVERED_NOTES = {NOV3, NOV5, CAPTIONS, PREP, NESTED, NOTE_FIELDS, ROW_BOUNDARY, FORM, SOFT_HYPHEN,
+                   TITLE_DESKTOP} | SUPPLEMENTAL_NOTES
 CAPTION_HWP = "tests/fixtures/issue265_object_number_ownership/old-none-hwp.hwp"
 HWPX_PARAGRAPH = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 RESOURCE_SCHEME = re.compile(r"^(?:[a-z][a-z0-9+-]*:|/|\\\\)", re.I)
@@ -43,6 +46,9 @@ NOTE_ATTESTATIONS = {
     SOFT_HYPHEN: ("원래 soft-hyphen HWPX의 독립 2020 Print도 확보했다.",
                   "실제 한컴 버전은 `11.0.0.9136`, engine 2020, PrintMethod 0, `hancom2020_pdf_driver_one_up`이다.",
                   "직접 Print는 1쪽"),
+    TITLE_DESKTOP: ("한글 2024 `13.0.0.711`, 자동화(`HWPFrame.HwpObject`)의 `Print` 액션",
+                    "프린터 `Microsoft Print to PDF`, 파일로 인쇄, 전체 범위, 1부, 한 장에 한 쪽 100%.",
+                    "각 PDF는 아래 표본 파일 바이트 그대로를 연 출력이다."),
 }
 
 
@@ -73,6 +79,15 @@ def check_source_and_conditions(doc, raw):
         raise ValueError("Recovered archive does not attest these desktop Print conditions")
     if not source.endswith(".hwpx") and (note, source) != (CAPTIONS, CAPTION_HWP):
         raise ValueError("Recovered Print is not an admitted original input format")
+    if note == TITLE_DESKTOP:
+        conditions = (doc["hancom"], doc["hancom_version"], doc["print_mode"], doc["print_method"],
+                      doc["input_preprocess"], doc["pages"], doc["compat"])
+        terms = {f"`{source}`", f"`{PurePosixPath(pdf).name}`", *hashes}
+        if (conditions != ("2024", "13.0.0.711", MICROSOFT_ONE_UP, "not recorded", "none", 1, "2024")
+                or pdf != f"pdf/title_page_start/{PurePosixPath(source).stem}-hwpx-2024.pdf"
+                or sum(line.startswith("|") and all(term in line for term in terms) for line in lines) != 1):
+            raise ValueError("Recovered desktop title Print conditions or paired digests differ")
+        return
 
     engine, version = ("2024", "13.0.0.3901") if note == PREP else ("2020", "11.0.0.9136")
     if note in {PREP, FORM, ROW_BOUNDARY, SOFT_HYPHEN}:
@@ -161,8 +176,14 @@ def verify_recovered_print(doc, raw, read):
     with pypdfium2.PdfDocument(data) as pdf:
         metadata = pdf.get_metadata_dict()
         creator = metadata.get("Creator", "")
-        valid_creator = (re.fullmatch(r"Hwp 2020 \d+\.\d+\.\d+\.\d+", creator) if doc["hancom"] == "2020"
-                         else creator == "Hancom PDF 1.3.0.550")
+        producer = "Hancom PDF 1.3.0.550"
+        if doc["reference_evidence"] == TITLE_DESKTOP:
+            producer = "Microsoft: Print To PDF"
+            valid_creator = not creator
+        elif doc["hancom"] == "2020":
+            valid_creator = re.fullmatch(r"Hwp 2020 \d+\.\d+\.\d+\.\d+", creator)
+        else:
+            valid_creator = creator == producer
         if (len(data) != doc["pdf_bytes"] or len(pdf) != doc["pages"] or not valid_creator
-                or metadata.get("Producer") != "Hancom PDF 1.3.0.550"):
+                or metadata.get("Producer") != producer):
             raise ValueError("Recovered independent PDF product, bytes or page count differs")

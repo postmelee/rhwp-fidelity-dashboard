@@ -5905,6 +5905,40 @@
           "pdf_bytes": 9014
         }
       ]
+    },
+    {
+      "conditions": {
+        "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "reference_evidence": "pdf/title_page_start/README.md",
+        "reference_evidence_sha256": "a47cac47996b4d8f71942ad28a16c47fda0464890331319b150b24f0957cb5d5",
+        "reference_archive": "archived-desktop-job-table-v1",
+        "hancom": "2024",
+        "hancom_version": "13.0.0.711",
+        "print_mode": "microsoft_print_to_pdf_one_up",
+        "print_method": "not recorded",
+        "input_preprocess": "none",
+        "compat": "2024"
+      },
+      "documents": [
+        {
+          "id": "recovered-print-39ebb9de4c8a8b96",
+          "input": "samples/title-table-after-empty-paragraph.hwpx",
+          "source_sha256": "f0bd8b6931c80e86a38ebfb182df654b445380af82720ff1aa63f51a376768f0",
+          "pdf": "pdf/title_page_start/title-table-after-empty-paragraph-hwpx-2024.pdf",
+          "pdf_sha256": "c1cf793ad1da717b292ac8a9dc3ef64e65f160aacc009faad2c4053cd9d3e5ff",
+          "pages": 1,
+          "pdf_bytes": 189937
+        },
+        {
+          "id": "recovered-print-db86594fbb46e29f",
+          "input": "samples/title-table-then-inline-table.hwpx",
+          "source_sha256": "a8c41628c068aa9266c742153aebde21296667235d6569c89c3e8915470e0f3d",
+          "pdf": "pdf/title_page_start/title-table-then-inline-table-hwpx-2024.pdf",
+          "pdf_sha256": "749d340a8cc4bfbdac7317acc2635a323c6008be82507ca1220e25221432f02e",
+          "pages": 1,
+          "pdf_bytes": 189999
+        }
+      ]
     }
   ],
   "documents": [
