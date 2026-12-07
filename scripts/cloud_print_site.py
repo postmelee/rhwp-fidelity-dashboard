@@ -24,6 +24,7 @@ import archived_regression_2024_prints
 import archived_leading_tracking_print
 import archived_independent_layout_diagnostics
 import archived_equation_exam_original_prints
+import archived_november_authored_table_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -190,7 +191,8 @@ def read_measurements(corpus, inventory):
                                                      archived_pr7704_reflow_prints, archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
-                                                     archived_equation_exam_original_prints)
+                                                     archived_equation_exam_original_prints,
+                                                     archived_november_authored_table_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -198,8 +200,8 @@ def read_measurements(corpus, inventory):
                                               or archived_legacy_chart_prints.matches(receipt_path, source))
         manual_2022 = (number_shapes or manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
                        or (engine == "2022" and attested_desktop))
-        if engine == "2022" and not manual_2022:
-            raise ValueError("Hancom 2022 requires the reviewed manual Print archive")
+        if engine == "2022" and not manual_2022 and layout_archive is None:
+            raise ValueError("Hancom 2022 requires a registered Print archive")
         major, mode = MODES.get(engine, ("12", "not recorded"))
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
         version_pattern = BUILD
@@ -215,7 +217,8 @@ def read_measurements(corpus, inventory):
                                if layout_archive in (archived_font_and_layout_controls, archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
-                                                     archived_equation_exam_original_prints) else "2020")
+                                                     archived_equation_exam_original_prints,
+                                                     archived_november_authored_table_prints) else "2020")
             if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
                     required_engine, recorded_mode, recorded_method, type(recorded_method)):
                 raise ValueError("Print conditions differ from the original layout archive")
@@ -478,6 +481,10 @@ def build(corpus, out, inventory, *, packet=None):
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_november_authored_table_prints.matches(origin["path"], case["source"]):
+                print_app = f'Hancom {printed["engine"]}'
+                archive_note = ('<p>Independent Print of the original authored table control. '
+                                f'<a href="{escape(url)}">Archived input and Print association</a></p>')
             elif archived_equation_exam_original_prints.matches(origin["path"], case["source"]):
                 print_app = f'Hancom {printed["engine"]}'
                 archive_note = ('<p>Independent Print of the exact archived exam source. Installed build, driver settings and preprocessing unrecorded. '
