@@ -12,6 +12,7 @@ import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_equation_saved_prints
 import archived_font_and_layout_controls
 import archived_october05_prints
 import archived_october08_prints
@@ -181,7 +182,7 @@ def read_measurements(corpus, inventory):
         layout_archive = next((archive for archive in (archived_october05_prints, archived_october08_prints,
                                                      archived_october19_prints, archived_pr9071_margin_prints,
                                                      archived_issue7620_cellbreak_prints, archived_font_and_layout_controls,
-                                                     archived_pr7704_reflow_prints)
+                                                     archived_pr7704_reflow_prints, archived_equation_saved_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -203,7 +204,7 @@ def read_measurements(corpus, inventory):
         elif layout_archive is not None:
             recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(source)
             required_engine = (layout_archive.print_engine(source)
-                               if layout_archive is archived_font_and_layout_controls else "2020")
+                               if layout_archive in (archived_font_and_layout_controls, archived_equation_saved_prints) else "2020")
             if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
                     required_engine, recorded_mode, recorded_method, type(recorded_method)):
                 raise ValueError("Print conditions differ from the original layout archive")
@@ -260,6 +261,8 @@ def read_measurements(corpus, inventory):
                                 or form_defaults_print_report(receipt_path, source)
                                 or newsletter_image_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
+        if layout_archive is archived_equation_saved_prints:
+            split_preprocess = archived_equation_saved_prints.print_preprocess(source)
         desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or archived_2020 or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
@@ -462,6 +465,12 @@ def build(corpus, out, inventory, *, packet=None):
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_equation_saved_prints.matches(origin["path"], case["source"]):
+                method = "Print method unrecorded." if printed["method"] == "not recorded" else "Print method 0."
+                mode = "Print mode unrecorded." if printed["mode"] == "not recorded" else "One-up Print."
+                prep = "Preprocessing unrecorded." if printed["input_preprocess"] == "not recorded" else "No input preprocessing."
+                archive_note = (f'<p>Print from the exact saved input. {method} {mode} {prep} '
+                                f'<a href="{escape(url)}">Archived Print evidence</a></p>')
             elif archived_font_and_layout_controls.matches(origin["path"], case["source"]):
                 mode = ("Print mode unrecorded." if printed["mode"] == archived_font_and_layout_controls.UNKNOWN
                         else "One-up Print.")
