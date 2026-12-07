@@ -8,7 +8,8 @@ from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
-    COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
+    COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, ORIGINAL_PAPER_PRINT, SAVED_INPUT_REPORTS,
+    inert_hwp5_report, issue665_print_case,
     adapter_print_report, attested_desktop_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
     control_7600_print_report, form_defaults_print_report, giant_cell_print_report, HATCH_REVIEW_MODE, hatch_review_print_report,
     line_seg_marker_print_report, newsletter_image_print_report,
@@ -144,7 +145,8 @@ def read_measurements(corpus, inventory):
             if receipt_path.startswith("tests/fixtures/") and receipt_path.endswith(".json"):
                 frozen_revision = origin["revision"] == packet["inventory_revision"]
                 archived_fixture = frozen_revision and PurePosixPath(receipt_path) == PurePosixPath(source).with_name("hancom-evidence.json")
-                if not frozen_revision or (not archived_fixture and receipt_path not in REPORTS):
+                paper = receipt_path == ORIGINAL_PAPER_PRINT and inert_hwp5_report(receipt_path, source)
+                if not frozen_revision or (not archived_fixture and not paper and receipt_path not in REPORTS):
                     raise ValueError("Fixture receipt must be pinned beside its frozen source")
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         measurement = exact(case["measurement"], "protocol compat native wasm")

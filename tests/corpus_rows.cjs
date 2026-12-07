@@ -41,7 +41,8 @@ async function verifyCorpusPrintRows(page, index, scope = null) {
         }
         const selected = cell("Selected run PDF");
         if (measured) {
-            const prefix = {different_source: "Different source · ", different_print_pair: "Different Print pair · "};
+            const prefix = {different_source: "Different source · ", different_print_pair: "Different Print pair · ",
+                pdf_save_as: "PDF Save As · "};
             assert.equal(await selected.innerText(),
                 (prefix[observed.run_print_pair_difference] || "") + measured.pdf_sha256.slice(0, 12));
             assert.match(await selected.getAttribute("title"), new RegExp(measured.pdf_sha256));
