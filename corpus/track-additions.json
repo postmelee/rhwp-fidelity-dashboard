@@ -19552,6 +19552,46 @@
       "print_method": 0,
       "print_mode": "one-up",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-87a8ce3e0281b8fa",
+      "input": "samples/issue5593_cell_center_front_object.hwpx",
+      "compat": "2022",
+      "source_sha256": "3973715acdb04cfab924bf1ef35802cbb4a6d34109880c33a3c3d0bcbb308739",
+      "pdf": "pdf/semanticist21-20261008/samples-issue5593_cell_center_front_object-3973715acdb0-2020.pdf",
+      "pdf_sha256": "e79fe1a94d53a2843e717cf134e0fce2367b29c92bce3a73528cecb8a69a1af3",
+      "pages": 1,
+      "pdf_bytes": 11132,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/semanticist21_20261008_integrated_review.md",
+      "reference_evidence_sha256": "5373029b0d325bd36164c7c8cfb379a19446a83ff3aec75c65c1247b77bcd952",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_method": 0,
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": "57db0fc7-9b36-4875-85c3-fa53d62a54e6"
+    },
+    {
+      "id": "archived-saved-6ce371048730c913",
+      "input": "samples/task1716/table_scattered_header_rowbreak.hwpx",
+      "compat": "2022",
+      "source_sha256": "a36d3effddd75d34433b16ae26cd474c08f5c7d6c5f4a4c3c20880a1f2e6c997",
+      "pdf": "pdf/semanticist21-20261008/task1716-table_scattered_header_rowbreak-a36d3effddd7-2020.pdf",
+      "pdf_sha256": "3e02139ddf2e9b58aa8d7e43c4c29e38735acfb8280685e0d916e28a1e7d0601",
+      "pages": 52,
+      "pdf_bytes": 465401,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/semanticist21_20261008_integrated_review.md",
+      "reference_evidence_sha256": "5373029b0d325bd36164c7c8cfb379a19446a83ff3aec75c65c1247b77bcd952",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": "816b3bb5-df4b-49eb-b38a-b5c99d30b272"
     }
   ]
 }
