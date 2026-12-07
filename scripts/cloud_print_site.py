@@ -10,6 +10,7 @@ from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_number_shapes_hwp
 import archived_7642_shapes
 import archived_page_border_hwp
 import archived_scattered_table_hwp
@@ -160,13 +161,15 @@ def read_measurements(corpus, inventory):
         measurement = exact(case["measurement"], "protocol compat native wasm")
         engine = match(re.compile(r"2020|2022|2024"), printed["engine"])
         attested_desktop = attested_desktop_print_report(receipt_path, source)
-        manual_2022 = (manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
+        number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
+        manual_2022 = (number_shapes or manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
                        or (engine == "2022" and attested_desktop))
         if engine == "2022" and not manual_2022:
             raise ValueError("Hancom 2022 requires the reviewed manual Print archive")
         major, mode = MODES.get(engine, ("12", "not recorded"))
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
-        version = match(BUILD, printed["hancom_version"])
+        version_pattern = re.compile(re.escape(archived_number_shapes_hwp.RELEASE)) if number_shapes else BUILD
+        version = match(version_pattern, printed["hancom_version"])
         pages = integer(printed["pages"], 100000)
         standard = printed["mode"] in modes and version.split(".", 1)[0] == major
         # The archived service used its 2020 profile for the installed Hancom 2022 build.
@@ -404,6 +407,10 @@ def build(corpus, out, inventory, *, packet=None):
             elif archived_7642_shapes.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>The entire A4 Print contains the isolated fixture artwork and text. '
                                 f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
+            elif archived_number_shapes_hwp.matches(origin["path"], case["source"]):
+                archive_note = (f'<p>The archived Print records Hangul 12.30 and the original physical pages. '
+                                f'Print patch, method, and preprocessing unrecorded. '
+                                f'<a href="{escape(url)}">Archived input and PDF hashes</a></p>')
             elif archived_page_border_hwp.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>The entire A4 Print contains the fixture text and its four-sided border. '
                                 f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
