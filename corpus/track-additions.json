@@ -18353,6 +18353,26 @@
       "print_mode": "one-up",
       "input_preprocess": "not recorded",
       "job_id": "bc860f18-fc9e-4bdc-9af3-9db93300f27c"
+    },
+    {
+      "id": "archived-saved-29b4c43d2238745d",
+      "input": "tests/fixtures/justified_edge_spaces/leading-tracking-contract.hwpx",
+      "compat": "2022",
+      "source_sha256": "cb7d4ae03e319c6f33b0432a118c2c25dbfee522a4bbb88bef8868aa480d899c",
+      "pdf": "pdf/issue7642-leading-tracking-contract/leading-tracking-contract-2020.pdf",
+      "pdf_sha256": "fd7ae62cb38455e2d114d233290babd48a595bb36c0c8b8582b65d90ddbb84a4",
+      "pages": 6,
+      "pdf_bytes": 29406,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "tests/fixtures/justified_edge_spaces/README.md",
+      "reference_evidence_sha256": "848a2b2e948ea970202fef8095d664e675823734feb651ccf7cdd9c7e6617065",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "none",
+      "job_id": "a2492590-4fec-4e6d-9cd9-45fdda8e328c"
     }
   ]
 }
