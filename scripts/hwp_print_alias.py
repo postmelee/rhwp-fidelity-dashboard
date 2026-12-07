@@ -57,7 +57,8 @@ def verify_embedded_image_references(image_records, images, unused_images):
         raise ValueError("HWP image references or expected unused streams differ")
 
 
-def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None, unused_images=(), validate_hyperlink=None):
+def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None, unused_images=(), validate_hyperlink=None,
+                              validate_formula=None):
     import olefile
 
     try:
@@ -104,6 +105,8 @@ def verify_self_contained_hwp(raw, blank, *, local_field_sha256=None, unused_ima
                         local_fields += 1
                     elif tag == 71 and bytes(data[:4]) == b"klh%" and validate_hyperlink is not None:
                         validate_hyperlink(data)
+                    elif tag == 71 and bytes(data[:4]) == b"umf%" and validate_formula is not None:
+                        validate_formula(data)
                     elif tag == 84 or tag == 71 and (len(data) < 4 or data[3] == ord("%")):
                         raise ValueError("HWP alias has a dynamic field or an embedded OLE object")
             if local_field_sha256 and local_fields != 1:
