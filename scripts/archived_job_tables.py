@@ -15,6 +15,7 @@ import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
+import archived_legacy_chart_prints
 import archived_semanticist_20261015
 import archived_next10_edited_hwp
 import archived_number_shapes_hwp
@@ -2069,6 +2070,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_legacy_chart_prints.matches(report, doc["input"]):
+        return archived_legacy_chart_prints.verify_print(doc, raw, read)
     if archived_semanticist_20261015.matches(report, doc["input"]):
         return archived_semanticist_20261015.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_no_lineseg_hwp.matches(report, doc["input"]):
