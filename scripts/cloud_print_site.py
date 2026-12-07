@@ -15,6 +15,7 @@ import archived_integration_prints
 import archived_october05_prints
 import archived_october08_prints
 import archived_october19_prints
+import archived_issue7620_cellbreak_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -160,7 +161,8 @@ def read_measurements(corpus, inventory):
             match(SHA, origin["revision"])
             receipt_path = relative(origin["path"], {".json", ".md"}, ("mydocs", "tools/oracle_public", "tests/fixtures", "samples", "pdf"))
             if (reuse is None and receipt_path.startswith(("samples/", "pdf/"))
-                    and not (receipt_path.endswith(".md") or receipt_path in REPORTS)):
+                    and not (receipt_path.endswith(".md") or receipt_path in REPORTS
+                             or archived_issue7620_cellbreak_prints.matches(receipt_path, source))):
                 raise ValueError("Print reports in samples or PDF directories must use a registered Markdown archive")
             if receipt_path.startswith("tests/fixtures/") and receipt_path.endswith(".json"):
                 frozen_revision = origin["revision"] == packet["inventory_revision"]
@@ -175,7 +177,8 @@ def read_measurements(corpus, inventory):
         integration_print = archived_integration_prints.matches(receipt_path, source)
         task1749_print = archived_task1749_prints.matches(receipt_path, source)
         layout_archive = next((archive for archive in (archived_october05_prints, archived_october08_prints,
-                                                     archived_october19_prints, archived_pr9071_margin_prints)
+                                                     archived_october19_prints, archived_pr9071_margin_prints,
+                                                     archived_issue7620_cellbreak_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -456,7 +459,8 @@ def build(corpus, out, inventory, *, packet=None):
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
             elif (archived_october05_prints.matches(origin["path"], case["source"])
                   or archived_october08_prints.matches(origin["path"], case["source"])
-                  or archived_october19_prints.matches(origin["path"], case["source"])):
+                  or archived_october19_prints.matches(origin["path"], case["source"])
+                  or archived_issue7620_cellbreak_prints.matches(origin["path"], case["source"])):
                 if printed["hancom_version"] == archived_october05_prints.UNKNOWN:
                     print_app = "Hancom 2020"
                 method = ("Method 0, one-up Print." if printed["method"] == 0 else "Print method and mode unrecorded.")
