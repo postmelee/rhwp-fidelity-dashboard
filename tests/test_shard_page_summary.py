@@ -3,7 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -16,6 +16,23 @@ def image_bytes(data):
 
 
 class PageSummaryTests(unittest.TestCase):
+    def test_logs_incomplete_coverage_without_raw_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            backends = {
+                "native": {"documents": [{"id": "doc", "status": "partial", "pdf_pages": 3,
+                                          "rendered_pages": 2, "scores": [{"page": 1}, {"page": 2}]}]},
+                "wasm": {"documents": [{"id": "doc", "status": "failed", "pdf_pages": None,
+                                        "rendered_pages": None, "scores": [], "path": "/private/forbidden"}]},
+            }
+            (work / "worker.json").write_text(json.dumps({"numeric": {"measurement": {"backends": backends}}}))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as log:
+                report(work)
+            self.assertEqual(log.getvalue().splitlines(), [
+                "Incomplete coverage: native/doc status=partial reference_pages=3 rendered_pages=2 compared_pages=2",
+                "Incomplete coverage: wasm/doc status=failed reference_pages=unknown rendered_pages=unknown compared_pages=0",
+            ])
+
     def test_ranks_one_page_per_complete_document(self):
         backends = {}
         for b in BACKENDS:

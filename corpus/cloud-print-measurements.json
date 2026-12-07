@@ -37730,6 +37730,385 @@
           "wasm": "5b5cec452d813b80fec6245932c3569a3859693e41049ff4019819107c347f54"
         }
       }
+    },
+    {
+      "source": "samples/3-09월_교육_통합_2023.hwpx",
+      "source_blob": "25a44c952d0b5f15ad403d5d776865f69d91a633",
+      "source_sha256": "9ff4ba0f8530621c0ad89be3bc563135cc88f75052949e4d444cfcd715375340",
+      "pdf_sha256": "dd7eb97cf4209a7ab5c1961864f802711b4457cd3cd7ee555cdc8dae7d36d0bc",
+      "receipt_sha256": "b2f32b30c44652be59710b351d97a44d29e82b0c7c73ef502be9640e35e2e8c9",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/task_m100_7642_stage1351.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 20
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          9878,
+          9910,
+          9778,
+          9910,
+          9909,
+          9901,
+          9922,
+          9934,
+          9896,
+          9865,
+          9821,
+          9870,
+          9859,
+          9906,
+          9894,
+          9857,
+          9800,
+          9803,
+          9898,
+          9863
+        ],
+        "wasm": [
+          8620,
+          8585,
+          8922,
+          9462,
+          9703,
+          8898,
+          9446,
+          9646,
+          9898,
+          8818,
+          7499,
+          8404,
+          7615,
+          7946,
+          8336,
+          7626,
+          7948,
+          8968,
+          9415,
+          9323
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "bbfa1c2e477019bee8b9cbe2dd2795cc90585f9e56f52d2ab021fac1c57e30f6",
+        "tsv_sha256": {
+          "native": "0f11f5a43390e1929360d6461aff8dc7b36ce1f56fb98076e471a67ef3cd7c01",
+          "wasm": "eba2e01149710f8a47fbb2268469ac16620b414b45b755e229192c2596dace3f"
+        },
+        "manifest_sha256": {
+          "native": "5b85c8d7ce661f1bd7cc4766739d76b5e23ef8cf1feb1aa781339bd4990e224b",
+          "wasm": "929db282819193acc5871d20df25edfb5986173d61ddf62b9ca8cc8addb388c1"
+        }
+      }
+    },
+    {
+      "source": "samples/3-10월_교육_통합_2022.hwpx",
+      "source_blob": "5a3ffb2de2f41faa0a5cf9f6fa124395173d8ca9",
+      "source_sha256": "f37246219339c8900b19f3da65afc105fbf6823afe5f2bb357a7e4c2b14b0314",
+      "pdf_sha256": "a0cd2d828682a4eb6baae60d7d9d1409b04c7665213030063ccf1ae1a6d135ce",
+      "receipt_sha256": "f179d1ba82f3782e6c60c644b0223a4bc0bb325ac684ae95c7da08fcd851bead",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/task_m100_7642_stage78.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 18
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          9889,
+          9919,
+          9930,
+          9920,
+          9935,
+          9927,
+          9924,
+          9907,
+          9906,
+          9925,
+          9776,
+          9849,
+          9917,
+          9906,
+          9827,
+          9763,
+          9847,
+          9933
+        ],
+        "wasm": [
+          8649,
+          9161,
+          9078,
+          9230,
+          9114,
+          9354,
+          9248,
+          9846,
+          8690,
+          8274,
+          7175,
+          7282,
+          7310,
+          8043,
+          8496,
+          7443,
+          8517,
+          9632
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "bbfa1c2e477019bee8b9cbe2dd2795cc90585f9e56f52d2ab021fac1c57e30f6",
+        "tsv_sha256": {
+          "native": "c48e91e2611dec36aeb623ed98864231131836527f6d07c6b7e848b6a41d833f",
+          "wasm": "fa6709236a2aabd342e54763db05e0359176e2254db9bba3869f2bb4abbd6869"
+        },
+        "manifest_sha256": {
+          "native": "d82274bddaf683e30aa2cf1fabcb35a584aedc716dbf090a78fd39e7b2291d71",
+          "wasm": "51866be059e397c30770f3044e9f174b62a8782132f184136c57843b64e41d3d"
+        }
+      }
+    },
+    {
+      "source": "samples/3-11월_실전_통합_2024-구분선위0미주사이20구분선아래2.hwp",
+      "source_blob": "e969fd39b02e173488b4ff9373d5d76704e54b81",
+      "source_sha256": "a399f9a1e4ab8931058516d48a98b6f0ab7b72d6ac034294addb328908db3184",
+      "pdf_sha256": "921782b19d70254d8e0fc1bf9dbeb0fc1dd0e595801a44c9260bd63bf6583c1b",
+      "receipt_sha256": "b4597021cbad2380370c5361d61b8b9058a093af0c50f9226c47f7247475fddb",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/task_m100_7642_stage89.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 22
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          9896,
+          9930,
+          9775,
+          9947,
+          9956,
+          9960,
+          9935,
+          9963,
+          9969,
+          9898,
+          9847,
+          9942,
+          9914,
+          9937,
+          9902,
+          9934,
+          9858,
+          9868,
+          9860,
+          9891,
+          9943,
+          9880
+        ],
+        "wasm": [
+          8735,
+          8879,
+          8812,
+          9392,
+          9585,
+          9500,
+          9362,
+          9375,
+          9854,
+          8760,
+          7964,
+          7615,
+          8335,
+          9025,
+          8537,
+          8069,
+          8237,
+          8417,
+          7265,
+          8768,
+          9394,
+          9162
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "cfe9002890ab8641934ce415447eba1e70f1ca662adaff71acc4e8d473efdc5c",
+        "tsv_sha256": {
+          "native": "32235da7abba5cfbcdb915e873060be90103b960da84bb0d4e13d41ff66892ea",
+          "wasm": "ffe1864180b8275e675d7e6ec22c6e7381b3a69250ef21ccc0315bfbac0786ad"
+        },
+        "manifest_sha256": {
+          "native": "6190b65d3403d199e344fcf72e2da05debb3b8fd81dc438e2742df336ee5a7ba",
+          "wasm": "c6fbb2a5253e0565cfb4533eb26f0e84ea5b29b16ff93a10272520dd7051e320"
+        }
+      }
+    },
+    {
+      "source": "samples/3-11월_실전_통합_2024-구분선위20미주사이0구분선아래20.hwpx",
+      "source_blob": "e8001620a4044b1760364e52740576d183be61c4",
+      "source_sha256": "f8b4f605e51b157143c9b36eb22adfb09c40c389a495083f9801316b3aa20ddf",
+      "pdf_sha256": "6ed1e56f7263aeeb20017529b1eebc3313d1b9e44bed4707a764edc481822423",
+      "receipt_sha256": "ac2bef8cfd767582ca30c7336945e9a9e774f7a7942c18c13d458fb7ebd5a60e",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/task_m100_7642_stage41.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 21
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          9896,
+          9933,
+          9768,
+          9947,
+          9958,
+          9960,
+          9939,
+          9963,
+          9969,
+          9902,
+          9857,
+          9950,
+          9926,
+          9909,
+          9944,
+          9883,
+          9821,
+          9917,
+          9913,
+          6580,
+          9793
+        ],
+        "wasm": [
+          8735,
+          8879,
+          8812,
+          9392,
+          9585,
+          9500,
+          9362,
+          9375,
+          9854,
+          8630,
+          7896,
+          7937,
+          8773,
+          8626,
+          8278,
+          8136,
+          7936,
+          7586,
+          8982,
+          6211,
+          9306
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "cfe9002890ab8641934ce415447eba1e70f1ca662adaff71acc4e8d473efdc5c",
+        "tsv_sha256": {
+          "native": "0a2d9c6f2f0a1e342d446694d145e3888907fbdbb6835a734ec3987345733c54",
+          "wasm": "a1b5b8f3c765104435612b5624496a57942cbaddf91e5f9f44acde08b97f8493"
+        },
+        "manifest_sha256": {
+          "native": "fc01a51dc401549925a60f38650becf57041b3356f6f1f299acfa879663e4e54",
+          "wasm": "9732df888f9e2ad1c8bd9abca6180d7d9fb8b1e3c3ece5e7f7deb7423ea7c43b"
+        }
+      }
+    },
+    {
+      "source": "samples/hwpx/exam_social-p1.hwpx",
+      "source_blob": "da2584e879c50027f38b1f0596a2797afff8fea6",
+      "source_sha256": "741ae19346e1aa7b5c82d2a07f10ab3bcfcb73ea54d9af60fe040d165875aebe",
+      "pdf_sha256": "e9eb4858eb8cf0dcca89767e8f9c9ec00b6b92e8c5147b2dd7da4dab053075a9",
+      "receipt_sha256": "2a4446c4d62b92fc7613026e951c24e6d0bc7cff852285fa5c6e5a8e4bdaa02c",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/task_m100_7642_stage1476.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9856
+        ],
+        "wasm": [
+          9853
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "0c077f17a76ac1d0527fb8ebac88593513d02b5d0403799168b11dbb171dadb3",
+        "tsv_sha256": {
+          "native": "404bbc648d4fe78d8b16867f3b4d1e5b89bb2cb95667867bc5ce2c726ef6b214",
+          "wasm": "0a27bcbde8eb4d5c8ee1ff22f0d8785519d047eac968f7ba1fd69e09cf11eed1"
+        },
+        "manifest_sha256": {
+          "native": "3ffb6f91aba50f5ff96e911bd1fbc77f169bae61f18ddd5de20b3f6d92210267",
+          "wasm": "4da263a1e223433b0c62de919f6766ba2b670ef993fd6a053e7392e8aa80cdbf"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
