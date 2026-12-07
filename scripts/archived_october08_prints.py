@@ -50,8 +50,21 @@ ENDNOTES = {
     for name, prefix in (("short-text", "ea85f1e1e5b6"), ("two-paragraphs", "9368eb3141b5"),
                          ("explicit-note-gap", "574239ee15f3"))
 }
+CHART_COMPANIONS = {
+    f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwpx-endnote-v175.hwpx":
+        (CURRENT, "pr-preparation-current-inputs-v175/additional-edited-note-style-hancom-hwpx-endnote-v175-ac171fe6f2f9-2020.pdf", 2),
+    f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwpx-footnote-v175.hwpx":
+        (CURRENT, "pr-preparation-current-inputs-v175/additional-edited-note-style-hancom-hwpx-footnote-v175-12fb864391ef-2020.pdf", 1),
+}
+CHART_DONORS = {
+    f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwpx-endnote-v175.hwpx":
+        (f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwp-endnote-v175.hwpx", "fd079a4fe1a5a9b338f72d58820f8b249dfd679081a657beb09d0afacf436a9e"),
+    f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwpx-footnote-v175.hwpx":
+        (f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwp-footnote-v175.hwpx", "b3c9896ea898d3b3f9185b473a7328bc53ac886c0f607221a9df28b7d483f5ad"),
+}
 ARCHIVE = {
     **CHARTS,
+    **CHART_COMPANIONS,
     **ENDNOTES,
     f"{CURRENT_INPUTS}/additional-edited-note-style-blank-endnote-v175.hwpx": (CURRENT, "new_note_paragraph_style-0460-31414e6363d5-2020.pdf", 1),
     f"{CURRENT_INPUTS}/additional-edited-note-style-blank-footnote-v175.hwpx": (CURRENT, "new_note_paragraph_style-0458-56839e167e11-2020.pdf", 1),
@@ -127,6 +140,46 @@ def verify_local_controls(original, source):
         raise ValueError("The exact archived local click control sequence differs")
 
 
+ORIGINAL_FIELD_SHA = "a0070953744b695d5675d433cc35fbaa397e46d6d432dc92c32a6fb78f58162c"
+COMPANION_FIELD_SHA = "62b3501457695a94410bff64acf0fee47bb96647ad83500c3003c5f3490e11db"
+TYPES = ["FORMULA", "FORMULA", "FORMULA", "HYPERLINK"]
+
+
+def field_commands(raw):
+    with ZipFile(BytesIO(raw)) as package:
+        tree = ElementTree.fromstring(package.read("Contents/section0.xml"))
+    bookmark_names = {name for item in tree.iter() if item.tag.rsplit("}", 1)[-1].lower() == "bookmark"
+                      for name in item.attrib.values() if name}
+    result = []
+    for element in tree.iter():
+        if element.tag.rsplit("}", 1)[-1] != "fieldBegin":
+            continue
+        children = list(element.iter())[2:]
+        values = {node.get("name"): node.text or "" for node in children}
+        if len(values) != len(children):
+            raise ValueError("Duplicate saved chart field parameters")
+        result.append((element.get("type"), values))
+    return bookmark_names, result
+
+
+def compare_chart_fields(source, donor):
+    verify_embedded_chart(source, field_encodings={COMPANION_FIELD_SHA})
+    verify_embedded_chart(donor, field_encodings={ORIGINAL_FIELD_SHA})
+    before_bookmarks, before = field_commands(donor)
+    after_bookmarks, after = field_commands(source)
+    if before_bookmarks != after_bookmarks or len(after_bookmarks) != 1 or [field for field, _ in after] != TYPES:
+        raise ValueError("The archived chart's local bookmark or field roles differ")
+    for (old_role, old), (new_role, new) in zip(before, after, strict=True):
+        command = new["Command"]
+        if old_role != new_role or old["Command"] != command:
+            raise ValueError("The saved chart evaluates a different local command")
+        if new_role == "FORMULA":
+            if not new["Formula"].upper().startswith("=SUM(") or new["Formula"] not in command:
+                raise ValueError("The explicit formula differs from the previously reviewed local SUM")
+        elif not any(bookmark in command for bookmark in after_bookmarks) or "book" not in new["TargetType"].lower():
+            raise ValueError("The hyperlink is not anchored to the same in-document bookmark")
+
+
 def matches(report, source):
     return source in ARCHIVE and ARCHIVE[source][0] == report
 
@@ -168,6 +221,9 @@ def verify_print(doc, raw, read, verify_hwpx):
 
     if source in CHARTS:
         verify_embedded_chart(original)
+    elif source in CHART_DONORS:
+        donor_path, donor_hash = CHART_DONORS[source]
+        compare_chart_fields(original, checked_asset(read, revision, donor_path, donor_hash))
     elif local_control_source(source):
         verify_local_controls(original, source)
     elif source.endswith(".hwpx"):

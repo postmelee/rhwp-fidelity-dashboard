@@ -5,11 +5,11 @@
   "source_revision": "02979c5c511dc61e930262bb6753df1921dc4d57",
   "state_counts": {
     "check_local_print_preflight": 322,
-    "check_other_reference_sources": 572,
+    "check_other_reference_sources": 570,
     "new_hold": 34,
     "new_needs_print": 540,
     "new_reuse": 1,
-    "ready": 994,
+    "ready": 996,
     "review_deferral": 43,
     "review_existing_pdf": 728,
     "review_paired_files": 500,
