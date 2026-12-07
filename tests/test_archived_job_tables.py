@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_next10_formula import split_command
 import archived_number_shapes_hwp as number_shapes
 import archived_page_border_hwp as page_border
+import archived_picture_controls as pictures
 import archived_scattered_table_hwp as scattered_table
 from archived_topology_hwp import FOLDER as TOPOLOGY_FOLDER, REPORT as TOPOLOGY_REPORT, matches as topology_matches, own_print
 from archived_job_tables import (
@@ -88,6 +89,19 @@ class ArchivedJobTables(unittest.TestCase):
                    print_method="not recorded", print_mode="not recorded", input_preprocess="not recorded")
         with self.assertRaisesRegex(ValueError, "patch and settings unrecorded"):
             number_shapes.verify_print(doc, b"", lambda *_: self.fail("An invented patch may not read assets"))
+
+    def test_original_picture_controls_keep_both_references_on_the_embedded_images(self):
+        first = bytearray(91)
+        second = bytearray(91)
+        first[71] = 1
+        second[71] = 2
+        parent = [(85, bytes(first)), (85, bytes(second))]
+        self.assertTrue(pictures.matches(pictures.REPORT, pictures.LINK))
+        self.assertFalse(pictures.matches(pictures.REPORT, pictures.BASE))
+        self.assertEqual([data[71] for _, data in pictures.picture_body(parent, insert_link=True)], [2, 3])
+        self.assertEqual([len(data) for _, data in pictures.picture_body(parent, insert_link=False)], [95, 94])
+        with self.assertRaisesRegex(ValueError, "two ordered embedded pictures"):
+            pictures.picture_body(list(reversed(parent)), insert_link=True)
 
     def test_page_border_print_rejects_a_nearby_document_and_a_different_print_job(self):
         input_path = f"{page_border.FOLDER}/body-double-w1-hancom-2020.hwp"

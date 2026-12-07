@@ -65,11 +65,14 @@ async function run() {
             } else {
                 await page.goto(base + "cloud-print.html#revision-" + sha);
             }
+            await page.waitForLoadState("load");
             assert.equal(await page.locator("#revision-" + sha).count(), 1);
-            const link = page.getByRole("navigation", {name: "Direct links to measured pages"}).last().getByRole("link").last();
+            const link = page.getByRole("navigation", {name: "Direct links to measured pages"})
+                .locator(`a[href^="#case-${sha.slice(0, 12)}-"]`).last();
             const fragment = await link.getAttribute("href");
             await link.focus();
             await page.keyboard.press("Enter");
+            await page.waitForURL(url => url.hash === fragment);
             await page.reload();
             assert.equal(new URL(page.url()).hash, fragment);
             assert.equal(await page.locator(fragment).count(), 1);
@@ -78,6 +81,7 @@ async function run() {
             await page.goto(base + "cloud-print.html");
             await page.getByRole("link", {name: "Incomplete comparisons"}).focus();
             await page.keyboard.press("Enter");
+            await page.waitForURL(url => url.hash === "#incomplete");
             await page.reload();
             assert.equal(new URL(page.url()).hash, "#incomplete");
             assert.equal(await page.locator("#incomplete").count(), 1);

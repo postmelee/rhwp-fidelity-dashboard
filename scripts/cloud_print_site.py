@@ -13,6 +13,7 @@ import archived_next10_hwp
 import archived_number_shapes_hwp
 import archived_7642_shapes
 import archived_page_border_hwp
+import archived_picture_controls
 import archived_scattered_table_hwp
 import archived_topology_hwp
 from archived_job_tables import (
@@ -203,6 +204,7 @@ def read_measurements(corpus, inventory):
         scattered_table = archived_scattered_table_hwp.matches(receipt_path, source)
         page_border = archived_page_border_hwp.matches(receipt_path, source)
         archived_shape = archived_7642_shapes.matches(receipt_path, source)
+        picture_control = archived_picture_controls.matches(receipt_path, source)
         twin_hwp = (receipt_path, source) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT)
         blank_scripts_report = (twin_hwp or inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
                                 or adapter_print_report(receipt_path, source)
@@ -212,13 +214,13 @@ def read_measurements(corpus, inventory):
                                 or form_defaults_print_report(receipt_path, source)
                                 or newsletter_image_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
-        desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or split_preprocess is not None
+        desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
                          or original_italic_print_report(receipt_path, source)
                          or control_7600_print_report(receipt_path, source) or hatch_review)
         original_wmf = receipt_path == RASTER_INPUTS and source in WMF_INPUTS
-        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or twin_print or scattered_table or page_border or archived_shape
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or twin_print or scattered_table or page_border or archived_shape or picture_control
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
@@ -411,6 +413,9 @@ def build(corpus, out, inventory, *, packet=None):
                 archive_note = (f'<p>The archived Print records Hangul 12.30 and the original physical pages. '
                                 f'Print patch, method, and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and PDF hashes</a></p>')
+            elif archived_picture_controls.matches(origin["path"], case["source"]):
+                archive_note = (f'<p>The original A4 page contains the two embedded pictures in the fixture. '
+                                f'Preprocessing unrecorded. <a href="{escape(url)}">Archived input and PDF hashes</a></p>')
             elif archived_page_border_hwp.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>The entire A4 Print contains the fixture text and its four-sided border. '
                                 f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
