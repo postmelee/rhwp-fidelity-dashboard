@@ -12,6 +12,7 @@ import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_october05_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
 import archived_semanticist_20261015
@@ -170,6 +171,7 @@ def read_measurements(corpus, inventory):
         attested_desktop = attested_desktop_print_report(receipt_path, source)
         integration_print = archived_integration_prints.matches(receipt_path, source)
         task1749_print = archived_task1749_prints.matches(receipt_path, source)
+        october05_print = archived_october05_prints.matches(receipt_path, source)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
                                               or archived_semanticist_20261015.matches(receipt_path, source)
@@ -186,6 +188,12 @@ def read_measurements(corpus, inventory):
                                                  else ("2020", archived_task1749_prints.UNKNOWN))
             if engine != required_engine:
                 raise ValueError("Print product differs from the archived input and PDF")
+            version_pattern = re.compile(re.escape(recorded_version))
+        elif october05_print:
+            recorded_version, recorded_mode, recorded_method = archived_october05_prints.print_conditions(source)
+            if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
+                    "2020", recorded_mode, recorded_method, type(recorded_method)):
+                raise ValueError("Print conditions differ from the October 5 archive")
             version_pattern = re.compile(re.escape(recorded_version))
         elif archived_2020:
             version_pattern = re.compile(re.escape(archived_no_lineseg_hwp.UNRECORDED))
@@ -210,6 +218,7 @@ def read_measurements(corpus, inventory):
                              or attested_desktop
                              or integration_print
                              or task1749_print
+                             or october05_print
                              or caption_ladder_print_report(receipt_path, source)
                              or bitmap_palette_print_report(receipt_path, source)
                              or numbering_print_report(receipt_path, source)
@@ -248,7 +257,7 @@ def read_measurements(corpus, inventory):
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
-        if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print
+        if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print or october05_print
                 or (hatch_review and printed["mode"] == HATCH_REVIEW_MODE)
                 or printed["mode"] in ("not recorded", "one-up"))):
             if archived_prints is None:
@@ -439,6 +448,12 @@ def build(corpus, out, inventory, *, packet=None):
                 if printed["hancom_version"] == archived_integration_prints.UNKNOWN:
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
+                                f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_october05_prints.matches(origin["path"], case["source"]):
+                if printed["hancom_version"] == archived_october05_prints.UNKNOWN:
+                    print_app = "Hancom 2020"
+                method = ("Method 0, one-up Print." if printed["method"] == 0 else "Print method and mode unrecorded.")
+                archive_note = (f'<p>{method} Preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
             elif (archived_semanticist_20261015.matches(origin["path"], case["source"])
                   or archived_legacy_chart_prints.matches(origin["path"], case["source"])):
