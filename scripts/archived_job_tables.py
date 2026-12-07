@@ -16,6 +16,7 @@ import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_font_and_layout_controls
 import archived_october05_prints
 import archived_october08_prints
 import archived_october19_prints
@@ -2077,6 +2078,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_font_and_layout_controls.matches(report, doc["input"]):
+        return archived_font_and_layout_controls.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_issue7620_cellbreak_prints.matches(report, doc["input"]):
         return archived_issue7620_cellbreak_prints.verify_print(doc, raw, read)
     if archived_pr9071_margin_prints.matches(report, doc["input"]):
