@@ -54,8 +54,11 @@ def verify_twinned_pages(first, second, count):
                         right.get_size(), right.get_rotation(), right_text.get_text_range()):
                     raise ValueError("The archived #3587 Print pages differ in geometry or text")
             for dpi in (96, 192):
-                images = [page.render(scale=dpi / 72).to_pil().convert("RGB") for page in (left, right)]
-                if images[0].tobytes() != images[1].tobytes():
-                    raise ValueError("The #3587 HWP Print differs from the self-contained HWPX Print")
-                digests.append(sha256(images[0].tobytes()).hexdigest())
+                with closing(left.render(scale=dpi / 72, prefer_bgrx=True)) as a:
+                    with closing(right.render(scale=dpi / 72, prefer_bgrx=True)) as b:
+                        first_hash = sha256(a.buffer).hexdigest()
+                        if (a.width, a.height, a.stride, a.format, first_hash) != (
+                                b.width, b.height, b.stride, b.format, sha256(b.buffer).hexdigest()):
+                            raise ValueError("The #3587 HWP Print differs from the self-contained HWPX Print")
+                        digests.append(first_hash)
     return digests
