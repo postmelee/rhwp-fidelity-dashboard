@@ -513,12 +513,20 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             cloud_note = (f'<p><a href="cloud-print.html#revision-{esc(sha)}">Cloud Print on this revision</a> · '
                           f'{cloud_paired:,} additional paths, {cloud_pages:,} paired pages in a separate execution environment.</p>')
         unique_card = ""
+        export_note = ""
         measurement_label = "Measured by both renderers"
-        if view == "overview" and run and (unique := run.get("unique_paired_docs", 0)) > paired:
+        if view == "overview" and run and "unique_paired_docs" in run:
+            unique = run["unique_paired_docs"]
             measurement_label = "Archived run coverage"
             unique_card = ('<div class="coverage-card coverage-unique"><span>Unique measured paths across execution environments</span>'
                            f'<strong>{unique:,} / {total:,} ({100 * unique / max(total, 1):.2f}%)</strong>'
-                           f'<small>{run["unique_paired_pages"]:,} all-page comparisons by both renderers</small></div>')
+                           f'<small>{run["unique_paired_pages"]:,} pages compared to independent Print by both renderers</small></div>')
+        if view == "overview" and run and run.get("paired_pdf_export_docs"):
+            export_note = (f'<p><a href="cohort-{run_key}.html#pdf-export-provenance">PDF Save As in the archived run</a> · '
+                           f'{run["paired_pdf_export_docs"]:,} paired paths, {run["paired_pdf_export_pages"]:,} pages '
+                           'excluded from independent Print coverage.</p>')
+        if run and run.get("paired_pdf_export_docs"):
+            measurement_label = "Archived run coverage"
         measurement_card = (f'<div class="coverage-card coverage-main"><span>{measurement_label}</span>'
                             f'<strong>{100 * paired / max(total, 1):.2f}%</strong>'
                             f'<progress aria-label="Completed by both renderers" value="{paired}" max="{max(total, 1)}"></progress>'
@@ -574,7 +582,8 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
                     href = f'cohort-{run_key}.html#page-{esc(low["document"])}-{low["page"]}'
                     print_check += (f'{scored - passed:,} had a page below 90%. '
                                     f'<a href="{href}">Lowest page ({renderer}, {minimum})</a>')
-            coverage += f'<h4>Whole-document Print check{primary_label}</h4><p>{print_check}</p>'
+            check_label = "Archived whole-document score check" if export_note else "Whole-document Print check"
+            coverage += f'<h4>{check_label}{primary_label}</h4><p>{print_check}</p>'
         actions = f'<div class="actions">{score_link}<a class="action" href="{inventory_url}">Browse corpus paths</a></div>'
         if view == "documents":
             sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true">'
@@ -584,7 +593,7 @@ def corpus_measurement_panel(inventory, groups, runs, *, view="renderers", print
             continue
         sections.append(f'<section class="surface" data-release="{sha}" data-preferred="true"><div class="surface-heading">'
                         f'<h3>Hancom Print fidelity</h3><span class="revision-label">{esc(tag)} · {esc(sha[:8])}</span></div>'
-                        + unique_card + coverage + cloud_note + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
+                        + unique_card + coverage + export_note + cloud_note + actions + table("Fidelity among scored pages · 96 DPI silhouette" + primary_label,
                                           ["Output path", "Completed paths", "Scored pages", "Median (%)",
                                            "P10 (%)", "Minimum (%)"], rows, cards=True)
                         + '</section>')
@@ -604,7 +613,7 @@ def revision_summary(release, runs, total):
         key = f'{run["run_id"]}-{run["attempt"]}'
         cards.append(f'<a class="revision-card" data-revision-overview href="cohort-{key}.html" '
                      f'data-revision="{esc(sha)}"><span>{label}</span><b>{esc(tag)} · {esc(sha[:8])}</b>'
-                     f'<strong>{paired:,}/{total:,} <small>paired paths</small></strong></a>')
+                     f'<strong>{paired:,}/{total:,} <small>archived paired paths</small></strong></a>')
     return '<div class="revision-grid">' + "".join(cards) + '</div>' if cards else ""
 
 

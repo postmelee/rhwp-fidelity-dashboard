@@ -4,6 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from core import BACKENDS, CANVAS_INVALID_STYLE, canonical, coverage, digest, read_json, stats, write_json
+from pdf_export_provenance import pdf_export_origin
 from receipt_archive import validate_archive
 from receipt_cohort import contract
 
@@ -19,6 +20,7 @@ def summarize(record, current_inputs=None):
     counts = {b: coverage({"documents": rows[b]}, record["docs"]) for b in BACKENDS}
     paired_docs = 0
     paired_paths = {}
+    paired_pdf_exports = {}
     current_ready_targeted = 0
     current_ready_paired = 0
     all_pages_above_floor = 0
@@ -38,7 +40,12 @@ def summarize(record, current_inputs=None):
             current_ready_targeted += 1
             current_ready_paired += int(complete_pair)
         if complete_pair:
-            paired_paths[doc["path_sha256"]] = (doc["source_sha256"], doc["pages"])
+            path = doc["path_sha256"]
+            origin = pdf_export_origin(path, doc["source_sha256"], doc["pdf_sha256"])
+            if origin:
+                paired_pdf_exports[key] = (doc["pages"], origin)
+            else:
+                paired_paths[path] = (doc["source_sha256"], doc["pages"])
             score, page_number, backend = min((score, page_number, backend)
                                               for backend, page_scores in zip(BACKENDS, scores)
                                               for page_number, score in page_scores.items())
@@ -59,7 +66,7 @@ def summarize(record, current_inputs=None):
                             "path_sha256": doc["path_sha256"]})
     summary = {"by_backend": counts, "paired_docs": paired_docs, "paired_pages": paired_pages,
                "docs_at_or_above_90": all_pages_above_floor, "lowest_below_90": lowest, "pages": details,
-               "paired_paths": paired_paths}
+               "paired_paths": paired_paths, "paired_pdf_exports": paired_pdf_exports}
     if current_inputs is not None:
         summary["current_ready_paths_targeted_here"] = current_ready_targeted
         summary["current_ready_paths_paired_here"] = current_ready_paired
@@ -123,7 +130,7 @@ def additional_cloud_coverage(record, packet):
         if case["engine_sha"] != record["engine_sha"] or case["measurement"]["protocol"] != record["protocol"]:
             continue
         path = digest(case["source"].encode("utf-8"))
-        if path not in targeted:
+        if path not in targeted and not pdf_export_origin(path, case["source_sha256"], case["pdf_sha256"]):
             pages_by_path.setdefault(path, set()).add(case["print"]["pages"])
     unambiguous = [next(iter(pages)) for pages in pages_by_path.values() if len(pages) == 1]
     if not unambiguous:
@@ -138,7 +145,8 @@ def add_revision_coverage(archive, paired, packet, inventory_revision):
             if "evidence" in case:
                 key = (case["engine_sha"], inventory_revision, case["measurement"]["protocol"])
                 path = digest(case["source"].encode("utf-8"))
-                paired[key][path].add((case["source_sha256"], case["print"]["pages"]))
+                if not pdf_export_origin(path, case["source_sha256"], case["pdf_sha256"]):
+                    paired[key][path].add((case["source_sha256"], case["print"]["pages"]))
     totals = {}
     for (engine, corpus, protocol), paths in paired.items():
         if corpus == inventory_revision:
@@ -180,13 +188,19 @@ def build(folder, out, inventory, current_inputs=None, *, cloud_print=None):
         checkpoint_path = "cohort-checkpoints/" + run_key + ".json"
         checkpoint_index, _ = build_checkpoints(record)
         write_json(out / checkpoint_path, checkpoint_index)
-        headline = {k: v for k, v in summary.items() if k not in {"pages", "paired_paths"}}
+        headline = {k: v for k, v in summary.items() if k not in {"pages", "paired_paths", "paired_pdf_exports"}}
         other_workers = record.get("shard_execution", {}).get("other_environments", {})
         observed = other_worker_coverage(record, ready_for_run) if other_workers else {}
         key = (record["engine_sha"], record["corpus_sha"], record["protocol"])
+        eligible = paired[key]
+        pdf_exports = {}
         for part in (summary, *observed.values()):
             for path, identity in part["paired_paths"].items():
-                paired[key][path].add(identity)
+                eligible[path].add(identity)
+            pdf_exports.update(part["paired_pdf_exports"])
+        if pdf_exports:
+            headline["paired_pdf_export_docs"] = len(pdf_exports)
+            headline["paired_pdf_export_pages"] = sum(pages for pages, _ in pdf_exports.values())
         if "shard_execution" in record:
             headline["multiple_worker_environments"] = bool(other_workers)
             keys = ["paired_docs", "paired_pages"]
@@ -241,11 +255,18 @@ def build(folder, out, inventory, current_inputs=None, *, cloud_print=None):
                            [[slot, observed[slot]["paired_docs"], observed[slot]["paired_pages"],
                              item["worker"]["runner_environment_sha256"], item["worker"]["numeric"]["attempt"],
                              item["upload"]["job_id"]] for slot, item in sorted(other_workers.items())], cards=True)
+        if pdf_exports:
+            links += '<p id="pdf-export-provenance">The archived scores include PDF Save As exports. These pairs are excluded from independent Print coverage.</p>'
+            links += "<ul>" + "".join(
+                f'<li><a href="#page-{esc(doc)}-1">{esc(doc)} · {pages:,} pages</a> · '
+                f'<a href="{esc(origin, quote=True)}">Archived conversion script</a></li>'
+                for doc, (pages, origin) in sorted(pdf_exports.items())) + "</ul>"
         primary_label = "Primary worker environment · " if other_workers else ""
         registry = "tests/fixtures/oracle_page_count_verified_references.json"
         registry_url = f'https://github.com/edwardkim/rhwp/blob/{record["corpus_sha"]}/{registry}'
         tag = esc(record["tag"])
-        body = (f'<p>{("Development branch" if tag == "devel" else "Release")} {tag} · <code>{record["engine_sha"][:12]}</code> · Hancom Print · 96 DPI · 2 px</p>'
+        reference_label = "Archived PDF references" if pdf_exports else "Hancom Print"
+        body = (f'<p>{("Development branch" if tag == "devel" else "Release")} {tag} · <code>{record["engine_sha"][:12]}</code> · {reference_label} · 96 DPI · 2 px</p>'
                 f'<p>{primary_label}Paired documents {summary["paired_docs"]}/{len(record["docs"])} · '
                 f'Paired pages {summary["paired_pages"]}/{len(rows)}. Matching page counts required for score differences.</p>'
                 f'<p><a id="cohort-record" href="{name}">Numeric record and producer hashes</a> · '

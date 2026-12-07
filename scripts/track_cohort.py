@@ -7,6 +7,7 @@ from core import HASH, KEY, PROTOCOL, SHA, canonical, digest, match, read_json, 
 from indexed_print import admit, pinned_blob_lookup, read_snapshots, receipt_identity, snapshot, snapshot_sha, validate_snapshot
 from registered_print_queue import fetch
 from pipeline import api, ledger_repository, resolve_ref, stable_releases
+from pdf_export_provenance import pdf_export_origin
 from receipt_archive import STAGES, persist_records, validate_archive
 from receipt_cohort import CONFIG, contract, measure
 from track_checkpoint import recover
@@ -146,9 +147,13 @@ def tracked_config(intake=None, *, config_path=None):
             if conditions.keys() & row.keys():
                 raise ValueError("Grouped Print document redefines shared conditions")
             config["documents"].append({**conditions, **row})
+    config["documents"] = [doc for doc in config["documents"]
+                           if not pdf_export_origin(digest(doc["input"].encode()), doc["source_sha256"], doc["pdf_sha256"])]
     if intake:
         known = {doc["input"]: doc for doc in config["documents"]}
         for doc in validate_snapshot(intake, config["corpus_sha"])["documents"]:
+            if pdf_export_origin(digest(doc["input"].encode()), doc["source_sha256"], doc["pdf_sha256"]):
+                continue
             prior = known.get(doc["input"])
             if prior is None:
                 config["documents"].append(doc)

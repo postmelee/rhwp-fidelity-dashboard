@@ -26,6 +26,7 @@ from core import BACKENDS, HASH, PROTOCOL, SHA, digest, exact, integer, match, r
 from corpus_inventory import ROOTS
 from diagnostic_print_contract import RASTER_INPUTS, WMF_INPUTS
 from indexed_print import BUILD, DRIVER_2024, MODES, relative
+from pdf_export_provenance import pdf_export_origin
 from preview_presentation import table
 from recovered_print_tables import MICROSOFT_ONE_UP, TITLE_DESKTOP
 
@@ -123,6 +124,8 @@ def read_measurements(corpus, inventory):
         optional = "".join(f" {field}" for field in ("evidence", "receipt_origin", "reused_print_from") if field in case)
         exact(case, fields + optional)
         source = frozen_source(case, sources)
+        if pdf_export_origin(digest(source.encode()), case["source_sha256"], case["pdf_sha256"]):
+            raise ValueError("PDF Save As export cannot be published as Cloud Print")
         key = (source, match(HASH, case["pdf_sha256"]), match(SHA, case["engine_sha"]))
         if key in identities:
             raise ValueError("Duplicate Cloud Print measurement")

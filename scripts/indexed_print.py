@@ -12,6 +12,7 @@ from zipfile import BadZipFile, ZipFile
 
 from core import HASH, SHA, canonical, digest, exact, integer, match, read_json
 from corpus_inventory import ROOTS
+from pdf_export_provenance import pdf_export_origin
 from registered_print_queue import fetch
 from stable_preflight import tree_entries
 
@@ -296,6 +297,9 @@ def admit(config, revision, read, lookup, pdf_pages=count_pdf_pages, *, allow_mi
                     statuses["outside_pinned_inventory"] += 1
                     continue
                 _, pages, size = print_fields(row, entry["format"])
+                if pdf_export_origin(digest(name.encode()), row["input_sha256"], row["pdf_sha256"]):
+                    statuses["pdf_save_as_export"] += 1
+                    continue
                 source = checked_asset(read, config["corpus_sha"], name, row["input_sha256"])
                 compat = layout_source(source, row)
                 reference = checked_asset(read, revision, pdf, row["pdf_sha256"])
