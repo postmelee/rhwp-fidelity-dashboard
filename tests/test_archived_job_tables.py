@@ -9,6 +9,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from archived_next10_formula import split_command
+from archived_topology_hwp import FOLDER as TOPOLOGY_FOLDER, REPORT as TOPOLOGY_REPORT, matches as topology_matches, own_print
 from archived_job_tables import (
     ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
     ADAPTER_PRINT, ADAPTER_PRINT_INPUTS, PARTIAL_TABLE_INPUT, PARTIAL_TABLE_PDF, PARTIAL_TABLE_PRINT,
@@ -51,6 +53,27 @@ from archived_job_tables import (
 
 class ArchivedJobTables(unittest.TestCase):
     job = "7406833f-6967-4017-8f61-704919008318"
+
+    def test_topology_hwp_requires_its_own_independent_print(self):
+        path = f"{TOPOLOGY_FOLDER}/edited/colspan-into.hwp"
+        original = dict(input="edited/colspan-into.hwp", sha256="a" * 64,
+                        reproducedSha256="a" * 64, identical=True)
+        receipt = dict(printedInput=path, printedInputSha256=original["sha256"], source="automated Hancom Print",
+                       engine="2020", hancomVersion="11.0.0.9136", printMethod=0,
+                       outputMode="hancom2020_pdf_driver_one_up", pageCount=1)
+        archive = {"generatedInputs": [original], "independentPrints": [receipt]}
+        self.assertTrue(topology_matches(TOPOLOGY_REPORT, path))
+        self.assertFalse(topology_matches(TOPOLOGY_REPORT, path + "x"))
+        self.assertEqual(own_print(archive, path), (original, receipt))
+        archive["independentPrints"] = [dict(receipt, printedInput=path + "x")]
+        with self.assertRaises(ValueError):
+            own_print(archive, path)
+
+    def test_next10_formula_allows_only_reviewed_table_commands(self):
+        self.assertEqual(split_command("=AVG(A6:C6)??%.2f,;;2.00"), ("=AVG(A6:C6)", "%.2f,", "2.00"))
+        for command in ("=SUM(OtherSheet!A6)??%g,;;1", "=DATE(2026)??%g,;;1", "=A6??%s;;anything"):
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                split_command(command)
 
     def test_marker_archival_binding_requires_printed_input_identity(self):
         source = sorted(LINE_SEG_MARKER_PATHS)[0]
