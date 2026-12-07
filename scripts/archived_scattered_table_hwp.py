@@ -16,8 +16,6 @@ def matches(report, source):
 
 
 def verify_print(doc, raw, read):
-    import pypdfium2
-
     keys = ("pdf", "hancom", "hancom_version", "compat", "pages", "print_method", "print_mode", "input_preprocess")
     expected = (PDF, "2024", "13.0.0.3622", "2024", PAGES, "not recorded", "not recorded", "not recorded")
     if (not matches(doc["reference_evidence"], doc["input"])
@@ -38,6 +36,9 @@ def verify_print(doc, raw, read):
              for stream, filename in BLANK_STREAMS.items()}
     blank["DocOptions/_LinkDoc"] = bytes(524)
     verify_self_contained_hwp(source, blank)
+
+    import pypdfium2
+
     with pypdfium2.PdfDocument(reference) as printed:
         if (len(reference), len(printed), printed.get_metadata_value("Creator"), printed.get_metadata_value("Producer")) != (
                 doc["pdf_bytes"], PAGES, "Hwp 2024 13.0.0.3622", "Hancom PDF 1.3.0.550"):
