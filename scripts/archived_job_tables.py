@@ -14,6 +14,7 @@ from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotat
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_next10_edited_hwp
 import archived_number_shapes_hwp
 import archived_7642_shapes
 import archived_page_border_hwp
@@ -2056,6 +2057,8 @@ def verify_archived_table_job(doc, raw, read):
     report = doc["reference_evidence"]
     if (report, doc["input"]) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT):
         return verify_coanchored_hwp_print(doc, raw, read)
+    if archived_next10_edited_hwp.matches(report, doc["input"]):
+        return archived_next10_edited_hwp.verify_print(doc, raw, read)
     if archived_next10_hwp.matches(report, doc["input"]):
         return archived_next10_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_form_title_hwp.matches(report, doc["input"]):
