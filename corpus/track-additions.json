@@ -16652,6 +16652,44 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-9cd23fe456021cc0",
+      "input": "samples/pr9071/master-frame-controls/reverse.hwpx",
+      "compat": "2022",
+      "source_sha256": "3dc0b304cd93bf3cdf047a86fb285e7c61a343bb51278de779b6817bacbad47d",
+      "pdf": "pdf/pr9071/master-frame-controls/reverse-2020.pdf",
+      "pdf_sha256": "ec9b2b0d7da4015bc3f1e69ea3132832cc84e2ab69ac5480572db29ba0fa9e30",
+      "pages": 3,
+      "pdf_bytes": 13076,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/pr9071/focused-results.json",
+      "reference_evidence_sha256": "6725ba5353468058ddaa85f167395700e961b4ac31649f1ca273c04094808a1c",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": "not recorded",
+      "print_mode": "one-up",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-e4766d970c755bd5",
+      "input": "samples/pr9071/master-frame-controls/symmetric.hwpx",
+      "compat": "2022",
+      "source_sha256": "5633e14ac5deee323da77ceae325385b4a9ec27ebfe0afcd1eeecd2a079a2d13",
+      "pdf": "pdf/pr9071/master-frame-controls/symmetric-2020.pdf",
+      "pdf_sha256": "be1176b7787b2a406ff6ec94e1696e3ef46d12e0423679bc2d997aa238805240",
+      "pages": 3,
+      "pdf_bytes": 13058,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/pr9071/focused-results.json",
+      "reference_evidence_sha256": "6725ba5353468058ddaa85f167395700e961b4ac31649f1ca273c04094808a1c",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": "not recorded",
+      "print_mode": "one-up",
+      "input_preprocess": "not recorded"
     }
   ]
 }
