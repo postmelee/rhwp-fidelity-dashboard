@@ -29,6 +29,7 @@ import archived_leading_tracking_print
 import archived_independent_layout_diagnostics
 import archived_equation_exam_original_prints
 import archived_november_authored_table_prints
+import archived_november_page_layout_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -2086,6 +2087,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_november_page_layout_prints.matches(report, doc["input"]):
+        return archived_november_page_layout_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_november_authored_table_prints.matches(report, doc["input"]):
         return archived_november_authored_table_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_equation_exam_original_prints.matches(report, doc["input"]):

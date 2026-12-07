@@ -25,6 +25,7 @@ import archived_leading_tracking_print
 import archived_independent_layout_diagnostics
 import archived_equation_exam_original_prints
 import archived_november_authored_table_prints
+import archived_november_page_layout_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -192,7 +193,8 @@ def read_measurements(corpus, inventory):
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,
-                                                     archived_november_authored_table_prints)
+                                                     archived_november_authored_table_prints,
+                                                     archived_november_page_layout_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -218,7 +220,8 @@ def read_measurements(corpus, inventory):
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,
-                                                     archived_november_authored_table_prints) else "2020")
+                                                     archived_november_authored_table_prints,
+                                                     archived_november_page_layout_prints) else "2020")
             if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
                     required_engine, recorded_mode, recorded_method, type(recorded_method)):
                 raise ValueError("Print conditions differ from the original layout archive")
@@ -481,6 +484,10 @@ def build(corpus, out, inventory, *, packet=None):
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_november_page_layout_prints.matches(origin["path"], case["source"]):
+                print_app = f'Hancom {printed["engine"]}'
+                archive_note = ('<p>Independent Print of the exact archived page-layout source. '
+                                f'<a href="{escape(url)}">Original source and Print association</a></p>')
             elif archived_november_authored_table_prints.matches(origin["path"], case["source"]):
                 print_app = f'Hancom {printed["engine"]}'
                 archive_note = ('<p>Independent Print of the original authored table control. '
