@@ -19,6 +19,7 @@ import archived_integration_prints
 import archived_october05_prints
 import archived_october08_prints
 import archived_october19_prints
+import archived_issue7620_cellbreak_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -2076,6 +2077,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_issue7620_cellbreak_prints.matches(report, doc["input"]):
+        return archived_issue7620_cellbreak_prints.verify_print(doc, raw, read)
     if archived_pr9071_margin_prints.matches(report, doc["input"]):
         return archived_pr9071_margin_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_october19_prints.matches(report, doc["input"]):
