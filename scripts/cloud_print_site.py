@@ -9,6 +9,7 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, ORIGINAL_PAPER_PRINT, SAVED_INPUT_REPORTS,
+    SAEMANGEUM_PRINT_INPUT, SAEMANGEUM_PRINT_PR, SAEMANGEUM_PRINT_REPORT,
     inert_hwp5_report, issue665_print_case,
     adapter_print_report, attested_desktop_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
     control_7600_print_report, form_defaults_print_report, giant_cell_print_report, HATCH_REVIEW_MODE, hatch_review_print_report,
@@ -371,7 +372,12 @@ def build(corpus, out, inventory, *, packet=None):
             origin = case["receipt_origin"]
             url = f'https://github.com/edwardkim/rhwp/blob/{origin["revision"]}/{quote(origin["path"])}'
             archive_note = f'<p><a href="{escape(url)}">Archived Print evidence</a></p>'
-            if origin["path"] == LEGACY_HWP3_PRINT:
+            if (origin["path"], case["source"]) == (SAEMANGEUM_PRINT_REPORT, SAEMANGEUM_PRINT_INPUT):
+                author_url = f"https://github.com/edwardkim/rhwp/pull/{SAEMANGEUM_PRINT_PR}"
+                archive_note = (f'<p>Print method and preprocessing unrecorded. '
+                                f'<a href="{author_url}">Operator’s Print statement</a> · '
+                                f'<a href="{escape(url)}">Archived source and PDF hashes</a></p>')
+            elif origin["path"] == LEGACY_HWP3_PRINT:
                 archive_note = (f'<p>Original HWP 3.0 with 13 embedded pictures. Preprocessing was not recorded. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
             elif inert_hwp5_report(origin["path"], case["source"]):
@@ -383,8 +389,10 @@ def build(corpus, out, inventory, *, packet=None):
             if "reused_print_from" in case:
                 archive_note = (f'<p>Reused independent Print from <code>{escape(case["reused_print_from"])}</code>. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
-        if printed["engine"] == "2022":
-            print_profile = "manual Print · mode not recorded"
+        if printed["mode"] == "not recorded":
+            manual = printed["engine"] == "2022" or ("receipt_origin" in case and attested_desktop_print_report(
+                case["receipt_origin"]["path"], case["source"]))
+            print_profile = ("manual Print" if manual else "Print") + " · mode not recorded"
         else:
             driver = ("Microsoft Print to PDF" if printed["mode"] == MICROSOFT_ONE_UP
                       else f'service profile {printed["engine"]}')
