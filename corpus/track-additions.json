@@ -13163,6 +13163,25 @@
       "print_mode": "frame_print_to_pdf_ex_one_up",
       "input_preprocess": "scripts_disabled",
       "job_id": "66828f45-81e5-4359-854b-02ef0d61e01e"
+    },
+    {
+      "id": "archived-saved-80f8f8b0fa90996a",
+      "input": "samples/issue8737/156667654_saemangeum_press_release.hwpx",
+      "compat": "2024",
+      "source_sha256": "57d115d6681d3f527942a58612050a3eecbde793ef07edf577a30e1ffc743a26",
+      "pdf": "pdf/issue8737/156667654_saemangeum_press_release-2024.pdf",
+      "pdf_sha256": "8df0668656443e3ddef086a5044e31e23ccf5ab1fd48a65b45fc7d1ab2c214e4",
+      "pages": 2,
+      "pdf_bytes": 158124,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/planet6897_remaining39_20261111/inputs-committed.json",
+      "reference_evidence_sha256": "9f75db4d664b9b8ac1cb7a851498f36cf1dbff344c7b67ff4c2a9ff3884f8d23",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.564",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

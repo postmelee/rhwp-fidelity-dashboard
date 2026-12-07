@@ -1732,9 +1732,14 @@ R38_DESKTOP_PRINT_REPORTS = "mydocs/pr/assets/planet6897_20261106/final-r38/prim
 OPERATOR_DESKTOP_PRINT_REPORT = "mydocs/pr/assets/planet6897_20261116/claim-input-audit.json"
 ANNOTATED_DESKTOP_REPORT = "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json"
 ANNOTATED_DESKTOP_REVIEW = "mydocs/pr/assets/planet6897_integration_20261114/README.md"
+SAEMANGEUM_PRINT_INPUT = "samples/issue8737/156667654_saemangeum_press_release.hwpx"
+SAEMANGEUM_PRINT_REPORT = "mydocs/pr/assets/planet6897_remaining39_20261111/inputs-committed.json"
+SAEMANGEUM_PRINT_PDF = "pdf/issue8737/156667654_saemangeum_press_release-2024.pdf"
+SAEMANGEUM_PRINT_PR = 8740
 OPERATOR_HWPX_WITH_STOCK_SCRIPTS = "samples/issue9073/veterans_summer_support_press_release.hwpx"
 PAIRED_REVIEW_DESKTOP_PRINTS = {f"mydocs/pr/archives/pr_{pr}_review.md" for pr in (8932, 8936, 8938, 8959, 8974, 8987, 9004)}
 ATTESTED_DESKTOP_PRINTS = {
+    SAEMANGEUM_PRINT_INPUT: (SAEMANGEUM_PRINT_REPORT, SAEMANGEUM_PRINT_PDF, 2),
     "samples/hwpx/issue_1133.hwpx": (
         "mydocs/pr/archives/semanticist21_20261008_integrated_review.md", "pdf/hwpx/issue_1133.pdf", 3),
     "samples/issue8596/certificate_table.hwpx": (
@@ -1801,6 +1806,16 @@ def attested_desktop_print_report(report, source):
 
 
 def attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, note):
+    if (report, path) == (SAEMANGEUM_PRINT_REPORT, SAEMANGEUM_PRINT_INPUT):
+        # The original PR identifies the operator's Print. The reviewed Git inventory
+        # binds both of that PR's files to the public bytes.
+        rows = [row for row in json.loads(note)["records"] if row["key"] == "pr8740-156667654_saemangeum_press_release"]
+        if not all(row["prs"] == [SAEMANGEUM_PRINT_PR] and row["status"] == "verified" and row["committed"] is True
+                   for row in rows):
+            return False
+        return sorted((row["kind"], row["path"], row["sha256"]) for row in rows) == [
+            ("hwp", path, source_sha), ("pdf", reference, pdf_sha),
+        ]
     lines = note.splitlines()
     source_name = PurePosixPath(path).name
     pdf_name = PurePosixPath(reference).name
@@ -1847,11 +1862,14 @@ def verify_attested_desktop_print(doc, raw, read):
 
     path, revision = doc["input"], doc["reference_revision"]
     report, reference, pages, *local_fields = ATTESTED_DESKTOP_PRINTS[path]
-    year, version, producer = ("2020", "11.0.0.9083", "Hancom PDF 1.3.0.550") if path == "samples/hwpx/issue_1133.hwpx" else (
-        "2022", "12.0.0.4547", "Hancom PDF 1.3.0.547")
+    year, version, producer, compat = "2022", "12.0.0.4547", "Hancom PDF 1.3.0.547", "2022"
+    if path == "samples/hwpx/issue_1133.hwpx":
+        year, version, producer = "2020", "11.0.0.9083", "Hancom PDF 1.3.0.550"
+    elif path == SAEMANGEUM_PRINT_INPUT:
+        year, version, compat = "2024", "13.0.0.564", "2024"
     fields = ("reference_evidence", "pdf", "pages", "hancom", "hancom_version", "compat",
               "print_mode", "print_method", "input_preprocess")
-    expected = (report, reference, pages, year, version, "2022", "not recorded", "not recorded", "not recorded")
+    expected = (report, reference, pages, year, version, compat, "not recorded", "not recorded", "not recorded")
     if tuple(doc[name] for name in fields) != expected or doc.get("job_id") is not None:
         raise ValueError("Attested desktop Print conditions differ")
     source_sha, pdf_sha = doc["source_sha256"], doc["pdf_sha256"]
