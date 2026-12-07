@@ -20,6 +20,7 @@ import archived_october19_prints
 import archived_issue7620_cellbreak_prints
 import archived_pr7704_reflow_prints
 import archived_preservation_control_prints
+import archived_regression_2024_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -184,7 +185,7 @@ def read_measurements(corpus, inventory):
                                                      archived_october19_prints, archived_pr9071_margin_prints,
                                                      archived_issue7620_cellbreak_prints, archived_font_and_layout_controls,
                                                      archived_pr7704_reflow_prints, archived_equation_saved_prints,
-                                                     archived_preservation_control_prints)
+                                                     archived_preservation_control_prints, archived_regression_2024_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -207,7 +208,7 @@ def read_measurements(corpus, inventory):
             recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(source)
             required_engine = (layout_archive.print_engine(source)
                                if layout_archive in (archived_font_and_layout_controls, archived_equation_saved_prints,
-                                                     archived_preservation_control_prints) else "2020")
+                                                     archived_preservation_control_prints, archived_regression_2024_prints) else "2020")
             if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
                     required_engine, recorded_mode, recorded_method, type(recorded_method)):
                 raise ValueError("Print conditions differ from the original layout archive")
@@ -468,6 +469,10 @@ def build(corpus, out, inventory, *, packet=None):
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_regression_2024_prints.matches(origin["path"], case["source"]):
+                print_app = "Hancom 2024"
+                archive_note = (f'<p>One-up Print from the unchanged original. Print method 0. Installed build and preprocessing unrecorded. '
+                                f'<a href="{escape(url)}">Archived Print job and input and PDF hashes</a></p>')
             elif archived_preservation_control_prints.matches(origin["path"], case["source"]):
                 print_app = f'Hancom {printed["engine"]}'
                 archive_note = ('<p>Independent Print of the exact archived layout control. Installed build, Print method, '
