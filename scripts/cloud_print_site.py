@@ -12,6 +12,7 @@ import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_task1749_prints
 import archived_legacy_chart_prints
 import archived_semanticist_20261015
 import archived_next10_edited_hwp
@@ -168,6 +169,7 @@ def read_measurements(corpus, inventory):
         engine = match(re.compile(r"2020|2022|2024"), printed["engine"])
         attested_desktop = attested_desktop_print_report(receipt_path, source)
         integration_print = archived_integration_prints.matches(receipt_path, source)
+        task1749_print = archived_task1749_prints.matches(receipt_path, source)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
                                               or archived_semanticist_20261015.matches(receipt_path, source)
@@ -179,10 +181,11 @@ def read_measurements(corpus, inventory):
         major, mode = MODES.get(engine, ("12", "not recorded"))
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
         version_pattern = BUILD
-        if integration_print:
-            _, _, required_engine, recorded_version = archived_integration_prints.ARCHIVE[source]
+        if integration_print or task1749_print:
+            required_engine, recorded_version = (archived_integration_prints.ARCHIVE[source][2:] if integration_print
+                                                 else ("2020", archived_task1749_prints.UNKNOWN))
             if engine != required_engine:
-                raise ValueError("Integration Print product differs from the archived input and PDF")
+                raise ValueError("Print product differs from the archived input and PDF")
             version_pattern = re.compile(re.escape(recorded_version))
         elif archived_2020:
             version_pattern = re.compile(re.escape(archived_no_lineseg_hwp.UNRECORDED))
@@ -206,6 +209,7 @@ def read_measurements(corpus, inventory):
                              or partial_table_print_report(receipt_path, source)
                              or attested_desktop
                              or integration_print
+                             or task1749_print
                              or caption_ladder_print_report(receipt_path, source)
                              or bitmap_palette_print_report(receipt_path, source)
                              or numbering_print_report(receipt_path, source)
@@ -430,7 +434,8 @@ def build(corpus, out, inventory, *, packet=None):
             elif archived_7642_shapes.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>The entire A4 Print contains the isolated fixture artwork and text. '
                                 f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
-            elif archived_integration_prints.matches(origin["path"], case["source"]):
+            elif (archived_integration_prints.matches(origin["path"], case["source"])
+                  or archived_task1749_prints.matches(origin["path"], case["source"])):
                 if printed["hancom_version"] == archived_integration_prints.UNKNOWN:
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
