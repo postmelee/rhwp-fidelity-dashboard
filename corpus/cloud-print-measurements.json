@@ -23204,6 +23204,118 @@
           "wasm": "1ed1b025a17a36a898db818a96d72f99a36f8437238a82539f980557a95c5d8a"
         }
       }
+    },
+    {
+      "source": "samples/issue9026/press_release_orphan_hidden_end.hwpx",
+      "source_blob": "232e260aebf0476d8aa5b56e39e0e6335b16e97d",
+      "source_sha256": "8e255a1553285f012815d773d229ee8ffdda4cb3d054cb478694f1fe292c5475",
+      "pdf_sha256": "28b12eac8681b3da4583aaea015b1655b7336b9734a233baba1028541f925214",
+      "receipt_sha256": "5e8d42c2c76af6230127db287a6f05a2f6774c52606bbc4bc5b604ffa934886a",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2022",
+        "hancom_version": "12.0.0.4547",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9992,
+          9548,
+          9992,
+          9919,
+          9999,
+          9933,
+          9620,
+          9994
+        ],
+        "wasm": [
+          9956,
+          9539,
+          9993,
+          9988,
+          9999,
+          9942,
+          9637,
+          9993
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "a80e4189bc6ff8cfb03a9bf754c5efb1922bbc409e4b0995bc23ba64de8d04b9",
+        "tsv_sha256": {
+          "native": "be169f26f04fd2227b60e44c1fa3118a8d876a0d3f57dda9e293ea750f625f04",
+          "wasm": "ec3d40c700fc3521d8a2556aa1f01f4e60aac36999b1e47d069c246f62ef182d"
+        },
+        "manifest_sha256": {
+          "native": "a9590a68a785f74cc3eae5da8e15b675cf970db708a66e3fb8c810d9871507b2",
+          "wasm": "ced6ce1a262ef1e5b4fd1017fba9d1630f42b405bf30fd87153ae6594421ccec"
+        }
+      }
+    },
+    {
+      "source": "samples/issue9026/press_release_repeated_hidden_end.hwpx",
+      "source_blob": "c64eaca0b33bf957cad03093ef76d706b5887482",
+      "source_sha256": "fd3775bbbd4f8da5e8b78608a8ee4f084c822fd04941e8762b21a4d02b013310",
+      "pdf_sha256": "0e3d4d72f4eaa8a82a03b5e7d4a1d8c91862ca5959139ee698e99538373b1b14",
+      "receipt_sha256": "5e8d42c2c76af6230127db287a6f05a2f6774c52606bbc4bc5b604ffa934886a",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2022",
+        "hancom_version": "12.0.0.4547",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 5
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9992,
+          9996,
+          9984,
+          9996,
+          9731
+        ],
+        "wasm": [
+          9981,
+          9994,
+          9982,
+          9996,
+          9691
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "d4b83ed5c3631cd60cc53da76d1c30cfdfe846589e59715c744559274a738449",
+        "tsv_sha256": {
+          "native": "cb2824b600095d23bc1c9938c8aff1c41781d4f69306f4401d14b303575ce75d",
+          "wasm": "24dad786fb1788775e095c9515c075eecb2eb260cefba69345d01c0bb4782440"
+        },
+        "manifest_sha256": {
+          "native": "4b2f8237aa20474317f4e0170b3e01cc6913d9d3c2b0d4c0328b1208506696a5",
+          "wasm": "ed51f1867de1573529f42dc7c35652ff39f638b57ce65d135b349a3b63d2121d"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

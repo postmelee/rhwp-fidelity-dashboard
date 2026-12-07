@@ -13020,6 +13020,44 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-f9129aaa01dc956a",
+      "input": "samples/issue9026/press_release_orphan_hidden_end.hwpx",
+      "compat": "2022",
+      "source_sha256": "8e255a1553285f012815d773d229ee8ffdda4cb3d054cb478694f1fe292c5475",
+      "pdf": "pdf/issue9026/press_release_orphan_hidden_end-hwpx-2020.pdf",
+      "pdf_sha256": "28b12eac8681b3da4583aaea015b1655b7336b9734a233baba1028541f925214",
+      "pages": 8,
+      "pdf_bytes": 2015679,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json",
+      "reference_evidence_sha256": "5e8d42c2c76af6230127db287a6f05a2f6774c52606bbc4bc5b604ffa934886a",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.4547",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-a27a3984d83c6902",
+      "input": "samples/issue9026/press_release_repeated_hidden_end.hwpx",
+      "compat": "2022",
+      "source_sha256": "fd3775bbbd4f8da5e8b78608a8ee4f084c822fd04941e8762b21a4d02b013310",
+      "pdf": "pdf/issue9026/press_release_repeated_hidden_end-print-2022.pdf",
+      "pdf_sha256": "0e3d4d72f4eaa8a82a03b5e7d4a1d8c91862ca5959139ee698e99538373b1b14",
+      "pages": 5,
+      "pdf_bytes": 931029,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json",
+      "reference_evidence_sha256": "5e8d42c2c76af6230127db287a6f05a2f6774c52606bbc4bc5b604ffa934886a",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.4547",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

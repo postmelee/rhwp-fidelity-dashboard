@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 import zlib
 
+from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotations
 from archived_hwpx_controls import verified_filled_field_nodes
 from archived_split_print import split_print_preprocess, verify_split_print
 from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
@@ -814,7 +815,7 @@ def caption_ladder_print_report(report, source):
     return report == CAPTION_LADDER_REPORT and source == CAPTION_LADDER_INPUT
 
 
-def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_hashes=None):
+def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_hashes=None, validate_contextual_start=None):
     """Check that the archived HWPX does not depend on its original path."""
     verify_content(source, known_script_hashes)
     checked_fields = 0
@@ -828,7 +829,10 @@ def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_ha
                 root = ElementTree.fromstring(package.read(part))
             except ElementTree.ParseError as error:
                 raise ValueError("Archived HWPX has malformed metadata") from error
-            local_nodes = verified_filled_field_nodes(root) if local_field_count else set()
+            if validate_contextual_start is not None:
+                local_nodes = verified_filled_field_nodes(root, validate_contextual_start)
+            else:
+                local_nodes = verified_filled_field_nodes(root) if local_field_count else set()
             checked_fields += len(local_nodes) // 2
             for node in root.iter():
                 tag = node.tag.lower().rsplit("}", 1)[-1]
@@ -1705,6 +1709,8 @@ def wrapping_print_report(report, source):
 
 R38_DESKTOP_PRINT_REPORTS = "mydocs/pr/assets/planet6897_20261106/final-r38/primary/native"
 OPERATOR_DESKTOP_PRINT_REPORT = "mydocs/pr/assets/planet6897_20261116/claim-input-audit.json"
+ANNOTATED_DESKTOP_REPORT = "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json"
+ANNOTATED_DESKTOP_REVIEW = "mydocs/pr/assets/planet6897_integration_20261114/README.md"
 OPERATOR_HWPX_WITH_STOCK_SCRIPTS = "samples/issue9073/veterans_summer_support_press_release.hwpx"
 PAIRED_REVIEW_DESKTOP_PRINTS = {f"mydocs/pr/archives/pr_{pr}_review.md" for pr in (8932, 8936, 8974, 8987, 9004)}
 ATTESTED_DESKTOP_PRINTS = {
@@ -1757,6 +1763,10 @@ ATTESTED_DESKTOP_PRINTS = {
         OPERATOR_DESKTOP_PRINT_REPORT, "pdf/issue9073/veterans_summer_support_press_release-print-2022.pdf", 2),
     "samples/issue9079/black_stork_restoration_press_release.hwpx": (
         OPERATOR_DESKTOP_PRINT_REPORT, "pdf/issue9079/black_stork_restoration_press_release-print-2022.pdf", 6),
+    "samples/issue9026/press_release_repeated_hidden_end.hwpx": (
+        ANNOTATED_DESKTOP_REPORT, "pdf/issue9026/press_release_repeated_hidden_end-print-2022.pdf", 5, 2),
+    "samples/issue9026/press_release_orphan_hidden_end.hwpx": (
+        ANNOTATED_DESKTOP_REPORT, "pdf/issue9026/press_release_orphan_hidden_end-hwpx-2020.pdf", 8, 6),
 }
 
 
@@ -1797,6 +1807,10 @@ def attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, note)
         rows = [row for row in value["cases"] if row["input"] == path]
         return (value["pdf_reuse"].startswith(operation) and len(rows) == 1
                 and (rows[0]["pdf"], rows[0]["input_sha256"], rows[0]["pdf_sha256"]) == (reference, source_sha, pdf_sha))
+    if report == ANNOTATED_DESKTOP_REPORT:
+        facts = [(row["inputs"]["input"]["sha256"], row["inputs"]["pdf"]["path"], row["inputs"]["pdf"]["sha256"])
+                 for row in json.loads(note) if row["inputs"]["input"]["path"] == path]
+        return facts == [(source_sha, reference, pdf_sha)]
     return (report == "mydocs/pr/archives/pr_8972_review.md"
             and any(line.startswith(f"- 원본: [{source_name}](") and f"SHA-256 `{source_sha}`" in line for line in lines)
             and any(line.startswith(f"- 독립 Print: [{pdf_name}](") and f"SHA-256 `{pdf_sha}`" in line for line in lines)
@@ -1816,11 +1830,19 @@ def verify_attested_desktop_print(doc, raw, read):
     if tuple(doc[name] for name in fields) != expected or doc.get("job_id") is not None:
         raise ValueError("Attested desktop Print conditions differ")
     source_sha, pdf_sha = doc["source_sha256"], doc["pdf_sha256"]
+    annotations = None
+    if path in ARCHIVED_ANNOTATION_TYPES:
+        review = read(revision, ANNOTATED_DESKTOP_REVIEW).decode()
+        if ("title-mark·repeated·orphan는 실제 PDF Creator 기준 한컴2022 `12.0.0.4547` Print다." not in review
+                or "유효한 기존 독립 Print를 재사용했다." not in review):
+            raise ValueError("The pinned review does not identify the independent annotated Print")
+        annotations = ArchivedAnnotations(path)
     if not attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, raw.decode()):
         raise ValueError("The pinned operator record does not bind the source and independent Print")
     source = checked_asset(read, revision, path, source_sha)
     verify_path_independent_hwpx(source, local_field_count=local_fields[0] if local_fields else 0,
-                                 known_script_hashes=PAGE_IMAGE_SCRIPTS if path == OPERATOR_HWPX_WITH_STOCK_SCRIPTS else None)
+                                 known_script_hashes=PAGE_IMAGE_SCRIPTS if path == OPERATOR_HWPX_WITH_STOCK_SCRIPTS else None,
+                                 validate_contextual_start=annotations.check_field_start if annotations else None)
     if layout_source(source, doc) != doc["compat"]:
         raise ValueError("The original HWPX uses a different saved layout generation")
     pdf = checked_asset(read, revision, reference, pdf_sha)
@@ -1828,6 +1850,8 @@ def verify_attested_desktop_print(doc, raw, read):
         if (len(pdf), len(document), document.get_metadata_value("Creator"), document.get_metadata_value("Producer")) != (
                 doc["pdf_bytes"], pages, f"Hwp {year} {version}", producer):
             raise ValueError("The attested desktop Print product, byte count or page count differs")
+        if annotations:
+            annotations.verify_pdf_annotations(document)
 
 
 def verify_italic_print(doc, raw, source):
