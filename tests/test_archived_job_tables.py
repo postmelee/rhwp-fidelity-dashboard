@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_next10_formula import split_command
+import archived_scattered_table_hwp as scattered_table
 from archived_topology_hwp import FOLDER as TOPOLOGY_FOLDER, REPORT as TOPOLOGY_REPORT, matches as topology_matches, own_print
 from archived_job_tables import (
     ACTIVE_FIELD_FOLDER, ACTIVE_FIELD_PRINT,
@@ -74,6 +75,19 @@ class ArchivedJobTables(unittest.TestCase):
         for command in ("=SUM(OtherSheet!A6)??%g,;;1", "=DATE(2026)??%g,;;1", "=A6??%s;;anything"):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 split_command(command)
+
+    def test_scattered_table_requires_the_pdf_committed_with_the_original(self):
+        source, pdf = b"original HWP", b"frozen independently printed PDF"
+        note = f"HWP 입력은 `{scattered_table.INPUT}`, 독립 Print는 `{scattered_table.PDF}`이며 compat2024를 사용한다."
+        doc = dict(input=scattered_table.INPUT, pdf=scattered_table.PDF, reference_evidence=scattered_table.REPORT,
+                   source_sha256=sha256(source).hexdigest(), pdf_sha256=sha256(pdf).hexdigest(),
+                   reference_revision="a" * 40, pages=52, hancom="2024", hancom_version="13.0.0.3622",
+                   print_method="not recorded", print_mode="not recorded", input_preprocess="not recorded", compat="2024")
+        assets = {(doc["reference_revision"], doc["input"]): source, (doc["reference_revision"], doc["pdf"]): pdf,
+                  (scattered_table.ORIGINAL_PAIR, doc["input"]): source,
+                  (scattered_table.ORIGINAL_PAIR, doc["pdf"]): b"another PDF beside the original"}
+        with self.assertRaises(ValueError):
+            scattered_table.verify_print(doc, note.encode(), lambda revision, path: assets[revision, path])
 
     def test_marker_archival_binding_requires_printed_input_identity(self):
         source = sorted(LINE_SEG_MARKER_PATHS)[0]
