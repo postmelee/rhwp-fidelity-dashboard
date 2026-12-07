@@ -14,6 +14,8 @@ from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotat
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_7642_shapes
+import archived_page_border_hwp
 import archived_scattered_table_hwp
 import archived_topology_hwp
 from archived_declaration_hwp import HWP_DECLARATION_PRINTS, verify_declaration_hwp, verify_declaration_pdf
@@ -2058,6 +2060,10 @@ def verify_archived_table_job(doc, raw, read):
         return archived_form_title_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_topology_hwp.matches(report, doc["input"]):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7642_shapes.matches(report, doc["input"]):
+        return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_page_border_hwp.matches(report, doc["input"]):
+        return archived_page_border_hwp.verify_print(doc, raw, read)
     if archived_scattered_table_hwp.matches(report, doc["input"]):
         return archived_scattered_table_hwp.verify_print(doc, raw, read)
     if attested_desktop_print_report(report, doc["input"]):
