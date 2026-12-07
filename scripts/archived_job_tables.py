@@ -32,6 +32,7 @@ import archived_november_authored_table_prints
 import archived_november_page_layout_prints
 import archived_october_method0_originals
 import archived_origin_marker_print
+import archived_rowbreak_desktop_print
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -2089,6 +2090,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_rowbreak_desktop_print.matches(report, doc["input"]):
+        return archived_rowbreak_desktop_print.verify_print(doc, raw, read)
     if archived_origin_marker_print.matches(report, doc["input"]):
         return archived_origin_marker_print.verify_print(doc, raw, read, verify_factory_hwp)
     if archived_october_method0_originals.matches(report, doc["input"]):
