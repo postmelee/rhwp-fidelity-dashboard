@@ -37504,6 +37504,61 @@
           "wasm": "2ce71e1c1204cae02ef3dc996e82e6d1d39d504fee5b1be9e4d1a1bf05b41d50"
         }
       }
+    },
+    {
+      "source": "tests/fixtures/justified_edge_spaces/leading-tracking-contract.hwpx",
+      "source_blob": "558b025468a212ef1fad278d9072b63abfa01df5",
+      "source_sha256": "cb7d4ae03e319c6f33b0432a118c2c25dbfee522a4bbb88bef8868aa480d899c",
+      "pdf_sha256": "fd7ae62cb38455e2d114d233290babd48a595bb36c0c8b8582b65d90ddbb84a4",
+      "receipt_sha256": "848a2b2e948ea970202fef8095d664e675823734feb651ccf7cdd9c7e6617065",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "tests/fixtures/justified_edge_spaces/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "none",
+        "pages": 6
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "a17d4180adc6fac16f36aaeaf1f56aeedbaea2ad540d5b99f27cced8ebc4f260",
+        "tsv_sha256": {
+          "native": "cdcf3e026b8de27abee1649a14fc0767bd3b6d02806046e34dcc9164c24df91f",
+          "wasm": "cdcf3e026b8de27abee1649a14fc0767bd3b6d02806046e34dcc9164c24df91f"
+        },
+        "manifest_sha256": {
+          "native": "fa3efd8a7a4d9466478372fb4fa81502a7a0dc93d2996bb7d119cb9bd9ebad0e",
+          "wasm": "3b9918f0d9a90e752daabb5b5af84a53ed64e81f66ff7d71587bb85b96b78fd9"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
