@@ -5,15 +5,15 @@
   "source_revision": "02979c5c511dc61e930262bb6753df1921dc4d57",
   "state_counts": {
     "check_local_print_preflight": 322,
-    "check_other_reference_sources": 585,
+    "check_other_reference_sources": 582,
     "new_hold": 34,
     "new_needs_print": 540,
     "new_reuse": 1,
-    "ready": 959,
+    "ready": 971,
     "review_deferral": 43,
     "review_existing_pdf": 728,
-    "review_paired_files": 501,
-    "review_pdf_name_leads": 620,
+    "review_paired_files": 500,
+    "review_pdf_name_leads": 612,
     "review_print_table": 41,
     "review_same_bytes_reference": 1
   }

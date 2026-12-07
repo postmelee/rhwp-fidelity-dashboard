@@ -16,6 +16,7 @@ import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_october05_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
 import archived_semanticist_20261015
@@ -2072,6 +2073,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_october05_prints.matches(report, doc["input"]):
+        return archived_october05_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_task1749_prints.matches(report, doc["input"]):
         return archived_task1749_prints.verify_print(doc, raw, read)
     if archived_integration_prints.matches(report, doc["input"]):
