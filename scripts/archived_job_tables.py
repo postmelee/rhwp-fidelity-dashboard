@@ -11,6 +11,7 @@ from zipfile import ZipFile
 import zlib
 
 from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotations
+import archived_coanchored_hwp
 from archived_declaration_hwp import HWP_DECLARATION_PRINTS, verify_declaration_hwp, verify_declaration_pdf
 from archived_hwpx_controls import verified_filled_field_nodes
 from archived_split_print import split_print_preprocess, verify_split_print
@@ -836,7 +837,8 @@ def caption_ladder_print_report(report, source):
     return report == CAPTION_LADDER_REPORT and source == CAPTION_LADDER_INPUT
 
 
-def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_hashes=None, validate_contextual_start=None):
+def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_hashes=None, validate_contextual_start=None,
+                                 accept_empty_layout_field=False):
     """Check that the archived HWPX does not depend on its original path."""
     verify_content(source, known_script_hashes)
     checked_fields = 0
@@ -855,6 +857,11 @@ def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_ha
             else:
                 local_nodes = verified_filled_field_nodes(root) if local_field_count else set()
             checked_fields += len(local_nodes) // 2
+            if accept_empty_layout_field and part == "Contents/header.xml":
+                header = "{http://www.hancom.co.kr/hwpml/2011/head}"
+                local_nodes.update(field for layout in root.iter(header + "layoutCompatibility")
+                                   for field in layout.findall(header + "field")
+                                   if not field.attrib and not len(field) and not (field.text or "").strip())
             for node in root.iter():
                 tag = node.tag.lower().rsplit("}", 1)[-1]
                 if node not in local_nodes and any(kind in tag for kind in ("field", "hyperlink", "ole")):
@@ -867,6 +874,54 @@ def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_ha
                     raise ValueError("Archived HWPX depends on a named document")
     if checked_fields != local_field_count:
         raise ValueError("The archived HWPX has a different number of verified local controls")
+
+
+def verify_coanchored_hwp_print(doc, raw, read):
+    report = archived_coanchored_hwp
+    revision = doc["reference_revision"]
+    archive = json.loads(raw)
+    rows = {}
+    for row in archive["sources"]:
+        path = posixpath.normpath(posixpath.join(report.FOLDER, row["source"]))
+        if path in {report.INPUT, report.TWIN}:
+            if path in rows:
+                raise ValueError("Duplicate archived #3587 source")
+            rows[path] = row
+
+    fmt = {report.INPUT: ("hwp", "scripts_disabled"), report.TWIN: ("hwpx", "none")}
+    inputs, pdfs = {}, {}
+    mode = MODES["2020"][1]
+    for path, (extension, preprocess) in fmt.items():
+        row = rows[path]
+        printed = row["print"]
+        filename = f"c-form-labnote-001-stage11-filled-{extension}-hancom2020.pdf"
+        fields = ("engine", "hancom_version", "input_format", "pdf_page_count", "input_preprocess", "pdf_output_mode")
+        if (tuple(printed[field] for field in fields) != ("2020", "11.0.0.9136", extension, 2, preprocess, mode)
+                or row["pdf"] != filename or type(printed["pdf_print_method"]) is not int
+                or printed["pdf_print_method"] != 0 or not JOB.fullmatch(printed["job_id"])):
+            raise ValueError("The #3587 Print job conditions differ")
+        inputs[path] = checked_asset(read, revision, path, row["source_sha256"])
+        pdfs[path] = checked_asset(read, revision, f"{report.FOLDER}/{filename}", row["pdf_sha256"])
+        if len(pdfs[path]) != row["pdf_bytes"]:
+            raise ValueError("The archived #3587 PDF size differs")
+
+    original = rows[report.INPUT]
+    fields = ("pdf", "source_sha256", "pdf_sha256", "pages", "pdf_bytes", "hancom", "hancom_version",
+              "input_preprocess", "print_mode", "print_method", "job_id", "compat")
+    expected = (f"{report.FOLDER}/{original['pdf']}", original["source_sha256"], original["pdf_sha256"],
+                2, len(pdfs[report.INPUT]), "2020", "11.0.0.9136", "scripts_disabled", mode, 0,
+                original["print"]["job_id"], "2022")
+    if (tuple(doc[field] for field in fields) != expected or type(doc["print_method"]) is not int
+            or rows[report.TWIN]["print"]["job_id"] == original["print"]["job_id"]
+            or (archive["layout_generation"], archive["dpi"]) != ("2022", 96)):
+        raise ValueError("The registered #3587 HWP Print differs from the archive")
+    for backend in ("native", "wasm"):
+        argv = original["backends"][backend]["command"]
+        if (argv[argv.index("--compat") + 1], argv[argv.index("--dpi") + 1]) != ("2022", "96"):
+            raise ValueError("The archived #3587 comparison uses a different layout or resolution")
+    report.verify_resources(inputs[report.INPUT], revision, read)
+    verify_path_independent_hwpx(inputs[report.TWIN], accept_empty_layout_field=True)
+    return report.verify_twinned_pages(pdfs[report.INPUT], pdfs[report.TWIN], 2)
 
 
 def verify_caption_ladder_print(doc, raw, source, read):
@@ -1991,6 +2046,8 @@ def verify_archived_table_job(doc, raw, read):
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if (report, doc["input"]) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT):
+        return verify_coanchored_hwp_print(doc, raw, read)
     if attested_desktop_print_report(report, doc["input"]):
         return verify_attested_desktop_print(doc, raw, read)
     if line_seg_marker_print_report(report, doc["input"]):
