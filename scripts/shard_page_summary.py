@@ -1,10 +1,10 @@
-"""Report checked PNG identities for the most divergent paired pages on this worker."""
+"""Report incomplete coverage and the largest paired page score gaps on this worker."""
 import hashlib
 import struct
 import sys
 from pathlib import Path
 
-from core import BACKENDS, HASH, KEY, match, read_json, safe_file
+from core import BACKENDS, CANVAS_INVALID_STYLE, HASH, KEY, STATES, integer, match, read_json, safe_file
 
 
 def ranked_pages(backends):
@@ -62,7 +62,23 @@ def page_inputs(root, backend, key, page, score, evidence):
 
 def report(work):
     measured = read_json(work / "worker.json")["numeric"]
-    pages = ranked_pages(measured["measurement"]["backends"])
+    backends = measured["measurement"]["backends"]
+    for backend in BACKENDS:
+        for row in backends[backend]["documents"]:
+            if row["status"] == "complete":
+                continue
+            key = match(KEY, row["id"])
+            status = row["status"]
+            if status not in STATES:
+                raise ValueError("Invalid coverage status")
+            reference, rendered = (integer(row[field]) if row[field] is not None else "unknown"
+                                   for field in ("pdf_pages", "rendered_pages"))
+            code = row.get("failure_code")
+            reason = f" reason={CANVAS_INVALID_STYLE}" if code == CANVAS_INVALID_STYLE else ""
+            print(f"Incomplete coverage: {backend}/{key} status={status} "
+                  f"reference_pages={reference} rendered_pages={rendered} compared_pages={len(row['scores'])}{reason}",
+                  file=sys.stderr)
+    pages = ranked_pages(backends)
     print("### Paired Print page diagnostics")
     if not pages:
         print("\nNo differing scores on complete, page-count-matched document pairs.")
