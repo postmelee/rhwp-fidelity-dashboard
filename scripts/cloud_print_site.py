@@ -17,6 +17,7 @@ import archived_october05_prints
 import archived_october08_prints
 import archived_october19_prints
 import archived_issue7620_cellbreak_prints
+import archived_pr7704_reflow_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -179,7 +180,8 @@ def read_measurements(corpus, inventory):
         task1749_print = archived_task1749_prints.matches(receipt_path, source)
         layout_archive = next((archive for archive in (archived_october05_prints, archived_october08_prints,
                                                      archived_october19_prints, archived_pr9071_margin_prints,
-                                                     archived_issue7620_cellbreak_prints, archived_font_and_layout_controls)
+                                                     archived_issue7620_cellbreak_prints, archived_font_and_layout_controls,
+                                                     archived_pr7704_reflow_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -474,6 +476,10 @@ def build(corpus, out, inventory, *, packet=None):
                 method = ("Method 0, one-up Print." if printed["method"] == 0 else "Print method and mode unrecorded.")
                 archive_note = (f'<p>{method} Preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_pr7704_reflow_prints.matches(origin["path"], case["source"]):
+                print_app = "Hancom 2020"
+                archive_note = ('<p>Original portrait and landscape sheets. Installed build, Print method, '
+                                f'mode and preprocessing unrecorded. <a href="{escape(url)}">Archived original and Print hashes</a></p>')
             elif archived_pr9071_margin_prints.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>One-up desktop Print. Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived original and Print hashes</a></p>')
