@@ -16044,6 +16044,44 @@
       "print_method": 0,
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-43a684177bb204cc",
+      "input": "mydocs/pr/assets/semanticist21-20261008/current-print-inputs-v175/additional-edited-note-style-hancom-hwp-endnote-v175.hwpx",
+      "compat": "2022",
+      "source_sha256": "fd079a4fe1a5a9b338f72d58820f8b249dfd679081a657beb09d0afacf436a9e",
+      "pdf": "pdf/semanticist21-20261008/pr-preparation-current-inputs-v175/additional-edited-note-style-hancom-hwp-endnote-v175-fd079a4fe1a5-2020.pdf",
+      "pdf_sha256": "df186aff12e586a72ceb8eb48143d1e0f4320e29314136296c603033cad069a8",
+      "pages": 2,
+      "pdf_bytes": 159993,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/original-current-proof-v452/README.md",
+      "reference_evidence_sha256": "765346a1d8e43672dc8fa2fb0b614d69675a092a81768a11e17c164f954d9421",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-d0cc38615b585868",
+      "input": "mydocs/pr/assets/semanticist21-20261008/current-print-inputs-v175/additional-edited-note-style-hancom-hwp-footnote-v175.hwpx",
+      "compat": "2022",
+      "source_sha256": "b3c9896ea898d3b3f9185b473a7328bc53ac886c0f607221a9df28b7d483f5ad",
+      "pdf": "pdf/semanticist21-20261008/new_note_paragraph_style-0464-b3c9896ea898-2020.pdf",
+      "pdf_sha256": "1b6f51dec5e6c0dc72be5875359650c223e6ee4c102ec9044535a08d187bf0c5",
+      "pages": 1,
+      "pdf_bytes": 147236,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/original-current-proof-v452/README.md",
+      "reference_evidence_sha256": "765346a1d8e43672dc8fa2fb0b614d69675a092a81768a11e17c164f954d9421",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

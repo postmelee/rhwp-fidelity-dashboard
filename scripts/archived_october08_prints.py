@@ -8,6 +8,7 @@ import re
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+from archived_legacy_chart_prints import check_resources as verify_embedded_chart
 from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
 from indexed_print import checked_asset, layout_source
 from recovered_print_tables import HWPX_PARAGRAPH, verify_content
@@ -35,7 +36,14 @@ CONTROL_PAIR = (
 AXIS_PAIR = ("5950dc4fa154a2fab010185a90925b378d8e0b628b9fe94831244b9f4e5f8592", CONTROL_PAIR[1])
 EXTERNAL_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://|(?:^|\s)[A-Za-z]:[\\/]|[\\/]{2}|(?:\.{1,2}|~)?[/\\](?:[\w .-]+[/\\])+")
 UNKNOWN = "not recorded"
+CHARTS = {
+    f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwp-endnote-v175.hwpx":
+        (CURRENT, "pr-preparation-current-inputs-v175/additional-edited-note-style-hancom-hwp-endnote-v175-fd079a4fe1a5-2020.pdf", 2),
+    f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwp-footnote-v175.hwpx":
+        (CURRENT, "new_note_paragraph_style-0464-b3c9896ea898-2020.pdf", 1),
+}
 ARCHIVE = {
+    **CHARTS,
     f"{CURRENT_INPUTS}/additional-edited-note-style-blank-endnote-v175.hwpx": (CURRENT, "new_note_paragraph_style-0460-31414e6363d5-2020.pdf", 1),
     f"{CURRENT_INPUTS}/additional-edited-note-style-blank-footnote-v175.hwpx": (CURRENT, "new_note_paragraph_style-0458-56839e167e11-2020.pdf", 1),
     f"{CURRENT_INPUTS}/additional-edited-note-style-missing-named-style-v175.hwpx": (CURRENT, "new_note_paragraph_style-0462-6b4f6a375029-2020.pdf", 2),
@@ -144,7 +152,9 @@ def verify_print(doc, raw, read, verify_hwpx):
     if layout_source(original, doc) != "2022" or len(pdf) != doc["pdf_bytes"]:
         raise ValueError("The October 8 saved layout or Print byte count differs")
 
-    if local_control_source(source):
+    if source in CHARTS:
+        verify_embedded_chart(original)
+    elif local_control_source(source):
         verify_local_controls(original, source)
     elif source.endswith(".hwpx"):
         verify_hwpx(original)
