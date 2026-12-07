@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_next10_formula import split_command
+import archived_number_shapes_hwp as number_shapes
 import archived_page_border_hwp as page_border
 import archived_scattered_table_hwp as scattered_table
 from archived_topology_hwp import FOLDER as TOPOLOGY_FOLDER, REPORT as TOPOLOGY_REPORT, matches as topology_matches, own_print
@@ -76,6 +77,17 @@ class ArchivedJobTables(unittest.TestCase):
         for command in ("=SUM(OtherSheet!A6)??%g,;;1", "=DATE(2026)??%g,;;1", "=A6??%s;;anything"):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 split_command(command)
+
+    def test_number_shapes_archive_cannot_claim_the_save_patch_as_the_print_version(self):
+        source = f"{number_shapes.SOURCE_ROOT}/numbering.hwp"
+        self.assertTrue(number_shapes.matches(number_shapes.REPORT, source))
+        self.assertFalse(number_shapes.matches(number_shapes.REPORT, source + "x"))
+        doc = dict(input=source, pdf=f"{number_shapes.PDF_ROOT}/numbering-hancom-mac-12.30.pdf",
+                   reference_evidence=number_shapes.REPORT, reference_revision="a" * 40, pages=6,
+                   hancom="2022", hancom_version="12.30.0.6544", compat="2022",
+                   print_method="not recorded", print_mode="not recorded", input_preprocess="not recorded")
+        with self.assertRaisesRegex(ValueError, "patch and settings unrecorded"):
+            number_shapes.verify_print(doc, b"", lambda *_: self.fail("An invented patch may not read assets"))
 
     def test_page_border_print_rejects_a_nearby_document_and_a_different_print_job(self):
         input_path = f"{page_border.FOLDER}/body-double-w1-hancom-2020.hwp"
