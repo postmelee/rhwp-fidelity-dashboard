@@ -7,6 +7,7 @@ import re
 from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
+import archived_coanchored_hwp
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, ORIGINAL_PAPER_PRINT, SAVED_INPUT_REPORTS,
     SAEMANGEUM_PRINT_INPUT, SAEMANGEUM_PRINT_PR, SAEMANGEUM_PRINT_REPORT,
@@ -188,7 +189,8 @@ def read_measurements(corpus, inventory):
                              or wrapping_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         hatch_review = hatch_review_print_report(receipt_path, source)
-        blank_scripts_report = (inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
+        twin_hwp = (receipt_path, source) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT)
+        blank_scripts_report = (twin_hwp or inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
                                 or adapter_print_report(receipt_path, source)
                                 or successor_spacing_print_report(receipt_path, source)
                                 or giant_cell_print_report(receipt_path, source)
@@ -380,6 +382,9 @@ def build(corpus, out, inventory, *, packet=None):
             elif origin["path"] == LEGACY_HWP3_PRINT:
                 archive_note = (f'<p>Original HWP 3.0 with 13 embedded pictures. Preprocessing was not recorded. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
+            elif (origin["path"], case["source"]) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT):
+                archive_note = (f'<p>The two original Hancom Prints have identical text and page rasters at 96 and 192 DPI. '
+                                f'<a href="{escape(url)}">Archived HWP and HWPX jobs</a></p>')
             elif inert_hwp5_report(origin["path"], case["source"]):
                 archive_note = (f'<p>The original has blank scripts and embedded resources. The recorded Print disabled scripts. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')
