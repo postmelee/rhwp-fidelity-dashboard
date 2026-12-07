@@ -13316,6 +13316,44 @@
       "print_method": 0,
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-1818d2a212a0f9cd",
+      "input": "samples/title-table-after-empty-paragraph.hwp",
+      "compat": "2024",
+      "source_sha256": "465d4f8f4b69f17bb519be5fea4dd73dd31b1ef01e9f2b9ca1daa2ca81761560",
+      "pdf": "pdf/title_page_start/title-table-after-empty-paragraph-hwp-2024.pdf",
+      "pdf_sha256": "e7b2c919f339506aeebc94223d60b0c5364914853a04ffa800182062423bc5cf",
+      "pages": 1,
+      "pdf_bytes": 189935,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "pdf/title_page_start/README.md",
+      "reference_evidence_sha256": "a47cac47996b4d8f71942ad28a16c47fda0464890331319b150b24f0957cb5d5",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.711",
+      "print_method": "not recorded",
+      "print_mode": "microsoft_print_to_pdf_one_up",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-93334dee2c57ee61",
+      "input": "tests/fixtures/pr8093_form_caret/form-slot.hwp",
+      "compat": "2022",
+      "source_sha256": "1c7e40474066cfc7c4892ab8d3b2e6ae7dde7055335ae2330c772e1cdc159b6c",
+      "pdf": "pdf/pr8093_review/form-slot-hwp-2020.pdf",
+      "pdf_sha256": "fd36f88c6e8766ee36bf6dbfd36dea9defe33e6efa11aea18c0c53caa3f87817",
+      "pages": 1,
+      "pdf_bytes": 10327,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "tests/fixtures/pr8093_form_caret/README.md",
+      "reference_evidence_sha256": "ad3ab68cb5cfcec7d6c6722c095b1fc3a4a0d06ef0a5314a9ae2b6f6ee29208e",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "not recorded"
     }
   ]
 }
