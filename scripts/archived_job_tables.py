@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 import zlib
 
+from archived_hwpx_controls import verified_filled_field_nodes
 from archived_split_print import split_print_preprocess, verify_split_print
 from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
 from indexed_print import JOB, MODES, checked_asset, layout_source, relative
@@ -813,9 +814,10 @@ def caption_ladder_print_report(report, source):
     return report == CAPTION_LADDER_REPORT and source == CAPTION_LADDER_INPUT
 
 
-def verify_path_independent_hwpx(source):
+def verify_path_independent_hwpx(source, *, local_field_count=0, known_script_hashes=None):
     """Check that the archived HWPX does not depend on its original path."""
-    verify_content(source)
+    verify_content(source, known_script_hashes)
+    checked_fields = 0
     with ZipFile(BytesIO(source)) as package:
         for part in package.namelist():
             if not part.lower().endswith((".xml", ".hpf", ".rdf")):
@@ -826,9 +828,11 @@ def verify_path_independent_hwpx(source):
                 root = ElementTree.fromstring(package.read(part))
             except ElementTree.ParseError as error:
                 raise ValueError("Archived HWPX has malformed metadata") from error
+            local_nodes = verified_filled_field_nodes(root) if local_field_count else set()
+            checked_fields += len(local_nodes) // 2
             for node in root.iter():
                 tag = node.tag.lower().rsplit("}", 1)[-1]
-                if any(kind in tag for kind in ("field", "hyperlink", "ole")):
+                if node not in local_nodes and any(kind in tag for kind in ("field", "hyperlink", "ole")):
                     raise ValueError("Archived HWPX contains context-dependent objects")
                 if tag == "linkinfo" and (node.get("path") != "" or len(node) or (node.text or "").strip()
                                           or node.attrib.keys() - {"path", "pageInherit", "footnoteInherit"}):
@@ -836,6 +840,8 @@ def verify_path_independent_hwpx(source):
                 if any(key.rsplit("}", 1)[-1].lower() in {"documentpath", "filename", "externalpath"} and value
                        for key, value in node.attrib.items()):
                     raise ValueError("Archived HWPX depends on a named document")
+    if checked_fields != local_field_count:
+        raise ValueError("The archived HWPX has a different number of verified local controls")
 
 
 def verify_caption_ladder_print(doc, raw, source, read):
@@ -1698,6 +1704,9 @@ def wrapping_print_report(report, source):
 
 
 R38_DESKTOP_PRINT_REPORTS = "mydocs/pr/assets/planet6897_20261106/final-r38/primary/native"
+OPERATOR_DESKTOP_PRINT_REPORT = "mydocs/pr/assets/planet6897_20261116/claim-input-audit.json"
+OPERATOR_HWPX_WITH_STOCK_SCRIPTS = "samples/issue9073/veterans_summer_support_press_release.hwpx"
+PAIRED_REVIEW_DESKTOP_PRINTS = {f"mydocs/pr/archives/pr_{pr}_review.md" for pr in (8932, 8936, 8974, 8987, 9004)}
 ATTESTED_DESKTOP_PRINTS = {
     "samples/hwpx/issue_1133.hwpx": (
         "mydocs/pr/archives/semanticist21_20261008_integrated_review.md", "pdf/hwpx/issue_1133.pdf", 3),
@@ -1722,6 +1731,32 @@ ATTESTED_DESKTOP_PRINTS = {
         "samples/issue9087/README.md", "pdf/issue9087/hft-sinmyeong_sunmyeongjo-probe-2022.pdf", 4),
     "samples/issue9087/hft-sinmyeong_sunmyeongjo-bold-probe.hwpx": (
         "samples/issue9087/README.md", "pdf/issue9087/hft-sinmyeong_sunmyeongjo-bold-probe-2022.pdf", 4),
+    "samples/issue8641/field_table_after_page_box.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/field-page-box/README.md", "pdf/issue8641_field_table_after_page_box-2020.pdf", 1, 1),
+    "samples/issue8641/inspection_request_stamp_a.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/stamp-a/README.md", "pdf/issue8641/inspection_request_stamp_a-2020.pdf", 1, 1),
+    "samples/issue8641/inspection_request_stamp_b.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/stamp-b/README.md", "pdf/issue8641/inspection_request_stamp_b-2020.pdf", 1, 1),
+    "samples/issue8648/sender_box_page_overlay_stamp.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/sender-overlay/README.md", "pdf/issue8648_sender_box_page_overlay_stamp-2020.pdf", 1, 1),
+    "samples/issue8679/stored_band_crossing_line.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/stored-band/README.md", "pdf/issue8679_stored_band_crossing_line-2020.pdf", 2, 1),
+    "samples/issue8935/36454139-reflowed-cell-row-growth.hwpx": (
+        "mydocs/pr/archives/pr_8936_review.md", "pdf/issue8935/36454139-reflowed-cell-row-growth-2020.pdf", 2, 1),
+    "samples/issue8968/stored_rows_reflowed_cell.hwpx": (
+        "mydocs/pr/archives/pr_8974_review.md", "pdf/issue8968/stored_rows_reflowed_cell-2020.pdf", 1, 1),
+    "samples/issue8971/36400701-picture-cell-empty-line.hwpx": (
+        "mydocs/pr/archives/pr_8987_review.md", "pdf/issue8971/36400701-picture-cell-empty-line-2020.pdf", 6, 1),
+    "samples/issue9060/86036-rowbreak-first-line-fragment.hwpx": (
+        "mydocs/pr/archives/pr_9075_review.md", "pdf/issue9060/86036-rowbreak-first-line-fragment-2020.pdf", 14, 31),
+    "samples/task2279/36358528_gyeoljae.hwpx": (
+        "mydocs/pr/archives/pr_9004_review.md", "pdf/issue8995/36358528_gyeoljae-2020.pdf", 1, 1),
+    "samples/issue9073/proficiency_test_result_form.hwpx": (
+        OPERATOR_DESKTOP_PRINT_REPORT, "pdf/issue9073/proficiency_test_result_form-print-2022.pdf", 1),
+    OPERATOR_HWPX_WITH_STOCK_SCRIPTS: (
+        OPERATOR_DESKTOP_PRINT_REPORT, "pdf/issue9073/veterans_summer_support_press_release-print-2022.pdf", 2),
+    "samples/issue9079/black_stork_restoration_press_release.hwpx": (
+        OPERATOR_DESKTOP_PRINT_REPORT, "pdf/issue9079/black_stork_restoration_press_release-print-2022.pdf", 6),
 }
 
 
@@ -1747,11 +1782,21 @@ def attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, note)
     if report == "mydocs/pr/archives/semanticist21_20261008_integrated_review.md":
         return any(f"{path}({source_sha})" in line and f"{reference}({pdf_sha})" in line
                    and "독립3쪽 Print" in line for line in lines)
-    if report == "mydocs/pr/archives/pr_8932_review.md":
+    if report in PAIRED_REVIEW_DESKTOP_PRINTS:
         parts = (line.partition(f"PDF [{pdf_name}](") for line in lines)
         return (any(split and f"[{source_name}](" in original and f"SHA-256 `{source_sha}`" in original
                     and f"SHA-256 `{pdf_sha}`" in pdf for original, split, pdf in parts)
                 and "기존의 유효한 데스크톱 한컴 Print를 재사용했으며" in note)
+    if report == "mydocs/pr/archives/pr_9075_review.md":
+        block = "\n".join((f"| 실제 입력 | `{path}` |", f"| 입력 SHA-256 | `{source_sha}` |",
+                           f"| 독립 Print | `{reference}`, 14쪽 |", f"| PDF SHA-256 | `{pdf_sha}` |"))
+        return note.count(block) == 1
+    if report == OPERATOR_DESKTOP_PRINT_REPORT:
+        value = json.loads(note)
+        operation = "원 PR에 명시된 한컴 2022 12.0.0.4547 Print·Hancom PDF 1.3.0.547 첨부본 재사용."
+        rows = [row for row in value["cases"] if row["input"] == path]
+        return (value["pdf_reuse"].startswith(operation) and len(rows) == 1
+                and (rows[0]["pdf"], rows[0]["input_sha256"], rows[0]["pdf_sha256"]) == (reference, source_sha, pdf_sha))
     return (report == "mydocs/pr/archives/pr_8972_review.md"
             and any(line.startswith(f"- 원본: [{source_name}](") and f"SHA-256 `{source_sha}`" in line for line in lines)
             and any(line.startswith(f"- 독립 Print: [{pdf_name}](") and f"SHA-256 `{pdf_sha}`" in line for line in lines)
@@ -1762,7 +1807,7 @@ def verify_attested_desktop_print(doc, raw, read):
     import pypdfium2
 
     path, revision = doc["input"], doc["reference_revision"]
-    report, reference, pages = ATTESTED_DESKTOP_PRINTS[path]
+    report, reference, pages, *local_fields = ATTESTED_DESKTOP_PRINTS[path]
     year, version, producer = ("2020", "11.0.0.9083", "Hancom PDF 1.3.0.550") if path == "samples/hwpx/issue_1133.hwpx" else (
         "2022", "12.0.0.4547", "Hancom PDF 1.3.0.547")
     fields = ("reference_evidence", "pdf", "pages", "hancom", "hancom_version", "compat",
@@ -1774,7 +1819,8 @@ def verify_attested_desktop_print(doc, raw, read):
     if not attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, raw.decode()):
         raise ValueError("The pinned operator record does not bind the source and independent Print")
     source = checked_asset(read, revision, path, source_sha)
-    verify_path_independent_hwpx(source)
+    verify_path_independent_hwpx(source, local_field_count=local_fields[0] if local_fields else 0,
+                                 known_script_hashes=PAGE_IMAGE_SCRIPTS if path == OPERATOR_HWPX_WITH_STOCK_SCRIPTS else None)
     if layout_source(source, doc) != doc["compat"]:
         raise ValueError("The original HWPX uses a different saved layout generation")
     pdf = checked_asset(read, revision, reference, pdf_sha)
