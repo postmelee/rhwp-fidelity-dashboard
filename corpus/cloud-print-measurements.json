@@ -34831,6 +34831,2169 @@
           "wasm": "85f3bb050e80b5f6ea1cbe7b96a24dd8e77d4562b05bc0076d7925f945b1b355"
         }
       }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/crossing-span-24000/crossing-span-24000.hwpx",
+      "source_blob": "a7bd4662410f318bb6de83952de51c71fbfb9214",
+      "source_sha256": "e3f4b2f712630233575a113024f8032faafddd25c8dd7b46668b874080f1efad",
+      "pdf_sha256": "593c50ffa570c578dad2bdb22319f5b2db424ec91acead7286a3a1392dcffb27",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "8d9bacb262a9dad10cf1583bdc40b35b41a664fc74b7da64fa23610279510da5",
+          "wasm": "ba552a50175cb9f8673cba1a2a63c8fb4e252e343fd52f0c2b4a8dc7737bb719"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/crossing-span-36000/crossing-span-36000.hwpx",
+      "source_blob": "f31b0c04db46473312d810f9eec9a5ed5bbf79c6",
+      "source_sha256": "36f1d476c832d90d37c089bf4ef475341c98310d4c2ba9b52748538771b00737",
+      "pdf_sha256": "61373da8c281b34f4378ad25a61677f4c274b08d3c5a277f67faf22221418c8c",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 10
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          0,
+          10000,
+          0,
+          0,
+          0,
+          0,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          0,
+          10000,
+          0,
+          0,
+          0,
+          0,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "bde2729e0923774b050f1b513567fbecfac498dada0a1a6d8adab3fcb37ddb2f",
+          "wasm": "bde2729e0923774b050f1b513567fbecfac498dada0a1a6d8adab3fcb37ddb2f"
+        },
+        "manifest_sha256": {
+          "native": "3c4b75b497639bf1c82d0ce181a9ccdde08b78aac440d6a0621e6d283b098690",
+          "wasm": "bf4039b3b89e500934ead6013bb9d23ab758a71546f7a98451f9a328d36f591a"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/crossing-span/crossing-span.hwpx",
+      "source_blob": "50324858af74a19abc357b32f81b1203884dd632",
+      "source_sha256": "07e5c1da0bad68b7e1cfe97deea7142a914ebbcd175b042646fc7a33318f37ee",
+      "pdf_sha256": "e551fbec1034c5b5c291c70a85d40b634755bdce9fc4f7a1f0e5eeaccb64a06c",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "7a4c53672bd4e265d71937237aa81d1106f5e68c22aa308521382a3f26439b66",
+          "wasm": "bdfed58938db3f8e8c3218cd8592da86cb99f569bad5acf2d69ab8c01a170785"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/explicit-lines-center/explicit-lines-center.hwpx",
+      "source_blob": "ed40935c5a934cf15434d93d78edc4b9061a21b8",
+      "source_sha256": "7ab5bdee39cd69a0b1f1cb6546a82426324530da977a1a7cb9ae8b6b906ff987",
+      "pdf_sha256": "1ad06fa24b3f1e5237b44bdcc328b8ffa6204a341e580bdd15e7c4454c65f6f2",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9991,
+          9991
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "c3065b4b287a2aad73e0e59e63faa22fd5545a938dcd6d5ab37e379adc0be173",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "fe46260324758ebdcf49542813fda79bb81a1198604d43ed21d8d1896fcb2b67",
+          "wasm": "f9aa8b5f519c9dc47eaad758a45463c1d2f00644fc39a6a1c84bfbce738bf35f"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/explicit-lines-top/explicit-lines-top.hwpx",
+      "source_blob": "508a5a6ae522677685cd93dc24e11491752fbdc9",
+      "source_sha256": "134fd6368ce4d6ab63c09bb6f8aa3ebb7f456c16d180c022418de897d4e35e8a",
+      "pdf_sha256": "030885c5b410f831124ecc55a3f590de7ba49889f29dc1b5618e9f232a713bae",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9991,
+          9991
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "c3065b4b287a2aad73e0e59e63faa22fd5545a938dcd6d5ab37e379adc0be173",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "83939c703c131682bce41ef0c651fc89a18d34ff31a52c1ff4d6bf9cfbefc339",
+          "wasm": "e586333fdd662e0e3b168aa32865cced5ab61a88ae97da96516b8719dde3e5f3"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/headroom-170/headroom-170.hwpx",
+      "source_blob": "93184b147d6a0b659de8de44b52e48a16ba0a434",
+      "source_sha256": "e01b0a6927e440148d882e838dd3efc7103d2ca0d8de6155e749509d74a870c7",
+      "pdf_sha256": "de2b72d630565eba4ec3a50438c7787b4653abdaf5cd6aaff17cae50e3d4d301",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          9965,
+          9965,
+          9964,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          9964,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "6854ebb8215502cf3e796b9405495dfe4a94addced6d96d53be710fa5e128a23",
+          "wasm": "3840c8ab0b2a870c251f812af28f9d80deca2b15d593f0ea16349bfae6ea526c"
+        },
+        "manifest_sha256": {
+          "native": "9272e22d83bd36487206663af0a7e2d1cc76f819c74a2446488121a66f3eb6d5",
+          "wasm": "13cfc02dbfc1cb037685624d80b8d177f8f388aa7bdedb30c15113fe6932d942"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/headroom-40/headroom-40.hwpx",
+      "source_blob": "45868723325a8d152fab197528b10b287ae9de91",
+      "source_sha256": "9690cb615a48f067f6e32a32159213930bea9e41bcf3a0a613dd86b33cf3db43",
+      "pdf_sha256": "43ba86eb5180b693fc04b4962b6e838b2c1ddff29ac4f21c27dc823a38cec07d",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e",
+          "wasm": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e"
+        },
+        "manifest_sha256": {
+          "native": "abd3f019ce72f535c9486f5ed9bab037e26a2b397ea538c4b73107044a2cbfde",
+          "wasm": "62c079dfe02d931b3bc10426ebb670a516ce20598cf1b1b7be332b9730ecdfa8"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/independent-cells-24000/independent-cells-24000.hwpx",
+      "source_blob": "7dc6af32e305da34a1e21f61e76041eb8e9b1240",
+      "source_sha256": "167ed3ec71c90e2ca0db5514af511ae17e66ee6e9c23f3fe8c7556f897011363",
+      "pdf_sha256": "c44583c3cffc8b32f63a7f1a898aba6bdd9d0842003417ba9f9a5c9744474718",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "11a019855e107529754a7205ecef1f5d5e640c9624c5f83e805894c73963f119",
+          "wasm": "9e3a4749d458487c936a285cfd767a376d77d7c50a877dd87601dd64d9c25b40"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/independent-cells-36000/independent-cells-36000.hwpx",
+      "source_blob": "03597622dd0cc99ebac0dced74ea784aab44c33e",
+      "source_sha256": "2db19737ece2ceb3c46f66568a8af4a3417ca5dd2bd91ebd895cf23f70ebdc85",
+      "pdf_sha256": "484fda127eead063cebd62317fb6c1617c51dcbef75788f060f57e036f926120",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 10
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "cd69186771b706c9ee855490c9c46fc4471589a8658df8076b89a360b68ddd4e",
+          "wasm": "cd69186771b706c9ee855490c9c46fc4471589a8658df8076b89a360b68ddd4e"
+        },
+        "manifest_sha256": {
+          "native": "908a65ba02c7e546f55f71aa607b742b9bf697eeb8c4657e68bb919c868189ab",
+          "wasm": "259f271519741fe84740a1fdbaf95a965b5be412d2b7f31e6fb3ebc5a50980fa"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/independent-cells/independent-cells.hwpx",
+      "source_blob": "c0bebb2af1efb9065f0bed2f1822efffaa8e8a2b",
+      "source_sha256": "8ef3feb22828c1ebc5d40d69c5c4683c1a79c7dcc73fd0cd8263abb06af9f055",
+      "pdf_sha256": "e34d28b27aed264bd7c5d08d6a49304da0068f160bf66e8d13d9cc7d8ac16a58",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "b74dbe823147749a42ea26056f6450715b6c77ba736685216ab0a7634fa03b44",
+          "wasm": "068e95325d7e4c3d66b114cf5ca85c43e0c32965214e132f99befee5bd6bca2e"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/long-tail/long-tail.hwpx",
+      "source_blob": "c50cf6b7e2ac83e8bfab44381c54397f48d8a919",
+      "source_sha256": "c7b942aa1c092d9061b0e15735f252935bef2e700f5330844a967638ae6e78e1",
+      "pdf_sha256": "d297cc5cfffe0a3e1310394661f9ef6cb89e0572633ec1047c8c096d68d4969e",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          9999,
+          9998,
+          9995,
+          9999,
+          9999,
+          9999,
+          10000,
+          9999
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "2bc6a24439233bbdcf2f8440b826349041e72ba5315ef181b22d5c95e8c013b8",
+        "tsv_sha256": {
+          "native": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e",
+          "wasm": "4b05a5bdadb4cbb90b9132cea7d740a250a58155f0904934aa291fc5b2420486"
+        },
+        "manifest_sha256": {
+          "native": "aef3d33fb85daeb53723f01e20ff76966cc85fdf0a8a9eeb5d7cd0d8286fd8c0",
+          "wasm": "715680f5c18a01d44677be3a655689e7e643ab82adde07b180e97ab8aefcad0a"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-23100/minimum-23100.hwpx",
+      "source_blob": "c067340c63dc6d10493e5ebffe1495035fdb134a",
+      "source_sha256": "ee9bdf73c0bd0acebe3ad96283a8abbfa092c79a0d8ab229ccb1cc23eec9e07e",
+      "pdf_sha256": "70a5886d0cdb5404be8585c864e4ebcf6f6a85def3bab13449db7b2eab31e680",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "6a4f38edbf8ded2f0851c6a7d7cccf6346a70cda364f5b8079949f27e0bf3a8a",
+          "wasm": "5565f3b2d28e3af381930462efb28710b82c6b62c1c51d221e17ffe95f379101"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-24000/minimum-24000.hwpx",
+      "source_blob": "7dc6af32e305da34a1e21f61e76041eb8e9b1240",
+      "source_sha256": "167ed3ec71c90e2ca0db5514af511ae17e66ee6e9c23f3fe8c7556f897011363",
+      "pdf_sha256": "a0b700830b6e5be7da34f0781d813e78f80e7b0e4e786e62d1bb3c661595189f",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "1d08dfee6d84daa6d2b46a28475d0a94df2702da9e64efa7dbfa91403f12964f",
+          "wasm": "d6143a3b8a8dc866dd98a546d796994e79218227206056cbba1139eded9d8d1e"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-25500/minimum-25500.hwpx",
+      "source_blob": "7246bd48870991252d6595681f13394bd34182aa",
+      "source_sha256": "544206bcb1239533178d66073c5882d7ebc3421f722c79b0f799e8541d0aecf7",
+      "pdf_sha256": "953ac9f3d970fc290ddf6c482b01edf2b8ccc3effba22d28bcd89e75afce3712",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "3f33a917daa1878000ce3b6d3baffabf8ae1f1752859f3039e315fcd1ac8277d",
+          "wasm": "dd984eb5a61b9d42def469f43cd1e9fa624804535f54c78fc7efeb351481726c"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-27000/minimum-27000.hwpx",
+      "source_blob": "17ffa46e525373090bafdca5479789ca88ce213a",
+      "source_sha256": "4fa7e002afa4c95373652917dc6d6cb996b59ac8440af826c437b0c3dc806abd",
+      "pdf_sha256": "e752875f12d079c75c7aae29858d3bbfd20f43108ebe2b64e011e217134ca160",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e",
+          "wasm": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e"
+        },
+        "manifest_sha256": {
+          "native": "7b0169d78d81e66b017d741aadf730087636136b8b9519755882c2b2f1dcdb93",
+          "wasm": "04d6bd6fbbaa470ed27375f4267435f886dff4761237542e52d31d8b4b294795"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-30000/minimum-30000.hwpx",
+      "source_blob": "c9833234eeb2eab1873ab9aa1d18e8f1f8dd7c16",
+      "source_sha256": "256d78e1a43a367e8d2cca6272e8778055c4b2788701123219f5f1c8493722db",
+      "pdf_sha256": "50cbedb7052521f35d123899cd21d5c8fb104b970c20c63de2f4e7ad6f005d37",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e",
+          "wasm": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e"
+        },
+        "manifest_sha256": {
+          "native": "6d7c218f47a6b5b11e9029a083dc53b6a16968b7fce69a0e986e9d09e4b6d1a4",
+          "wasm": "19bc3e0852cdc21a04c211f97ddca8d4be19206d651a5297ec85e3048d6e1f47"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-480-bottom/minimum-480-bottom.hwpx",
+      "source_blob": "7c8f9728f549186cf9a0698cdcc2b7242472d621",
+      "source_sha256": "b3126e4b6061ab7ac54dbb37d2f742f77f4a836eaf60018c56897432e1d3f474",
+      "pdf_sha256": "771e8a658b557122c166cf275ca1b7630f9b85249a3d00a9d0a4ec65f4dda341",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 10
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "cd69186771b706c9ee855490c9c46fc4471589a8658df8076b89a360b68ddd4e",
+          "wasm": "cd69186771b706c9ee855490c9c46fc4471589a8658df8076b89a360b68ddd4e"
+        },
+        "manifest_sha256": {
+          "native": "ec4778d493eba0812d7a612a6e330ab4e215fda3c18894310a3daed2345a210e",
+          "wasm": "9828d9759cf6e7fd1ec560213d7fe6ce84e1f09e4a0f05a04b7153f01a2ce23e"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/minimum-480-center/minimum-480-center.hwpx",
+      "source_blob": "a60bebcca68d584e038850c41f82dd953aa088ff",
+      "source_sha256": "5b8dfc4b2b8c82e15fa495c952991c8d97d1daf1479e97459407ae2e666ea37e",
+      "pdf_sha256": "ab3dcc2543241acc2f733af9efe8f632eefe669af96b0c18e85d92f44c354133",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 10
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "cd69186771b706c9ee855490c9c46fc4471589a8658df8076b89a360b68ddd4e",
+          "wasm": "cd69186771b706c9ee855490c9c46fc4471589a8658df8076b89a360b68ddd4e"
+        },
+        "manifest_sha256": {
+          "native": "9c6a55c0b9cbf8aa518d785f0f9d285ec3a36aeb802c5abd1151fd545ff194e2",
+          "wasm": "63657d685c051710b41f5529c2fb48db448e06fdae7032fd06692bd21314fda8"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/mixed-stored-36000/mixed-stored-36000.hwpx",
+      "source_blob": "3433fb38b5333c0229b262dd71ecf8ea0f3dd450",
+      "source_sha256": "b1bd6627ab443559d3066b3c76ad50b9cc312b87f3a0d5b20de2701174dcff1f",
+      "pdf_sha256": "8f66d206719fcba65832ae897f63bafee1ae00c02a863717b82abf1278252a76",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 10
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          0,
+          10000,
+          0,
+          0,
+          0,
+          0,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          0,
+          10000,
+          0,
+          0,
+          0,
+          0,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "bde2729e0923774b050f1b513567fbecfac498dada0a1a6d8adab3fcb37ddb2f",
+          "wasm": "bde2729e0923774b050f1b513567fbecfac498dada0a1a6d8adab3fcb37ddb2f"
+        },
+        "manifest_sha256": {
+          "native": "fcbffe7882c51b0cee753d5356c2c5b1545cf47da4478a0c583e6bb7871cef58",
+          "wasm": "a851212359a6623a389370b58601736c321cd39c2b5126097797e440e2ab5128"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/mixed-stored-6000/mixed-stored-6000.hwpx",
+      "source_blob": "6a4640b008f63d8d14ec25c43aed4da73a2b6837",
+      "source_sha256": "93bfab501bb0c6e1e0e850cfc7d28c114db9bf8769a5f1b0749e272213bc2f66",
+      "pdf_sha256": "e54d21a4fa3649230022c3bd67de39ee256ff2fbb3443061e58c81ee2b7e4cbf",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "e7e74f6e47b482eceee88a02a38eb9c81c668227a9517edd5423313f4c6720e8",
+          "wasm": "28111b1338577dcd07287124bccddbc02b4091827a0b6945b7fbc7c23bbd9c4f"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/more-room-long-tail/more-room-long-tail.hwpx",
+      "source_blob": "fc0ab87f2651f1efe9cf9f16fcab5e17d4a4a234",
+      "source_sha256": "4b475ee67ce511caa36da1468f63695c54c845d1ea09dc8c8b0932b79df57daa",
+      "pdf_sha256": "4a1f5a79bed8d11ed9987147ff458b89173751592f14b1bc5fc3ff8a147a62e6",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          9999,
+          9998,
+          9995,
+          9999,
+          9999,
+          9999,
+          10000,
+          9996
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "2bc6a24439233bbdcf2f8440b826349041e72ba5315ef181b22d5c95e8c013b8",
+        "tsv_sha256": {
+          "native": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e",
+          "wasm": "058b9925799f2192ce49bb3416335f8dee658fc8f3cd0fca1779d665d202bb56"
+        },
+        "manifest_sha256": {
+          "native": "68ca2f6fac763d88cef8925cab8ea1027c67b2621a956e2464332590953a8c37",
+          "wasm": "4050c1522c67933817739df5cb642f631e52015f373205fbde6f68409cd21e35"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/page-number-normal-latin-face-engine2020/page-number-normal-latin-face.hwpx",
+      "source_blob": "ceff88c0ffe4852ef8b583e08dd32ceba36758a6",
+      "source_sha256": "0c3a2a28edd4f5c76649c622f9c6ec6b821481a4c4be74d6ad24ffa1ee9e9454",
+      "pdf_sha256": "279962b16efe43ce73f1c9ca33f8d989c0b8d4e790425724a070f09252f6866a",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          8547
+        ],
+        "wasm": [
+          8561
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "698cb8df96ae7d16d64d483f6c34b2a5aaecf2b3c6865f6b460905e62ddd6508",
+        "tsv_sha256": {
+          "native": "1e7b7f9d628c6d3366f907e026e2810debba1bbf940b3af8d0906924a55f5840",
+          "wasm": "1bdacdcb15bff9c8787f8e3a9b088a1eb20124616b16f8ed2b1205d9d2de540e"
+        },
+        "manifest_sha256": {
+          "native": "feed83ac215cd400858968fb92dfddb712d025ff7911e71192987a77af88a210",
+          "wasm": "6eee55211cdb2fbf2531644975467d292e18dac9db7086996b5b9f3bb7e2826e"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/page-number-normal-latin-face-engine2024/page-number-normal-latin-face.hwpx",
+      "source_blob": "ceff88c0ffe4852ef8b583e08dd32ceba36758a6",
+      "source_sha256": "0c3a2a28edd4f5c76649c622f9c6ec6b821481a4c4be74d6ad24ffa1ee9e9454",
+      "pdf_sha256": "e0edd3447e82c3da8983610549427511fa7af4aa986bf554fa287df50096fe22",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          8412
+        ],
+        "wasm": [
+          8412
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "698cb8df96ae7d16d64d483f6c34b2a5aaecf2b3c6865f6b460905e62ddd6508",
+        "tsv_sha256": {
+          "native": "e5642d16a1495cca1dde60910bf1c9d947234eff877a249bdca9010096c63e8b",
+          "wasm": "e5642d16a1495cca1dde60910bf1c9d947234eff877a249bdca9010096c63e8b"
+        },
+        "manifest_sha256": {
+          "native": "344638d2e1b49ab1c725b12a30ce476dccba095e88a572fc0768971f7b86cfc7",
+          "wasm": "fbfbb845efb3c505f17c34eb37289d696be6e24ce85cac51256b619bc008edec"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/page-number-normal-size-color-engine2020/page-number-normal-size-color.hwpx",
+      "source_blob": "c816083b7585faffd20654bcfa879c7065e4c38c",
+      "source_sha256": "b64fa521c500c747c94f0acbf71883cccaeeba2ec93a0039aba6befe29099591",
+      "pdf_sha256": "85fffea20fc9609a5e67a42913341865077d50fe81a336aaa5023b7dbf7c0f93",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          8547
+        ],
+        "wasm": [
+          8561
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "698cb8df96ae7d16d64d483f6c34b2a5aaecf2b3c6865f6b460905e62ddd6508",
+        "tsv_sha256": {
+          "native": "1e7b7f9d628c6d3366f907e026e2810debba1bbf940b3af8d0906924a55f5840",
+          "wasm": "1bdacdcb15bff9c8787f8e3a9b088a1eb20124616b16f8ed2b1205d9d2de540e"
+        },
+        "manifest_sha256": {
+          "native": "7ef14223e832e392f792243a41fc781fd2718c46accabeda4f033666e3e42273",
+          "wasm": "29e6c2fb3f0d3e2d65ff6f4e1d6163c6bca5f8ee5754a2ff64be52451e5c53f3"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/page-number-normal-size-color-engine2024/page-number-normal-size-color.hwpx",
+      "source_blob": "c816083b7585faffd20654bcfa879c7065e4c38c",
+      "source_sha256": "b64fa521c500c747c94f0acbf71883cccaeeba2ec93a0039aba6befe29099591",
+      "pdf_sha256": "e1401941121114a35c3648b9e4383bc2460ee3f2b79aec76e5b66213a6a7943a",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          8407
+        ],
+        "wasm": [
+          8407
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "698cb8df96ae7d16d64d483f6c34b2a5aaecf2b3c6865f6b460905e62ddd6508",
+        "tsv_sha256": {
+          "native": "db205eab8b0629cc2661b38f8eab18b8d0a9b8ed36cdbc558f97f94cac3fefea",
+          "wasm": "db205eab8b0629cc2661b38f8eab18b8d0a9b8ed36cdbc558f97f94cac3fefea"
+        },
+        "manifest_sha256": {
+          "native": "e61771f9ab1ed7a35da6e4f31e74a22277da194ed2eac7f4c8bb03b415da5d74",
+          "wasm": "6d418cb26d6f9993696068358c8f5931c11048839a700b2cba3380d84924bf9c"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/paragraphs-center/paragraphs-center.hwpx",
+      "source_blob": "393f47331ff7bebedc0ce39c99ea2d8bfa4c9eec",
+      "source_sha256": "8270bdad02137507da3c8e554eba7c635587d86e629bb843eb16d048d2d7bef8",
+      "pdf_sha256": "11afc6116e3560d96d1cb6a6d6ca4b6156b9d7b3a95bd17b3280c73849fe0ea2",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9991,
+          9991
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "c3065b4b287a2aad73e0e59e63faa22fd5545a938dcd6d5ab37e379adc0be173",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "b42fd2c3ae831f05008c8257859647cf90cb6b4eeb819de4a0c56e62b8e77f53",
+          "wasm": "5e7a66957f732d23b0b236dca3a14a94fe57d14530e5d8f7a93ef42c50cf3fed"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/paragraphs-top/paragraphs-top.hwpx",
+      "source_blob": "40ef320442d9ad2c8f5a5c577865d96dda84d279",
+      "source_sha256": "29cf3954c72fce5c2c839f955dd6b47e53262cc8e79ec0fe4d75faad758aaabc",
+      "pdf_sha256": "4c3910b4a6d291347aa6889db352976e2402374584e00cad3f82c31febc99157",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9991,
+          9991
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "c3065b4b287a2aad73e0e59e63faa22fd5545a938dcd6d5ab37e379adc0be173",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "94d132b6012ca13d97369c8be20484b8d37fde21edc73501204ea8a35ed14f1b",
+          "wasm": "7af2df5f6dcc2b09f36fbea8128534e054f541ac5b271f6fe5c60c97ff374f81"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/readonly-control/readonly-control.hwpx",
+      "source_blob": "87477612157390daf69463920e0c07b9de076cc2",
+      "source_sha256": "e0eefad74f10840224023416adabb17ed8f3e371e8e03a2792c5506321358310",
+      "pdf_sha256": "933f9049cf09de8869e10787a2fe4a8c7064adc502fb64631436ab98f90fe874",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 8
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          9999,
+          9998,
+          9995,
+          9999,
+          9999,
+          9999,
+          10000,
+          9996
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "2bc6a24439233bbdcf2f8440b826349041e72ba5315ef181b22d5c95e8c013b8",
+        "tsv_sha256": {
+          "native": "cf674b8584e849ab00eea6be1a10b8a0281b42852f12f236f4209b035083a64e",
+          "wasm": "058b9925799f2192ce49bb3416335f8dee658fc8f3cd0fca1779d665d202bb56"
+        },
+        "manifest_sha256": {
+          "native": "ee0aa6f0542de9eb4393752425a45c3e1d35a222bc96309c327d6d7f367dffb2",
+          "wasm": "5d08e7d45922a081ee5618b1c145ec70f7a3f7c63de6c91868aed654d44e6fb4"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/sliver-24001/sliver-24001.hwpx",
+      "source_blob": "36ece464ea953e5018acbc5932f80a6992d3b1d7",
+      "source_sha256": "c9377f505456ebb26a8994a8192bb83c1e2ef84d41cb2a407aae636bdfe97421",
+      "pdf_sha256": "465cde73e5c676e27d45c38155038f2e70d596e8191eb524702098d88819fda7",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "f07cb26951317218239be0f234407cd06ad71fe1ce0dc384ba78d63cdcbee0ac",
+          "wasm": "8bfa88cc831c9df164adb68e64448f75328b1d25cbe50d1394d0dba323ef62c7"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/sliver-24600/sliver-24600.hwpx",
+      "source_blob": "a9520e682b50437395a02e660efc36af0ab6b44f",
+      "source_sha256": "99f12778d3c726b3d15f60d2f3a76d2996d89a6e0139600ad6a2fc3ab901dddf",
+      "pdf_sha256": "e21a638b1be9f738dbbe03601b3336898ea336acf6cec8189a2d4907145546ed",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "196bad93a9b4461691a7da4951bad75f537ec4e449f7cffdf44c3d1e19bb8959",
+          "wasm": "e6b41505857bbf73ab383d715203e622dac37c799448921c05adfd56e0676210"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/sliver-24900/sliver-24900.hwpx",
+      "source_blob": "0a6e8b483875198513536a56600eef7cdf2f721d",
+      "source_sha256": "516d0a5c06d7a92f90adb22573e21d67fb6ebd4b6232a946850917cd4d6e3d7c",
+      "pdf_sha256": "6ca39c2ee7e29ac60fd97975e152a5c2d8360643be808c4d5ecf96e1a3bbbc5e",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 7
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502",
+          "wasm": "04a7e280637cf842b190f8c7978f149e30d3cc0625014f90650234041e3a1502"
+        },
+        "manifest_sha256": {
+          "native": "b35aafc4d82791e093dac2388f855017759978bbe1181279ccf73dc32b275dd3",
+          "wasm": "2525d40ca219a8fad816399c6ac89e721ade617376914e95f65a0775d727454f"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/span-order-split/span-order-split.hwpx",
+      "source_blob": "ef733cb935fa4868cb9a997609b183968309158e",
+      "source_sha256": "040bbde1021e63ec9b1175f393b1f4225d3c23ca5807240d522c7965c5c73b6a",
+      "pdf_sha256": "12a3ebaa5044f1da18cc2e5417d95e520a15385da3aced080e2d292ad935a76f",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          9988
+        ],
+        "wasm": [
+          10000,
+          9976
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "31f16504117426a0efbef8642820fb2db3969f5536977834a42c55521a9274f8",
+          "wasm": "d26dc3041c4ce9b6ef6c1e30b26f8874304c31d61cba22e243c657cf69a4e5d7"
+        },
+        "manifest_sha256": {
+          "native": "43701ffe9e38f15841ff0393d8769bc1eabba84357c0426837b4292998a8870b",
+          "wasm": "37425b54a46f8046b7026b56b36a2060cead8bea98ef6b69eba47edbd91118b3"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/span-order-whole/span-order-whole.hwpx",
+      "source_blob": "51ec13b41f546fd6854b2e7d23f90a03e8b5164e",
+      "source_sha256": "8c5f3659470ab6d014da3755fdd064c1f353d924de658da51361eeec2a9d3cd3",
+      "pdf_sha256": "2b6bec7c998f8a13f4df3dc9fce086eeca88f64205e9822d3cba7e01869deb88",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "4586654ead5d2c83d7244cd3d14a246aae4097758a276291b5587f00559fdf6f",
+          "wasm": "160af22e8c7f4bee4e21c56c3f4bbef49084b54a395a996420ea64c6e8bb3fe6"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/split-blank0/split-blank0.hwpx",
+      "source_blob": "e070d19ec2512b201f30afec57d879403ab4b299",
+      "source_sha256": "4652a293e712d5d01dd4236521fe45c179d6ace0bce2f11c3c0f66515ab9d3cf",
+      "pdf_sha256": "c6a7f24c663e1e1103a1a6ba5f7cbb1ad9bc9f09b0aa8ab9323868b0e4f9d66f",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "b1e4aa80d3ed6474a2bd0b1e18a71beb0a8916d6e69ab3248274e47876fe41aa",
+          "wasm": "3e7d938b66d7894ff656cf121dcfa0dda9065b7f02dd467c74ca45a8a817dfd8"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/split-blank3/split-blank3.hwpx",
+      "source_blob": "30439200937070841a1e632510d5cbb93ea646f5",
+      "source_sha256": "f779159ede6e875b1fa4c7920384cda957b385d49bb76d2036bb6e11d5e482da",
+      "pdf_sha256": "5314e34d71add7e65aeb4e8484d752b2fa390bc5f8f067c0822e01b70ccda212",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "8c5b714673ff68c5336ccbbc5cbac7a57c18e8c58218abc1a0b04b7dc5f109b7",
+          "wasm": "e716baf1e578346bd75d5b56b1875c29e254f441be8a6c50c3947be5ea009454"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/unfinished-ending-minimum/unfinished-ending-minimum.hwpx",
+      "source_blob": "b8f128e97e9cedf12ebe0411fb942b32fe0ade8b",
+      "source_sha256": "fb382eeeceb85ebf7c43d6f74e0b934131a10aac89e97d90add550abc783bc62",
+      "pdf_sha256": "bb081e994fafbd83b06b3c60d35c08090244a61ef6e2b4be78384e627a6d2a3d",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 3
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          9998,
+          277
+        ],
+        "wasm": [
+          10000,
+          9970,
+          257
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "622da31b5ace432de398bb529037698c10783916c686e13c0721b632bbc6c520",
+          "wasm": "fb3847e22e29acff48820587b385d6a7023e7a29694f7d91e3a026f7d533f6ae"
+        },
+        "manifest_sha256": {
+          "native": "654c7e74aa9b9eb6aaa1f3721c8a335254660b5ede3ab9e7e93b8f6428795886",
+          "wasm": "6ea931511ab31e9cff91884c5f64c09002a44032b1b7b1aeb5e4ab6c847471e5"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/unfinished-ending-span/unfinished-ending-span.hwpx",
+      "source_blob": "6e0c5989ae2962269b431dbe3dc8cb294086f479",
+      "source_sha256": "444f05bac3b7d1d0215af2adab953d98f8fe6ec390c59619535b7078ec9595bf",
+      "pdf_sha256": "1f9a4ae90c8da6e89c7e5366df013abd9175afd5c757f122effd1a58d97033ed",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "c8e1cb654b5b45dcb0b7b072a65f958e2647e9ca6e8f7222a07c71eb683a8a62",
+          "wasm": "3f12ea9e6c8a9b23ff18847c0c6271e8de85c1ec6a32f31cc4957920adc5fc81"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/voff0/voff0.hwpx",
+      "source_blob": "2a0fb1cc9102fad37cc3c7a7903eafab86a86e20",
+      "source_sha256": "40ad1749c9b7f2e8686f2ced5b7c497a51206bb3f593f255019cfb557411b119",
+      "pdf_sha256": "40beea282725c2f7d534d0af1807b38a80b7c9c38af70753e8dd608c2ae7de24",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 3
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9819,
+          9817,
+          9815
+        ],
+        "wasm": [
+          9797,
+          9787,
+          9823
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "eb0b66d2e99517122e86bdac1ba807a656c94b64fa20c90ba3af868187a9ee94",
+        "tsv_sha256": {
+          "native": "0df97ca97f428737383de5e9f09e9a618fb560c051ffbcb981e94f1dd91c88d8",
+          "wasm": "2b012b3ec9a41259951b8900252f0f2d6d44e4a42b077c973a2e492437548f10"
+        },
+        "manifest_sha256": {
+          "native": "d18132247db9e7966117e1fae713ac9b7124e98981729ac3f37b9e9602514951",
+          "wasm": "f5ec913689dc52895366ed19b2db6a66ef36506859825bb7f217f1adea7413a5"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/voff1904/voff1904.hwpx",
+      "source_blob": "5d9e77d80f1c4d7dc12a421b36d2e66b3a859a24",
+      "source_sha256": "014004a52c1ff60b262a795121f274189d3a00534b3ce5dd77b50262ffcd9fcf",
+      "pdf_sha256": "45216afde4f047668e259e2e77b7b1fe55f229daf747f42bebf167fe18dba017",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 3
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9822,
+          9817,
+          9815
+        ],
+        "wasm": [
+          9797,
+          9787,
+          9823
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "eb0b66d2e99517122e86bdac1ba807a656c94b64fa20c90ba3af868187a9ee94",
+        "tsv_sha256": {
+          "native": "1ccb7b2dd59d2630d263fd3f0b10f0617bffba4bb24c30f94039d44b36c4ad7d",
+          "wasm": "2b012b3ec9a41259951b8900252f0f2d6d44e4a42b077c973a2e492437548f10"
+        },
+        "manifest_sha256": {
+          "native": "8a5471f1a214a4526c4ffa580948b2b5cb2561c6cccda646284a7c48bcd5b6da",
+          "wasm": "d758857a20b39d4e057caf07d6f5c65d5ad844ede86ba64eb5292966a7a4c3e7"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/whole-blank0/whole-blank0.hwpx",
+      "source_blob": "f51110d4d5e1d2483a8ad45b5a45b5e0a98e1ebe",
+      "source_sha256": "dd94631de50707479157745c2968e5836375081dc84d4f64f72c7f887f8769a7",
+      "pdf_sha256": "7438ab0087486f8d58205851ac897998311fb8ca6a97154a9f2dea790a59cded",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "6fe78ed2bad6587fc9bcca98d30c51624bdb10587ee1ace50f7b81048da461d4",
+          "wasm": "4207111f8d0c9291738184e16f6d2937256ad4f1fb7ab623599dea53f9e0af29"
+        }
+      }
+    },
+    {
+      "source": "mydocs/pr/assets/issue7642/preservation_controls_20261019/whole-blank3/whole-blank3.hwpx",
+      "source_blob": "258e9041c7ff4a5d83ba0030fa27e51d2f18931d",
+      "source_sha256": "f7d1bf61c0a29517d40cf122ed8adcd5e6cbad1a29d46c301f361cde460648fd",
+      "pdf_sha256": "2cf795be8c459987539bed3a5c6c05fe5b074136276fc3e4648baea84f0972e1",
+      "receipt_sha256": "67b61d4573bd71273abd8425945fb7da60c9f6d408622312a61a8d691a6a0eed",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7642/preservation_controls_20261019/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "68a64f57673eae187215a6e9ff7751bfb1ea401540198038125da87292260fc2",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "2d5e7ca27d0db51507c6cb15e0c9f2bf7d0b17982988f7ba15543285925a9fc5",
+          "wasm": "8f6705d0104a3436d9917991decb0d89efc325559090c15ea62d6be50ecd76e8"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
