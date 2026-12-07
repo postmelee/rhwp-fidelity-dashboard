@@ -42,8 +42,17 @@ CHARTS = {
     f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwp-footnote-v175.hwpx":
         (CURRENT, "new_note_paragraph_style-0464-b3c9896ea898-2020.pdf", 1),
 }
+ENDNOTE_INPUTS = f"{ASSETS}/endnote-boundary-v95"
+ENDNOTE_REPORT = f"{ENDNOTE_INPUTS}/README.md"
+ENDNOTES = {
+    f"{ENDNOTE_INPUTS}/endnote-boundary-{name}-v95.hwpx":
+        (ENDNOTE_REPORT, f"endnote-boundary-v95/endnote-boundary-{name}-v95-{prefix}-2020.pdf", 1)
+    for name, prefix in (("short-text", "ea85f1e1e5b6"), ("two-paragraphs", "9368eb3141b5"),
+                         ("explicit-note-gap", "574239ee15f3"))
+}
 ARCHIVE = {
     **CHARTS,
+    **ENDNOTES,
     f"{CURRENT_INPUTS}/additional-edited-note-style-blank-endnote-v175.hwpx": (CURRENT, "new_note_paragraph_style-0460-31414e6363d5-2020.pdf", 1),
     f"{CURRENT_INPUTS}/additional-edited-note-style-blank-footnote-v175.hwpx": (CURRENT, "new_note_paragraph_style-0458-56839e167e11-2020.pdf", 1),
     f"{CURRENT_INPUTS}/additional-edited-note-style-missing-named-style-v175.hwpx": (CURRENT, "new_note_paragraph_style-0462-6b4f6a375029-2020.pdf", 2),
@@ -123,7 +132,12 @@ def matches(report, source):
 
 
 def print_conditions(source):
-    return (UNKNOWN, UNKNOWN, UNKNOWN) if ARCHIVE[source][0] == CURRENT else (BUILD, MODE, 0)
+    report = ARCHIVE[source][0]
+    if report == CURRENT:
+        return UNKNOWN, UNKNOWN, UNKNOWN
+    if report == ENDNOTE_REPORT:
+        return UNKNOWN, MODE, 0
+    return BUILD, MODE, 0
 
 
 def verify_print(doc, raw, read, verify_hwpx):
@@ -178,6 +192,15 @@ def verify_evidence(note, report, source, pdf, pages, input_sha, pdf_sha):
     if report == CURRENT:
         cells = (f"| {pages} |", f"`{source}` / `{pdf}`<br>`{input_sha}` / `{pdf_sha}`")
         print_statement = "각 원본/독립 Print"
+    elif report == ENDNOTE_REPORT:
+        recorded = (re.escape(f"]({PurePosixPath(source).name}) | `{input_sha}` |"),
+                    re.escape(f"](../../../../../{pdf}) / `{pdf_sha}` | ")
+                    + r"`[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}` \|$")
+        rows = [line for line in note.splitlines() if line.startswith("| ")
+                and all(re.search(pattern, line) for pattern in recorded)]
+        if len(rows) != 1 or "동일 입력을 실제 Hancom2020 MCP의 PrintMethod0(1-up)으로 출력한 PDF" not in note:
+            raise ValueError("The exact endnote source, Print, or method differs")
+        return
     elif report == AXES:
         input_link = source.removeprefix(AXES_INPUTS + "/")
         cells = (f"]({input_link}) | `{input_sha}` |", f"](../../../../../{pdf}) | `{pdf_sha}` |")
