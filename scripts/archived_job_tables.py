@@ -21,6 +21,7 @@ import archived_october05_prints
 import archived_october08_prints
 import archived_october19_prints
 import archived_issue7620_cellbreak_prints
+import archived_pr7704_reflow_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -2082,6 +2083,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_font_and_layout_controls.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_issue7620_cellbreak_prints.matches(report, doc["input"]):
         return archived_issue7620_cellbreak_prints.verify_print(doc, raw, read)
+    if archived_pr7704_reflow_prints.matches(report, doc["input"]):
+        return archived_pr7704_reflow_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_pr9071_margin_prints.matches(report, doc["input"]):
         return archived_pr9071_margin_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_october19_prints.matches(report, doc["input"]):
