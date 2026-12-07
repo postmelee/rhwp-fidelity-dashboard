@@ -19592,6 +19592,26 @@
       "print_mode": "not recorded",
       "input_preprocess": "not recorded",
       "job_id": "816b3bb5-df4b-49eb-b38a-b5c99d30b272"
+    },
+    {
+      "id": "archived-saved-9191b5ba88dca0b3",
+      "input": "samples/issue2439_zero_offset_coanchored_float_exclusion.hwp",
+      "compat": "2022",
+      "source_sha256": "fbe318ac2fb20e42612571fe384567259b4785bc0375766c122cbc31cad828ca",
+      "pdf": "pdf/issue2439/issue2439_zero_offset_coanchored_float_exclusion-2020.pdf",
+      "pdf_sha256": "4cbc03d073d9231bcfe6ad59ecbff4d9693a09e103fb2430031c26d9dabe221c",
+      "pages": 1,
+      "pdf_bytes": 16609,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "13aec302fce22bc112653673261fb83279268e7d",
+      "reference_evidence": "mydocs/pr/archives/pr_9324_review.md",
+      "reference_evidence_sha256": "bd4b618693a27120515576fb78ab19ddb611ba04c8990dbdf5eb98ec94ed496b",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": "fb423010-0368-47c4-8b45-7c506140cd56"
     }
   ]
 }
