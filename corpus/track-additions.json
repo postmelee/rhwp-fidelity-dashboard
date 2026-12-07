@@ -13058,6 +13058,44 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-2be4273864866f7f",
+      "input": "samples/issue8934/square_host_lane_tail.hwp",
+      "compat": "2022",
+      "source_sha256": "33d4311c6c99b961dc6096152e1404b46d02d29d98291c9de0bccefa7162c946",
+      "pdf": "pdf/issue8934/square_host_lane_tail-2020.pdf",
+      "pdf_sha256": "646884eb3d510ef049a28dde147eb488effb3ded6705bfd61caf9321dd7a8a88",
+      "pages": 1,
+      "pdf_bytes": 39010,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_8938_review.md",
+      "reference_evidence_sha256": "ae0240a1423c3ae901fbea7fab7b86abcb48d48d25b984b90ff68afa8874d63b",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.4547",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-af66ab8d7949a9fe",
+      "input": "samples/issue8939/attach_form_reset.hwp",
+      "compat": "2022",
+      "source_sha256": "49fdefd36c8555fa39029ce2dc1f783c6f753c8d7a11b9075d116fa69ccc7e68",
+      "pdf": "pdf/issue8939/attach_form_reset-2020.pdf",
+      "pdf_sha256": "24dccbe14de832a5a11ffd56dc71e72e629fa250dcf636dbebfe9d2e45804b76",
+      "pages": 2,
+      "pdf_bytes": 120596,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_8959_review.md",
+      "reference_evidence_sha256": "8e54f05ae7d7dfe38d0423a1f5b4eaa57b52db31ed6a2e885050e17f65957495",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.4547",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

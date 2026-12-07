@@ -11,6 +11,7 @@ from zipfile import ZipFile
 import zlib
 
 from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotations
+from archived_declaration_hwp import HWP_DECLARATION_PRINTS, verify_declaration_hwp, verify_declaration_pdf
 from archived_hwpx_controls import verified_filled_field_nodes
 from archived_split_print import split_print_preprocess, verify_split_print
 from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
@@ -1712,7 +1713,7 @@ OPERATOR_DESKTOP_PRINT_REPORT = "mydocs/pr/assets/planet6897_20261116/claim-inpu
 ANNOTATED_DESKTOP_REPORT = "mydocs/pr/assets/planet6897_integration_20261114/claim-validation.json"
 ANNOTATED_DESKTOP_REVIEW = "mydocs/pr/assets/planet6897_integration_20261114/README.md"
 OPERATOR_HWPX_WITH_STOCK_SCRIPTS = "samples/issue9073/veterans_summer_support_press_release.hwpx"
-PAIRED_REVIEW_DESKTOP_PRINTS = {f"mydocs/pr/archives/pr_{pr}_review.md" for pr in (8932, 8936, 8974, 8987, 9004)}
+PAIRED_REVIEW_DESKTOP_PRINTS = {f"mydocs/pr/archives/pr_{pr}_review.md" for pr in (8932, 8936, 8938, 8959, 8974, 8987, 9004)}
 ATTESTED_DESKTOP_PRINTS = {
     "samples/hwpx/issue_1133.hwpx": (
         "mydocs/pr/archives/semanticist21_20261008_integrated_review.md", "pdf/hwpx/issue_1133.pdf", 3),
@@ -1767,6 +1768,10 @@ ATTESTED_DESKTOP_PRINTS = {
         ANNOTATED_DESKTOP_REPORT, "pdf/issue9026/press_release_repeated_hidden_end-print-2022.pdf", 5, 2),
     "samples/issue9026/press_release_orphan_hidden_end.hwpx": (
         ANNOTATED_DESKTOP_REPORT, "pdf/issue9026/press_release_orphan_hidden_end-hwpx-2020.pdf", 8, 6),
+    "samples/issue8934/square_host_lane_tail.hwp": (
+        "mydocs/pr/archives/pr_8938_review.md", "pdf/issue8934/square_host_lane_tail-2020.pdf", 1),
+    "samples/issue8939/attach_form_reset.hwp": (
+        "mydocs/pr/archives/pr_8959_review.md", "pdf/issue8939/attach_form_reset-2020.pdf", 2),
 }
 
 
@@ -1840,9 +1845,13 @@ def verify_attested_desktop_print(doc, raw, read):
     if not attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, raw.decode()):
         raise ValueError("The pinned operator record does not bind the source and independent Print")
     source = checked_asset(read, revision, path, source_sha)
-    verify_path_independent_hwpx(source, local_field_count=local_fields[0] if local_fields else 0,
-                                 known_script_hashes=PAGE_IMAGE_SCRIPTS if path == OPERATOR_HWPX_WITH_STOCK_SCRIPTS else None,
-                                 validate_contextual_start=annotations.check_field_start if annotations else None)
+    hwp_links = None
+    if path in HWP_DECLARATION_PRINTS:
+        hwp_links = verify_declaration_hwp(source, path, revision, read)
+    else:
+        verify_path_independent_hwpx(source, local_field_count=local_fields[0] if local_fields else 0,
+                                     known_script_hashes=PAGE_IMAGE_SCRIPTS if path == OPERATOR_HWPX_WITH_STOCK_SCRIPTS else None,
+                                     validate_contextual_start=annotations.check_field_start if annotations else None)
     if layout_source(source, doc) != doc["compat"]:
         raise ValueError("The original HWPX uses a different saved layout generation")
     pdf = checked_asset(read, revision, reference, pdf_sha)
@@ -1852,6 +1861,8 @@ def verify_attested_desktop_print(doc, raw, read):
             raise ValueError("The attested desktop Print product, byte count or page count differs")
         if annotations:
             annotations.verify_pdf_annotations(document)
+        if hwp_links is not None:
+            verify_declaration_pdf(document, hwp_links)
 
 
 def verify_italic_print(doc, raw, source):

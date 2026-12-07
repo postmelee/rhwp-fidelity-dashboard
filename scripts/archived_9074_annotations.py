@@ -70,14 +70,14 @@ class ArchivedAnnotations:
     def verify_pdf_annotations(self, document):
         if self.seen != self.expected or len(self.links) != self.expected["HYPERLINK"]:
             raise ValueError("The source contains a different set of reviewed annotation controls")
-        if pdf_uri_digests(document) != self.links:
+        if set(pdf_uri_digests(document)) != self.links:
             raise ValueError("The source and PDF do not carry the same hyperlink annotations")
 
 
 def pdf_uri_digests(document):
     from pypdfium2 import raw
 
-    found = set()
+    found = []
     for index in range(len(document)):
         page = document[index]
         try:
@@ -97,7 +97,7 @@ def pdf_uri_digests(document):
                 buffer = ctypes.create_string_buffer(size)
                 if raw.FPDFAction_GetURIPath(document.raw, action, buffer, size) != size:
                     raise ValueError("An archived PDF link could not be read")
-                found.add(sha256(buffer.value).hexdigest())
+                found.append(sha256(buffer.value).hexdigest())
         finally:
             page.close()
     return found
