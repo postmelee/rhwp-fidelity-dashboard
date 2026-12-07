@@ -14,6 +14,7 @@ import archived_no_lineseg_hwp
 import archived_integration_prints
 import archived_october05_prints
 import archived_october08_prints
+import archived_october19_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
 import archived_semanticist_20261015
@@ -172,7 +173,8 @@ def read_measurements(corpus, inventory):
         attested_desktop = attested_desktop_print_report(receipt_path, source)
         integration_print = archived_integration_prints.matches(receipt_path, source)
         task1749_print = archived_task1749_prints.matches(receipt_path, source)
-        october_case = next((archive for archive in (archived_october05_prints, archived_october08_prints)
+        october_case = next((archive for archive in (archived_october05_prints, archived_october08_prints,
+                                                     archived_october19_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -452,7 +454,8 @@ def build(corpus, out, inventory, *, packet=None):
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
             elif (archived_october05_prints.matches(origin["path"], case["source"])
-                  or archived_october08_prints.matches(origin["path"], case["source"])):
+                  or archived_october08_prints.matches(origin["path"], case["source"])
+                  or archived_october19_prints.matches(origin["path"], case["source"])):
                 if printed["hancom_version"] == archived_october05_prints.UNKNOWN:
                     print_app = "Hancom 2020"
                 method = ("Method 0, one-up Print." if printed["method"] == 0 else "Print method and mode unrecorded.")
