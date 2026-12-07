@@ -6,6 +6,7 @@ from pathlib import Path
 from cohort_site import page
 from core import digest, read_json, write_json
 from corpus_inventory import ROOTS
+from pdf_export_provenance import pdf_export_origin
 
 
 def print_pair(doc):
@@ -80,6 +81,9 @@ def scores_for_run(record, current_inputs=None):
             status = "Different source in selected run"
             values = {"native": None, "wasm": None}
             relation = "different_source"
+        elif pdf_export_origin(path_id, doc["source_sha256"], doc["pdf_sha256"]):
+            status = "Archived PDF Save As"
+            relation = "pdf_save_as"
         elif current and run_pair != print_pair(current):
             relation = "different_print_pair"
         else:

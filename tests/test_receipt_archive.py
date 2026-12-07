@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cohort_site import summarize
-from core import BACKENDS, PROTOCOL, empty_backend
+from core import BACKENDS, PROTOCOL, digest, empty_backend
 from receipt_archive import validate_archive
 
 
@@ -25,6 +25,29 @@ class ReceiptCoverageTests(unittest.TestCase):
         self.assertEqual(result["paired_pages"], 0)
         self.assertEqual(len(result["pages"]), 4)
         self.assertIsNone(result["pages"][-1]["native"])
+
+    def test_pdf_save_as_preserves_archived_scores_and_excludes_only_the_export_pair(self):
+        doc = self.record["docs"][0]
+        doc.update(path_sha256=digest(b"samples/hwpctl_ParameterSetID_Item_v1.2.hwp"),
+                   source_sha256="76645c03f0372529bad746e9287cb04efc86c6b1aa57963caae4a1c3c004c39e",
+                   pdf_sha256="b23d4836b9d1eb8dd9582e5541aeca34dfb54718d5829b21af4f7969085dd746")
+        stage = self.record["stages"]["pilot"]
+        for backend in BACKENDS:
+            stage["measurement"]["backends"][backend] = {
+                "status": "complete", "exit_code": 0, "quality_alert": True,
+                "documents": [{"id": doc["id"], "status": "complete", "pdf_pages": 2, "rendered_pages": 2,
+                               "scores": [{"page": 1, "raw": 99}, {"page": 2, "raw": 98}]}]}
+            stage["artifacts"][backend + "/" + doc["id"]] = {k: "8" * 64 for k in
+                ("run_manifest_sha256", "export_sha256", "tsv_sha256", "font_supply_sha256")}
+        archive = summarize(validate_archive(self.record))
+        self.assertEqual((archive["paired_docs"], archive["paired_pages"]), (1, 2))
+        self.assertEqual(archive["paired_paths"], {})
+        self.assertTrue(archive["paired_pdf_exports"][doc["id"]][1].endswith("/pdf/_convert.ps1"))
+        self.assertEqual(archive["pages"][0]["native"], 99)
+        doc["pdf_sha256"] = "e" * 64
+        replacement = summarize(validate_archive(self.record))
+        self.assertEqual(replacement["paired_pdf_exports"], {})
+        self.assertEqual(replacement["paired_paths"], {doc["path_sha256"]: (doc["source_sha256"], 2)})
 
     def test_refuse_wrong_attempt_and_unexpected_artifact(self):
         stage = self.record["stages"]["pilot"]

@@ -53,7 +53,7 @@ async function run() {
             const chosen = runs.find(run => href === `cohort-${run.run_id}-${run.attempt}.html`);
             const original = chosen.all_worker_environments_paired_docs ?? chosen.paired_docs;
             assert.equal(Number(await archived.getByRole("progressbar").getAttribute("value")), original);
-            if (chosen.unique_paired_docs > original) {
+            if (chosen.unique_paired_docs !== undefined) {
                 const unique = surface.locator(".coverage-unique");
                 const total = snapshot.corpus_inventory.source_paths;
                 assert.equal(await unique.locator("strong").innerText(),

@@ -92,7 +92,8 @@ async function start() {
             const measured = r.run_print_pair;
             const currentLabel = known ? "Ready · " + known.pdf_sha256.slice(0, 12) :
                 data.current_print_available ? "Awaiting admission" : "Unavailable";
-            const difference = {different_source: "Different source · ", different_print_pair: "Different Print pair · "};
+            const difference = {different_source: "Different source · ", different_print_pair: "Different Print pair · ",
+                pdf_save_as: "PDF Save As · "};
             const runLabel = measured ? (difference[r.run_print_pair_difference] || "") + measured.pdf_sha256.slice(0, 12) : "—";
             const displayId = r.run_print_pair_difference === "different_source" ? r.current_document_id :
                 r.id || r.current_document_id;
@@ -105,7 +106,7 @@ async function start() {
                 cell.textContent = value;
                 if (!i) {
                     cell.title = r.path_sha256;
-                    if (r.id && run.value && !r.run_print_pair_difference) {
+                    if (r.id && run.value && (!r.run_print_pair_difference || r.run_print_pair_difference === "pdf_save_as")) {
                         const link = document.createElement("a");
                         link.href = "cohort-" + run.value + ".html#page-" + r.id + "-1";
                         link.textContent = value;
