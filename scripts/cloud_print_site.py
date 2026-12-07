@@ -11,6 +11,7 @@ import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
 import archived_no_lineseg_hwp
+import archived_semanticist_20261015
 import archived_next10_edited_hwp
 import archived_number_shapes_hwp
 import archived_7642_shapes
@@ -165,7 +166,8 @@ def read_measurements(corpus, inventory):
         engine = match(re.compile(r"2020|2022|2024"), printed["engine"])
         attested_desktop = attested_desktop_print_report(receipt_path, source)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
-        no_lineseg = engine == "2020" and archived_no_lineseg_hwp.matches(receipt_path, source)
+        archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
+                                              or archived_semanticist_20261015.matches(receipt_path, source))
         manual_2022 = (number_shapes or manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
                        or (engine == "2022" and attested_desktop))
         if engine == "2022" and not manual_2022:
@@ -173,13 +175,13 @@ def read_measurements(corpus, inventory):
         major, mode = MODES.get(engine, ("12", "not recorded"))
         modes = {mode, DRIVER_2024} if engine == "2024" else {mode}
         version_pattern = BUILD
-        if no_lineseg:
+        if archived_2020:
             version_pattern = re.compile(re.escape(archived_no_lineseg_hwp.UNRECORDED))
         elif number_shapes:
             version_pattern = re.compile(re.escape(archived_number_shapes_hwp.RELEASE))
         version = match(version_pattern, printed["hancom_version"])
         pages = integer(printed["pages"], 100000)
-        standard = printed["mode"] in modes and (no_lineseg or version.split(".", 1)[0] == major)
+        standard = printed["mode"] in modes and (archived_2020 or version.split(".", 1)[0] == major)
         # The archived service used its 2020 profile for the installed Hancom 2022 build.
         service_profile_2022 = (engine == "2020" and version == "12.0.0.4605"
                                 and printed["mode"] == "frame_print_to_pdf_ex_one_up")
@@ -222,13 +224,13 @@ def read_measurements(corpus, inventory):
                                 or form_defaults_print_report(receipt_path, source)
                                 or newsletter_image_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
-        desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or no_lineseg or split_preprocess is not None
+        desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or archived_2020 or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
                          or original_italic_print_report(receipt_path, source)
                          or control_7600_print_report(receipt_path, source) or hatch_review)
         original_wmf = receipt_path == RASTER_INPUTS and source in WMF_INPUTS
-        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or no_lineseg
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or archived_2020
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
@@ -418,6 +420,11 @@ def build(corpus, out, inventory, *, packet=None):
             elif archived_7642_shapes.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>The entire A4 Print contains the isolated fixture artwork and text. '
                                 f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
+            elif archived_semanticist_20261015.matches(origin["path"], case["source"]):
+                print_app = "Hancom 2020"
+                archive_note = (f'<p>The original archive records a one-up desktop Print. '
+                                f'Installed patch and preprocessing unrecorded. '
+                                f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
             elif archived_no_lineseg_hwp.matches(origin["path"], case["source"]):
                 print_app = "Hancom 2020"
                 archive_note = (f'<p>The full Print preserves the text and embedded pictures in the original fixture. '
