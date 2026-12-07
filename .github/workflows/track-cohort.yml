@@ -43,7 +43,7 @@ jobs:
       - name: Verify additional registered Print pairs with actual file hashes and page counts
         if: matrix.track == 'stable'
         run: |
-          python3 -m pip install pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/pdfcheck"
+          python3 -m pip install Pillow==11.3.0 pypdfium2==5.13.0 olefile==0.47 --target "$RUNNER_TEMP/pdfcheck"
           PYTHONPATH="scripts:$RUNNER_TEMP/pdfcheck" python3 - <<'PY'
           import hashlib
           import urllib.request
