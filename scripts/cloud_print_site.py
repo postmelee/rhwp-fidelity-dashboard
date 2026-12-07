@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 import archived_coanchored_hwp
+import archived_next10_hwp
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, ORIGINAL_PAPER_PRINT, SAVED_INPUT_REPORTS,
     SAEMANGEUM_PRINT_INPUT, SAEMANGEUM_PRINT_PR, SAEMANGEUM_PRINT_REPORT,
@@ -189,6 +190,7 @@ def read_measurements(corpus, inventory):
                              or wrapping_print_report(receipt_path, source)
                              or (receipt_path == ISSUE665_PRINT and issue665_print_case(source) is not None))
         hatch_review = hatch_review_print_report(receipt_path, source)
+        next10_hwp = archived_next10_hwp.matches(receipt_path, source)
         twin_hwp = (receipt_path, source) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT)
         blank_scripts_report = (twin_hwp or inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
                                 or adapter_print_report(receipt_path, source)
@@ -198,13 +200,13 @@ def read_measurements(corpus, inventory):
                                 or form_defaults_print_report(receipt_path, source)
                                 or newsletter_image_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
-        desktop_table = (saved_byte_report or blank_scripts_report or split_preprocess is not None
+        desktop_table = (saved_byte_report or blank_scripts_report or next10_hwp or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
                          or original_italic_print_report(receipt_path, source)
                          or control_7600_print_report(receipt_path, source) or hatch_review)
         original_wmf = receipt_path == RASTER_INPUTS and source in WMF_INPUTS
-        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or next10_hwp
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
@@ -385,6 +387,9 @@ def build(corpus, out, inventory, *, packet=None):
             elif (origin["path"], case["source"]) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT):
                 archive_note = (f'<p>The two original Hancom Prints have identical text and page rasters at 96 and 192 DPI. '
                                 f'<a href="{escape(url)}">Archived HWP and HWPX jobs</a></p>')
+            elif archived_next10_hwp.matches(origin["path"], case["source"]):
+                archive_note = (f'<p>The HWP and HWPX were printed separately and their page rasters match at 96 and 192 DPI. '
+                                f'Preprocessing unrecorded. <a href="{escape(url)}">Archived input and PDF hashes</a></p>')
             elif inert_hwp5_report(origin["path"], case["source"]):
                 archive_note = (f'<p>The original has blank scripts and embedded resources. The recorded Print disabled scripts. '
                                 f'<a href="{escape(url)}">Archived Print evidence</a></p>')

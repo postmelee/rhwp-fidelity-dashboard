@@ -12,6 +12,7 @@ import zlib
 
 from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotations
 import archived_coanchored_hwp
+import archived_next10_hwp
 from archived_declaration_hwp import HWP_DECLARATION_PRINTS, verify_declaration_hwp, verify_declaration_pdf
 from archived_hwpx_controls import verified_filled_field_nodes
 from archived_split_print import split_print_preprocess, verify_split_print
@@ -2048,6 +2049,8 @@ def verify_archived_table_job(doc, raw, read):
     report = doc["reference_evidence"]
     if (report, doc["input"]) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT):
         return verify_coanchored_hwp_print(doc, raw, read)
+    if archived_next10_hwp.matches(report, doc["input"]):
+        return archived_next10_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if attested_desktop_print_report(report, doc["input"]):
         return verify_attested_desktop_print(doc, raw, read)
     if line_seg_marker_print_report(report, doc["input"]):
