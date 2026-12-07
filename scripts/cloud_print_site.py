@@ -26,6 +26,7 @@ import archived_independent_layout_diagnostics
 import archived_equation_exam_original_prints
 import archived_november_authored_table_prints
 import archived_november_page_layout_prints
+import archived_october_method0_originals
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -194,7 +195,8 @@ def read_measurements(corpus, inventory):
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,
                                                      archived_november_authored_table_prints,
-                                                     archived_november_page_layout_prints)
+                                                     archived_november_page_layout_prints,
+                                                     archived_october_method0_originals)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -484,6 +486,10 @@ def build(corpus, out, inventory, *, packet=None):
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_october_method0_originals.matches(origin["path"], case["source"]):
+                print_app = "Hancom 2020"
+                archive_note = ('<p>Independent Print of the original table fixture. '
+                                f'<a href="{escape(url)}">Archived Print job and input and PDF hashes</a></p>')
             elif archived_november_page_layout_prints.matches(origin["path"], case["source"]):
                 print_app = f'Hancom {printed["engine"]}'
                 archive_note = ('<p>Independent Print of the exact archived page-layout source. '
