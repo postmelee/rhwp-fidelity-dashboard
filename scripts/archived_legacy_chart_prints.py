@@ -40,7 +40,7 @@ def field_tree(node):
             [field_tree(child) for child in node])
 
 
-def check_resources(source):
+def check_resources(source, *, field_encodings=LOCAL_FIELDS):
     import olefile
 
     verify_content(source)
@@ -70,7 +70,7 @@ def check_resources(source):
         if controls != [(ole_name, "", "0")] or links != [""]:
             raise ValueError("The chart must be local and embedded with an empty document link")
         field_digest = sha256(json.dumps(fields, ensure_ascii=True, separators=(",", ":")).encode()).hexdigest()
-        if field_digest not in LOCAL_FIELDS:
+        if field_digest not in field_encodings:
             raise ValueError("The archived local formulas and bookmark link differ")
         payload = archive.read(ole_path)
         if not olefile.isOleFile(BytesIO(payload)) and unpack_from("<I", payload)[0] == len(payload) - 4:
