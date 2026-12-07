@@ -243,6 +243,9 @@ MANUAL_HWP3_PDF = "pdf/pr9070/hwp3-linechar-specimen-2020.pdf"
 MANUAL_HWP3_GENERATOR_SHA = "1ffa4ca742cf08d3134e5e11425097d03d3c150a49eff3e86f222f04cba1acb6"
 INERT_HWP5_PRINT = "mydocs/pr/assets/all_open_prs_20261116/mcp-print-references.json"
 NESTED_EDGE_PRINT = "mydocs/pr/assets/pr8340-maintainer-20261101/print-execution.json"
+ORIGINAL_PAPER_FOLDER = "tests/fixtures/issue4138/original-print-paper"
+ORIGINAL_PAPER_PRINT = f"{ORIGINAL_PAPER_FOLDER}/print-oracle.json"
+ORIGINAL_PAPER_INPUTS = {f"{ORIGINAL_PAPER_FOLDER}/{stem}.hwp" for stem in ("a4", "a5", "linear-mixed", "after-fill")}
 GROUP_GEOMETRY_PRINT = "mydocs/pr/assets/semanticist21_group_geometry_20261021/provenance.json"
 GROUP_GEOMETRY_FOLDER = str(PurePosixPath(GROUP_GEOMETRY_PRINT).parent)
 ACTIVE_FIELD_FOLDER = "mydocs/pr/assets/active_field_group_owner_20261021"
@@ -261,7 +264,7 @@ LOCAL_FIELD_TEXTBOXES = {
     "samples/issue9082/textbox_filled_field_tac_tables.hwp",
 }
 GROUP_PRINT_FOLDERS = {GROUP_GEOMETRY_PRINT: GROUP_GEOMETRY_FOLDER, ACTIVE_FIELD_PRINT: ACTIVE_FIELD_FOLDER}
-INERT_HWP5_REPORTS = {INERT_HWP5_PRINT, NESTED_EDGE_PRINT, *GROUP_PRINT_FOLDERS}
+INERT_HWP5_REPORTS = {INERT_HWP5_PRINT, NESTED_EDGE_PRINT, ORIGINAL_PAPER_PRINT, *GROUP_PRINT_FOLDERS}
 INERT_HWP5_INPUTS = {
     "samples/approval_cell/approval-cell-stamp-rows.hwp",
     "samples/photo_caption_rows/photo-caption-rows-page-end.hwp",
@@ -555,6 +558,8 @@ def verify_factory_hwp(doc, source, read):
 
     blank = {stream: read(doc["reference_revision"], "src/parser/hwpx/blank2010_assets/" + filename)
              for stream, filename in BLANK_STREAMS.items()}
+    if doc.get("reference_evidence") == ORIGINAL_PAPER_PRINT and doc["input"] in ORIGINAL_PAPER_INPUTS:
+        blank["DocOptions/_LinkDoc"] = bytes(524)
     if doc.get("reference_evidence") == GROUP_GEOMETRY_PRINT and doc["input"] in LOCAL_FIELD_GEOMETRY:
         return verify_self_contained_hwp(source, blank, local_field_sha256=
                                          "0c7a976f03fe133275dea863a30550d74f2959f30c6a402d7833183727356aa7")
@@ -672,6 +677,8 @@ def verify_manual_hwp3_print(doc, raw, source, read):
 def inert_hwp5_report(report, path):
     if report == NESTED_EDGE_PRINT:
         return path in NESTED_EDGE_INPUTS
+    if report == ORIGINAL_PAPER_PRINT:
+        return path in ORIGINAL_PAPER_INPUTS
     if report == GROUP_GEOMETRY_PRINT:
         return path in LOCAL_FIELD_GEOMETRY or (
             path.startswith(f"{GROUP_GEOMETRY_FOLDER}/inputs/hwp/pr8041-case-") and path.endswith(".hwp"))
@@ -689,6 +696,19 @@ def verify_inert_hwp5_print(doc, raw, source, read):
     if report == NESTED_EDGE_PRINT:
         engine, version, pages_field = "2024", "13.0.0.3901", "pdf_page_count"
         records = collection
+    elif report == ORIGINAL_PAPER_PRINT:
+        engine, version, pages_field = "2024", "13.0.0.3901", "pdf_page_count"
+        records = []
+        for entry in collection:
+            if entry["input"] not in ORIGINAL_PAPER_INPUTS:
+                continue
+            printed = entry["print_producer"]
+            if (not JOB.fullmatch(entry["save_job"]) or entry["save_job"] == entry["print_job"]
+                    or printed["backend"] != "hwp-managed-direct-dll-host"
+                    or entry["page_count"] != printed["pdf_page_count"]):
+                raise ValueError("Original-paper receipt lacks a separate, recorded Print")
+            records.append(dict(printed, job_id=entry["print_job"], input=entry["input"],
+                                input_sha256=entry["input_sha256"], pdf=entry["pdf"], pdf_sha256=entry["pdf_sha256"]))
     elif report in GROUP_PRINT_FOLDERS:
         engine, version, pages_field = "2020", "11.0.0.9136", "pages"
         folder = GROUP_PRINT_FOLDERS[report]
@@ -719,7 +739,7 @@ def verify_inert_hwp5_print(doc, raw, source, read):
                     pdf_sha256=doc["pdf_sha256"], job_id=doc["job_id"], engine=engine,
                     hancom_version=version, pdf_output_mode=mode, input_preprocess="scripts_disabled",
                     pdf_print_method=0)
-    if report not in GROUP_PRINT_FOLDERS:
+    if report not in GROUP_PRINT_FOLDERS and report != ORIGINAL_PAPER_PRINT:
         expected["bytes"] = doc["pdf_bytes"]
     expected[pages_field] = doc["pages"]
     if (len(rows) != 1 or any(rows[0].get(key) != value for key, value in expected.items())
