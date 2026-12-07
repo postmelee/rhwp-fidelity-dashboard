@@ -41,12 +41,12 @@ def verify_field_start(node):
         raise ValueError("The embedded local edit command has an unfamiliar format")
 
 
-def verified_filled_field_nodes(root):
+def verified_filled_field_nodes(root, validate_start=verify_field_start):
     """Return exactly the paired start and end elements for the reviewed local controls."""
     starts, verified = {}, set()
     for node in root.iter():
         if node.tag == HWPX_PARAGRAPH + "fieldBegin":
-            verify_field_start(node)
+            validate_start(node)
             item = field_identifier(node, "id")
             if item in starts:
                 raise ValueError("A local field start identifier is in use")
