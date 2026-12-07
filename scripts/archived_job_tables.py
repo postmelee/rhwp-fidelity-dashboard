@@ -17,6 +17,7 @@ import archived_next10_hwp
 import archived_number_shapes_hwp
 import archived_7642_shapes
 import archived_page_border_hwp
+import archived_picture_controls
 import archived_scattered_table_hwp
 import archived_topology_hwp
 from archived_declaration_hwp import HWP_DECLARATION_PRINTS, verify_declaration_hwp, verify_declaration_pdf
@@ -2065,6 +2066,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_7642_shapes.verify_print(doc, raw, read)
     if archived_number_shapes_hwp.matches(report, doc["input"]):
         return archived_number_shapes_hwp.verify_print(doc, raw, read)
+    if archived_picture_controls.matches(report, doc["input"]):
+        return archived_picture_controls.verify_print(doc, raw, read)
     if archived_page_border_hwp.matches(report, doc["input"]):
         return archived_page_border_hwp.verify_print(doc, raw, read)
     if archived_scattered_table_hwp.matches(report, doc["input"]):
