@@ -1697,6 +1697,93 @@ def wrapping_print_report(report, source):
     return report == WRAPPING_PRINT_REPORT and WRAPPING_PRINT_INPUT.fullmatch(source) is not None
 
 
+R38_DESKTOP_PRINT_REPORTS = "mydocs/pr/assets/planet6897_20261106/final-r38/primary/native"
+ATTESTED_DESKTOP_PRINTS = {
+    "samples/hwpx/issue_1133.hwpx": (
+        "mydocs/pr/archives/semanticist21_20261008_integrated_review.md", "pdf/hwpx/issue_1133.pdf", 3),
+    "samples/issue8596/certificate_table.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/certificate/README.md", "pdf/issue8596_certificate_table-2020.pdf", 9),
+    "samples/issue8596/idol_goods_trimmed.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/idol-counterexample/README.md", "pdf/issue8596_idol_goods_trimmed-2020.pdf", 2),
+    "samples/issue8606/delegation_trimmed.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/delegation-trimmed/README.md", "pdf/issue8606_delegation_trimmed-2020.pdf", 6),
+    "samples/issue8620/summary_tail_trimmed.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/summary-tail/README.md", "pdf/issue8620_summary_tail_trimmed-2020.pdf", 3),
+    "samples/issue8641/table_after_tall_prefix_line_trimmed.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/tall-prefix/README.md", "pdf/issue8641_table_after_tall_prefix_line_trimmed-2020.pdf", 1),
+    "samples/issue8653/tac_companion_box_on_owner_baseline.hwpx": (
+        f"{R38_DESKTOP_PRINT_REPORTS}/companion-baseline/README.md",
+        "pdf/issue8653_tac_companion_box_on_owner_baseline-2020.pdf", 1),
+    "samples/issue8931/36341965-cell-square-picture-tac-title.hwpx": (
+        "mydocs/pr/archives/pr_8932_review.md", "pdf/issue8931/36341965-cell-square-picture-tac-title-2020.pdf", 8),
+    "samples/issue8960/36439173-empty-tac-line-baseline.hwpx": (
+        "mydocs/pr/archives/pr_8972_review.md", "pdf/issue8960/36439173-empty-tac-line-baseline-2020.pdf", 2),
+    "samples/issue9087/hft-sinmyeong_sunmyeongjo-probe.hwpx": (
+        "samples/issue9087/README.md", "pdf/issue9087/hft-sinmyeong_sunmyeongjo-probe-2022.pdf", 4),
+    "samples/issue9087/hft-sinmyeong_sunmyeongjo-bold-probe.hwpx": (
+        "samples/issue9087/README.md", "pdf/issue9087/hft-sinmyeong_sunmyeongjo-bold-probe-2022.pdf", 4),
+}
+
+
+def attested_desktop_print_report(report, source):
+    archived = ATTESTED_DESKTOP_PRINTS.get(source)
+    return archived is not None and report == archived[0]
+
+
+def attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, note):
+    lines = note.splitlines()
+    source_name = PurePosixPath(path).name
+    pdf_name = PurePosixPath(reference).name
+    if report.startswith(R38_DESKTOP_PRINT_REPORTS + "/"):
+        return (f"- 입력 SHA-256: `{source_sha}`" in lines and f"- Print SHA-256: `{pdf_sha}`" in lines
+                and sum(line.startswith("- 입력: ") for line in lines) == 1
+                and sum(line.startswith("- 독립 Print: ") for line in lines) == 1
+                and any(line.startswith(f"- 입력: [{source_name}](") for line in lines)
+                and any(line.startswith(f"- 독립 Print: [{pdf_name}](") for line in lines)
+                and "96 DPI, Print profile" in note)
+    if report == "samples/issue9087/README.md":
+        row = f"| {source_name} | `{source_sha}` | ../../{reference} | `{pdf_sha}` |"
+        return lines.count(row) == 1 and "한컴오피스 2022(12.0.0.4547) Print → Hancom PDF" in note
+    if report == "mydocs/pr/archives/semanticist21_20261008_integrated_review.md":
+        return any(f"{path}({source_sha})" in line and f"{reference}({pdf_sha})" in line
+                   and "독립3쪽 Print" in line for line in lines)
+    if report == "mydocs/pr/archives/pr_8932_review.md":
+        parts = (line.partition(f"PDF [{pdf_name}](") for line in lines)
+        return (any(split and f"[{source_name}](" in original and f"SHA-256 `{source_sha}`" in original
+                    and f"SHA-256 `{pdf_sha}`" in pdf for original, split, pdf in parts)
+                and "기존의 유효한 데스크톱 한컴 Print를 재사용했으며" in note)
+    return (report == "mydocs/pr/archives/pr_8972_review.md"
+            and any(line.startswith(f"- 원본: [{source_name}](") and f"SHA-256 `{source_sha}`" in line for line in lines)
+            and any(line.startswith(f"- 독립 Print: [{pdf_name}](") and f"SHA-256 `{pdf_sha}`" in line for line in lines)
+            and "원 PR의 데스크톱 **인쇄(Print)** 근거를 재사용했다." in note)
+
+
+def verify_attested_desktop_print(doc, raw, read):
+    import pypdfium2
+
+    path, revision = doc["input"], doc["reference_revision"]
+    report, reference, pages = ATTESTED_DESKTOP_PRINTS[path]
+    year, version, producer = ("2020", "11.0.0.9083", "Hancom PDF 1.3.0.550") if path == "samples/hwpx/issue_1133.hwpx" else (
+        "2022", "12.0.0.4547", "Hancom PDF 1.3.0.547")
+    fields = ("reference_evidence", "pdf", "pages", "hancom", "hancom_version", "compat",
+              "print_mode", "print_method", "input_preprocess")
+    expected = (report, reference, pages, year, version, "2022", "not recorded", "not recorded", "not recorded")
+    if tuple(doc[name] for name in fields) != expected or doc.get("job_id") is not None:
+        raise ValueError("Attested desktop Print conditions differ")
+    source_sha, pdf_sha = doc["source_sha256"], doc["pdf_sha256"]
+    if not attest_desktop_print_row(report, path, reference, source_sha, pdf_sha, raw.decode()):
+        raise ValueError("The pinned operator record does not bind the source and independent Print")
+    source = checked_asset(read, revision, path, source_sha)
+    verify_path_independent_hwpx(source)
+    if layout_source(source, doc) != doc["compat"]:
+        raise ValueError("The original HWPX uses a different saved layout generation")
+    pdf = checked_asset(read, revision, reference, pdf_sha)
+    with pypdfium2.PdfDocument(pdf) as document:
+        if (len(pdf), len(document), document.get_metadata_value("Creator"), document.get_metadata_value("Producer")) != (
+                doc["pdf_bytes"], pages, f"Hwp {year} {version}", producer):
+            raise ValueError("The attested desktop Print product, byte count or page count differs")
+
+
 def verify_italic_print(doc, raw, source):
     proof = json.loads(raw)
     conditions = proof["print_contract"]
@@ -1785,6 +1872,8 @@ def verify_archived_table_job(doc, raw, read):
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if attested_desktop_print_report(report, doc["input"]):
+        return verify_attested_desktop_print(doc, raw, read)
     if line_seg_marker_print_report(report, doc["input"]):
         return verify_line_seg_marker_print(doc, raw, read)
     if report == HATCH_REVIEW_RECEIPTS:

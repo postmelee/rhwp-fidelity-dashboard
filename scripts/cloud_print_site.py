@@ -9,7 +9,7 @@ from urllib.parse import quote
 from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 from archived_job_tables import (
     COLOR_PRINT_REPORT, ISSUE665_PRINT, LEGACY_HWP3_PRINT, SAVED_INPUT_REPORTS, inert_hwp5_report, issue665_print_case,
-    adapter_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
+    adapter_print_report, attested_desktop_print_report, bitmap_palette_print_report, caption_ladder_print_report, caret_axis_print_report,
     control_7600_print_report, form_defaults_print_report, giant_cell_print_report, HATCH_REVIEW_MODE, hatch_review_print_report,
     line_seg_marker_print_report, newsletter_image_print_report,
     manual_form_print_report, manual_hwp3_print_report,
@@ -146,7 +146,9 @@ def read_measurements(corpus, inventory):
         printed = exact(case["print"], "engine hancom_version mode method input_preprocess pages")
         measurement = exact(case["measurement"], "protocol compat native wasm")
         engine = match(re.compile(r"2020|2022|2024"), printed["engine"])
-        manual_2022 = manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
+        attested_desktop = attested_desktop_print_report(receipt_path, source)
+        manual_2022 = (manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
+                       or (engine == "2022" and attested_desktop))
         if engine == "2022" and not manual_2022:
             raise ValueError("Hancom 2022 requires the reviewed manual Print archive")
         major, mode = MODES.get(engine, ("12", "not recorded"))
@@ -167,6 +169,7 @@ def read_measurements(corpus, inventory):
                              or caret_axis_print_report(receipt_path, source)
                              or point_supplier_print_report(receipt_path, source)
                              or partial_table_print_report(receipt_path, source)
+                             or attested_desktop
                              or caption_ladder_print_report(receipt_path, source)
                              or bitmap_palette_print_report(receipt_path, source)
                              or numbering_print_report(receipt_path, source)
