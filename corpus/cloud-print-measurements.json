@@ -40890,6 +40890,85 @@
           "wasm": "5cb539f3b6af320b4961d2565ba8c9cc1307d4ad5d54406b1cbb1381f19747b2"
         }
       }
+    },
+    {
+      "source": "samples/rowbreak-problem-pages.hwp",
+      "source_blob": "635ef71d5031c9eac1666fa93edf81d3f5317db2",
+      "source_sha256": "10b6ab6548610e18c82ba78a1c844a00107fedbb28c195cb05e6fd20626d33ed",
+      "pdf_sha256": "2c49bda9cc21dc8b93b554d2607da241dd7e894657eb308ed823e7d44654e85c",
+      "receipt_sha256": "45c7c3b9b4d8a9422633278724c3de84d66529a3705676c86153a300e25b2b36",
+      "receipt_origin": {
+        "revision": "13aec302fce22bc112653673261fb83279268e7d",
+        "path": "mydocs/pr/assets/semanticist21_20261019/mixed_opening_frame/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2024",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 18
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          9973,
+          9959,
+          9992,
+          10000,
+          9963,
+          9935,
+          9953,
+          9875,
+          9998,
+          9988,
+          9746,
+          9670,
+          9844,
+          9894,
+          9957,
+          9758,
+          9894,
+          9896
+        ],
+        "wasm": [
+          9999,
+          9982,
+          9990,
+          10000,
+          9998,
+          9987,
+          9989,
+          9869,
+          9999,
+          9995,
+          9765,
+          9783,
+          9869,
+          9904,
+          9998,
+          9846,
+          9894,
+          9987
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "89b25d0833ba077c4e1703f6eb4dddd7cebb6a441e664f3e8e6e569cfc4f8247",
+        "tsv_sha256": {
+          "native": "8458c379a5f116cfe94f4dd9ed7ade1287f9e433ec98a8f7fc53249209cc0035",
+          "wasm": "9dea5f69411b299ce7c5f6a9fb3be0f556e4f4b0048afc1a7944303ab7e45cdb"
+        },
+        "manifest_sha256": {
+          "native": "cc3555a662842190f6881c3974be8368e2e1a10deac66097a970fb1102910bb4",
+          "wasm": "6017ee00ca662068d88da7bf10941b828c78d21a16bf9996598b617cb03c7c5e"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

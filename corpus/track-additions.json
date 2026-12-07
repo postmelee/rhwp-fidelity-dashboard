@@ -19612,6 +19612,25 @@
       "print_mode": "not recorded",
       "input_preprocess": "not recorded",
       "job_id": "fb423010-0368-47c4-8b45-7c506140cd56"
+    },
+    {
+      "id": "archived-saved-64ea32df9c27f3e6",
+      "input": "samples/rowbreak-problem-pages.hwp",
+      "compat": "2024",
+      "source_sha256": "10b6ab6548610e18c82ba78a1c844a00107fedbb28c195cb05e6fd20626d33ed",
+      "pdf": "pdf/rowbreak-problem-pages-hwp-2024.pdf",
+      "pdf_sha256": "2c49bda9cc21dc8b93b554d2607da241dd7e894657eb308ed823e7d44654e85c",
+      "pages": 18,
+      "pdf_bytes": 1056768,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "13aec302fce22bc112653673261fb83279268e7d",
+      "reference_evidence": "mydocs/pr/assets/semanticist21_20261019/mixed_opening_frame/README.md",
+      "reference_evidence_sha256": "45c7c3b9b4d8a9422633278724c3de84d66529a3705676c86153a300e25b2b36",
+      "hancom": "2024",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }
