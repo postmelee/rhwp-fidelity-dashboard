@@ -10,6 +10,8 @@ from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_7642_shapes
+import archived_page_border_hwp
 import archived_scattered_table_hwp
 import archived_topology_hwp
 from archived_job_tables import (
@@ -196,6 +198,8 @@ def read_measurements(corpus, inventory):
         twin_print = (archived_next10_hwp.matches(receipt_path, source) or archived_form_title_hwp.matches(receipt_path, source)
                       or archived_topology_hwp.matches(receipt_path, source))
         scattered_table = archived_scattered_table_hwp.matches(receipt_path, source)
+        page_border = archived_page_border_hwp.matches(receipt_path, source)
+        archived_shape = archived_7642_shapes.matches(receipt_path, source)
         twin_hwp = (receipt_path, source) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT)
         blank_scripts_report = (twin_hwp or inert_hwp5_report(receipt_path, source) or title_page_print_report(receipt_path, source)
                                 or adapter_print_report(receipt_path, source)
@@ -205,13 +209,13 @@ def read_measurements(corpus, inventory):
                                 or form_defaults_print_report(receipt_path, source)
                                 or newsletter_image_print_report(receipt_path, source))
         split_preprocess = split_print_preprocess(receipt_path, source)
-        desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or split_preprocess is not None
+        desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
                          or sample16_print_report(receipt_path, source)
                          or original_italic_print_report(receipt_path, source)
                          or control_7600_print_report(receipt_path, source) or hatch_review)
         original_wmf = receipt_path == RASTER_INPUTS and source in WMF_INPUTS
-        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or twin_print or scattered_table
+        preprocessing = split_preprocess or ("not recorded" if saved_byte_report or hatch_review or original_wmf or twin_print or scattered_table or page_border or archived_shape
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
@@ -397,6 +401,12 @@ def build(corpus, out, inventory, *, packet=None):
                   or archived_topology_hwp.matches(origin["path"], case["source"])):
                 archive_note = (f'<p>The HWP and HWPX were printed separately and their page rasters match at 96 and 192 DPI. '
                                 f'Preprocessing unrecorded. <a href="{escape(url)}">Archived input and PDF hashes</a></p>')
+            elif archived_7642_shapes.matches(origin["path"], case["source"]):
+                archive_note = (f'<p>The entire A4 Print contains the isolated fixture artwork and text. '
+                                f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
+            elif archived_page_border_hwp.matches(origin["path"], case["source"]):
+                archive_note = (f'<p>The entire A4 Print contains the fixture text and its four-sided border. '
+                                f'Preprocessing unrecorded. <a href="{escape(url)}">Archived Print job</a></p>')
             elif archived_scattered_table_hwp.matches(origin["path"], case["source"]):
                 archive_note = (f'<p>The frozen HWP and its PDF were committed together. The archived review identifies this PDF '
                                 f'as the independent Print. Method and preprocessing unrecorded. '

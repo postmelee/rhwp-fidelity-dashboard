@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from archived_next10_formula import split_command
+import archived_page_border_hwp as page_border
 import archived_scattered_table_hwp as scattered_table
 from archived_topology_hwp import FOLDER as TOPOLOGY_FOLDER, REPORT as TOPOLOGY_REPORT, matches as topology_matches, own_print
 from archived_job_tables import (
@@ -75,6 +76,22 @@ class ArchivedJobTables(unittest.TestCase):
         for command in ("=SUM(OtherSheet!A6)??%g,;;1", "=DATE(2026)??%g,;;1", "=A6??%s;;anything"):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 split_command(command)
+
+    def test_page_border_print_rejects_a_nearby_document_and_a_different_print_job(self):
+        input_path = f"{page_border.FOLDER}/body-double-w1-hancom-2020.hwp"
+        self.assertTrue(page_border.matches(page_border.REPORT, input_path))
+        self.assertFalse(page_border.matches(page_border.REPORT, input_path.replace("-w1-", "-w2-")))
+        doc = dict(input=input_path, pdf=f"{page_border.FOLDER}/body-double-w1-print-2020.pdf",
+                   reference_evidence=page_border.REPORT, reference_revision="a" * 40, source_sha256="b" * 64,
+                   pdf_sha256="c" * 64, pages=1, hancom="2020", hancom_version="11.0.0.9136",
+                   print_method=0, print_mode="hancom2020_pdf_driver_one_up", input_preprocess="not recorded",
+                   compat="2022", job_id=self.job)
+        quote = chr(96)
+        note = (f"engine 2020 / 한컴 11.0.0.9136 / PrintMethod 0 / one-up, 각 전체 한 쪽\n"
+                f"| body-double-w1 | {self.job} | 12bc400d-7969-44ef-a04f-a1c53fc23056 | "
+                f"{quote}{doc['source_sha256']}{quote} | {quote}{doc['pdf_sha256']}{quote} |\n")
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            page_border.verify_print(doc, note.encode(), lambda *_: self.fail("The mismatched job cannot read assets"))
 
     def test_scattered_table_requires_the_pdf_committed_with_the_original(self):
         source, pdf = b"original HWP", b"frozen independently printed PDF"
