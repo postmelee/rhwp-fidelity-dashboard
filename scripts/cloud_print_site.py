@@ -43,6 +43,7 @@ import archived_7619_square_original_prints
 import archived_9081_microsoft_original_prints
 import archived_8976_9064_9065_desktop_prints
 import archived_7611_masked_vpos_print
+import archived_7727_edited_save_print
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -230,6 +231,7 @@ def read_measurements(corpus, inventory):
                                                      archived_9081_microsoft_original_prints,
                                                      archived_8976_9064_9065_desktop_prints,
                                                      archived_7611_masked_vpos_print,
+                                                     archived_7727_edited_save_print,
                                                      archived_issue7445_picture_original_prints,
                                                      archived_pr7468_original_prints,
                                                      archived_rowbreak_desktop_print,
@@ -328,6 +330,8 @@ def read_measurements(corpus, inventory):
             split_preprocess = archived_7618_7998_original_prints.print_preprocess(source)
         elif layout_archive is archived_8153_8438_7445_original_prints:
             split_preprocess = archived_8153_8438_7445_original_prints.print_preprocess(source)
+        elif layout_archive is archived_7727_edited_save_print:
+            split_preprocess = archived_7727_edited_save_print.PREPROCESS
         elif layout_archive in (archived_leading_tracking_print, archived_december_terminal_prints):
             split_preprocess = "none"
         desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or archived_2020 or split_preprocess is not None
