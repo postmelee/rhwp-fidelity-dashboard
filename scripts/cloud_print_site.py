@@ -45,6 +45,7 @@ import archived_8976_9064_9065_desktop_prints
 import archived_7611_masked_vpos_print
 import archived_7727_edited_save_print
 import archived_8658_9201_original_prints
+import archived_9167_footnote_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -234,6 +235,7 @@ def read_measurements(corpus, inventory):
                                                      archived_7611_masked_vpos_print,
                                                      archived_7727_edited_save_print,
                                                      archived_8658_9201_original_prints,
+                                                     archived_9167_footnote_prints,
                                                      archived_issue7445_picture_original_prints,
                                                      archived_pr7468_original_prints,
                                                      archived_rowbreak_desktop_print,
@@ -332,6 +334,8 @@ def read_measurements(corpus, inventory):
             split_preprocess = archived_7618_7998_original_prints.print_preprocess(source)
         elif layout_archive is archived_8153_8438_7445_original_prints:
             split_preprocess = archived_8153_8438_7445_original_prints.print_preprocess(source)
+        elif layout_archive is archived_9167_footnote_prints:
+            split_preprocess = archived_9167_footnote_prints.PREPROCESS
         elif layout_archive is archived_8658_9201_original_prints:
             split_preprocess = archived_8658_9201_original_prints.preprocessing(archive_source)
         elif layout_archive is archived_7727_edited_save_print:

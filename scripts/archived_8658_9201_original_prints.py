@@ -13,6 +13,7 @@ FIGURE_REPORT = "mydocs/pr/archives/pr_8658_review.md"
 FIGURE_INDEX = "mydocs/pr/assets/pr8658/final/validated-inputs.tsv"
 CAPTION_REPORT = "mydocs/pr/assets/pr-9201/evidence.json"
 CAPTION = "tests/fixtures/shape_caption_cell_text/shape-caption-edit.hwp"
+SPLIT = "samples/issue8576/split-row-picture-only-para.hwp"
 FIGURES = {
     f"tests/fixtures/pr8658/{stem}.hwpx": (key, f"pdf/issue8576/{stem}-2024.pdf", pages)
     for key, stem, pages in (
@@ -23,6 +24,13 @@ FIGURES = {
         ("budget", "cell-square-stack-after-leading-lines", 2),
     )
 }
+FIGURES.update({
+    "samples/issue8576/cell-square-six-pictures-35x25.hwpx": (
+        "small", "pdf/issue8576/cell-square-six-pictures-35x25-2024.pdf", 1),
+    "samples/issue8576/cell-square-six-pictures-60x30-grows.hwpx": (
+        "large", "pdf/issue8576/cell-square-six-pictures-60x30-grows-2024.pdf", 1),
+    SPLIT: ("split", "pdf/issue8576/split-row-picture-only-para-2020.pdf", 2),
+})
 
 
 def matches(report, source):
@@ -30,7 +38,7 @@ def matches(report, source):
 
 
 def print_engine(source):
-    if source == CAPTION:
+    if source in (CAPTION, SPLIT):
         return "2020"
     if source in FIGURES:
         return "2024"
@@ -44,14 +52,15 @@ def print_conditions(source):
 
 
 def preprocessing(source):
-    return "scripts_disabled" if print_engine(source) == "2020" else "not recorded"
+    print_engine(source)
+    return "scripts_disabled" if source == CAPTION else "not recorded"
 
 
 def figure_fields(source, report, index):
     key, pdf, pages = FIGURES[source]
     note = report.decode()
-    for expected in ("원본들은 공개 재현물의 합성본이며", "13.0.0.3901",
-                     "pdf_print_method=0 / frame_print_to_pdf_ex_one_up"):
+    version, mode, method = print_conditions(source)
+    for expected in ("원본들은 공개 재현물의 합성본이며", version, f"pdf_print_method={method} / {mode}"):
         if expected not in note:
             raise ValueError("The independent figure Print attestation changed")
     rows = [row for row in csv.DictReader(index.decode().splitlines(), delimiter="\t")
@@ -102,7 +111,7 @@ def verify_print(row, report, read, verify_hwpx, verify_factory_hwp):
     printout = checked_asset(read, FIXED, row["pdf"], row["pdf_sha256"])
     if len(printout) != row["pdf_bytes"] or layout_source(original, row) != compat:
         raise ValueError("The archived physical output or original layout differs")
-    if source == CAPTION:
+    if source in (CAPTION, SPLIT):
         verify_factory_hwp(row, original, read)
     else:
         if len(original) != known["original_bytes"]:
