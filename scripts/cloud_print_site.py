@@ -14,6 +14,7 @@ import archived_reviewed_image_original_prints
 import archived_no_lineseg_hwp
 import archived_integration_prints
 import archived_worklife_original_print
+import reviewed_print_aliases
 import archived_equation_saved_prints
 import archived_font_and_layout_controls
 import archived_october05_prints
@@ -174,6 +175,8 @@ def read_measurements(corpus, inventory):
         archived_fixture = False
         receipt_path = ""
         reuse = relative(case["reused_print_from"], {".hwp", ".hwpx"}, ROOTS) if "reused_print_from" in case else None
+        reviewed_alias = reviewed_print_aliases.matches(source, reuse, case["source_sha256"], case["pdf_sha256"])
+        archive_source = reuse if reviewed_alias else source
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
@@ -211,11 +214,11 @@ def read_measurements(corpus, inventory):
                                                      archived_task2097_original_print,
                                                      archived_december_terminal_prints,
                                                      archived_issue10041_original_prints)
-                             if archive.matches(receipt_path, source)), None)
+                             if archive.matches(receipt_path, archive_source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
                                               or archived_semanticist_20261015.matches(receipt_path, source)
-                                              or archived_legacy_chart_prints.matches(receipt_path, source))
+                                              or archived_legacy_chart_prints.matches(receipt_path, archive_source))
         manual_2022 = (number_shapes or manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
                        or (engine == "2022" and attested_desktop))
         if engine == "2022" and not manual_2022 and layout_archive is None:
@@ -230,8 +233,8 @@ def read_measurements(corpus, inventory):
                 raise ValueError("Print product differs from the archived input and PDF")
             version_pattern = re.compile(re.escape(recorded_version))
         elif layout_archive is not None:
-            recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(source)
-            required_engine = (layout_archive.print_engine(source)
+            recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(archive_source)
+            required_engine = (layout_archive.print_engine(archive_source)
                                if layout_archive in (archived_reviewed_image_original_prints, archived_font_and_layout_controls,
                                                      archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
@@ -311,7 +314,8 @@ def read_measurements(corpus, inventory):
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
-        if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print or layout_archive is not None
+        if ((reuse is None or reviewed_alias) and registered_archive
+                and (standard or service_profile_2022 or desktop_title_print or layout_archive is not None
                 or (hatch_review and printed["mode"] == HATCH_REVIEW_MODE)
                 or printed["mode"] in ("not recorded", "one-up"))):
             if archived_prints is None:
@@ -319,7 +323,7 @@ def read_measurements(corpus, inventory):
                 archived_prints = {row["input"]: row for row in tracked_config(
                     config_path=corpus / "receipt-cohort.json")["documents"]
                     if row.get("reference_archive") in {"archived-desktop-job-table-v1", ARCHIVE_KIND}}
-            record = archived_prints.get(source, {})
+            record = archived_prints.get(archive_source, {})
             fields = ("reference_revision", "reference_evidence", "reference_evidence_sha256", "source_sha256",
                       "pdf_sha256", "hancom", "hancom_version", "print_mode", "input_preprocess", "pages", "compat")
             table_record = tuple(record.get(field) for field in fields) == (
@@ -363,7 +367,8 @@ def read_measurements(corpus, inventory):
                                       and row.get("input_preprocess") == "none" for row in (alias, donor)))
             if (reuse == source or not donor or donor.get("reference_alias_of") is not None
                     or alias.get("reference_alias_of") != donor["id"]
-                    or not (hwp_reuse or hwpx_reuse or sample16_reuse)
+                    or not (hwp_reuse or hwpx_reuse or sample16_reuse
+                            or (reviewed_alias and alias.get("reference_alias_policy") == reviewed_print_aliases.POLICY))
                     or not all(tuple(row.get(field) for field in keys) == expected for row in (alias, donor))
                     or not method_verified or not pages or "evidence" not in case):
                 raise ValueError("Unverified reused Print conditions")

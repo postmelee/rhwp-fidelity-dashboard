@@ -186,6 +186,7 @@ def verify_reference_aliases(config, *, read=None):
     """Bind an alias to an already verified reference and identical input conditions."""
     from archived_job_tables import SAMPLE16_ALIAS_POLICY, sample16_print_alias
     from indexed_print import checked_asset, relative
+    import reviewed_print_aliases
 
     from hwp_print_alias import BLANK_STREAMS, verify_self_contained_hwp
 
@@ -209,6 +210,11 @@ def verify_reference_aliases(config, *, read=None):
                 raise ValueError("Alias must use the same basename or a verified HWPX package")
             continue
         extensions = {"self-contained-hwpx-v1": ".hwpx", "self-contained-hwp-v1": ".hwp", SAMPLE16_ALIAS_POLICY: ".hwp"}
+        if policy == reviewed_print_aliases.POLICY:
+            if not reviewed_print_aliases.matches(alias["input"], original["input"],
+                                                  alias["source_sha256"], alias["pdf_sha256"]):
+                raise ValueError("Archive alias differs from the reviewed frozen pair")
+            extensions[policy] = Path(original["input"]).suffix
         if policy not in extensions or read is None:
             raise ValueError("Missing self-contained alias verification")
         pinned = config["corpus_sha"]
@@ -218,6 +224,12 @@ def verify_reference_aliases(config, *, read=None):
         alias_bytes = checked_asset(read, pinned, alias_path, alias["source_sha256"])
         if alias_bytes != source_bytes:
             raise ValueError("Alias bytes differ from the Print input")
+        if policy == reviewed_print_aliases.POLICY:
+            from archived_job_tables import verify_archived_table_job
+            evidence = checked_asset(read, original["reference_revision"], original["reference_evidence"],
+                                     original["reference_evidence_sha256"])
+            verify_archived_table_job(original, evidence, read)
+            continue
         if policy == SAMPLE16_ALIAS_POLICY:
             if not sample16_print_alias(original.get("reference_evidence"), alias_path, source_path, alias["source_sha256"]):
                 raise ValueError("This fixed sample16 alias differs from the reviewed HWP source")
