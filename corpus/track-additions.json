@@ -20734,6 +20734,46 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/archives/pr_7611_review.md",
       "reference_evidence_sha256": "11fd62ab381685cddcdfca246522a0dadaee55d3c60ece53d439f90f0f9e6e56"
+    },
+    {
+      "id": "archived-saved-0eef8df4d8e2bc0f",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "tests/fixtures/issue7727/edited-right-tab-two-saves.hwp",
+      "source_sha256": "8abdadd1d48cc8438ccee66be86d9942639153e5f5112ec5869cd6377bd2f1ec",
+      "pdf": "pdf/issue7727/edited-right-tab-two-saves-hwp-2020.pdf",
+      "pdf_sha256": "2094532dafe0076645ae9e19f40396fb27133abee5e6f4815914ad5877aca88c",
+      "pdf_bytes": 13357,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "not recorded",
+      "print_method": 0,
+      "input_preprocess": "scripts_disabled",
+      "job_id": "cdcdae80-619b-4296-b43a-0a121f00faaa",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issues7727_7732_20261114/final-1123f322/edited-save-print/independent-print-receipts.json",
+      "reference_evidence_sha256": "e2539cbc5619dd0bb4c01033c21d03b96d64dda413c165f36d3e2769d444291f"
+    },
+    {
+      "id": "archived-saved-dea3ba5476d76cf4",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "tests/fixtures/issue7727/edited-right-tab-two-saves.hwpx",
+      "source_sha256": "3e7975439ac3177e35349a372241d061f568d5ad8745624f40c03beba8196727",
+      "pdf": "pdf/issue7727/edited-right-tab-two-saves-hwpx-2020.pdf",
+      "pdf_sha256": "efeb872c274313e501b11073f979f0cf960b5adf836e18faff64af769770047e",
+      "pdf_bytes": 13357,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "not recorded",
+      "print_method": 0,
+      "input_preprocess": "scripts_disabled",
+      "job_id": "7a2bc452-42a6-4f4d-be21-4a233768366a",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issues7727_7732_20261114/final-1123f322/edited-save-print/independent-print-receipts.json",
+      "reference_evidence_sha256": "e2539cbc5619dd0bb4c01033c21d03b96d64dda413c165f36d3e2769d444291f"
     }
   ]
 }

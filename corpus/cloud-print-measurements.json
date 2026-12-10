@@ -44506,6 +44506,96 @@
           "wasm": "6a81cf2febbf9551260210634c639f9391733a060e0904a809373b766bc12d4b"
         }
       }
+    },
+    {
+      "source": "tests/fixtures/issue7727/edited-right-tab-two-saves.hwp",
+      "source_blob": "39218b8daa42d2bfb512c1c3be2507a99cc9b603",
+      "source_sha256": "8abdadd1d48cc8438ccee66be86d9942639153e5f5112ec5869cd6377bd2f1ec",
+      "pdf_sha256": "2094532dafe0076645ae9e19f40396fb27133abee5e6f4815914ad5877aca88c",
+      "receipt_sha256": "e2539cbc5619dd0bb4c01033c21d03b96d64dda413c165f36d3e2769d444291f",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issues7727_7732_20261114/final-1123f322/edited-save-print/independent-print-receipts.json"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "not recorded",
+        "method": 0,
+        "input_preprocess": "scripts_disabled",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9974
+        ],
+        "wasm": [
+          9985
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "29a46cd91f39e88832fa0bcf73858a1520751d2068b3c6d6e49429e68f909a98",
+        "tsv_sha256": {
+          "native": "40ae5eb9b736b898f0b3228acce8e5b69430c29444c82b3ae98e679e594e54e7",
+          "wasm": "e4c727a4662f292bd4c51a6bed9e667b6740e1900ea63f1c56db856070a07810"
+        },
+        "manifest_sha256": {
+          "native": "1e9127c232c40c22c0aad11b1eedc997784378ac444c1ba62e9b0bf5cf2babd8",
+          "wasm": "4f6836459ad7a35a555b197459ab26398dc4929bca7cddfaaffbcde42545a402"
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/issue7727/edited-right-tab-two-saves.hwpx",
+      "source_blob": "ba201f4e7f032ad93fb2b3322bfbfa552e5e2c99",
+      "source_sha256": "3e7975439ac3177e35349a372241d061f568d5ad8745624f40c03beba8196727",
+      "pdf_sha256": "efeb872c274313e501b11073f979f0cf960b5adf836e18faff64af769770047e",
+      "receipt_sha256": "e2539cbc5619dd0bb4c01033c21d03b96d64dda413c165f36d3e2769d444291f",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issues7727_7732_20261114/final-1123f322/edited-save-print/independent-print-receipts.json"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "not recorded",
+        "method": 0,
+        "input_preprocess": "scripts_disabled",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9974
+        ],
+        "wasm": [
+          9985
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "29a46cd91f39e88832fa0bcf73858a1520751d2068b3c6d6e49429e68f909a98",
+        "tsv_sha256": {
+          "native": "40ae5eb9b736b898f0b3228acce8e5b69430c29444c82b3ae98e679e594e54e7",
+          "wasm": "e4c727a4662f292bd4c51a6bed9e667b6740e1900ea63f1c56db856070a07810"
+        },
+        "manifest_sha256": {
+          "native": "dbe1a6d72760d5ae3ab0b76c0bb0166165e02fd5bf73d2c0956969a1f45c8f5a",
+          "wasm": "095a95c7056ec10a8f4629a70df6e72484b7ae4e4e026e22783345e8fa57c56a"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
