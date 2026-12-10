@@ -20595,6 +20595,46 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/assets/pr7619_maintainer_20261008/README.md",
       "reference_evidence_sha256": "cea0d23612c66f9d41fbbce077426bdc922a06b509aeb9f1782680ac3d694b86"
+    },
+    {
+      "id": "archived-saved-f9bb4c0bbcf0ecab",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/issue9076/textbox_unfilled_field_tac_tables.hwp",
+      "source_sha256": "cbab3774fedc4d9944cccf6b3e365ed147c8624375f6cffd3f301967f6f6570b",
+      "pdf": "pdf/issue9076/textbox_unfilled_field_tac_tables-2022.pdf",
+      "pdf_sha256": "3bd2fa3656ec337120898eb46cfb5ce7cbb7214fadaa7939298a8dd485df21a8",
+      "pdf_bytes": 1226,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.535",
+      "print_mode": "microsoft_print_to_pdf_one_up",
+      "print_method": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": null,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_9081_review.md",
+      "reference_evidence_sha256": "ede1810963639bf94bff49b0d00917ad9c5b542650588c19860cc795dd9a7eb6"
+    },
+    {
+      "id": "archived-saved-ff7ba8f8e1f21dc4",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/issue9076/textbox_unfilled_field_tac_tables_nofield.hwp",
+      "source_sha256": "055629eea0baa5ffe5090cf682357fc6278b34304c02cd8daefa12bd160099f9",
+      "pdf": "pdf/issue9076/textbox_unfilled_field_tac_tables_nofield-2022.pdf",
+      "pdf_sha256": "1da00c4cc3fc2849153e96c519beae26e5c49a6eeb5e4fce4c26e5b8ed2feed0",
+      "pdf_bytes": 1254,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.535",
+      "print_mode": "microsoft_print_to_pdf_one_up",
+      "print_method": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": null,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_9081_review.md",
+      "reference_evidence_sha256": "ede1810963639bf94bff49b0d00917ad9c5b542650588c19860cc795dd9a7eb6"
     }
   ]
 }
