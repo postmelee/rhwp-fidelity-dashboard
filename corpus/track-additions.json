@@ -19631,6 +19631,25 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-1f7f3c06753ea975",
+      "input": "samples/task2097/75544_pii_bunseok.hwpx",
+      "compat": "2022",
+      "source_sha256": "f429768ec02e5a849d08c06678cbee029fdc8618ca9e2bdcdbba485087fe71f1",
+      "pdf": "pdf/task2097/75544_pii_bunseok-hwpx-2020.pdf",
+      "pdf_sha256": "0fef38f44b3825f1c97869c2720112536504eaf30cec2a2d2af6d4399ffe8770",
+      "pages": 66,
+      "pdf_bytes": 777176,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "13aec302fce22bc112653673261fb83279268e7d",
+      "reference_evidence": "mydocs/pr/assets/issue7445/completed-20261009/stage51-pii-two-frame-20261022/verification.md",
+      "reference_evidence_sha256": "2c414d0f490a65219e4e7efbfacce5161f127408bd1431ea218e5e224a9d5ea2",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }
