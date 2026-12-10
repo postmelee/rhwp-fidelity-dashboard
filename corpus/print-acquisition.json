@@ -9,12 +9,12 @@
     "new_hold": 34,
     "new_needs_print": 540,
     "new_reuse": 1,
-    "ready": 1200,
+    "ready": 1203,
     "review_deferral": 43,
     "review_existing_pdf": 712,
     "review_paired_files": 360,
-    "review_pdf_name_leads": 571,
-    "review_print_table": 26,
+    "review_pdf_name_leads": 570,
+    "review_print_table": 24,
     "review_same_bytes_reference": 1
   }
 }
