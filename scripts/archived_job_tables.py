@@ -44,6 +44,7 @@ import archived_5734_6776_original_prints
 import archived_7618_7998_original_prints
 import archived_7619_square_original_prints
 import archived_9081_microsoft_original_prints
+import archived_8976_9064_9065_desktop_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -2118,6 +2119,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_7619_square_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_9081_microsoft_original_prints.matches(report, doc["input"]):
         return archived_9081_microsoft_original_prints.verify_print(doc, raw, read)
+    if archived_8976_9064_9065_desktop_prints.matches(report, doc["input"]):
+        return archived_8976_9064_9065_desktop_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_5734_6776_original_prints.matches(report, doc["input"]):
         return archived_5734_6776_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7653_7655_6551_original_prints.matches(report, doc["input"]):
