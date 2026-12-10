@@ -19688,6 +19688,25 @@
       "print_method": 0,
       "print_mode": "hancom2020_pdf_driver_one_up",
       "input_preprocess": "none"
+    },
+    {
+      "id": "archived-saved-cfcdbebad4800ce2",
+      "input": "samples/issue1937/cellnotes_span_N2.hwpx",
+      "compat": "2022",
+      "source_sha256": "c8776455a41e07ab152dc8075d4bf38bf83575f65b24d3702c72fc6898342637",
+      "pdf": "pdf/issue1937/cellnotes_span_N2-2020.pdf",
+      "pdf_sha256": "76a875f5ec392a797878caee3e875eaa892bd2a5f595c6a7bd467d3b2ff4e560",
+      "pages": 2,
+      "pdf_bytes": 24366,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "76c42f927d464edd9bb4c28ddf604e7ee957a68e",
+      "reference_evidence": "mydocs/report/assets/issue10041/README.md",
+      "reference_evidence_sha256": "bf48e6f0aea0648b64627a7141b5e5f43ba739b29525d811fbe380bd7abf5cea",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }

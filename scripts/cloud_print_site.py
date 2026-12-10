@@ -31,6 +31,7 @@ import archived_origin_marker_print
 import archived_rowbreak_desktop_print
 import archived_task2097_original_print
 import archived_december_terminal_prints
+import archived_issue10041_original_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -204,7 +205,8 @@ def read_measurements(corpus, inventory):
                                                      archived_origin_marker_print,
                                                      archived_rowbreak_desktop_print,
                                                      archived_task2097_original_print,
-                                                     archived_december_terminal_prints)
+                                                     archived_december_terminal_prints,
+                                                     archived_issue10041_original_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -232,7 +234,8 @@ def read_measurements(corpus, inventory):
                                                      archived_equation_exam_original_prints,
                                                      archived_november_authored_table_prints,
                                                      archived_november_page_layout_prints,
-                                                     archived_rowbreak_desktop_print) else "2020")
+                                                     archived_rowbreak_desktop_print,
+                                                     archived_issue10041_original_prints) else "2020")
             if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
                     required_engine, recorded_mode, recorded_method, type(recorded_method)):
                 raise ValueError("Print conditions differ from the original layout archive")
