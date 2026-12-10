@@ -19886,6 +19886,46 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "tests/fixtures/pr7468/README.md",
       "reference_evidence_sha256": "e6c57a53be23618c4f0f8e7bc5ec4e0f3ea4b76b1c5cfcaff41fd7cdf35a70d8"
+    },
+    {
+      "id": "archived-saved-6a6ca3d374cc5fb1",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "tests/fixtures/issue7445_picture_source_frame/public-picture-outlines.hwpx",
+      "source_sha256": "b352bae1c818f19c0a44fec71495d8c5dc560a243f3d73c69b430a20c64d4227",
+      "pdf": "pdf/issue7445-public-picture-outlines-20261021-2020.pdf",
+      "pdf_sha256": "482da4c3708c454b8620a8f04fb983f727b93b18207979ecc7b0394fd4f1505b",
+      "pdf_bytes": 32120,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_mode": "not recorded",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "job_id": "d696eebd-b7c0-4a57-9e99-e4de52b92a6d",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "tests/fixtures/issue7445_picture_source_frame/README.md",
+      "reference_evidence_sha256": "029bb6b96ef9a7a6579c6891d1801c4059dcc7546c0e7e65a3075b7cad0fb847"
+    },
+    {
+      "id": "archived-saved-8980c7fde480b279",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "tests/fixtures/issue7445_picture_source_frame/nested-picture-border.hwpx",
+      "source_sha256": "1a9b4dcd251dff00f391cb47901d041339ef435da6b335335fa4386f110ef53c",
+      "pdf": "pdf/issue7445-nested-picture-border-20261021-2020.pdf",
+      "pdf_sha256": "27fd0067584e8cf17dd5dbcb86b3e49f8c1a310ea93c21b452f0027c61dded11",
+      "pdf_bytes": 76672,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_mode": "not recorded",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "job_id": "0fd921fd-f573-4427-b3d9-a7a64d72bd70",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "tests/fixtures/issue7445_picture_source_frame/README.md",
+      "reference_evidence_sha256": "029bb6b96ef9a7a6579c6891d1801c4059dcc7546c0e7e65a3075b7cad0fb847"
     }
   ]
 }
