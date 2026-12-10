@@ -29,6 +29,7 @@ import archived_november_page_layout_prints
 import archived_october_method0_originals
 import archived_origin_marker_print
 import archived_rowbreak_desktop_print
+import archived_task2097_original_print
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -200,7 +201,8 @@ def read_measurements(corpus, inventory):
                                                      archived_november_page_layout_prints,
                                                      archived_october_method0_originals,
                                                      archived_origin_marker_print,
-                                                     archived_rowbreak_desktop_print)
+                                                     archived_rowbreak_desktop_print,
+                                                     archived_task2097_original_print)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -491,6 +493,11 @@ def build(corpus, out, inventory, *, packet=None):
                     print_app = f'Hancom {printed["engine"]}'
                 archive_note = (f'<p>Print method and preprocessing unrecorded. '
                                 f'<a href="{escape(url)}">Archived input and Print hashes</a></p>')
+            elif archived_task2097_original_print.matches(origin["path"], case["source"]):
+                print_app = "Hancom 2020 profile"
+                archive_note = ('<p>Independent Print of the original HWPX. The retained PDF identifies '
+                                'the Hwp 2022 Creator family. The installed build is unrecorded. '
+                                f'<a href="{escape(url)}">Reviewed input and Print hashes</a></p>')
             elif archived_rowbreak_desktop_print.matches(origin["path"], case["source"]):
                 print_app = "Hancom 2024"
                 archive_note = ('<p>Independent Print of the original row-break HWP. '
