@@ -17,6 +17,7 @@ import archived_next10_hwp
 import archived_reviewed_image_original_prints
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_worklife_original_print
 import archived_equation_saved_prints
 import archived_font_and_layout_controls
 import archived_october05_prints
@@ -2142,6 +2143,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_task1749_prints.verify_print(doc, raw, read)
     if archived_integration_prints.matches(report, doc["input"]):
         return archived_integration_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_worklife_original_print.matches(report, doc["input"]):
+        return archived_worklife_original_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_legacy_chart_prints.matches(report, doc["input"]):
         return archived_legacy_chart_prints.verify_print(doc, raw, read)
     if archived_semanticist_20261015.matches(report, doc["input"]):

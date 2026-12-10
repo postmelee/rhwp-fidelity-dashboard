@@ -13,6 +13,7 @@ import archived_next10_hwp
 import archived_reviewed_image_original_prints
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_worklife_original_print
 import archived_equation_saved_prints
 import archived_font_and_layout_controls
 import archived_october05_prints
@@ -198,6 +199,7 @@ def read_measurements(corpus, inventory):
                                                      archived_october19_prints, archived_pr9071_margin_prints,
                                                      archived_issue7620_cellbreak_prints, archived_font_and_layout_controls,
                                                      archived_pr7704_reflow_prints, archived_equation_saved_prints,
+                                                     archived_worklife_original_print,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,

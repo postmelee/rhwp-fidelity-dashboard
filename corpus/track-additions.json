@@ -19745,6 +19745,44 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-8ef85dbabf67f3c6",
+      "input": "samples/hwp3-sample14-hwp5.hwpx",
+      "compat": "2024",
+      "source_sha256": "db3d59dc4b3fe034630b13d99dac88cfd2876b493deb64ce6e5b6e1ffefc4710",
+      "pdf": "pdf/hwp3-sample14-hwp5-hwpx-2024.pdf",
+      "pdf_sha256": "15bd8b0534e5e6b2da36ae605eb1a4dd2063e777853c80ee22e28294b75ef106",
+      "pages": 11,
+      "pdf_bytes": 1447848,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "76c42f927d464edd9bb4c28ddf604e7ee957a68e",
+      "reference_evidence": "mydocs/report/assets/issue10041/README.md",
+      "reference_evidence_sha256": "bf48e6f0aea0648b64627a7141b5e5f43ba739b29525d811fbe380bd7abf5cea",
+      "hancom": "2024",
+      "hancom_version": "not recorded",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-d5c2a4a3a51a697f",
+      "input": "samples/issue6145/worklife_balance_index_156607916.hwpx",
+      "compat": "2022",
+      "source_sha256": "7778e5373baf7371a7c643cf4cca73defb065a92ecc941a3e55fff34fcdd2d17",
+      "pdf": "pdf/issue10151/worklife_balance_index_156607916-hancom2020.pdf",
+      "pdf_sha256": "e8657b75d5c0683e737d84b9e58fa959c98a9e161df45797f50a5f7908e8c714",
+      "pages": 6,
+      "pdf_bytes": 356276,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "76c42f927d464edd9bb4c28ddf604e7ee957a68e",
+      "reference_evidence": "mydocs/pr/assets/issue_10151/worklife_font_exception.json",
+      "reference_evidence_sha256": "cd5d4b7514b12b77dfacc04e9d7f4b8430f5e2dd2616e6ead180cc1e03575e09",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9172",
+      "print_method": "not recorded",
+      "print_mode": "not recorded",
+      "input_preprocess": "not recorded"
     }
   ]
 }
