@@ -41534,6 +41534,53 @@
           "wasm": "9ff7f817cd6b528163ee365dfdc35a490eefe26645136622b9db8a21c872585c"
         }
       }
+    },
+    {
+      "source": "samples/issue1937/cellnotes_span_N2.hwpx",
+      "source_blob": "a8feca9a9f8f418b26145daba0d3972b6b0feb8c",
+      "source_sha256": "c8776455a41e07ab152dc8075d4bf38bf83575f65b24d3702c72fc6898342637",
+      "pdf_sha256": "76a875f5ec392a797878caee3e875eaa892bd2a5f595c6a7bd467d3b2ff4e560",
+      "receipt_sha256": "bf48e6f0aea0648b64627a7141b5e5f43ba739b29525d811fbe380bd7abf5cea",
+      "receipt_origin": {
+        "revision": "76c42f927d464edd9bb4c28ddf604e7ee957a68e",
+        "path": "mydocs/report/assets/issue10041/README.md"
+      },
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9734,
+          9962
+        ],
+        "wasm": [
+          9730,
+          9953
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "64bfe415a2d4a43c3bc35f8092cc396ab4cc425f461112457de02366a17dddb6",
+        "environment_sha256": "c02bbf3920e46bb4ea5dfec87c89eca9be0441a59f6bcff783dc4d184b449eb4",
+        "tsv_sha256": {
+          "native": "8c975f29bacd4c4e0f27bedcc23c0e13cae546738877750f01bba9af693ea088",
+          "wasm": "e8545a67bf00ba158576248bde87bf6564a64fb1b573b3b4f4e9438952d6f50f"
+        },
+        "manifest_sha256": {
+          "native": "2fd83eb80cf106eacc4d2b1ca7e840b20dd108935acf9999225b7da730f18fd7",
+          "wasm": "858563fc78e7fce53f76603480cfa18bf3619d553e8a82729aba9c64c74140b1"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
