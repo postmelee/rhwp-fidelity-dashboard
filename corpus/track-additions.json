@@ -20695,6 +20695,25 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/archives/pr_9065_review.md",
       "reference_evidence_sha256": "7ec7bc5950e75f91ad962e1d8453a8bbcbbaaaae7a420ab07854c55fbc24969b"
+    },
+    {
+      "id": "archived-saved-56ac2182f839f861",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "mydocs/pr/assets/semanticist21-20261008/endnote-boundary-v95/endnote-boundary-empty-v95.hwpx",
+      "source_sha256": "3abb4cc1fd89fa1fa0053c30d6ab849882c061ec9ef9b37bd0ad0dfcc030abef",
+      "pdf": "pdf/semanticist21-20261008/endnote-boundary-v95/endnote-boundary-empty-v95-3abb4cc1fd89-2020.pdf",
+      "pdf_sha256": "dbd8a53ca220bec0aae39f19aa1e23674e48208c40b78336ec456161b8ae4077",
+      "pdf_bytes": 9871,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/endnote-boundary-v95/README.md",
+      "reference_evidence_sha256": "8188d81414f15ab4f046a9480db0391f723b9c7eb105680fcf6fa7785951efb2"
     }
   ]
 }

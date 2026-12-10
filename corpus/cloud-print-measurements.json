@@ -44416,6 +44416,51 @@
           "wasm": "3faffe62f63be748890d1c35d4248ab1ccb2437c3c99c067638afb6dffbc86cf"
         }
       }
+    },
+    {
+      "source": "mydocs/pr/assets/semanticist21-20261008/endnote-boundary-v95/endnote-boundary-empty-v95.hwpx",
+      "source_blob": "7e37e6e1e13a16cb82c76bd8996ae908c8dd83de",
+      "source_sha256": "3abb4cc1fd89fa1fa0053c30d6ab849882c061ec9ef9b37bd0ad0dfcc030abef",
+      "pdf_sha256": "dbd8a53ca220bec0aae39f19aa1e23674e48208c40b78336ec456161b8ae4077",
+      "receipt_sha256": "8188d81414f15ab4f046a9480db0391f723b9c7eb105680fcf6fa7785951efb2",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/semanticist21-20261008/endnote-boundary-v95/README.md"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "not recorded",
+        "mode": "hancom2020_pdf_driver_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          10000
+        ],
+        "wasm": [
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "bb8c0ccb1860c495daa7ea59386f551657f5859912c20b1d04914f71cb208e0d",
+        "tsv_sha256": {
+          "native": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466",
+          "wasm": "75764217b6231001246ab7d8b934bdc683297f16bd9ca4c983fffc90aa768466"
+        },
+        "manifest_sha256": {
+          "native": "24582dbebf9a48ce33e9b54436dab66e87812fc432bce231b8005f89ae590786",
+          "wasm": "f5668c1253957df348decca1d8196378f5c909dc5591d228fe8994234da6006e"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
