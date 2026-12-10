@@ -48,7 +48,7 @@ ENDNOTES = {
     f"{ENDNOTE_INPUTS}/endnote-boundary-{name}-v95.hwpx":
         (ENDNOTE_REPORT, f"endnote-boundary-v95/endnote-boundary-{name}-v95-{prefix}-2020.pdf", 1)
     for name, prefix in (("short-text", "ea85f1e1e5b6"), ("two-paragraphs", "9368eb3141b5"),
-                         ("explicit-note-gap", "574239ee15f3"))
+                         ("explicit-note-gap", "574239ee15f3"), ("empty", "3abb4cc1fd89"))
 }
 CHART_COMPANIONS = {
     f"{CURRENT_INPUTS}/additional-edited-note-style-hancom-hwpx-endnote-v175.hwpx":
