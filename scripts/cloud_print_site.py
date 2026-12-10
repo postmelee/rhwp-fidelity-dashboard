@@ -10,6 +10,7 @@ from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_reviewed_image_original_prints
 import archived_no_lineseg_hwp
 import archived_integration_prints
 import archived_equation_saved_prints
@@ -192,7 +193,8 @@ def read_measurements(corpus, inventory):
         attested_desktop = attested_desktop_print_report(receipt_path, source)
         integration_print = archived_integration_prints.matches(receipt_path, source)
         task1749_print = archived_task1749_prints.matches(receipt_path, source)
-        layout_archive = next((archive for archive in (archived_october05_prints, archived_october08_prints,
+        layout_archive = next((archive for archive in (archived_reviewed_image_original_prints,
+                                                     archived_october05_prints, archived_october08_prints,
                                                      archived_october19_prints, archived_pr9071_margin_prints,
                                                      archived_issue7620_cellbreak_prints, archived_font_and_layout_controls,
                                                      archived_pr7704_reflow_prints, archived_equation_saved_prints,
@@ -228,7 +230,8 @@ def read_measurements(corpus, inventory):
         elif layout_archive is not None:
             recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(source)
             required_engine = (layout_archive.print_engine(source)
-                               if layout_archive in (archived_font_and_layout_controls, archived_equation_saved_prints,
+                               if layout_archive in (archived_reviewed_image_original_prints, archived_font_and_layout_controls,
+                                                     archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,
