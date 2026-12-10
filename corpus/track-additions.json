@@ -20714,6 +20714,26 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/assets/semanticist21-20261008/endnote-boundary-v95/README.md",
       "reference_evidence_sha256": "8188d81414f15ab4f046a9480db0391f723b9c7eb105680fcf6fa7785951efb2"
+    },
+    {
+      "id": "archived-saved-4ee11a350c8e30e1",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/masked_stale_vpos/masked_stale_vpos.hwpx",
+      "source_sha256": "4b18c3ff777d8c2acd04d8049470026f5308e188a3f895fe4a9da6af218ac4ca",
+      "pdf": "pdf/masked_stale_vpos/masked_stale_vpos-2020.pdf",
+      "pdf_sha256": "98f6781dc7e681c2b6b4887f950ea275acfe101f7fba68279ca6d2bf5e777a05",
+      "pdf_bytes": 20928,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_mode": "not recorded",
+      "print_method": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": null,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7611_review.md",
+      "reference_evidence_sha256": "11fd62ab381685cddcdfca246522a0dadaee55d3c60ece53d439f90f0f9e6e56"
     }
   ]
 }
