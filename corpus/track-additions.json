@@ -19650,6 +19650,44 @@
       "print_method": "not recorded",
       "print_mode": "not recorded",
       "input_preprocess": "not recorded"
+    },
+    {
+      "id": "archived-saved-132f5975e26633c6",
+      "input": "pdf/issue7642-raster-print-codec-controls-20261017/raster-picture-format-controls.hwpx",
+      "compat": "2022",
+      "source_sha256": "ee5f5847e60d9ae108c26ae073f3de838b7ee24f759464651f33378635c6adc1",
+      "pdf": "pdf/issue7642-raster-print-codec-controls-20261017/raster-picture-format-controls-2020.pdf",
+      "pdf_sha256": "86e95814cbc70dbb63ef6b49a008024c6ebfd280ed947fccd6b90e60428c618d",
+      "pages": 1,
+      "pdf_bytes": 12458,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "76c42f927d464edd9bb4c28ddf604e7ee957a68e",
+      "reference_evidence": "mydocs/pr/assets/integration_20261208_seo_planet_mars_arc/raster-controls-print-receipt.json",
+      "reference_evidence_sha256": "343ca54b84f59b67694ed744de164476669b8ce6d266e641c94a73dda40a9e8c",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9172",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "none"
+    },
+    {
+      "id": "archived-saved-5b834430aae4a1bd",
+      "input": "samples/hwp3-sample11-hwpx.hwpx",
+      "compat": "2022",
+      "source_sha256": "986884775fc5cc3d8e21d6cbaaa012163e7510a5906f83bdd6be4d478fe28a1f",
+      "pdf": "pdf/issue8701/hwp3-sample11-hwpx-2020.pdf",
+      "pdf_sha256": "909ab04fd188f74af73744bb071a08bbb5671b0fe4aa2894b696ff7a5f3a4c0f",
+      "pages": 151,
+      "pdf_bytes": 27770964,
+      "reference_archive": "archived-desktop-job-table-v1",
+      "reference_revision": "76c42f927d464edd9bb4c28ddf604e7ee957a68e",
+      "reference_evidence": "mydocs/pr/assets/issue8701-direct-pdf-square/integration-print-receipt.json",
+      "reference_evidence_sha256": "95130e7c1847fdb35d8dc4e0c15bcd4acb962e82bfa45781ad0e970fd0bd82f2",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9172",
+      "print_method": 0,
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "input_preprocess": "none"
     }
   ]
 }
