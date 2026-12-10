@@ -30,6 +30,12 @@ jobs:
           git -C upstream fetch --depth=1 --filter=blob:none origin "$planner" "$base" refs/heads/devel:refs/remotes/origin/devel
           git -C upstream checkout "$planner" -- 'tools/oracle_public/*.py'
           head=$(git -C upstream rev-parse refs/remotes/origin/devel)
+          # Fetch changed document blobs together to avoid one network request per file.
+          git -C upstream diff --raw --no-abbrev --no-renames --diff-filter=AM "$base" "$head" -- \
+            ':(icase)*.hwp' ':(icase)*.hwpx' | awk '{print $4}' | sort -u > "$RUNNER_TEMP/print-blobs"
+          if [[ -s "$RUNNER_TEMP/print-blobs" ]]; then
+            git -C upstream fetch --no-tags --no-write-fetch-head --filter=blob:none --stdin origin < "$RUNNER_TEMP/print-blobs"
+          fi
           python3 upstream/tools/oracle_public/plan_print_sources.py --repo-root upstream --base "$base" --head "$head" > "$RUNNER_TEMP/print-plan.json"
       - name: Identify Print profiles and reconcile open tickets
         env:

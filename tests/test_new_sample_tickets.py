@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -9,6 +10,25 @@ import new_sample_tickets as tickets
 
 
 class BatchTickets(unittest.TestCase):
+    @patch("new_sample_tickets.inspect_save_layout")
+    @patch("new_sample_tickets.git", return_value=b"document")
+    def test_only_untracked_requests_with_known_profiles(self, read, inspect):
+        sha = hashlib.sha256(b"document").hexdigest()
+        row = {"path": "samples/a.hwp", "decision": "needs_print",
+               "source_sha256": sha, "source_blob": "a" * 40}
+        inspect.side_effect = [{"saved_layout": "2022"}, {"saved_layout": "2024"},
+                               {"saved_layout": None, "layout_review": "missing_save_version"}]
+        rows = [row, {**row, "path": "samples/b.hwp"}, {**row, "path": "samples/c.hwp"},
+                {**row, "path": "samples/d.hwp"}, {**row, "decision": "reuse"},
+                {**row, "decision": "hold", "reason": "indexed_reference_unverified"}]
+        batch, counts, review = tickets.requests_for({"changes": rows}, Path("."),
+                                                     {("samples/d.hwp", sha)})
+        self.assertEqual([r["engine"] for r in batch], ["2020", "2024"])
+        self.assertEqual(read.call_count, 3)
+        self.assertEqual(counts["dashboard_reference"], 1)
+        self.assertEqual([r["reason"] for r in review],
+                         ["missing_save_version", "indexed_reference_unverified"])
+
     def test_durable_batches(self):
         rows = [{"path": "samples/한`글" + str(i), "data": "x" * 350} for i in range(340)]
         bodies = list(tickets.ticket_bodies("a" * 40, rows))
