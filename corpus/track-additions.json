@@ -20164,6 +20164,46 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/assets/planet6897_integration_final/README.md",
       "reference_evidence_sha256": "8fa223c3965deb8204aa17ef8902486497509d6ace7052f3ee7e94919971a2ca"
+    },
+    {
+      "id": "archived-saved-4e63f82e03ebf1bd",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/issue5734/cell_float_stack_stored_vpos.hwpx",
+      "source_sha256": "c1fb8e471f295848b8e5ac5043dac13313e633d39a51940e22b776d09a64723b",
+      "pdf": "pdf/cell_float_stack_stored_vpos-2020.pdf",
+      "pdf_sha256": "04265b5080350c29246efb2c8107f30fc3af599f4fab37cc73077182a30885cc",
+      "pdf_bytes": 19326,
+      "pages": 2,
+      "compat": "2022",
+      "hancom": "2022",
+      "hancom_version": "not recorded",
+      "print_mode": "not recorded",
+      "print_method": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": null,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue7445/completed-20261009/rebase-7bb143879-20261023/stored-picture-cut-frame/README.md",
+      "reference_evidence_sha256": "908b5b2c521a1ddf0c30a79150d54a823ec17eb3e3a9390750d1190c0ba5126a"
+    },
+    {
+      "id": "archived-saved-d000241ad6b6e78c",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/issue6776/36367506-water-facility-approval.hwpx",
+      "source_sha256": "62ee54efc7fd9f5fd06cbfdb5843edcdbf84074b05ede5571c15078d4f1b14ab",
+      "pdf": "pdf/36367506-water-facility-approval-2020.pdf",
+      "pdf_sha256": "fe82e237046659fdd770811dbd30c8f199d155d9737f1a8d0732f19f2049deda",
+      "pdf_bytes": 80369,
+      "pages": 3,
+      "compat": "2022",
+      "hancom": "2022",
+      "hancom_version": "12.0.0.4605",
+      "print_mode": "not recorded",
+      "print_method": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": null,
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/issue7445/completed-20261009/stage33-20261021/README.md",
+      "reference_evidence_sha256": "9707d0ed63d94aa051f5d64b46d846a2393469872c5c7d6ad5e70f8d2bdec6c6"
     }
   ]
 }

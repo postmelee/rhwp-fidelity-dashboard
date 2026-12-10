@@ -37,6 +37,7 @@ import archived_issue7445_picture_original_prints
 import archived_8136_7593_original_prints
 import archived_8153_8438_7445_original_prints
 import archived_7653_7655_6551_original_prints
+import archived_5734_6776_original_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -218,6 +219,7 @@ def read_measurements(corpus, inventory):
                                                      archived_8136_7593_original_prints,
                                                      archived_8153_8438_7445_original_prints,
                                                      archived_7653_7655_6551_original_prints,
+                                                     archived_5734_6776_original_prints,
                                                      archived_issue7445_picture_original_prints,
                                                      archived_pr7468_original_prints,
                                                      archived_rowbreak_desktop_print,
@@ -245,7 +247,7 @@ def read_measurements(corpus, inventory):
         elif layout_archive is not None:
             recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(archive_source)
             required_engine = (layout_archive.print_engine(archive_source)
-                               if layout_archive in (archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
+                               if layout_archive in (archived_5734_6776_original_prints, archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
                                                      archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,

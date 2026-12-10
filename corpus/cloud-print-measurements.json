@@ -43163,6 +43163,102 @@
           "wasm": "9552ee726febe41baca56228ee00057de9e72f8e3f2f2bb197e650555aeabc6e"
         }
       }
+    },
+    {
+      "source": "samples/issue5734/cell_float_stack_stored_vpos.hwpx",
+      "source_blob": "3e377a8fc3fbf6d45ba36dbe66ef02e0c3780154",
+      "source_sha256": "c1fb8e471f295848b8e5ac5043dac13313e633d39a51940e22b776d09a64723b",
+      "pdf_sha256": "04265b5080350c29246efb2c8107f30fc3af599f4fab37cc73077182a30885cc",
+      "receipt_sha256": "908b5b2c521a1ddf0c30a79150d54a823ec17eb3e3a9390750d1190c0ba5126a",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7445/completed-20261009/rebase-7bb143879-20261023/stored-picture-cut-frame/README.md"
+      },
+      "print": {
+        "engine": "2022",
+        "hancom_version": "not recorded",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 2
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9994,
+          10000
+        ],
+        "wasm": [
+          10000,
+          10000
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "f17ce929df709a9c5059b502eef9a37e80dcffa44401134273dba4311e9b1e55",
+        "tsv_sha256": {
+          "native": "93f64c22e13d5e0a341dcb03adc41cad53bdef8c57fd071dfdd7c2cfe81e772c",
+          "wasm": "75a9bab7c2e3c98ae402a8caf9e39fecf6b6081c5a8aa222f99b01cf9da24690"
+        },
+        "manifest_sha256": {
+          "native": "293f4ab130c9d2bc9d9f91d8d4b7bc589f74b7d61939086f3383aa8d84a84ec8",
+          "wasm": "f85d585f8ab4926a7f62af705e8af6169d3566078cc768aa6dd88cd69627199d"
+        }
+      }
+    },
+    {
+      "source": "samples/issue6776/36367506-water-facility-approval.hwpx",
+      "source_blob": "183ef89128fc98b238f6188e1facc32445d6f4b1",
+      "source_sha256": "62ee54efc7fd9f5fd06cbfdb5843edcdbf84074b05ede5571c15078d4f1b14ab",
+      "pdf_sha256": "fe82e237046659fdd770811dbd30c8f199d155d9737f1a8d0732f19f2049deda",
+      "receipt_sha256": "9707d0ed63d94aa051f5d64b46d846a2393469872c5c7d6ad5e70f8d2bdec6c6",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/pr/assets/issue7445/completed-20261009/stage33-20261021/README.md"
+      },
+      "print": {
+        "engine": "2022",
+        "hancom_version": "12.0.0.4605",
+        "mode": "not recorded",
+        "method": "not recorded",
+        "input_preprocess": "not recorded",
+        "pages": 3
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          9894,
+          9925,
+          9877
+        ],
+        "wasm": [
+          9847,
+          9284,
+          9728
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "3619093ae126e5c570cb62fe6544db87d90325db65cb9ff448bc1574f0a674aa",
+        "tsv_sha256": {
+          "native": "07604a9416c225e113e2d5df65709b3847e2e9a1ccc3d35d9991358a392f9e8b",
+          "wasm": "8422c92524065b0eb6efd421c3de11c2350e6874516fe69b244e1f99d62b98b9"
+        },
+        "manifest_sha256": {
+          "native": "41093770f2a36363c9a6a03904277e4d3007cd24f8bca60ca1febb958dafa169",
+          "wasm": "3ed8e874dfd9530061ef1f1729f133a3a0af4c38aed056237d2090e6063d7f79"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
