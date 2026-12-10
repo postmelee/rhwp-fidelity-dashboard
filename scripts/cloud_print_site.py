@@ -32,6 +32,7 @@ import archived_november_page_layout_prints
 import archived_october_method0_originals
 import archived_origin_marker_print
 import archived_rowbreak_desktop_print
+import archived_pr7468_original_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -210,6 +211,7 @@ def read_measurements(corpus, inventory):
                                                      archived_november_page_layout_prints,
                                                      archived_october_method0_originals,
                                                      archived_origin_marker_print,
+                                                     archived_pr7468_original_prints,
                                                      archived_rowbreak_desktop_print,
                                                      archived_task2097_original_print,
                                                      archived_december_terminal_prints,

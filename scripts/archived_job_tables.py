@@ -35,6 +35,7 @@ import archived_november_page_layout_prints
 import archived_october_method0_originals
 import archived_origin_marker_print
 import archived_rowbreak_desktop_print
+import archived_pr7468_original_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -2103,6 +2104,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_december_terminal_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_task2097_original_print.matches(report, doc["input"]):
         return archived_task2097_original_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_pr7468_original_prints.matches(report, doc["input"]):
+        return archived_pr7468_original_prints.verify_print(doc, raw, read)
     if archived_rowbreak_desktop_print.matches(report, doc["input"]):
         return archived_rowbreak_desktop_print.verify_print(doc, raw, read)
     if archived_origin_marker_print.matches(report, doc["input"]):
