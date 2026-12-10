@@ -1,0 +1,50 @@
+name: New sample Print tickets
+on:
+  schedule:
+    - cron: '37 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: new-sample-print-tickets
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned planner and source trees
+        run: |
+          set -euo pipefail
+          base=$(jq -r .base_revision corpus/print-acquisition.json)
+          planner=a6f8fafae37c3287c93eb126db7e9112890b34aa
+          git init -q upstream
+          git -C upstream remote add origin https://github.com/edwardkim/rhwp.git
+          git -C upstream config remote.origin.promisor true
+          git -C upstream config remote.origin.partialclonefilter blob:none
+          git -C upstream fetch --depth=1 --filter=blob:none origin "$planner" "$base" refs/heads/devel:refs/remotes/origin/devel
+          git -C upstream checkout "$planner" -- 'tools/oracle_public/*.py'
+          head=$(git -C upstream rev-parse refs/remotes/origin/devel)
+          # Fetch changed document blobs together to avoid one network request per file.
+          git -C upstream diff --raw --no-abbrev --no-renames --diff-filter=AM "$base" "$head" -- \
+            ':(icase)*.hwp' ':(icase)*.hwpx' | awk '{print $4}' | sort -u > "$RUNNER_TEMP/print-blobs"
+          if [[ -s "$RUNNER_TEMP/print-blobs" ]]; then
+            git -C upstream fetch --no-tags --no-write-fetch-head --filter=blob:none --stdin origin < "$RUNNER_TEMP/print-blobs"
+          fi
+          python3 upstream/tools/oracle_public/plan_print_sources.py --repo-root upstream --base "$base" --head "$head" > "$RUNNER_TEMP/print-plan.json"
+      - name: Identify Print profiles and reconcile open tickets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m pip install olefile==0.47
+          python3 scripts/new_sample_tickets.py upstream "$RUNNER_TEMP/print-plan.json" --report "$RUNNER_TEMP/print-requests.json" --publish
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: print-requests
+          path: ${{ runner.temp }}/print-requests.json
+          if-no-files-found: error

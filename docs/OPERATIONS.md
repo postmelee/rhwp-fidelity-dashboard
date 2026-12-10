@@ -266,3 +266,36 @@ npm ci --prefix rhwp-studio
 ```
 
 대시보드에서 복사한 명령은 해당 실행의 원본과 한컴 Print PDF 및 글꼴을 회수하고 입력 해시와 PDF 쪽수를 확인한 뒤, 96 DPI·2px 조건에서 지정한 한 쪽을 다시 렌더링합니다. 결과 디렉터리의 `replay.json`에는 공개 점수와 로컬 점수, 실행물 해시와 결과 파일 경로가 담깁니다. 운영체제·시스템 글꼴·빌드 환경이 다르면 같은 엔진 SHA에서도 출력이 달라질 수 있습니다. 공개 결과에 점수가 없는 쪽은 `archived_score`가 `null`입니다.
+
+### 새 샘플의 기준 PDF 요청
+
+**New sample Print tickets**는 매일 10:37(한국시간)과 수동 실행 시 rhwp의
+`devel`을 고정해 조사한다. 최초 조사 기준은 `corpus/print-acquisition.json`의
+`base_revision`이다. 그 이후 추가되었거나 내용이 달라진 현재 경로를 매번 다시
+대조하므로, 새 커밋에 영수증만 등록된 경우에도 기존 요청을 정리한다.
+기존 고정 표본의 미처리 목록은 `corpus/print-acquisition.tsv`에서 조회한다.
+
+대시보드 저장소의 열린 **새 샘플 기준 PDF 요청 #** 이슈 본문에는 JSON이 있다.
+GitHub MCP로 이슈를 읽어 `revision`의 원본을 가져오고, 전송할 수 있는 항목의
+`source_sha256`을 대조한 뒤 각 `path`와 `engine`을 한컴 변환 작업자에 전달한다.
+`request_key`는 같은 경로·내용·엔진의 고정 식별자다. 티켓 번호나 배열 순서는
+바뀔 수 있다. 완료·진행 중인 키와 서버 작업 ID를 작업자 저장소에 보존한다.
+작업자는 새 요청을 제출하기 전에 최신 열린 목록과 기존 작업 상태를 확인한다.
+원본 전송 승인과 서버 접근은 변환 작업자의 설정을 사용한다.
+
+rhwp에는 이 흐름에 사용할 MCP 클라이언트가 있다. 각 승인된 항목에 대해 고정
+커밋을 체크아웃한 rhwp 폴더에서 아래 명령을 호출한다. 모든 항목에 같은 영구
+작업 상태 폴더를 사용한다. 인쇄 결과를 검증하고 upstream 영수증 색인에 등록하면
+다음 조사에 반영된다. 인쇄를 마친 결과가 대시보드 실측에 들어가려면 해당 원본도
+측정 인벤토리의 편입 조건을 충족해야 한다.
+
+```sh
+python3 tools/refresh_oracle_pdfs.py --source "$SOURCE_PATH" \
+  --approved-source-sha256 "$SOURCE_SHA256" --print-engine "$ENGINE" \
+  --server-url "$PRINT_SERVER" --env-file "$PRIVATE_ENV" --rhwp "$RHWP" \
+  --job-state-dir "$PRINT_STATE" --receipt-dir "$RECEIPTS"
+```
+
+요청 수가 많으면 이슈가 나뉜다. 조사 결과가 그대로면 열린 이슈를 그대로 사용하며,
+대상이 사라진 묶음은 닫는다. 실행의 `print-requests` 산출물에는 전체 요청과 보류
+경로·사유가 들어 있다. 프로필 미확인과 인쇄 근거 충돌은 보류 목록에서 검토한다.
