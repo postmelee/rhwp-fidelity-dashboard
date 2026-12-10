@@ -30,6 +30,7 @@ import archived_october_method0_originals
 import archived_origin_marker_print
 import archived_rowbreak_desktop_print
 import archived_task2097_original_print
+import archived_december_terminal_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -202,7 +203,8 @@ def read_measurements(corpus, inventory):
                                                      archived_october_method0_originals,
                                                      archived_origin_marker_print,
                                                      archived_rowbreak_desktop_print,
-                                                     archived_task2097_original_print)
+                                                     archived_task2097_original_print,
+                                                     archived_december_terminal_prints)
                              if archive.matches(receipt_path, source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
@@ -289,7 +291,7 @@ def read_measurements(corpus, inventory):
         split_preprocess = split_print_preprocess(receipt_path, source)
         if layout_archive is archived_equation_saved_prints:
             split_preprocess = archived_equation_saved_prints.print_preprocess(source)
-        elif layout_archive is archived_leading_tracking_print:
+        elif layout_archive in (archived_leading_tracking_print, archived_december_terminal_prints):
             split_preprocess = "none"
         desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or archived_2020 or split_preprocess is not None
                          or residual_2024_hwpx_print_report(receipt_path, source)
