@@ -21427,6 +21427,44 @@
       "reference_evidence_sha256": "7f8f5614b7f9bb8f6d44061d72a6f65be8a857f53312eda6fac1459aa0f83c44",
       "reference_alias_of": "archived-saved-301ec6ec22bdc6d8",
       "reference_alias_policy": "reviewed-archive-same-bytes-v1"
+    },
+    {
+      "id": "archived-saved-c5c1b424deaa20e0",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/hwp3-table-caption.hwp",
+      "source_sha256": "e8ac29656b1ca41f96b1dd9f6ef88be294c61165e2daf40f75873814291795e1",
+      "pdf": "pdf/hwp3-table-caption-2020.pdf",
+      "pdf_sha256": "7f996403564b65d70c89f4e2b464b297f736b5234a709aa9f8f09e11bfba2bcf",
+      "pdf_bytes": 96731,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_8364_review.md",
+      "reference_evidence_sha256": "4d711100cc1e90415cd0e38d949e9c7f7f01151bae6ccf171936b96c4e2b61c9"
+    },
+    {
+      "id": "archived-saved-769463149c93d024",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "mydocs/pr/assets/issue_8303/followup8438/hwp3-caption-saved.hwpx",
+      "source_sha256": "468516ece6d6f5ba5fe3c4f692ba3aa12bd89d8747e5b85efb9b9c99ff2ca854",
+      "pdf": "pdf/hwp3-table-caption-hwpx-2020.pdf",
+      "pdf_sha256": "227fa3c5da909c6055f2e34072a8e1ec6750d2560a52955a55df949a4f9dd280",
+      "pdf_bytes": 93800,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_8364_review.md",
+      "reference_evidence_sha256": "4d711100cc1e90415cd0e38d949e9c7f7f01151bae6ccf171936b96c4e2b61c9"
     }
   ]
 }
