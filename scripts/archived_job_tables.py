@@ -49,6 +49,7 @@ import archived_7611_masked_vpos_print
 import archived_7727_edited_save_print
 import archived_8658_9201_original_prints
 import archived_9167_footnote_prints
+import archived_7642_border_pattern_independent_prints
 import archived_6029_icao_original_print
 import archived_8364_caption_original_prints
 import archived_7344_reviewed_original_prints
@@ -2131,6 +2132,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_9081_microsoft_original_prints.verify_print(doc, raw, read)
     if archived_8976_9064_9065_desktop_prints.matches(report, doc["input"]):
         return archived_8976_9064_9065_desktop_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7642_border_pattern_independent_prints.matches(report, doc["input"]):
+        return archived_7642_border_pattern_independent_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_6029_icao_original_print.matches(report, doc["input"]):
         return archived_6029_icao_original_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_8364_caption_original_prints.matches(report, doc["input"]):

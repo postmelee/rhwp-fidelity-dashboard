@@ -21484,6 +21484,26 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/assets/planet6897_20261103/direct-reading-current.md",
       "reference_evidence_sha256": "084b51e1c0b6902ece3f397f75db356cb31107fa714f715d509c0f69a01082ff"
+    },
+    {
+      "id": "archived-saved-540c15910a72a3f6",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "pdf/issue7642-border-pattern-matrix-20261015/border-pattern-probe.hwpx",
+      "source_sha256": "681899303a964004f66d8324727a8f868995422868694123296615051e1dc680",
+      "pdf": "pdf/issue7642-border-pattern-matrix-20261015/border-pattern-probe-2020.pdf",
+      "pdf_sha256": "6bbb0ef14145bb4ee9970111f0ea40dc22b0f99e749811f9650a308aab235702",
+      "pdf_bytes": 277137,
+      "pages": 20,
+      "compat": "2024",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "job_id": "c89e8437-d343-438f-86d3-749551a06324",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/working/task_m100_7642_stage1238.md",
+      "reference_evidence_sha256": "dcbc496c88306a5bd73b1ef137fbc7765e8a2f274de5909abb72345280ad88ac"
     }
   ]
 }
