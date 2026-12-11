@@ -46298,6 +46298,89 @@
           "wasm": "44d68b51792e3d07c4eb912d5bf845e8e2b8f023885ba2deefcac833dfee2995"
         }
       }
+    },
+    {
+      "source": "pdf/issue7642-border-pattern-matrix-20261015/border-pattern-probe.hwpx",
+      "source_blob": "0ae6373190d085e7d695c194502d726209e32a28",
+      "source_sha256": "681899303a964004f66d8324727a8f868995422868694123296615051e1dc680",
+      "pdf_sha256": "6bbb0ef14145bb4ee9970111f0ea40dc22b0f99e749811f9650a308aab235702",
+      "receipt_sha256": "dcbc496c88306a5bd73b1ef137fbc7765e8a2f274de5909abb72345280ad88ac",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "mydocs/working/task_m100_7642_stage1238.md"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "hancom2020_pdf_driver_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 20
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2024",
+        "native": [
+          2553,
+          2421,
+          2519,
+          3723,
+          2572,
+          2411,
+          2338,
+          3150,
+          2680,
+          2607,
+          2583,
+          2732,
+          2647,
+          2501,
+          2452,
+          3549,
+          2708,
+          2561,
+          2487,
+          3543
+        ],
+        "wasm": [
+          2547,
+          2416,
+          2515,
+          3727,
+          2570,
+          2407,
+          2342,
+          3151,
+          2679,
+          2607,
+          2585,
+          2730,
+          2645,
+          2500,
+          2455,
+          3559,
+          2713,
+          2561,
+          2495,
+          3552
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "cdd4c952c735ec9c08acfc98c899d83b02cc03ea38df18de555f391e28a56d63",
+        "tsv_sha256": {
+          "native": "97b6bd8a5a1d02e2b399667eb9d90b7e755664e1ad57d949d254f020f56819b7",
+          "wasm": "dc0c6bb6b72656d23ae76fede4836077b2c84f596c74ca6b4079ca394ff356f9"
+        },
+        "manifest_sha256": {
+          "native": "4cb05d7e2fb0504e5b614dace4f1abde92ad0b741a0a9e9fe485d0f9777f7975",
+          "wasm": "6449961be6da3536cb66ead6a9b29907b5015d6d6ee4e1b386d0a94ba49021fb"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
