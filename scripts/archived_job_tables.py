@@ -14,8 +14,10 @@ from archived_9074_annotations import ARCHIVED_ANNOTATION_TYPES, ArchivedAnnotat
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_reviewed_image_original_prints
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_worklife_original_print
 import archived_equation_saved_prints
 import archived_font_and_layout_controls
 import archived_october05_prints
@@ -33,8 +35,34 @@ import archived_november_page_layout_prints
 import archived_october_method0_originals
 import archived_origin_marker_print
 import archived_rowbreak_desktop_print
+import archived_pr7468_original_prints
+import archived_issue7445_picture_original_prints
+import archived_8136_7593_original_prints
+import archived_8153_8438_7445_original_prints
+import archived_7653_7655_6551_original_prints
+import archived_5734_6776_original_prints
+import archived_7618_7998_original_prints
+import archived_7619_square_original_prints
+import archived_9081_microsoft_original_prints
+import archived_8976_9064_9065_desktop_prints
+import archived_7611_masked_vpos_print
+import archived_7727_edited_save_print
+import archived_8658_9201_original_prints
+import archived_9167_footnote_prints
+import archived_8642_report838_original
+import archived_3307_outline_original
+import archived_7617_boundary_hwpx
+import archived_hml_exambank_saved_prints
+import archived_7642_border_pattern_independent_prints
+import archived_6029_icao_original_print
+import archived_8364_caption_original_prints
+import archived_7344_reviewed_original_prints
+import archived_8955_line_break_original_prints
+import archived_7216_7232_9060_original_prints
+import archived_7218_7234_8282_original_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
+import archived_issue10041_original_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -2080,6 +2108,8 @@ def verify_archived_table_job(doc, raw, read):
 
     revision = doc["reference_revision"]
     report = doc["reference_evidence"]
+    if archived_reviewed_image_original_prints.matches(report, doc["input"]):
+        return archived_reviewed_image_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if (report, doc["input"]) == (archived_coanchored_hwp.REPORT, archived_coanchored_hwp.INPUT):
         return verify_coanchored_hwp_print(doc, raw, read)
     if archived_next10_edited_hwp.matches(report, doc["input"]):
@@ -2092,10 +2122,62 @@ def verify_archived_table_job(doc, raw, read):
         return archived_topology_hwp.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_7642_shapes.matches(report, doc["input"]):
         return archived_7642_shapes.verify_print(doc, raw, read)
+    if archived_issue10041_original_prints.matches(report, doc["input"]):
+        return archived_issue10041_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_december_terminal_prints.matches(report, doc["input"]):
         return archived_december_terminal_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_task2097_original_print.matches(report, doc["input"]):
         return archived_task2097_original_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7618_7998_original_prints.matches(report, doc["input"]):
+        return archived_7618_7998_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7619_square_original_prints.matches(report, doc["input"]):
+        return archived_7619_square_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_9081_microsoft_original_prints.matches(report, doc["input"]):
+        return archived_9081_microsoft_original_prints.verify_print(doc, raw, read)
+    if archived_8976_9064_9065_desktop_prints.matches(report, doc["input"]):
+        return archived_8976_9064_9065_desktop_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8642_report838_original.matches(report, doc["input"]):
+        return archived_8642_report838_original.verify_print(doc, raw, read)
+    if archived_3307_outline_original.matches(report, doc["input"]):
+        return archived_3307_outline_original.verify_print(doc, raw, read, verify_path_independent_hwpx, PAGE_IMAGE_SCRIPTS)
+    if archived_7617_boundary_hwpx.matches(report, doc["input"]):
+        return archived_7617_boundary_hwpx.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_hml_exambank_saved_prints.matches(report, doc["input"]):
+        return archived_hml_exambank_saved_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7642_border_pattern_independent_prints.matches(report, doc["input"]):
+        return archived_7642_border_pattern_independent_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_6029_icao_original_print.matches(report, doc["input"]):
+        return archived_6029_icao_original_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8364_caption_original_prints.matches(report, doc["input"]):
+        return archived_8364_caption_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7344_reviewed_original_prints.matches(report, doc["input"]):
+        return archived_7344_reviewed_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8955_line_break_original_prints.matches(report, doc["input"]):
+        return archived_8955_line_break_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7216_7232_9060_original_prints.matches(report, doc["input"]):
+        return archived_7216_7232_9060_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7218_7234_8282_original_prints.matches(report, doc["input"]):
+        return archived_7218_7234_8282_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_9167_footnote_prints.matches(report, doc["input"]):
+        return archived_9167_footnote_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8658_9201_original_prints.matches(report, doc["input"]):
+        return archived_8658_9201_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx, verify_factory_hwp)
+    if archived_7727_edited_save_print.matches(report, doc["input"]):
+        return archived_7727_edited_save_print.verify_print(doc, raw, read, verify_path_independent_hwpx, verify_factory_hwp)
+    if archived_7611_masked_vpos_print.matches(report, doc["input"]):
+        return archived_7611_masked_vpos_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_5734_6776_original_prints.matches(report, doc["input"]):
+        return archived_5734_6776_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_7653_7655_6551_original_prints.matches(report, doc["input"]):
+        return archived_7653_7655_6551_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8153_8438_7445_original_prints.matches(report, doc["input"]):
+        return archived_8153_8438_7445_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8136_7593_original_prints.matches(report, doc["input"]):
+        return archived_8136_7593_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_issue7445_picture_original_prints.matches(report, doc["input"]):
+        return archived_issue7445_picture_original_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_pr7468_original_prints.matches(report, doc["input"]):
+        return archived_pr7468_original_prints.verify_print(doc, raw, read)
     if archived_rowbreak_desktop_print.matches(report, doc["input"]):
         return archived_rowbreak_desktop_print.verify_print(doc, raw, read)
     if archived_origin_marker_print.matches(report, doc["input"]):
@@ -2136,6 +2218,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_task1749_prints.verify_print(doc, raw, read)
     if archived_integration_prints.matches(report, doc["input"]):
         return archived_integration_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_worklife_original_print.matches(report, doc["input"]):
+        return archived_worklife_original_print.verify_print(doc, raw, read, verify_path_independent_hwpx)
     if archived_legacy_chart_prints.matches(report, doc["input"]):
         return archived_legacy_chart_prints.verify_print(doc, raw, read)
     if archived_semanticist_20261015.matches(report, doc["input"]):

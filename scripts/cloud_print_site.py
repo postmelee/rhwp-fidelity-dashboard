@@ -10,8 +10,11 @@ from archived_hwpx_job import ARCHIVE_KIND, REPORTS
 import archived_coanchored_hwp
 import archived_form_title_hwp
 import archived_next10_hwp
+import archived_reviewed_image_original_prints
 import archived_no_lineseg_hwp
 import archived_integration_prints
+import archived_worklife_original_print
+import reviewed_print_aliases
 import archived_equation_saved_prints
 import archived_font_and_layout_controls
 import archived_october05_prints
@@ -29,8 +32,34 @@ import archived_november_page_layout_prints
 import archived_october_method0_originals
 import archived_origin_marker_print
 import archived_rowbreak_desktop_print
+import archived_pr7468_original_prints
+import archived_issue7445_picture_original_prints
+import archived_8136_7593_original_prints
+import archived_8153_8438_7445_original_prints
+import archived_7653_7655_6551_original_prints
+import archived_5734_6776_original_prints
+import archived_7618_7998_original_prints
+import archived_7619_square_original_prints
+import archived_9081_microsoft_original_prints
+import archived_8976_9064_9065_desktop_prints
+import archived_7611_masked_vpos_print
+import archived_7727_edited_save_print
+import archived_8658_9201_original_prints
+import archived_9167_footnote_prints
+import archived_8642_report838_original
+import archived_3307_outline_original
+import archived_7617_boundary_hwpx
+import archived_hml_exambank_saved_prints
+import archived_7642_border_pattern_independent_prints
+import archived_6029_icao_original_print
+import archived_8364_caption_original_prints
+import archived_7344_reviewed_original_prints
+import archived_8955_line_break_original_prints
+import archived_7216_7232_9060_original_prints
+import archived_7218_7234_8282_original_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
+import archived_issue10041_original_prints
 import archived_pr9071_margin_prints
 import archived_task1749_prints
 import archived_legacy_chart_prints
@@ -171,6 +200,8 @@ def read_measurements(corpus, inventory):
         archived_fixture = False
         receipt_path = ""
         reuse = relative(case["reused_print_from"], {".hwp", ".hwpx"}, ROOTS) if "reused_print_from" in case else None
+        reviewed_alias = reviewed_print_aliases.matches(source, reuse, case["source_sha256"], case["pdf_sha256"])
+        archive_source = reuse if reviewed_alias else source
         if "receipt_origin" in case:
             origin = exact(case["receipt_origin"], "revision path")
             match(SHA, origin["revision"])
@@ -191,10 +222,12 @@ def read_measurements(corpus, inventory):
         attested_desktop = attested_desktop_print_report(receipt_path, source)
         integration_print = archived_integration_prints.matches(receipt_path, source)
         task1749_print = archived_task1749_prints.matches(receipt_path, source)
-        layout_archive = next((archive for archive in (archived_october05_prints, archived_october08_prints,
+        layout_archive = next((archive for archive in (archived_reviewed_image_original_prints,
+                                                     archived_october05_prints, archived_october08_prints,
                                                      archived_october19_prints, archived_pr9071_margin_prints,
                                                      archived_issue7620_cellbreak_prints, archived_font_and_layout_controls,
                                                      archived_pr7704_reflow_prints, archived_equation_saved_prints,
+                                                     archived_worklife_original_print,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,
@@ -202,14 +235,40 @@ def read_measurements(corpus, inventory):
                                                      archived_november_page_layout_prints,
                                                      archived_october_method0_originals,
                                                      archived_origin_marker_print,
+                                                     archived_8136_7593_original_prints,
+                                                     archived_8153_8438_7445_original_prints,
+                                                     archived_7653_7655_6551_original_prints,
+                                                     archived_5734_6776_original_prints,
+                                                     archived_7618_7998_original_prints,
+                                                     archived_7619_square_original_prints,
+                                                     archived_9081_microsoft_original_prints,
+                                                     archived_8976_9064_9065_desktop_prints,
+                                                     archived_7611_masked_vpos_print,
+                                                     archived_7727_edited_save_print,
+                                                     archived_8658_9201_original_prints,
+                                                     archived_9167_footnote_prints,
+                                                     archived_8642_report838_original,
+                                                     archived_3307_outline_original,
+                                                     archived_7617_boundary_hwpx,
+                                                     archived_hml_exambank_saved_prints,
+                                                     archived_7642_border_pattern_independent_prints,
+                                                     archived_6029_icao_original_print,
+                                                     archived_8364_caption_original_prints,
+                                                     archived_7344_reviewed_original_prints,
+                                                     archived_8955_line_break_original_prints,
+                                                     archived_7216_7232_9060_original_prints,
+                                                     archived_7218_7234_8282_original_prints,
+                                                     archived_issue7445_picture_original_prints,
+                                                     archived_pr7468_original_prints,
                                                      archived_rowbreak_desktop_print,
                                                      archived_task2097_original_print,
-                                                     archived_december_terminal_prints)
-                             if archive.matches(receipt_path, source)), None)
+                                                     archived_december_terminal_prints,
+                                                     archived_issue10041_original_prints)
+                             if archive.matches(receipt_path, archive_source)), None)
         number_shapes = engine == "2022" and archived_number_shapes_hwp.matches(receipt_path, source)
         archived_2020 = engine == "2020" and (archived_no_lineseg_hwp.matches(receipt_path, source)
                                               or archived_semanticist_20261015.matches(receipt_path, source)
-                                              or archived_legacy_chart_prints.matches(receipt_path, source))
+                                              or archived_legacy_chart_prints.matches(receipt_path, archive_source))
         manual_2022 = (number_shapes or manual_multiline_print_report(receipt_path, source) or reflowed_cell_print_report(receipt_path, source)
                        or (engine == "2022" and attested_desktop))
         if engine == "2022" and not manual_2022 and layout_archive is None:
@@ -224,15 +283,17 @@ def read_measurements(corpus, inventory):
                 raise ValueError("Print product differs from the archived input and PDF")
             version_pattern = re.compile(re.escape(recorded_version))
         elif layout_archive is not None:
-            recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(source)
-            required_engine = (layout_archive.print_engine(source)
-                               if layout_archive in (archived_font_and_layout_controls, archived_equation_saved_prints,
+            recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(archive_source)
+            required_engine = (layout_archive.print_engine(archive_source)
+                               if layout_archive in (archived_8642_report838_original, archived_3307_outline_original, archived_7617_boundary_hwpx, archived_hml_exambank_saved_prints, archived_7642_border_pattern_independent_prints, archived_6029_icao_original_print, archived_8364_caption_original_prints, archived_7344_reviewed_original_prints, archived_8955_line_break_original_prints, archived_7216_7232_9060_original_prints, archived_7218_7234_8282_original_prints, archived_8658_9201_original_prints, archived_7611_masked_vpos_print, archived_8976_9064_9065_desktop_prints, archived_9081_microsoft_original_prints, archived_7619_square_original_prints, archived_7618_7998_original_prints, archived_5734_6776_original_prints, archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
+                                                     archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
                                                      archived_equation_exam_original_prints,
                                                      archived_november_authored_table_prints,
                                                      archived_november_page_layout_prints,
-                                                     archived_rowbreak_desktop_print) else "2020")
+                                                     archived_rowbreak_desktop_print,
+                                                     archived_issue10041_original_prints) else "2020")
             if (engine, printed["mode"], printed["method"], type(printed["method"])) != (
                     required_engine, recorded_mode, recorded_method, type(recorded_method)):
                 raise ValueError("Print conditions differ from the original layout archive")
@@ -291,6 +352,18 @@ def read_measurements(corpus, inventory):
         split_preprocess = split_print_preprocess(receipt_path, source)
         if layout_archive is archived_equation_saved_prints:
             split_preprocess = archived_equation_saved_prints.print_preprocess(source)
+        elif layout_archive is archived_7618_7998_original_prints:
+            split_preprocess = archived_7618_7998_original_prints.print_preprocess(source)
+        elif layout_archive is archived_8153_8438_7445_original_prints:
+            split_preprocess = archived_8153_8438_7445_original_prints.print_preprocess(source)
+        elif layout_archive in (archived_hml_exambank_saved_prints, archived_7642_border_pattern_independent_prints, archived_6029_icao_original_print, archived_8364_caption_original_prints, archived_7344_reviewed_original_prints, archived_8955_line_break_original_prints, archived_7216_7232_9060_original_prints, archived_7218_7234_8282_original_prints):
+            split_preprocess = layout_archive.UNRECORDED
+        elif layout_archive is archived_9167_footnote_prints:
+            split_preprocess = archived_9167_footnote_prints.PREPROCESS
+        elif layout_archive is archived_8658_9201_original_prints:
+            split_preprocess = archived_8658_9201_original_prints.preprocessing(archive_source)
+        elif layout_archive is archived_7727_edited_save_print:
+            split_preprocess = archived_7727_edited_save_print.PREPROCESS
         elif layout_archive in (archived_leading_tracking_print, archived_december_terminal_prints):
             split_preprocess = "none"
         desktop_table = (saved_byte_report or blank_scripts_report or twin_print or scattered_table or page_border or archived_shape or picture_control or edited_next10 or archived_2020 or split_preprocess is not None
@@ -303,7 +376,8 @@ def read_measurements(corpus, inventory):
                                              else "scripts_disabled" if blank_scripts_report else "none")
         registered_archive = receipt_path.endswith(".md") or receipt_path in REPORTS or desktop_table
         desktop_title_print = receipt_path == TITLE_DESKTOP and printed["mode"] == MICROSOFT_ONE_UP
-        if (reuse is None and registered_archive and (standard or service_profile_2022 or desktop_title_print or layout_archive is not None
+        if ((reuse is None or reviewed_alias) and registered_archive
+                and (standard or service_profile_2022 or desktop_title_print or layout_archive is not None
                 or (hatch_review and printed["mode"] == HATCH_REVIEW_MODE)
                 or printed["mode"] in ("not recorded", "one-up"))):
             if archived_prints is None:
@@ -311,7 +385,7 @@ def read_measurements(corpus, inventory):
                 archived_prints = {row["input"]: row for row in tracked_config(
                     config_path=corpus / "receipt-cohort.json")["documents"]
                     if row.get("reference_archive") in {"archived-desktop-job-table-v1", ARCHIVE_KIND}}
-            record = archived_prints.get(source, {})
+            record = archived_prints.get(archive_source, {})
             fields = ("reference_revision", "reference_evidence", "reference_evidence_sha256", "source_sha256",
                       "pdf_sha256", "hancom", "hancom_version", "print_mode", "input_preprocess", "pages", "compat")
             table_record = tuple(record.get(field) for field in fields) == (
@@ -355,7 +429,8 @@ def read_measurements(corpus, inventory):
                                       and row.get("input_preprocess") == "none" for row in (alias, donor)))
             if (reuse == source or not donor or donor.get("reference_alias_of") is not None
                     or alias.get("reference_alias_of") != donor["id"]
-                    or not (hwp_reuse or hwpx_reuse or sample16_reuse)
+                    or not (hwp_reuse or hwpx_reuse or sample16_reuse
+                            or (reviewed_alias and alias.get("reference_alias_policy") == reviewed_print_aliases.POLICY))
                     or not all(tuple(row.get(field) for field in keys) == expected for row in (alias, donor))
                     or not method_verified or not pages or "evidence" not in case):
                 raise ValueError("Unverified reused Print conditions")
