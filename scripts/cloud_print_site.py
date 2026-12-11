@@ -46,6 +46,7 @@ import archived_7611_masked_vpos_print
 import archived_7727_edited_save_print
 import archived_8658_9201_original_prints
 import archived_9167_footnote_prints
+import archived_8642_report838_original
 import archived_3307_outline_original
 import archived_7617_boundary_hwpx
 import archived_hml_exambank_saved_prints
@@ -246,6 +247,7 @@ def read_measurements(corpus, inventory):
                                                      archived_7727_edited_save_print,
                                                      archived_8658_9201_original_prints,
                                                      archived_9167_footnote_prints,
+                                                     archived_8642_report838_original,
                                                      archived_3307_outline_original,
                                                      archived_7617_boundary_hwpx,
                                                      archived_hml_exambank_saved_prints,
@@ -283,7 +285,7 @@ def read_measurements(corpus, inventory):
         elif layout_archive is not None:
             recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(archive_source)
             required_engine = (layout_archive.print_engine(archive_source)
-                               if layout_archive in (archived_3307_outline_original, archived_7617_boundary_hwpx, archived_hml_exambank_saved_prints, archived_7642_border_pattern_independent_prints, archived_6029_icao_original_print, archived_8364_caption_original_prints, archived_7344_reviewed_original_prints, archived_8955_line_break_original_prints, archived_7216_7232_9060_original_prints, archived_7218_7234_8282_original_prints, archived_8658_9201_original_prints, archived_7611_masked_vpos_print, archived_8976_9064_9065_desktop_prints, archived_9081_microsoft_original_prints, archived_7619_square_original_prints, archived_7618_7998_original_prints, archived_5734_6776_original_prints, archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
+                               if layout_archive in (archived_8642_report838_original, archived_3307_outline_original, archived_7617_boundary_hwpx, archived_hml_exambank_saved_prints, archived_7642_border_pattern_independent_prints, archived_6029_icao_original_print, archived_8364_caption_original_prints, archived_7344_reviewed_original_prints, archived_8955_line_break_original_prints, archived_7216_7232_9060_original_prints, archived_7218_7234_8282_original_prints, archived_8658_9201_original_prints, archived_7611_masked_vpos_print, archived_8976_9064_9065_desktop_prints, archived_9081_microsoft_original_prints, archived_7619_square_original_prints, archived_7618_7998_original_prints, archived_5734_6776_original_prints, archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
                                                      archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,

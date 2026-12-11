@@ -49,6 +49,7 @@ import archived_7611_masked_vpos_print
 import archived_7727_edited_save_print
 import archived_8658_9201_original_prints
 import archived_9167_footnote_prints
+import archived_8642_report838_original
 import archived_3307_outline_original
 import archived_7617_boundary_hwpx
 import archived_hml_exambank_saved_prints
@@ -2135,6 +2136,8 @@ def verify_archived_table_job(doc, raw, read):
         return archived_9081_microsoft_original_prints.verify_print(doc, raw, read)
     if archived_8976_9064_9065_desktop_prints.matches(report, doc["input"]):
         return archived_8976_9064_9065_desktop_prints.verify_print(doc, raw, read, verify_path_independent_hwpx)
+    if archived_8642_report838_original.matches(report, doc["input"]):
+        return archived_8642_report838_original.verify_print(doc, raw, read)
     if archived_3307_outline_original.matches(report, doc["input"]):
         return archived_3307_outline_original.verify_print(doc, raw, read, verify_path_independent_hwpx, PAGE_IMAGE_SCRIPTS)
     if archived_7617_boundary_hwpx.matches(report, doc["input"]):
