@@ -30,11 +30,11 @@ jobs:
           git -C upstream fetch --depth=1 --filter=blob:none origin "$planner" "$base" refs/heads/devel:refs/remotes/origin/devel
           git -C upstream checkout "$planner" -- 'tools/oracle_public/*.py'
           head=$(git -C upstream rev-parse refs/remotes/origin/devel)
-          # Let the partial clone resolve changed document blobs from the pinned tree.
+          # Restoring paths lets Git fetch missing blobs together from the pinned tree.
           git -C upstream diff --name-only -z --no-renames --diff-filter=AM "$base" "$head" -- \
             ':(icase)*.hwp' ':(icase)*.hwpx' > "$RUNNER_TEMP/print-paths"
           if [[ -s "$RUNNER_TEMP/print-paths" ]]; then
-            git --literal-pathspecs -C upstream checkout "$head" \
+            git -C upstream --literal-pathspecs restore --source="$head" --worktree \
               --pathspec-from-file="$RUNNER_TEMP/print-paths" --pathspec-file-nul
           fi
           python3 upstream/tools/oracle_public/plan_print_sources.py --repo-root upstream --base "$base" --head "$head" > "$RUNNER_TEMP/print-plan.json"
