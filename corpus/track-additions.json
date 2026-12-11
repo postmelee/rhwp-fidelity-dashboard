@@ -21523,6 +21523,26 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "samples/hml/README.md",
       "reference_evidence_sha256": "4d9e8782a2100677ca5813826eb74b3a0c01d66e3e5ab4307a7cf282b60ddb66"
+    },
+    {
+      "id": "archived-saved-119b94f58b10e1ba",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/float_push_spacing_before/float_push_spacing_before_boundaries.hwpx",
+      "source_sha256": "a6ea57f3006f4ff66299d525899ecdd5b6973a53be8b064ec9489c2461523d2f",
+      "pdf": "pdf/float_push_spacing_before/float_push_spacing_before_boundaries-hwpx-2020.pdf",
+      "pdf_sha256": "d92e138dd6e147dd223acd205cad9cc008b51b2a0ec633dcc3b0ad49f57766b9",
+      "pdf_bytes": 29033,
+      "pages": 4,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "job_id": "3c027504-500b-4010-9e03-fde6485d69e5",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7617_review.md",
+      "reference_evidence_sha256": "af36b38f36c0cb05bc3b25f2a7a10708dd3f216db8dc5e6d65b364f9fd88a2e6"
     }
   ]
 }
