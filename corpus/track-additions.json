@@ -21543,6 +21543,26 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/archives/pr_7617_review.md",
       "reference_evidence_sha256": "af36b38f36c0cb05bc3b25f2a7a10708dd3f216db8dc5e6d65b364f9fd88a2e6"
+    },
+    {
+      "id": "archived-saved-7b392dacd178e9c4",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/task3307/issue3307_outline_number.hwpx",
+      "source_sha256": "28a60bd05e152fd5292bdc8b75c6dbd980a04375c0d8890b752e32017fd1731d",
+      "pdf": "pdf/task3307/issue3307_outline_number-2020.pdf",
+      "pdf_sha256": "0b176d3020e89d6a896b4efcab87bb9683298ea10b8593ad799bf99009668acb",
+      "pdf_bytes": 237518,
+      "pages": 9,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "not recorded",
+      "print_mode": "not recorded",
+      "print_method": "not recorded",
+      "input_preprocess": "not recorded",
+      "job_id": "a6b3ca58-08f3-4301-b1d9-88041be1c303",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/archives/pr_7382_review.md",
+      "reference_evidence_sha256": "5841283ea6b4770c61163df869da65dac7a2299ec3b68ea884c3ce6735e596f1"
     }
   ]
 }
