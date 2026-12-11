@@ -21465,6 +21465,25 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/archives/pr_8364_review.md",
       "reference_evidence_sha256": "4d711100cc1e90415cd0e38d949e9c7f7f01151bae6ccf171936b96c4e2b61c9"
+    },
+    {
+      "id": "archived-saved-104c52a030bd0f2c",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/issue6029/3200477_icao_procedure.hwpx",
+      "source_sha256": "d3fb34289a9a49315510a70166aa4451a11e71eb79c7ac129fdf9da6426f75a2",
+      "pdf": "pdf/issue6029-3200477_icao_procedure-2024.pdf",
+      "pdf_sha256": "75ce9ab871a588ecbc8bd07d3ca05a61a8c4f70c2487cd66983b70f950d6d1d0",
+      "pdf_bytes": 89029,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_mode": "frame_print_to_pdf_ex_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/pr/assets/planet6897_20261103/direct-reading-current.md",
+      "reference_evidence_sha256": "084b51e1c0b6902ece3f397f75db356cb31107fa714f715d509c0f69a01082ff"
     }
   ]
 }
