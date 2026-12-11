@@ -46381,6 +46381,51 @@
           "wasm": "6449961be6da3536cb66ead6a9b29907b5015d6d6ee4e1b386d0a94ba49021fb"
         }
       }
+    },
+    {
+      "source": "samples/hml/exambank_math_equations_min.hwpx",
+      "source_blob": "9f343f82349fabc4d3bec6ed6f064f0d74b0ccfe",
+      "source_sha256": "39716b303c76ad81566217366b2aff44d614e148b3e7915f7b268b3a9cbac3d5",
+      "pdf_sha256": "e76083fe1f2c708fb361c0fb7f5e13d9d7090b7bf24e3664f388339f09f460c3",
+      "receipt_sha256": "4d9e8782a2100677ca5813826eb74b3a0c01d66e3e5ab4307a7cf282b60ddb66",
+      "engine_sha": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
+      "receipt_origin": {
+        "revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+        "path": "samples/hml/README.md"
+      },
+      "print": {
+        "engine": "2020",
+        "hancom_version": "11.0.0.9136",
+        "mode": "hancom2020_pdf_driver_one_up",
+        "method": 0,
+        "input_preprocess": "not recorded",
+        "pages": 1
+      },
+      "measurement": {
+        "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+        "compat": "2022",
+        "native": [
+          7778
+        ],
+        "wasm": [
+          0
+        ]
+      },
+      "evidence": {
+        "native_sha256": "1d14cecee1680a9bdc58a0f006e8e56195c18a2f7dd0da0a3a9f82c5a5dc54fc",
+        "wasm_sha256": "e9d380266f8013a1f421afb11b0838dab9725268cf0e52c0f9cb89c75c2654f8",
+        "javascript_sha256": "75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365",
+        "build_sha256": "23a406d0ad1ea91dcd5327da26c31bffb0ebb2f36564429a2e8adb3c22434c28",
+        "environment_sha256": "205a426963ec1f4226a38806d09e034a8ccb47d28a72de7344efcbdc2ee091c9",
+        "tsv_sha256": {
+          "native": "b1b8d3f2b37c1085cb4eb68c5cb0abe141bc3146f755aacbd2c3e6eab339ec57",
+          "wasm": "bcafc2ec3f9860e05f1ee8694c70eb366d808dfd0ef67758c9fbaada30e731aa"
+        },
+        "manifest_sha256": {
+          "native": "acaedddcb780a97c1af3ccd8572629d7bfcbacc224b6352dd9ab3c1187893139",
+          "wasm": "6f90b55f6eb6c7886988d018e55c1f50f7dae08d09e820bda23aab5d01fe98d1"
+        }
+      }
     }
   ],
   "inventory_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",

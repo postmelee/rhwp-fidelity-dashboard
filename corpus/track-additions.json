@@ -21504,6 +21504,25 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/working/task_m100_7642_stage1238.md",
       "reference_evidence_sha256": "dcbc496c88306a5bd73b1ef137fbc7765e8a2f274de5909abb72345280ad88ac"
+    },
+    {
+      "id": "archived-saved-e2fc79b09f02a30a",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/hml/exambank_math_equations_min.hwpx",
+      "source_sha256": "39716b303c76ad81566217366b2aff44d614e148b3e7915f7b268b3a9cbac3d5",
+      "pdf": "pdf/issue7642-equation-print/hml-saved-hwpx-exambank_math_equations_min-2020.pdf",
+      "pdf_sha256": "e76083fe1f2c708fb361c0fb7f5e13d9d7090b7bf24e3664f388339f09f460c3",
+      "pdf_bytes": 28804,
+      "pages": 1,
+      "compat": "2022",
+      "hancom": "2020",
+      "hancom_version": "11.0.0.9136",
+      "print_mode": "hancom2020_pdf_driver_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "samples/hml/README.md",
+      "reference_evidence_sha256": "4d9e8782a2100677ca5813826eb74b3a0c01d66e3e5ab4307a7cf282b60ddb66"
     }
   ]
 }
