@@ -46,6 +46,7 @@ import archived_7611_masked_vpos_print
 import archived_7727_edited_save_print
 import archived_8658_9201_original_prints
 import archived_9167_footnote_prints
+import archived_7218_7234_8282_original_prints
 import archived_task2097_original_print
 import archived_december_terminal_prints
 import archived_issue10041_original_prints
@@ -236,6 +237,7 @@ def read_measurements(corpus, inventory):
                                                      archived_7727_edited_save_print,
                                                      archived_8658_9201_original_prints,
                                                      archived_9167_footnote_prints,
+                                                     archived_7218_7234_8282_original_prints,
                                                      archived_issue7445_picture_original_prints,
                                                      archived_pr7468_original_prints,
                                                      archived_rowbreak_desktop_print,
@@ -263,7 +265,7 @@ def read_measurements(corpus, inventory):
         elif layout_archive is not None:
             recorded_version, recorded_mode, recorded_method = layout_archive.print_conditions(archive_source)
             required_engine = (layout_archive.print_engine(archive_source)
-                               if layout_archive in (archived_8658_9201_original_prints, archived_7611_masked_vpos_print, archived_8976_9064_9065_desktop_prints, archived_9081_microsoft_original_prints, archived_7619_square_original_prints, archived_7618_7998_original_prints, archived_5734_6776_original_prints, archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
+                               if layout_archive in (archived_7218_7234_8282_original_prints, archived_8658_9201_original_prints, archived_7611_masked_vpos_print, archived_8976_9064_9065_desktop_prints, archived_9081_microsoft_original_prints, archived_7619_square_original_prints, archived_7618_7998_original_prints, archived_5734_6776_original_prints, archived_7653_7655_6551_original_prints, archived_8153_8438_7445_original_prints, archived_8136_7593_original_prints, archived_reviewed_image_original_prints, archived_font_and_layout_controls,
                                                      archived_equation_saved_prints,
                                                      archived_preservation_control_prints, archived_regression_2024_prints,
                                                      archived_leading_tracking_print, archived_independent_layout_diagnostics,
@@ -334,6 +336,8 @@ def read_measurements(corpus, inventory):
             split_preprocess = archived_7618_7998_original_prints.print_preprocess(source)
         elif layout_archive is archived_8153_8438_7445_original_prints:
             split_preprocess = archived_8153_8438_7445_original_prints.print_preprocess(source)
+        elif layout_archive is archived_7218_7234_8282_original_prints:
+            split_preprocess = archived_7218_7234_8282_original_prints.UNRECORDED
         elif layout_archive is archived_9167_footnote_prints:
             split_preprocess = archived_9167_footnote_prints.PREPROCESS
         elif layout_archive is archived_8658_9201_original_prints:
