@@ -21583,6 +21583,44 @@
       "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
       "reference_evidence": "mydocs/pr/assets/planet6897_20261106/pr8642/report-838-print-reference.md",
       "reference_evidence_sha256": "11d881ec6b256c5998587c3df04f0436a076e4a20c338f684bc5b410b77761cd"
+    },
+    {
+      "id": "archived-saved-3e4af48bca37462b",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/header-footer-paper-frame.hwpx",
+      "source_sha256": "8589147dc4a70140d9ccd0c83b899932432541c9db9e714cc59cfdd4c16c67b6",
+      "pdf": "pdf/issue_8165_rebase/header-footer-paper-frame-2024.pdf",
+      "pdf_sha256": "f220f2c69ecf4069bb3bb4752f0484c1bd95632b524008b41fdaa67c92175168",
+      "pdf_bytes": 10395,
+      "pages": 1,
+      "compat": "2024",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_mode": "frame_print_to_pdf_ex_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/working/task_m100_8371_stage1.md",
+      "reference_evidence_sha256": "f9d5a835c0098a58252df4ff61ff15eab5bc7ab12c1ba12bb972b9384af13d06"
+    },
+    {
+      "id": "archived-saved-61e014d00ec7a9fb",
+      "reference_archive": "archived-desktop-job-table-v1",
+      "input": "samples/master-page-section-carry.hwpx",
+      "source_sha256": "0b3ee48e3a4af08c8dc27359c258c080cc88d7086c7bb649e71a8b89482c2f28",
+      "pdf": "pdf/issue_8165_rebase/master-page-section-carry-2024.pdf",
+      "pdf_sha256": "69a9f2ac192593f3c19a32a2ab2a08b09de8d44d4396439f58f4a84e82310dce",
+      "pdf_bytes": 10281,
+      "pages": 2,
+      "compat": "2024",
+      "hancom": "2024",
+      "hancom_version": "13.0.0.3901",
+      "print_mode": "frame_print_to_pdf_ex_one_up",
+      "print_method": 0,
+      "input_preprocess": "not recorded",
+      "reference_revision": "2f4f60fbffa1cbed1d7baa8b6d36f40f0940dee0",
+      "reference_evidence": "mydocs/working/task_m100_8371_stage1.md",
+      "reference_evidence_sha256": "f9d5a835c0098a58252df4ff61ff15eab5bc7ab12c1ba12bb972b9384af13d06"
     }
   ]
 }
