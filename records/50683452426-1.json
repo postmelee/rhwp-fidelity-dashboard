@@ -1,0 +1,132 @@
+{
+  "adapter_sha256": "8a42a8cfef59226bb02fed467396bd65713bc2dbb9d3e87d9c8b039f49e51993",
+  "attempt": 1,
+  "corpus_sha256": "689bae252c852803f6eca367a3c37eb726efd612536c28caad85fa3be6145430",
+  "dashboard_sha": "c0e3b72008afc795fc4afa22931f5e8fa5925eca",
+  "font_sha256": "5408324936ea947c1350bec1c13267f88a1bcd15ea25eeebe8123504ec1c55bc",
+  "measurement": {
+    "backends": {
+      "native": {
+        "documents": [
+          {
+            "id": "52ee61fe7201e36b",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 100.0
+              }
+            ],
+            "status": "complete"
+          },
+          {
+            "id": "59f6ab1155623bda",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 100.0
+              }
+            ],
+            "status": "complete"
+          },
+          {
+            "id": "cdacd874b6e6ac66",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 99.99756
+              }
+            ],
+            "status": "complete"
+          },
+          {
+            "id": "d03a9dde3d5dc7ac",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 100.0
+              }
+            ],
+            "status": "complete"
+          }
+        ],
+        "exit_code": 0,
+        "quality_alert": false,
+        "status": "complete"
+      },
+      "wasm": {
+        "documents": [
+          {
+            "id": "52ee61fe7201e36b",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 100.0
+              }
+            ],
+            "status": "complete"
+          },
+          {
+            "id": "59f6ab1155623bda",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 100.0
+              }
+            ],
+            "status": "complete"
+          },
+          {
+            "id": "cdacd874b6e6ac66",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 99.99756
+              }
+            ],
+            "status": "complete"
+          },
+          {
+            "id": "d03a9dde3d5dc7ac",
+            "pdf_pages": 1,
+            "rendered_pages": 1,
+            "scores": [
+              {
+                "page": 1,
+                "raw": 100.0
+              }
+            ],
+            "status": "complete"
+          }
+        ],
+        "exit_code": 0,
+        "quality_alert": false,
+        "status": "complete"
+      }
+    },
+    "build_sha256": "835c0b907a922cf66c7926fc69a7b4eb9d9f2ddc87fbb929a9a38c7950e0bdcb",
+    "environment_sha256": "ae746fc9c0e11789725a8e9fcd2d21adf243429beb7f70760bb509cbffaf724e",
+    "schema_version": 1
+  },
+  "protocol": "silhouette-96dpi-rgb232-radius2-v1",
+  "resolved_at": "2026-12-20T21:39:41Z",
+  "run_id": 50683452426,
+  "schema_version": 1,
+  "source_kind": "stable-release",
+  "source_ref": "v0.9.3",
+  "status": "complete",
+  "upstream_sha": "d29161a12171a8dab4982089752b25414fd2bd4f"
+}
