@@ -1,0 +1,16 @@
+{
+  "attempt": 1,
+  "contract_sha256": "69e9d582b8278357a3e9c7c97f935600f1fb40327e1fb2f67328e388a170a442",
+  "producer_sha": "c0e3b72008afc795fc4afa22931f5e8fa5925eca",
+  "releases": [
+    {
+      "engine_sha": "d29161a12171a8dab4982089752b25414fd2bd4f",
+      "missing_files": [],
+      "missing_options": [],
+      "status": "static_pass",
+      "tag": "v0.9.3"
+    }
+  ],
+  "run_id": 50755511393,
+  "schema_version": 1
+}
